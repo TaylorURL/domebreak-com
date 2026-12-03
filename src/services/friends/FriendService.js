@@ -8,12 +8,8 @@ export const requestFriend = (username) => invoke({action: "request", username})
 export const acceptFriend = (id) => invoke({action: "accept", id});
 export const removeFriend = (id) => invoke({action: "remove", id});
 
-// All friendship rows touching me, with the far side's profile resolved so
-// callers never join again. Shape:
-// {id, status, direction: 'in'|'out', other: {id, username, last_seen}}
-// direction is relative to me: 'out' when I sent the request, 'in' when I
-// received it, which is how a pending row knows whether to offer Accept or
-// Cancel. other.last_seen backs the "last online" readout for an offline friend.
+// Returns {id, status, direction, other}. direction is 'out' when the user sent the request
+// and 'in' when they got it, which decides whether a pending row shows Accept or Cancel.
 export async function fetchFriends() {
     const uid = await currentUserId();
     if (!uid) return [];
