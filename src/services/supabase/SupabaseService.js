@@ -3,7 +3,7 @@
 // via createEdgeInvoker in lib/database.js. The auth session persists through
 // localStorage and, on desktop, mirrors into the machine-local data folder.
 import {createClient} from "@supabase/supabase-js";
-import {persistKey, removeKey} from "../game/platform/localData.js";
+import {persistKey, removeKey} from "../../game/platform/localData.js";
 
 const authStorage = {
     getItem: (k) => localStorage.getItem(k),

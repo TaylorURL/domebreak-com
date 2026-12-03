@@ -1,6 +1,6 @@
 // Account surface for the UI: auth session, profile/stats reads (RLS), and
 // mutations via the db-account edge function. The client never writes tables.
-import {supabase} from "../../account/client.js";
+import {supabase} from "../supabase/SupabaseService.js";
 import {createEdgeInvoker, currentUserId, readRow} from "../../lib/database.js";
 
 export async function signUp(email, password, username) {

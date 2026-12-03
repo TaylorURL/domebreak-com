@@ -1,9 +1,9 @@
 // Single home for the database glue used across account / lobby / party /
 // social and presence hooks: edge-function invoker factory, RLS-scoped
 // single-row read, current-user id, and the channel + poll live-watch
-// lifecycle. Concrete backend is Supabase (see src/account/client.js).
+// lifecycle. Concrete backend is Supabase (see src/services/supabase/SupabaseService.js).
 
-import {supabase} from "../account/client.js";
+import {supabase} from "../services/supabase/SupabaseService.js";
 
 // Build a `body -> Promise<{ok?, error?, ...data}>` invoker for one db-* edge
 // function. `retries` gives that many extra attempts when the invoke itself

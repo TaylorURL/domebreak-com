@@ -10,7 +10,7 @@
 //           where party (when set) is {id, join_mode, seats, max, leaderName} so
 //           a friend can see and join an open party with room.
 import {useEffect, useRef, useState} from "react";
-import {supabase} from "../../account/client.js";
+import {supabase} from "../../services/supabase/SupabaseService.js";
 import {heartbeat} from "../../services/accounts/AccountService.js";
 import {currentUserId} from "../../lib/database.js";
 

@@ -7,7 +7,7 @@
 // waiters, seating the lobby, and auto-launching it. Lobbies are therefore
 // server-formed and human-only; a client can only adjust its own seat (iso,
 // ready) and the shared rules.
-import {supabase} from "./client.js";
+import {supabase} from "../services/supabase/SupabaseService.js";
 import {createEdgeInvoker, currentUserId, readRow, watchRows} from "../lib/database.js";
 
 const invoke = createEdgeInvoker("db-lobby");
