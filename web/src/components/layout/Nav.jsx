@@ -4,7 +4,7 @@ import {button} from "../../lib/variants.js";
 import {scrollToId} from "../../lib/nav.js";
 import {NAV_MENUS} from "../../lib/navMenus.js";
 import {useAccount} from "../../context/accounts/AccountStateContext.js";
-import {Wordmark} from "../Primitives.jsx";
+import {Wordmark} from "../brand/Primitives.jsx";
 import GameIcon from "../GameIcon.jsx";
 import AccountMenu from "../accounts/AccountMenu.jsx";
 import NavDropdown from "./NavDropdown.jsx";

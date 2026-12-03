@@ -3,7 +3,7 @@ import Nav from "../../components/layout/Nav.jsx";
 import Footer from "../../components/layout/Footer.jsx";
 import GameIcon from "../../components/GameIcon.jsx";
 import Reveal from "../../components/landing/Reveal.jsx";
-import {Eyebrow} from "../../components/Primitives.jsx";
+import {Eyebrow} from "../../components/brand/Primitives.jsx";
 import {CATEGORIES_WITH_UNITS, UNIT_MAX} from "../../lib/wiki.js";
 import {cn} from "../../lib/cn.js";
 import {chip, panel} from "../../lib/variants.js";

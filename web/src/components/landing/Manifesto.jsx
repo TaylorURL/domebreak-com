@@ -1,5 +1,5 @@
 import Reveal from "./Reveal.jsx";
-import {Eyebrow} from "../Primitives.jsx";
+import {Eyebrow} from "../brand/Primitives.jsx";
 
 // Editorial thesis statement — the big claim, revealed line by line.
 const LINES = [

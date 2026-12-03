@@ -3,7 +3,7 @@ import {motion, useReducedMotion, useScroll, useTransform} from "motion/react";
 import {ChevronDown} from "lucide-react";
 import HeroMap from "./HeroMap.jsx";
 import PlayCta from "./PlayCTA.jsx";
-import {Eyebrow, Wordmark} from "../Primitives.jsx";
+import {Eyebrow, Wordmark} from "../brand/Primitives.jsx";
 import {button, ctaRow} from "../../lib/variants.js";
 import {scrollToId} from "../../lib/nav.js";
 import {FRAME_BOX_STYLE, FRAME_STYLE} from "../../lib/heroFrame.js";

@@ -2,7 +2,7 @@ import {useRef} from "react";
 import {motion, useReducedMotion, useScroll, useTransform} from "motion/react";
 import {cn} from "../../lib/cn.js";
 import Reveal from "./Reveal.jsx";
-import {Eyebrow} from "../Primitives.jsx";
+import {Eyebrow} from "../brand/Primitives.jsx";
 import {chip} from "../../lib/variants.js";
 import {useInViewOnce} from "../../hooks/useInViewOnce.js";
 import GameIcon from "../GameIcon.jsx";
