@@ -1,10 +1,5 @@
-// Doctrine registry + selector. A doctrine is data-driven configuration for the
-// budget/placement/orders layers — desired counts per unit type, patrol posture,
-// and what to shed first under scrap pressure. The selector scores every
-// registered doctrine against the frame and personality, takes the best as the
-// PRIMARY, then stacks situational overlays (FirstStrike on anyone prosecuting
-// a war, Space once GDP and the spaceRush trait allow) whose wants merge in at
-// reduced weight. New doctrines drop in as one file plus a registry line.
+// Picks the best-scoring doctrine, then adds extras like FirstStrike or Space at lower weight.
+// A new doctrine needs one file and one line here.
 import {DOCTRINE} from "../../../constants/ai/AITuningConstants.js";
 import {expansionWants, wantList} from "./DoctrineWants.js";
 import turtle from "./TurtleDoctrine.js";
@@ -40,11 +35,8 @@ export function selectDoctrines(frame, personality, posture) {
     return stack;
 }
 
-// Merge the stack's wants into one list, urgency-sorted for the budget: the
-// same (kind, type) keeps the highest count target and the strongest weighted
-// urgency, so an overlay deepens the primary's ask instead of double-buying.
-// Doctrine-independent expansion wants (raise a force to annex bordering
-// neutrals) fold in at full weight, so every doctrine grows its territory.
+// Merges all doctrines' wants into one list, keeping the highest count per unit type so nothing is
+// bought twice. Every doctrine also wants troops to take neighboring neutral land.
 export function mergedWants(stack, frame, focus, personality) {
     const byKey = new Map();
     const merge = (item, weight) => {
