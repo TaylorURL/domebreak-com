@@ -13,17 +13,17 @@ import {
     stabilityBreakdown,
     stabilityStatus,
     upkeepOf,
-} from "../../models/worlds/World.js";
-import {GAME_SPEEDS} from "../../constants/game/GameConstants.js";
-import {keyLabel, resolveKeys} from "../../utils/keybindings/KeybindingUtility.js";
-import {fmtGdp, fmtNet, fmtPop} from "../../utils/formatting/FormatUtility.js";
-import {cn} from "../../utils/styles/ClassNameUtility.js";
-import Flag from "../../components/icons/Flag.jsx";
-import Icon from "../../components/icons/Icon.jsx";
-import PopTrend from "../../components/stats/PopTrend.jsx";
-import HudTooltip, {HudFloat} from "./HudTooltip.jsx";
-import {popoverCard, segment, segmentItem} from "../../constants/styles/VariantConstants.js";
-import {gameDate} from "../../utils/formatting/GameClockUtility.js";
+} from "../../../../models/worlds/World.js";
+import {GAME_SPEEDS} from "../../../../constants/game/GameConstants.js";
+import {keyLabel, resolveKeys} from "../../../../utils/keybindings/KeybindingUtility.js";
+import {fmtGdp, fmtNet, fmtPop} from "../../../../utils/formatting/FormatUtility.js";
+import {cn} from "../../../../utils/styles/ClassNameUtility.js";
+import Flag from "../../../../components/icons/Flag.jsx";
+import Icon from "../../../../components/icons/Icon.jsx";
+import PopTrend from "../../../../components/stats/PopTrend.jsx";
+import HudTooltip, {HudFloat} from "../../../../ui/hud/HudTooltip.jsx";
+import {popoverCard, segment, segmentItem} from "../../../../constants/styles/VariantConstants.js";
+import {gameDate} from "../../../../utils/formatting/GameClockUtility.js";
 
 // The speed segment's label: the multiplier as the rules define it.
 const speedLabel = (s) => `${s}×`;
