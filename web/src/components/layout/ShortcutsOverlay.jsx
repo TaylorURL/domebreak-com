@@ -1,10 +1,10 @@
 import {useEffect} from "react";
 import {AnimatePresence, motion, useReducedMotion} from "motion/react";
 import {X} from "lucide-react";
-import {SHORTCUTS} from "../lib/nav.js";
-import {Eyebrow} from "./Primitives.jsx";
-import {cn} from "../lib/cn.js";
-import {panel} from "../lib/variants.js";
+import {SHORTCUTS} from "../../lib/nav.js";
+import {Eyebrow} from "../Primitives.jsx";
+import {cn} from "../../lib/cn.js";
+import {panel} from "../../lib/variants.js";
 
 const EXTRA = [
     {hint: "S", label: "Sign In / Account"},
