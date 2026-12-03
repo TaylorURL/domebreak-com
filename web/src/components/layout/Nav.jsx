@@ -7,7 +7,7 @@ import {useAccount} from "../../context/accounts/AccountStateContext.js";
 import {Wordmark} from "../Primitives.jsx";
 import GameIcon from "../GameIcon.jsx";
 import AccountMenu from "../accounts/AccountMenu.jsx";
-import NavDropdown from "../NavDropdown.jsx";
+import NavDropdown from "./NavDropdown.jsx";
 import MobileNav from "./MobileNav.jsx";
 import {PlayNavLink} from "../PlayCta.jsx";
 
