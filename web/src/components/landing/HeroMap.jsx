@@ -20,7 +20,7 @@ import {canAffordScene} from "../../utils/landing/SceneBudgetUtility.js";
 //    a static tactical map of the homeland and its defenses.
 //  - A machine that cannot afford the scene never mounts it at all: no GPU, too
 //    little memory, too few cores, a metered or slow connection, or a window too
-//    narrow to see the thing in (sceneBudget.js). Every tile such a machine drew
+//    narrow to see the thing in (SceneBudgetUtility.js). Every tile such a machine drew
 //    would come out of the thread the page needs for everything else, and a
 //    held-still map costs that once per tile too.
 const TILES_BASE = "https://pc9hvrpdxxi66b3t.public.blob.vercel-storage.com";

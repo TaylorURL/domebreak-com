@@ -782,7 +782,7 @@ function Scene({onReady, still}) {
 }
 
 // Projection padding that puts the camera's centre in the middle of the hero's
-// framed box (lib/heroFrame.js), the same box Hero.jsx draws its hairline
+// framed box (utils/landing/HeroFrameUtility.js), the same box Hero.jsx draws its hairline
 // around. MapLibre centres the camera in what the padding leaves, so each axis
 // pads its near side by the far side's surplus. Below the width the scene mounts
 // at, the copy covers most of the board and a light bias right of it is all

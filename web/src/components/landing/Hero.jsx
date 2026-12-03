@@ -52,7 +52,7 @@ export default function Hero({onSignIn}) {
             {/* The frame around the live scene: one hairline over the open half of
                 the board, and the theatre it is showing read out beneath it.
                 Decorative — the map itself is scenery, not a control. Its box is
-                measured in lib/heroFrame.js, which the scene's camera aims into,
+                measured in utils/landing/HeroFrameUtility.js, which the scene's camera aims into,
                 so the map's own labels land inside the hairline rather than
                 across it; it begins where the ground under the copy has faded
                 out, so it never reaches the column. */}

@@ -5,7 +5,7 @@ import {AccountCtx} from "./AccountStateContext.js";
 // supabase-js, ~215 KB) is loaded LAZILY, and only by a visit that has an
 // account to resolve.
 //
-// supabase-js persists its session under this key (see account.js). A visitor
+// supabase-js persists its session under this key (see AccountService.js). A visitor
 // with no entry there has never signed in on this browser, so there is no
 // session for the module to report and nothing for it to refresh — loading it
 // would spend a fifth of a megabyte of parse and execute to be told "signed
