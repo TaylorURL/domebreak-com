@@ -1,9 +1,5 @@
-// Animates the ocean without a custom shader: every effect drives paint
-// properties on the bathymetry layers, which are already ocean-shaped, so the
-// motion is masked to water for free and stays correct in globe + flat.
-// A slow coastal shimmer "breathes" over the shelf while the isobaths drift in a
-// gentle ellipse, reading as living current. Honors reduced-motion and pauses
-// when the tab is hidden so it never spins the GPU in the background.
+// Animates the ocean-depth layers, which already cover only water, so no custom shader
+// is needed. Stops for reduced motion and while the tab is hidden.
 import {prefersReducedMotion, startPausableRaf} from "../animation/AnimationFrameService.js";
 import {safeMap} from "../../utils/maps/SafeMapUtility.js";
 
