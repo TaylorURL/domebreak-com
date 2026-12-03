@@ -4,12 +4,12 @@
 // wars that ended; updateTrends keeps the per-think power/cities baseline and the
 // city-loss rate those derivations read. Deterministic — no RNG consumed.
 import {describe, expect, it} from "vitest";
-import {createWorld, declareWar} from "../../../src/models/worlds/World.js";
-import {DIPLOMACY} from "../../../src/constants/game/GameConstants.js";
-import {deriveWarStates, updateTrends} from "../../../src/models/ai/diplomacy/WarLifecycle.js";
-import {ensureDiplo, rel} from "../../../src/models/ai/diplomacy/DiplomacyLedger.js";
-import {buildFrame, capPositions} from "../../../src/models/ai/perception/Perception.js";
-import {WAR_STATE} from "../../../src/constants/ai/AITuningConstants.js";
+import {createWorld, declareWar} from "../../../worlds/World.js";
+import {DIPLOMACY} from "../../../../constants/game/GameConstants.js";
+import {deriveWarStates, updateTrends} from "../WarLifecycle.js";
+import {ensureDiplo, rel} from "../DiplomacyLedger.js";
+import {buildFrame, capPositions} from "../../perception/Perception.js";
+import {WAR_STATE} from "../../../../constants/ai/AITuningConstants.js";
 
 // slot 0 = player (US), slot 1 = the AI under test (RU, five cities so its
 // surviving fraction can land between the surrender floor and the rout margin),
