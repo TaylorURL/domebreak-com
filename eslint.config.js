@@ -33,11 +33,8 @@ export default [
         },
     },
     {
-        // The game engine keeps one world object in a ref, mutates it in place, and
-        // re-renders on a tick counter (see useEngine); components read the world and
-        // map refs during render and sync external state (Supabase realtime, the
-        // attract sim) in effects by design. These rules don't model that pattern,
-        // so they're off for the game code. The web app keeps them enforced.
+        // The game keeps its world in a ref, changes it in place and reads refs during render on
+        // purpose (see useEngine), which these rules flag, so they are off for src/ only.
         files: ["src/**/*.{js,jsx}"],
         rules: {
             "react-hooks/refs": "off",
