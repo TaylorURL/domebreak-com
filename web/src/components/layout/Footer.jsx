@@ -5,7 +5,7 @@ import {Wordmark} from "../brand/Primitives.jsx";
 import GameIcon from "../icons/GameIcon.jsx";
 import ScrollVelocity from "../landing/reactbits/ScrollVelocity.jsx";
 import useReleaseVersion from "../../hooks/releases/useReleaseVersion.js";
-import {chip} from "../../lib/variants.js";
+import {chip} from "../../constants/styles/VariantConstants.js";
 
 const ICON_STRIP = ["dome", "radar", "interceptor", "thaad", "silo", "reconsat", "carrier", "factory"];
 

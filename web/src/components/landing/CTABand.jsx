@@ -4,7 +4,7 @@ import Reveal from "./Reveal.jsx";
 import PlayCta from "./PlayCTA.jsx";
 import {Eyebrow} from "../brand/Primitives.jsx";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
-import {button, ctaRow} from "../../lib/variants.js";
+import {button, ctaRow} from "../../constants/styles/VariantConstants.js";
 
 const ctaBg = "/shots/population-heat.webp";
 

@@ -1,7 +1,7 @@
 import {Play} from "lucide-react";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {scrollToId} from "../../utils/navigation/NavigationUtility.js";
-import {button} from "../../lib/variants.js";
+import {button} from "../../constants/styles/VariantConstants.js";
 
 // Primary "Play Free" call to action — the site's main conversion. Routes to
 // the download page (the account gate lives there). It is the primary button of

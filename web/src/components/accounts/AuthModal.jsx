@@ -2,7 +2,7 @@ import {useEffect, useRef, useState} from "react";
 import {AnimatePresence, motion, useReducedMotion} from "motion/react";
 import {X, Loader2} from "lucide-react";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
-import {button, input, label as labelCva, panel} from "../../lib/variants.js";
+import {button, input, label as labelCva, panel} from "../../constants/styles/VariantConstants.js";
 import {AUTH_RULES} from "../../constants/accounts/AuthRuleConstants.js";
 import {useAccount} from "../../context/accounts/AccountStateContext.js";
 import GameIcon from "../icons/GameIcon.jsx";

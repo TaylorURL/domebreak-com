@@ -6,7 +6,7 @@ import Reveal from "../../components/landing/Reveal.jsx";
 import {Eyebrow} from "../../components/brand/Primitives.jsx";
 import {CATEGORIES_WITH_UNITS, UNIT_MAX} from "../../lib/wiki.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
-import {chip, panel} from "../../lib/variants.js";
+import {chip, panel} from "../../constants/styles/VariantConstants.js";
 
 // A value's share of the largest that field reaches anywhere in the roster,
 // clamped to the track. A field the unit does not carry has no bar.

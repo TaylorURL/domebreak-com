@@ -4,7 +4,7 @@ import {ChevronDown} from "lucide-react";
 import HeroMap from "./HeroMap.jsx";
 import PlayCta from "./PlayCTA.jsx";
 import {Eyebrow, Wordmark} from "../brand/Primitives.jsx";
-import {button, ctaRow} from "../../lib/variants.js";
+import {button, ctaRow} from "../../constants/styles/VariantConstants.js";
 import {scrollToId} from "../../utils/navigation/NavigationUtility.js";
 import {FRAME_BOX_STYLE, FRAME_STYLE} from "../../utils/landing/HeroFrameUtility.js";
 

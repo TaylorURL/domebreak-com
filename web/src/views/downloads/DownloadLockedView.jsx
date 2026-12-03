@@ -5,7 +5,7 @@ import Footer from "../../components/layout/Footer.jsx";
 import Reveal from "../../components/landing/Reveal.jsx";
 import {Eyebrow} from "../../components/brand/Primitives.jsx";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
-import {button, panel} from "../../lib/variants.js";
+import {button, panel} from "../../constants/styles/VariantConstants.js";
 
 // Shown in place of the download page when the visitor isn't signed in. The game
 // is free, so the installers are gated only by a free account — this card sells

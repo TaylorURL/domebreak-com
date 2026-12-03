@@ -6,7 +6,7 @@ import Reveal from "../../components/landing/Reveal.jsx";
 import {Eyebrow} from "../../components/brand/Primitives.jsx";
 import PlayCta from "../../components/landing/PlayCTA.jsx";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
-import {button, ctaRow} from "../../lib/variants.js";
+import {button, ctaRow} from "../../constants/styles/VariantConstants.js";
 
 // Anything under a hash this site does not route. Without it an unknown route
 // rendered the landing page under the landing page's title and canonical, so a

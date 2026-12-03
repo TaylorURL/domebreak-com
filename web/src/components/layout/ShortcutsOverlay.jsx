@@ -4,7 +4,7 @@ import {X} from "lucide-react";
 import {SHORTCUTS} from "../../utils/navigation/NavigationUtility.js";
 import {Eyebrow} from "../brand/Primitives.jsx";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
-import {panel} from "../../lib/variants.js";
+import {panel} from "../../constants/styles/VariantConstants.js";
 
 const EXTRA = [
     {hint: "S", label: "Sign In / Account"},

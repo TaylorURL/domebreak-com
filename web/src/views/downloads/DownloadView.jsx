@@ -5,7 +5,7 @@ import Reveal from "../../components/landing/Reveal.jsx";
 import GameIcon from "../../components/icons/GameIcon.jsx";
 import {Eyebrow} from "../../components/brand/Primitives.jsx";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
-import {button, chip, panel} from "../../lib/variants.js";
+import {button, chip, panel} from "../../constants/styles/VariantConstants.js";
 import useReleaseVersion from "../../hooks/releases/useReleaseVersion.js";
 
 // Installers are self-hosted on the DomeBreak VPS: the stable root names are

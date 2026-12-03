@@ -3,7 +3,7 @@ import {createPortal} from "react-dom";
 import {AnimatePresence, motion, useReducedMotion} from "motion/react";
 import {Menu, X, LogIn, LogOut, ShieldCheck} from "lucide-react";
 import {scrollToId} from "../../utils/navigation/NavigationUtility.js";
-import {button} from "../../lib/variants.js";
+import {button} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import useReleaseVersion from "../../hooks/releases/useReleaseVersion.js";
 import {NAV_MENUS} from "../../constants/navigation/NavMenuConstants.js";

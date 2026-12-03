@@ -3,7 +3,7 @@ import {motion, useReducedMotion, useScroll, useTransform} from "motion/react";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import Reveal from "./Reveal.jsx";
 import {Eyebrow} from "../brand/Primitives.jsx";
-import {chip} from "../../lib/variants.js";
+import {chip} from "../../constants/styles/VariantConstants.js";
 import {useInViewOnce} from "../../hooks/motion/useInViewOnce.js";
 import GameIcon from "../icons/GameIcon.jsx";
 

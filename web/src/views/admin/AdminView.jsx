@@ -5,7 +5,7 @@ import Footer from "../../components/layout/Footer.jsx";
 import Reveal from "../../components/landing/Reveal.jsx";
 import {Eyebrow} from "../../components/brand/Primitives.jsx";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
-import {button, chip, panel} from "../../lib/variants.js";
+import {button, chip, panel} from "../../constants/styles/VariantConstants.js";
 import {useAccount} from "../../context/accounts/AccountStateContext.js";
 import {BETA_PLATFORMS} from "../../constants/beta/BetaConstants.js";
 import {fmtDate} from "../../utils/formatting/DateUtility.js";
