@@ -7,7 +7,7 @@ import Flag from "../../../../components/icons/Flag.jsx";
 import Icon from "../../../../components/icons/Icon.jsx";
 import Meter from "../../../../components/stats/Meter.jsx";
 import UnitIcon from "../../../../components/icons/UnitIcon.jsx";
-import HoverReadout from "../../../../ui/live/HoverReadout.jsx";
+import HoverReadout from "./HoverReadout.jsx";
 import {fmtGdp, fmtKm, fmtPop, standingOf} from "../../../../utils/formatting/FormatUtility.js";
 import {toGid3} from "../../../../constants/countries/ISO3Constants.js";
 import {

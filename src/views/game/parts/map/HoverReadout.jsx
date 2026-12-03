@@ -1,7 +1,7 @@
 import {useLayoutEffect, useRef} from "react";
-import {cn} from "../../utils/styles/ClassNameUtility.js";
-import {popoverCard} from "../../constants/styles/VariantConstants.js";
-import {clamp} from "../../utils/math/MathUtility.js";
+import {cn} from "../../../../utils/styles/ClassNameUtility.js";
+import {popoverCard} from "../../../../constants/styles/VariantConstants.js";
+import {clamp} from "../../../../utils/math/MathUtility.js";
 
 // HoverReadout — the shared popover shell for the map's hover probes (the
 // zoomed-out whole-country readout, the zoomed-in unit/city readout and the
