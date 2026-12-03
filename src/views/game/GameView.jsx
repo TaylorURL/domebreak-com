@@ -16,7 +16,7 @@ import CountryLabels from "../../ui/live/CountryLabels.jsx";
 import ContextMenu from "./parts/hud/ContextMenu.jsx";
 import PinnedBar from "./parts/hud/PinnedBar.jsx";
 import AdjustablePanel from "./parts/hud/AdjustablePanel.jsx";
-import HudLayoutMenu from "../../ui/hud/HudLayoutMenu.jsx";
+import HudLayoutMenu from "./parts/hud/HUDLayoutMenu.jsx";
 import {HOTBAR} from "../../constants/hotbar/HotbarConstants.js";
 import BattlePlanScreen from "../../ui/screens/BattlePlanScreen.jsx";
 import GoalsScreen from "../../ui/screens/GoalsScreen.jsx";

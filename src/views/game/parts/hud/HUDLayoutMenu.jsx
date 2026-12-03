@@ -1,8 +1,8 @@
-import Icon from "../../components/icons/Icon.jsx";
-import HudTooltip from "./HudTooltip.jsx";
-import {HUD_PANELS} from "../../services/hud/HUDLayoutService.js";
-import {cn} from "../../utils/styles/ClassNameUtility.js";
-import {useDisclosure} from "../../hooks/disclosures/useDisclosure.js";
+import Icon from "../../../../components/icons/Icon.jsx";
+import HudTooltip from "../../../../ui/hud/HudTooltip.jsx";
+import {HUD_PANELS} from "../../../../services/hud/HUDLayoutService.js";
+import {cn} from "../../../../utils/styles/ClassNameUtility.js";
+import {useDisclosure} from "../../../../hooks/disclosures/useDisclosure.js";
 
 // The HUD hub, docked in the bottom-right corner beside the layer row. It's the
 // reliable way back for anything the player has hidden or dragged astray: toggle
