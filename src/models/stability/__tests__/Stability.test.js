@@ -1,9 +1,9 @@
 // National Stability: the live-target penalty model, easing/recovery, and the HUD
 // status readout. Deterministic — no RNG, no history.
 import {describe, expect, it} from "vitest";
-import {stabilityStatus, stabilityTarget, updateStability} from "../../../src/models/worlds/World.js";
-import {evacTick} from "../../../src/models/leadership/Leadership.js";
-import {STABILITY} from "../../../src/constants/game/GameConstants.js";
+import {stabilityStatus, stabilityTarget, updateStability} from "../../worlds/World.js";
+import {evacTick} from "../../leadership/Leadership.js";
+import {STABILITY} from "../../../constants/game/GameConstants.js";
 
 // A living, healthy city with matching pop0 baseline unless overridden.
 function city(over = {}) {
