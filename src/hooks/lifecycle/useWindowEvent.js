@@ -1,12 +1,7 @@
 import {useEffect} from "react";
 
-// Attach one or more window/document event listeners inside an effect and
-// auto-remove them on cleanup, so the hotkey and splash-skip sites don't each
-// hand-roll a matching addEventListener / removeEventListener pair.
-//
-// The handler is deliberately taken as-is (no ref latching) so callers that
-// want a stable handler pass a stable one; the effect re-subscribes when the
-// handler identity changes.
+// Adds window or document listeners and removes them on cleanup. It re-subscribes whenever the handler
+// changes, so callers that want one subscription pass a stable handler.
 export function useWindowEvent(type, handler, options = {}) {
     const {capture = false, enabled = true, target = "window"} = options;
     useEffect(() => {
