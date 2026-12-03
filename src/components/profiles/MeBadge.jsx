@@ -83,10 +83,8 @@ function AvatarPicker({avatar, onPick, onClose}) {
     );
 }
 
-// The popover's own subtree, mounted only while open. Split out so useModal's
-// once-per-mount focus-trap effect binds at the moment the popover actually
-// enters the DOM (MeBadge itself stays mounted the whole time, so the hook
-// can't live on the parent — its ref would never attach).
+// A separate component so useModal runs when the popover opens; MeBadge is always mounted, so the hook
+// can't go there.
 function MeBadgePopover({
     profile,
     stats,
@@ -210,19 +208,14 @@ function MeBadgePopover({
     );
 }
 
-// Persistent identity chip: fixed top-right on menu screens, inline (chip-only)
-// when mounted inside the live HUD's top-button strip. Click opens a popover
-// with stats, the friends roster, and (in-match) the human roster. The
-// top offset (42px) clears TitleBarDrag's 34px OS-drag strip so the chip
-// never sits underneath the undraggable-but-on-top drag region.
+// The player's badge, top right on menus or inline in the game's top bar; clicking it opens stats and
+// friends. Its 42px top gap keeps it below TitleBarDrag's 34px strip, which would block its clicks.
 export default function MeBadge({profile, stats, onSignOut, inGame, players, onSetAvatar, presence, partyCtl}) {
     const popover = useDisclosure(false);
     const friends = useDisclosure(false);
     const rootRef = useRef(null);
 
-    // Outside-click closes the popover — useModal handles Escape + focus trap
-    // + restoration once the popover itself is mounted; this effect only
-    // needs to cover the backdrop-click case, which useModal doesn't do.
+    // Clicking outside closes the popover. useModal handles Escape and focus, but not outside clicks.
     useEffect(() => {
         if (!popover.open) return;
         const onDown = (e) => {
