@@ -1,7 +1,7 @@
 import {useEffect, useReducer} from "react";
 import {occludedByGlobe} from "../../utils/geo/GeodesicUtility.js";
 import {clamp} from "../../utils/math/MathUtility.js";
-import {safeMap} from "../lib/mapSafe.js";
+import {safeMap} from "../../utils/maps/SafeMapUtility.js";
 
 // Screen-space country name labels. The map style ships no glyphs, so these are
 // projected HTML (works offline in Electron). Only belligerents are labeled —

@@ -5,7 +5,7 @@
 // gentle ellipse, reading as living current. Honors reduced-motion and pauses
 // when the tab is hidden so it never spins the GPU in the background.
 import {prefersReducedMotion, startPausableRaf} from "../animation/AnimationFrameService.js";
-import {safeMap} from "../../ui/lib/mapSafe.js";
+import {safeMap} from "../../utils/maps/SafeMapUtility.js";
 
 const FPS = 28;
 const MIN_DT = 1000 / FPS;

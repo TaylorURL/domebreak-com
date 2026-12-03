@@ -9,7 +9,7 @@ import {useEffect, useMemo} from "react";
 import {COUNTRY_FILL_OPACITY} from "../../constants/maps/MapPaintConstants.js";
 import {toGid3} from "../../constants/countries/ISO3Constants.js";
 import {norm01} from "../../utils/math/MathUtility.js";
-import {safeMap} from "../lib/mapSafe.js";
+import {safeMap} from "../../utils/maps/SafeMapUtility.js";
 
 // Units dissolve as the camera pulls back toward the whole-earth view: fully
 // visible at/above UNIT_FADE_ZOOM[1], gone by UNIT_FADE_ZOOM[0] (min zoom is 1.1,

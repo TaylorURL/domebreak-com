@@ -2,7 +2,7 @@
 import {useEffect} from "react";
 import {START_CAM} from "../../constants/game/GameConstants.js";
 import {unwrapLng} from "../../utils/geo/GeoUtility.js";
-import {safeMap} from "../lib/mapSafe.js";
+import {safeMap} from "../../utils/maps/SafeMapUtility.js";
 
 export function useMapBoot({w, mySlot, mapRef, setMapReady, setBooting}) {
     // Failsafe: never let the loading veil stick, even if the map's onLoad never

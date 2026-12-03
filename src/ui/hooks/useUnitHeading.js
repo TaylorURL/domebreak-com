@@ -3,7 +3,7 @@
 // cant for static assets (the airstrip reads as angled).
 import {useCallback, useRef} from "react";
 import {screenHeadingDeg, unwrapLng} from "../../utils/geo/GeoUtility.js";
-import {safeMap} from "../lib/mapSafe.js";
+import {safeMap} from "../../utils/maps/SafeMapUtility.js";
 import {UNITS} from "../../constants/units/UnitConstants.js";
 
 // Fixed sprite cant for static assets on the map (airstrip reads as a diagonal
