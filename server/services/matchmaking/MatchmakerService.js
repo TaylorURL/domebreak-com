@@ -1,16 +1,5 @@
-// DomeBreak matchmaker: groups waiting `matchmaking_queue` rows into a match and
-// forms the `lobbies`/`lobby_members` rows — real players only, no bots. A match
-// forms once at least MIN_PLAYERS are queued (admitting up to MAX_PLAYERS); a
-// lone waiter keeps waiting. It then auto-launches by flipping `lobbies.status`
-// to `'starting'`, which the server entry's `claimLobby` picks up. Each player
-// claims their own nation inside a bounded neutral-world war (server/match),
-// exactly as in single player: activeCount belligerents, the rest of the map
-// passive neutral, unclaimed belligerent slots filled by AI.
-//
-// Drive is a periodic sweep (which fires window-expiry when there's no new queue
-// event) plus a best-effort Realtime subscription to react faster to a new
-// waiter. Every write uses the service-role `db` client passed in from the
-// server entry — never a client-supplied identity.
+// Puts queued players into lobbies (real players only) and sets each lobby to 'starting' for claimLobby.
+// Writes use the server's own `db` client, never a player's login.
 import {
     LOBBY_READY_TIMEOUT_MS,
     MATCH_WINDOW_MS,
@@ -19,12 +8,8 @@ import {
     QUEUE_STALE_MS,
 } from "../../constants/server/ServerConfig.js";
 
-// Liveness filter: keep only waiting rows whose owner has heartbeated within
-// staleMs. A player who queued and then went offline (app closed, crash, network
-// drop) stops refreshing last_seen, so their row falls stale and is never grouped
-// — real players are not matched to an offline ghost. Pure and deterministic (now
-// is passed in), so it unit-tests without a database. A missing/unparseable
-// last_seen is treated as stale (fail-closed — better to skip than seat a ghost).
+// Keeps only rows whose owner checked in within staleMs, so nobody is matched with a player who went offline.
+// A missing or unreadable last_seen counts as offline.
 export function liveWaiters(rows, nowMs, staleMs = QUEUE_STALE_MS) {
     return rows.filter((r) => {
         const t = Date.parse(r.last_seen);
@@ -32,14 +17,8 @@ export function liveWaiters(rows, nowMs, staleMs = QUEUE_STALE_MS) {
     });
 }
 
-// Select the next lobby group from FIFO-ordered live waiters, keeping publicly-
-// queued parties intact — a party is never split across the maxPlayers boundary.
-// Solo waiters (no party_id) fill remaining seats, so an all-solo group is simply
-// the first maxPlayers in FIFO order. A party that alone meets or exceeds the cap
-// takes the match to itself (truncated to maxPlayers) only when it anchors the
-// group; otherwise a party that wouldn't fit the remaining seats is passed over and
-// held for a fresh group, while later, smaller groups may still slot in. Pure — no
-// DB — so the grouping rules unit-test directly (see __tests__/MatchmakerService.Grouping.test.js).
+// Picks the next group in queue order without splitting a party. A party that doesn't fit waits for the next
+// group, unless it is first in line and fills the match alone.
 export function buildGroup(rows, maxPlayers = MAX_PLAYERS) {
     const players = [];
     const usedParties = new Set();
@@ -94,11 +73,8 @@ function setLobbyTimeout(lobbyId, fn, ms) {
 }
 
 export function startMatchmaker(db, log) {
-    // Track queue rows currently claimed by an in-flight group formation in
-    // THIS process, so two overlapping sweeps (sweep tick landing mid-await of a
-    // prior sweep) never try to form the same waiters into two groups. The
-    // guarded status='waiting' -> 'matched' update is the real cross-process
-    // safety net; this Set just avoids redundant local work.
+    // Players being grouped right now, so two overlapping sweeps don't group them twice. The guarded
+    // 'waiting' -> 'matched' update is what really prevents it; this only saves wasted work.
     const claiming = new Set();
 
     async function sweep() {
@@ -145,10 +121,7 @@ export function startMatchmaker(db, log) {
     setInterval(() => void sweep(), SWEEP_MS);
     void sweep(); // don't wait a full interval for the very first check
 
-    // Best-effort Realtime nudge: react faster to a fresh waiter than the 1s
-    // sweep would alone. Not load-bearing — the sweep interval above is what
-    // guarantees window-expiry and grouping correctness even if this never fires
-    // or the subscription drops.
+    // Realtime only makes a new player get grouped sooner; the 1s sweep still does the job if it drops.
     try {
         db.channel("db-server-matchmaking")
             .on("postgres_changes", {event: "*", schema: "public", table: "matchmaking_queue"}, (payload) => {
@@ -172,9 +145,8 @@ export function startMatchmaker(db, log) {
 }
 
 async function formLobby(db, log, players) {
-    // 1. Create the lobby row. host is NOT NULL, so the anchor fills it, but the
-    // column carries no authority here: db-lobby gates none of its actions on
-    // being the host.
+    // 1. Create the lobby. host can't be null, so the first player fills it, but db-lobby gives the host
+    // no extra powers.
     const anchor = players[0];
     const {data: lobby, error: lobbyErr} = await db
         .from("lobbies")
@@ -186,9 +158,7 @@ async function formLobby(db, log, players) {
         return;
     }
 
-    // 2. Claim the chosen queue rows for this lobby. Only proceed with rows
-    // actually flipped (guards against a double-form race across process
-    // restarts / a second server instance).
+    // 2. Claim the queue rows. Only rows this update changed are used, in case another server claimed some.
     const userIds = players.map((p) => p.user_id);
     const {data: claimedRows, error: claimErr} = await db
         .from("matchmaking_queue")
@@ -202,9 +172,8 @@ async function formLobby(db, log, players) {
         return;
     }
     const claimed = claimedRows ?? [];
-    // Real players only: if a race left us with fewer than MIN_PLAYERS, don't
-    // seat a sub-minimum lobby — release any we did claim back to 'waiting' and
-    // drop the empty lobby so they regroup on the next sweep.
+    // Too few players claimed: put them back to 'waiting' and delete the lobby, so the next sweep
+    // groups them again.
     if (claimed.length < MIN_PLAYERS) {
         if (claimed.length) {
             await db
@@ -247,9 +216,8 @@ async function formLobby(db, log, players) {
     const {error: insertErr} = await db.from("lobby_members").insert(memberRows);
     if (insertErr) {
         log("matchmaker: member insert failed for lobby", lobby.id, ":", insertErr.message);
-        // Best-effort cleanup. db-lobby's sweep un-sticks 'starting' rows after
-        // 45s but leaves an 'open' one alone for two hours, so close this one
-        // directly rather than leaving a half-seated lobby in the browser.
+        // Close it now: db-lobby's cleanup leaves an 'open' lobby for two hours, and players would see it
+        // half-filled.
         await db.from("lobbies").update({status: "closed"}).eq("id", lobby.id);
         clearLobbyState(lobby.id);
         return;
