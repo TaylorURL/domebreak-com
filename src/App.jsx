@@ -13,7 +13,7 @@ import SplashSequence from "./ui/screens/SplashSequence.jsx";
 import AttractSim from "./ui/live/AttractSim.jsx";
 import {createWorld} from "./models/worlds/World.js";
 import {buildSetup, loadGameData} from "./models/games/NewGame.js";
-import {DEFAULT_RULES, normalizeRules} from "./game/sim/gameRules.js";
+import {DEFAULT_RULES, normalizeRules} from "./models/games/GameRules.js";
 import {loadSettings, saveSettings} from "./services/settings/SettingsService.js";
 import {resolveKeys} from "./utils/keybindings/KeybindingUtility.js";
 import {applyAudioSettings, initAudio} from "./services/audio/AudioService.js";

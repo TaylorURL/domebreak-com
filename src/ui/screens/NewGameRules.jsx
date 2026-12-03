@@ -3,7 +3,7 @@ import Flag from "../common/Flag.jsx";
 import Icon from "../common/Icon.jsx";
 import GameRulesForm from "./GameRulesForm.jsx";
 import AiNationPicker from "./AiNationPicker.jsx";
-import {DEFAULT_RULES, normalizeRules} from "../../game/sim/gameRules.js";
+import {DEFAULT_RULES, normalizeRules} from "../../models/games/GameRules.js";
 import {button, card, chip, menuTitle, row} from "../lib/variants.js";
 import {cn} from "../lib/cn.js";
 

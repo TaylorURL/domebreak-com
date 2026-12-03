@@ -1,5 +1,5 @@
 import {useMemo} from "react";
-import {DEFAULT_RULES, normalizeRules, rulesForMode} from "../../game/sim/gameRules.js";
+import {DEFAULT_RULES, normalizeRules, rulesForMode} from "../../models/games/GameRules.js";
 import {cn} from "../lib/cn.js";
 import {rangeFill} from "../lib/format.js";
 

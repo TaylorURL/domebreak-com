@@ -11,7 +11,7 @@ import {
     colorForSlot,
 } from "../../constants/game/GameConstants.js";
 import {distributeLeadership} from "../../game/sim/leadership.js";
-import {DEFAULT_RULES, normalizeRules} from "../../game/sim/gameRules.js";
+import {DEFAULT_RULES, normalizeRules} from "../games/GameRules.js";
 
 // Builds a fresh world from a match setup: {mySlot, seed, nations: [{slot,
 // name, iso, isAi, gdp}], cities: [{id, slot, name, state, cap, pop, econ,
