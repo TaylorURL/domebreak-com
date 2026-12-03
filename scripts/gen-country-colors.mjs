@@ -1,14 +1,5 @@
-// Fills public/assets/colors.json — the GID_0 (ISO3) -> [r,g,b] table the world
-// map uses to tint each nation. Invariant: every gid0 in regions-seed.geojson
-// gets an entry, so no country renders as the map's fallback grey.
-//
-// Each color is the flag's dominant chromatic field (flag-icons pack) pushed to a
-// vivid tone: averaging a flag's colors muddies everything toward grey-beige, so
-// instead we pick the dominant hue and normalize saturation/lightness to yield
-// distinct hues that read under the map's ~16%-opacity tint. Flagless codes
-// (disputed/placeholder zones) get a deterministic hashed hue.
-//
-//   node scripts/gen-country-colors.mjs
+// Writes public/assets/colors.json, the map tint (GID_0 -> [r,g,b]) for every country in regions-seed.geojson.
+// Each tint is the flag's main color made vivid; averaging a flag's colors would turn them all grey.
 import {readFileSync, writeFileSync, existsSync} from "node:fs";
 import {dirname, join} from "node:path";
 import {fileURLToPath} from "node:url";
@@ -20,9 +11,8 @@ const flagDir = join(root, "node_modules/flag-icons/flags/4x3");
 const geo = JSON.parse(readFileSync(join(root, "public/assets/regions-seed.geojson"), "utf8"));
 const gids = [...new Set(geo.features.map((f) => f.properties.gid0).filter(Boolean))].sort();
 
-// GID_0 (alpha-3) -> flag-icons code (alpha-2)
-// Base map inverted from the project's ISO 3166 bridge, plus territory and
-// disputed-region codes the map data carries that the ISO bridge doesn't.
+// GID_0 (alpha-3) -> flag-icons code (alpha-2): the ISO table turned around, plus the territory and
+// disputed codes it lacks.
 const iso3src = readFileSync(join(root, "src/constants/countries/ISO3Constants.js"), "utf8");
 const a3to2 = {};
 for (const m of iso3src.matchAll(/"([A-Z]{2})":\s*"([A-Z]{2,3})"/g)) a3to2[m[2]] = m[1].toLowerCase();
@@ -87,9 +77,8 @@ function parseColor(v) {
     return NAMED[v] || null;
 }
 
-// Bounding box of an SVG path `d`, walking commands so relative coords resolve.
-// Only anchor points extend the box — control points are consumed and dropped,
-// so a bulging curve reads slightly small. Exact enough for an area weight.
+// Bounding box of an SVG path `d`. Only anchor points count, so a bulging curve reads a little small,
+// which is close enough for an area weight.
 function pathBBox(d) {
     const toks = d.match(/[a-zA-Z]|-?\d*\.?\d+(?:e-?\d+)?/g);
     if (!toks) return null;
@@ -230,9 +219,7 @@ function shapeArea(kind, t) {
     return 0;
 }
 
-// The flag's dominant chromatic field, normalized to a vivid tone: sum painted
-// area per exact fill color, take the one with the most chromatic coverage,
-// then force its saturation/lightness up so it reads on the map.
+// The flag color with the most painted, colored area, made vivid so it reads on the map.
 function flagColor(svg) {
     // Drop <defs> — clip/mask geometry is never painted.
     svg = svg.replace(/<defs[\s\S]*?<\/defs>/gi, "");
@@ -248,10 +235,8 @@ function flagColor(svg) {
         else areaByColor.set(key, {col, area});
     }
     if (areaByColor.size === 0) return null;
-    // Score each color by area * saturation. Near-white, near-black and grey
-    // carry no hue and score against a 0.02 floor instead, so a mostly-white
-    // flag still surrenders the hue of its smaller chromatic field — while a
-    // flag with no chromatic field at all still yields something.
+    // Score is area x saturation, with a 0.02 floor for white, black and grey: a mostly white flag
+    // still gives its smaller colored field, and a flag with no color still gives something.
     let best = null,
         bestScore = -1,
         biggest = null,
