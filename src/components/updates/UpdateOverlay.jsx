@@ -2,25 +2,10 @@ import {useCallback, useEffect, useState} from "react";
 import {menuButton} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 
-// Update prompt: shown when a newer release is published (useUpdateCheck) or
-// the server rejected our hello as outdated.
-//
-// Two modes. In the normal (soft) mode this is dismissible — single player
-// stays playable, and only multiplayer entry routes here until the client is
-// current, mirroring the server's hard version gate. In `forced` mode (the
-// desktop app finding an update at the menu) the update is mandatory: it kicks
-// off automatically on open and there is no "Not Now" — the only escape is if
-// the self-update itself fails, so a broken updater can never brick the app.
-//
-// The CTA depends on how this build runs: the desktop app updates ITSELF —
-// Update Now drives the main-process updater (electron/updater.cjs) over the
-// preload's window.dbUpdater bridge, which downloads this platform's installer
-// and reinstalls in place, narrating download/install/restart here. The
-// website download stays available as the manual fallback. A browser client
-// is simply served fresh code on reload.
-// Hash route — the marketing site is a hash-routed SPA (web/src/hooks/
-// useHashRoute.js). The site also 308s the bare /download path here for the
-// installers that shipped linking it.
+// Shown when a new version is out or the server turned this client away. Normally it can be closed; when
+// `forced`, it starts the update itself and can only be closed if that update fails.
+
+// The website uses hash routes, so the download page is /#/download.
 const DOWNLOAD_URL = "https://domebreak.com/#/download";
 
 // ipcRenderer.invoke rejections arrive wrapped ("Error invoking remote method
@@ -64,17 +49,13 @@ export default function UpdateOverlay({currentVersion, latestVersion, forced = f
             setError(updateErrorMessage(e));
         }
     }, [updater, latestVersion]);
-    // Forced desktop update: start installing the moment the overlay opens —
-    // there is nothing for the player to click. Only fires for a self-updating
-    // desktop build; a forced overlay with no updater falls through to the
-    // manual "Get the Update" link below.
+    // A forced update starts as soon as this opens. Without an updater, the "Get the Update" link
+    // below is shown instead.
     useEffect(() => {
         if (forced && canSelfUpdate && phase === "idle") void startUpdate();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [forced, canSelfUpdate]);
-    // Whether the player may back out. Never during a soft prompt's busy work,
-    // and in forced mode only after the self-update has failed — otherwise a
-    // translocated/offline install would trap them with no way to play.
+    // A forced update can be closed only after it fails, so a broken install never locks the player out.
     const canDismiss = forced ? phase === "error" || !canSelfUpdate : !busy;
     return (
         <div
