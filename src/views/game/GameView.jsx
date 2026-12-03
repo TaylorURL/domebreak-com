@@ -8,7 +8,7 @@ import CommandDeck from "./parts/hud/CommandDeck.jsx";
 import LayerToggles from "./parts/hud/LayerToggles.jsx";
 import EventLog from "./parts/hud/EventLog.jsx";
 import ObjectiveTracker from "../../ui/hud/ObjectiveTracker.jsx";
-import NationPanel from "../../ui/hud/NationPanel.jsx";
+import NationPanel from "./parts/hud/NationPanel.jsx";
 import WarOutcomeModal from "../../ui/hud/WarOutcomeModal.jsx";
 import ChatBox from "./parts/hud/ChatBox.jsx";
 import SkyLayer from "../../ui/live/SkyLayer.jsx";

@@ -6,7 +6,7 @@ import {describe, expect, it} from "vitest";
 import React from "react";
 import {renderToStaticMarkup} from "react-dom/server";
 import {createWorld} from "../../../src/models/worlds/World.js";
-import NationPanel from "../../../src/ui/hud/NationPanel.jsx";
+import NationPanel from "../../../src/views/game/parts/hud/NationPanel.jsx";
 import {headline, unitPhrase} from "../../../src/utils/news/NewsHeadlineUtility.js";
 
 // A two-nation world; slot 0 is the player with four cities spanning every

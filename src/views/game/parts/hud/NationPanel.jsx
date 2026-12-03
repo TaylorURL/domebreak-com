@@ -10,14 +10,14 @@ import {
     populationOf,
     populationTrendOf,
     vitalityOf,
-} from "../../models/worlds/World.js";
-import {fmtGdp, fmtNet, fmtPop} from "../../utils/formatting/FormatUtility.js";
-import {DrawerScreen} from "../screens/ScreenFrame.jsx";
-import Icon from "../../components/icons/Icon.jsx";
-import Meter from "../../components/stats/Meter.jsx";
-import PopTrend from "../../components/stats/PopTrend.jsx";
-import {input} from "../../constants/styles/VariantConstants.js";
-import {cn} from "../../utils/styles/ClassNameUtility.js";
+} from "../../../../models/worlds/World.js";
+import {fmtGdp, fmtNet, fmtPop} from "../../../../utils/formatting/FormatUtility.js";
+import {DrawerScreen} from "../../../../ui/screens/ScreenFrame.jsx";
+import Icon from "../../../../components/icons/Icon.jsx";
+import Meter from "../../../../components/stats/Meter.jsx";
+import PopTrend from "../../../../components/stats/PopTrend.jsx";
+import {input} from "../../../../constants/styles/VariantConstants.js";
+import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 
 // A territory's readiness band from its city vitality (hp share). Drives the
 // status pill and its lamp; a dead holding reads "Lost".
