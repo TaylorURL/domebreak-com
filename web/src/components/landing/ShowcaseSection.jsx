@@ -7,12 +7,8 @@ import {chip} from "../../constants/styles/VariantConstants.js";
 import {useInViewOnce} from "../../hooks/motion/useInViewOnce.js";
 import GameIcon from "../icons/GameIcon.jsx";
 
-// One feature showcase: framed in-game screenshot on one side, briefing copy on
-// the other. The image wipes in (clip-path) on scroll and drifts with a light
-// parallax; sides alternate down the page. `icon` is a game unit-icon slug.
-// Each screenshot is stored at 2600 wide and again at 1600 and 900, so a phone
-// stops downloading a file it can only draw a third of. The narrow copies sit
-// beside the original with a -900w / -1600w suffix.
+// Each screenshot also has -1600w and -900w copies, so phones download a smaller file.
+// `icon` is a game unit icon name.
 const srcSet = (src) => {
     const base = src.replace(/\.webp$/, "");
     return `${base}-900w.webp 900w, ${base}-1600w.webp 1600w, ${src} 2600w`;
@@ -40,20 +36,14 @@ export default function ShowcaseSection({
     return (
         <section
             ref={ref}
-            // Four of these sit below the fold and each costs style and layout at
-            // load whether or not anybody scrolls to it. `auto` on the intrinsic
-            // size means the fallback is used once and the real height is
-            // remembered after that, so the scrollbar settles where it would have.
-            // None of them is a scroll target, which is why the treatment stops
-            // here rather than going on the sections the nav jumps to.
+            // Skips layout for these until they're near the screen. Not used on sections the
+            // nav links to, since those need their real height.
             style={{contentVisibility: "auto", containIntrinsicSize: "auto 900px"}}
             className="mx-auto max-w-[1400px] px-5 py-16 sm:px-8 sm:py-24"
         >
             <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-                {/* The reveal is watched from out here rather than on the wiping
-                    box itself. A clip-path zeroes the intersection rectangle an
-                    IntersectionObserver reads, so an element that starts fully
-                    clipped never reports itself on screen and never unclips. */}
+                {/* Watched from this outer box, because a fully clipped element never counts as
+                    on screen and would never appear. */}
                 <div ref={panelRef} className={cn("order-1", imageFirst ? "lg:order-1" : "lg:order-2")}>
                     {/* Two elements: the wrapper carries the wipe, the frame
                         inside it carries the hairline and the caption strip. */}
@@ -69,10 +59,8 @@ export default function ShowcaseSection({
                                 <motion.img
                                     src={image}
                                     srcSet={srcSet(image)}
-                                    // Half the column past 1024 and the whole of it below,
-                                    // which is what the grid does. Without this the browser
-                                    // assumes full width and picks a file twice the size it
-                                    // needs on every desktop.
+                                    // Matches the grid, so desktops don't download an image
+                                    // twice as big as needed.
                                     sizes="(min-width: 1024px) 50vw, 100vw"
                                     alt={imageAlt}
                                     width={2600}
@@ -80,9 +68,7 @@ export default function ShowcaseSection({
                                     loading="lazy"
                                     decoding="async"
                                     style={reduce ? undefined : {y: imgY, scale: 1.08}}
-                                    // The captures are of the console itself, and
-                                    // the page around them carries no colour, so
-                                    // they are shown in the same two greys.
+                                    // Shown in grey to match the colorless page.
                                     className="aspect-[16/10] w-full object-cover"
                                 />
                             </div>
