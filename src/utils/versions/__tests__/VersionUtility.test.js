@@ -1,9 +1,5 @@
-// Version compatibility policy (src/utils/versions/VersionUtility.js): the server and client run
-// the SAME simulation, so multiplayer admits only an EXACT version match —
-// clientAllowed must refuse older AND newer clients, and refuse anything
-// unparseable rather than fail open. isUpdateAvailable drives the update
-// prompt and must only fire when the published version is strictly newer.
-// Deterministic.
+// Checks VersionUtility.js: clients must match the server version exactly, and an update
+// shows only when the published version is newer.
 import {describe, expect, it} from "vitest";
 import {clientAllowed, compareVersions, isUpdateAvailable, parseVersion} from "../VersionUtility.js";
 
