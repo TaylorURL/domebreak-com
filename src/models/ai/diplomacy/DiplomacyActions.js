@@ -3,19 +3,19 @@
 // open wars deliberately — readiness-gated, bandwidth-gated, and grudge-
 // weighted. Pure decision layer: returns an action list the orders module
 // executes, so every world mutation still flows through one door.
-import {DIPLOMACY} from "../../../../constants/game/GameConstants.js";
-import {haversine} from "../../../../utils/geo/GeodesicUtility.js";
-import {rand} from "../../../../models/worlds/WorldState.js";
-import {weightedPick} from "../../../../utils/math/RandomUtility.js";
-import {clamp} from "../../../../utils/math/MathUtility.js";
-import {blocPower, capPositions, warRangeFor} from "../perception/perception.js";
-import {defenderCount, have} from "../doctrine/lib.js";
-import {ensureDiplo, rel} from "./ledger.js";
-import {foesToSue} from "./peace.js";
-import {allianceCandidates, allyToBreak} from "../../../../models/ai/diplomacy/Alliance.js";
-import {betrayalTarget} from "../../../../models/ai/diplomacy/Betrayal.js";
-import {DECLARE, PEACE, POSTURE, WANTS} from "../../../../constants/ai/AITuningConstants.js";
-import {sharesEnemy, warCount} from "../../../../models/diplomacy/Relations.js";
+import {DIPLOMACY} from "../../../constants/game/GameConstants.js";
+import {haversine} from "../../../utils/geo/GeodesicUtility.js";
+import {rand} from "../../worlds/WorldState.js";
+import {weightedPick} from "../../../utils/math/RandomUtility.js";
+import {clamp} from "../../../utils/math/MathUtility.js";
+import {blocPower, capPositions, warRangeFor} from "../../../game/sim/ai/perception/perception.js";
+import {defenderCount, have} from "../../../game/sim/ai/doctrine/lib.js";
+import {ensureDiplo, rel} from "../../../game/sim/ai/diplomacy/ledger.js";
+import {foesToSue} from "../../../game/sim/ai/diplomacy/peace.js";
+import {allianceCandidates, allyToBreak} from "./Alliance.js";
+import {betrayalTarget} from "./Betrayal.js";
+import {DECLARE, PEACE, POSTURE, WANTS} from "../../../constants/ai/AITuningConstants.js";
+import {sharesEnemy, warCount} from "../../diplomacy/Relations.js";
 
 // How stocked the war machine is against its own doctrine floor: strike
 // platforms, a standing wall, and rounds in the magazine. Prevents

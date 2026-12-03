@@ -26,7 +26,7 @@ import {buildFirePlans} from "../../game/sim/ai/fires/plans.js";
 import {solveFires} from "../../game/sim/ai/fires/solver.js";
 import {ensureDiplo, trackWarDamage} from "../../game/sim/ai/diplomacy/ledger.js";
 import {deriveWarStates, updateTrends} from "../../game/sim/ai/diplomacy/warLifecycle.js";
-import {diplomacyActions} from "../../game/sim/ai/diplomacy/diplomacy.js";
+import {diplomacyActions} from "./diplomacy/DiplomacyActions.js";
 import {
     applyFires,
     executeBuys,
