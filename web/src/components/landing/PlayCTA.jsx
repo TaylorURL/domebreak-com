@@ -3,11 +3,8 @@ import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {scrollToId} from "../../utils/navigation/NavigationUtility.js";
 import {button} from "../../constants/styles/VariantConstants.js";
 
-// Primary "Play Free" call to action — the site's main conversion. Routes to
-// the download page (the account gate lives there). It is the primary button of
-// the shared control vocabulary: a blue fill with white ink. One component so
-// every headline CTA reads the same, and so there is only ever one of them in a
-// view.
+// The main "Play Free" button, linking to the download page. One component keeps every
+// one of these the same.
 export default function PlayCTA({className, size = "lg", onClick}) {
     return (
         <button
