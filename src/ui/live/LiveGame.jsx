@@ -17,7 +17,7 @@ import ContextMenu from "../hud/ContextMenu.jsx";
 import PinnedBar from "../hud/PinnedBar.jsx";
 import AdjustablePanel from "../hud/AdjustablePanel.jsx";
 import HudLayoutMenu from "../hud/HudLayoutMenu.jsx";
-import {HOTBAR} from "../lib/hotbar.js";
+import {HOTBAR} from "../../constants/hotbar/HotbarConstants.js";
 import BattlePlanScreen from "../screens/BattlePlanScreen.jsx";
 import GoalsScreen from "../screens/GoalsScreen.jsx";
 import LogScreen from "../screens/LogScreen.jsx";

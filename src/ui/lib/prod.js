@@ -1,7 +1,7 @@
 import {UNIT_ICON, unitLabel, UNITS, WARHEADS} from "../../models/worlds/World.js";
 import {DEFAULT_BUILD_TIME, WARHEAD_ICON} from "../../constants/game/GameConstants.js";
 import {haversine} from "../../utils/geo/GeodesicUtility.js";
-import {HOTBAR} from "./hotbar.js";
+import {HOTBAR} from "../../constants/hotbar/HotbarConstants.js";
 
 // Shared production-item descriptors — a build-queue/line item is either a unit
 // (default) or a warhead ("kind" === "ammo"). One source for the label/icon/

@@ -4,7 +4,7 @@ import UnitIcon from "../common/UnitIcon.jsx";
 import HudTooltip from "./HudTooltip.jsx";
 import {prodLabel, prodTime} from "../lib/prod.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
-import {HOTBAR} from "../lib/hotbar.js";
+import {HOTBAR} from "../../constants/hotbar/HotbarConstants.js";
 import {unitPhrase} from "../lib/newsHeadline.js";
 
 // One stockpile cell: the round, how many are held, and what it is called. A
