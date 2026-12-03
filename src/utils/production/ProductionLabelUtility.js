@@ -1,7 +1,6 @@
 import {UNIT_ICON, unitLabel, UNITS, WARHEADS} from "../../models/worlds/World.js";
 import {DEFAULT_BUILD_TIME, WARHEAD_ICON} from "../../constants/game/GameConstants.js";
 import {haversine} from "../geo/GeodesicUtility.js";
-import {HOTBAR} from "../../constants/hotbar/HotbarConstants.js";
 
 // Shared production-item descriptors — a build-queue/line item is either a unit
 // (default) or a warhead ("kind" === "ammo"). One source for the label/icon/
@@ -74,17 +73,4 @@ export function prodGroups() {
     }
     for (const g of Object.values(groups)) g.sort(([, a], [, b]) => (a.cost || 0) - (b.cost || 0));
     return groups;
-}
-
-// The unit types the hotbar keys 1-8 place, for a caller that wants the list
-// rather than one type's key. The slots themselves live with the command deck
-// that draws them (ui/hud/hotbar.js), so the deck, the keys and the Build
-// drawer's key badges are one list; a type whose research the nation has not
-// finished is dropped, because its key would place nothing.
-export function hotbarUnits(nation) {
-    const done = nation?.research?.done || [];
-    return HOTBAR.filter(({type}) => {
-        const u = UNITS[type];
-        return u && (!u.requiresTech || done.includes(u.requiresTech));
-    }).map(({type}) => type);
 }
