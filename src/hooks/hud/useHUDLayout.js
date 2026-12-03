@@ -1,10 +1,8 @@
 import {useCallback, useState} from "react";
 import {loadHudLayout, normalizePanel, saveHudLayout, DEFAULT_HUD_LAYOUT} from "../../services/hud/HUDLayoutService.js";
 
-// React state bridge over the machine-local HUD layout store. Holds the current
-// arrangement, and every mutation both re-renders and persists (localStorage +
-// on-disk mirror) so nothing is lost between sessions. Presentation-only — this
-// never touches game/world state, only how the chrome is drawn.
+// The HUD panel layout for this machine. Every change re-renders and saves to localStorage and its disk
+// copy; game state is never touched.
 export function useHUDLayout() {
     // Lazy init so the disk-hydrated localStorage is read exactly once on mount.
     const [layout, setLayout] = useState(loadHudLayout);
