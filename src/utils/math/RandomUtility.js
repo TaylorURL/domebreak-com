@@ -1,10 +1,7 @@
-// Seeded-RNG helpers. Most take a value already sampled in 0..1 — from the
-// world's seeded stream, Math.random, or any other source — so the choice of
-// stream, and with it determinism, stays with the caller.
+// Most helpers take a 0..1 sample instead of drawing one, so the caller picks the random
+// source and whether results repeat.
 
-// Map a 0..1 sample onto [min, min + span). Names the intent behind the
-// `min + rand() * span` pattern used for AI think delays, placement radii, and
-// MIRV lane spread.
+// Map a 0..1 sample onto [min, min + span).
 export function randRange(sample01, min, span) {
     return min + sample01 * span;
 }
@@ -15,9 +12,8 @@ export function jitter(sample01, span) {
     return (sample01 - 0.5) * span;
 }
 
-// Pick one item from a list of [item, weight] pairs with probability
-// proportional to weight, calling `rng` once for the whole draw. Returns null
-// for an empty list, and the last item when the weights sum to zero or less.
+// Pick from [item, weight] pairs with one `rng` call. Returns null for an empty list and
+// the last item when the weights sum to zero or less.
 export function weightedPick(entries, rng) {
     if (!entries || entries.length === 0) return null;
     let total = 0;
