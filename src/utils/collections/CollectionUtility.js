@@ -5,9 +5,7 @@ export function byId(arr, id) {
     return arr.find((x) => x.id === id);
 }
 
-// Tally an iterable into a Map keyed by keyFn, summing weightFn (1 per item
-// when weightFn is omitted). A Map rather than a plain object so keys of any
-// type work and a key named like an Object.prototype member can't collide.
+// A Map, not an object, so any key type works and a key like "toString" can't clash.
 export function countBy(iterable, keyFn, weightFn) {
     const m = new Map();
     for (const item of iterable) {
