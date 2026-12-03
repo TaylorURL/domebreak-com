@@ -1,11 +1,5 @@
-// The one drawer, docked against the dock. The screen the active dock item
-// names renders inside it and fills its height; nothing here is a modal, so the
-// map stays live beside it. The foot stops clear of the event log's dock so the
-// two can never land on each other at any window height.
-//
-// It stands on the solid surface rather than a translucent one: a drawer is
-// read row by row, and a country name the map draws beneath it would otherwise
-// show through the rows.
+// The bottom stops above the event log so they never overlap. The background is solid so
+// map labels don't show through the rows.
 export default function Drawer({label, children}) {
     return (
         <aside
