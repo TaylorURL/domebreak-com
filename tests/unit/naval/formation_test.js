@@ -5,7 +5,7 @@
 import {describe, expect, it} from "vitest";
 import {createWorld, haversine, setFollow, setSail, stopFollow, step, UNITS} from "../../../src/models/worlds/World.js";
 import {bearing} from "../../../src/utils/geo/GeodesicUtility.js";
-import {stationRoleOf} from "../../../src/game/sim/formation.js";
+import {stationRoleOf} from "../../../src/models/fleets/Formation.js";
 import {FORMATION} from "../../../src/constants/game/GameConstants.js";
 
 // A mid-Atlantic sandbox — every coordinate below is open ocean.

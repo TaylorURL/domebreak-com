@@ -209,7 +209,7 @@ export {
 
 export {hangarCapOf} from "../aircraft/Aircraft.js";
 
-export {formationGuideOf} from "../../game/sim/formation.js";
+export {formationGuideOf} from "../fleets/Formation.js";
 
 export {shelterLeadership, releaseLeadership, leadershipStatus, leadershipPct} from "../../game/sim/leadership.js";
 

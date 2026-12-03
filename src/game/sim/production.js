@@ -32,7 +32,7 @@ import {findTarget, idMapInvalidate} from "../../models/combat/Combat.js";
 import {ensureHangar, hangarCapOf} from "../../models/aircraft/Aircraft.js";
 import {landRoute, seaRoute} from "../../utils/geo/SeaRouteUtility.js";
 import {haversine} from "../../utils/geo/GeodesicUtility.js";
-import {clearFollow} from "./formation.js";
+import {clearFollow} from "../../models/fleets/Formation.js";
 
 // Set the war relation between two nations and stamp the war-start time on both
 // sides so diplomacy can age the conflict regardless of which nation opened it

@@ -56,7 +56,7 @@ import {
     trackPoint,
 } from "../combat/Combat.js";
 import {flyAircraft, launchStrikeSortie, runAirbase, steamShip} from "../aircraft/Aircraft.js";
-import {stepFormations} from "../../game/sim/formation.js";
+import {stepFormations} from "../fleets/Formation.js";
 import {ensureProd} from "../../game/sim/production.js";
 import {reconcileLeadership, updateCommand} from "../../game/sim/leadership.js";
 import {spawnQueuedUnit} from "./WorldTickSpawn.js";
