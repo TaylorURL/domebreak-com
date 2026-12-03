@@ -1,16 +1,5 @@
-// The placement/relocation ghost ring that tracks the cursor while you're siting
-// a new unit or relocating one. Isolated from GameView on purpose: the cursor
-// position lives in THIS component's own state, so a mousemove updates only this
-// tiny GeoJSON source instead of re-rendering GameView and its unit-marker
-// fan-out (MapMarkers) on every pixel — that full-tree rebuild per pixel reads
-// as placement lag. GameView drives it imperatively through the ref: update() on
-// each (rAF-coalesced) mousemove, clear() when placement ends.
-//
-// The ring is a dashed white boundary turning slowly on its own axis, with a
-// second dashed ring inside it and a bracketed crosshair mark on the exact point
-// under the cursor, so the reach being previewed and the spot being committed to
-// read as two different pieces of information. Validity is carried in the colour:
-// white when the spot takes the unit, red when it does not.
+// The cursor position lives here, not in GameView, so a mouse move doesn't re-render the
+// whole map. GameView calls update() and clear() through the ref.
 import {forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState} from "react";
 import {Layer, Marker, Source} from "react-map-gl/maplibre";
 import {COAST_KM, radarRangeOf, UNITS} from "../../../../models/worlds/World.js";
@@ -18,50 +7,29 @@ import {circle, geoCircle, GEODESIC_MAX_KM} from "../../../../utils/geo/Geodesic
 import {prefersReducedMotion} from "../../../../services/animation/AnimationFrameService.js";
 import {loadSettings} from "../../../../services/settings/SettingsService.js";
 
-// Every ghost update regenerates the ring polygon and pushes it through the
-// GeoJSON source (worker re-tessellation + buffer upload), so the refresh is
-// throttled to this interval with a trailing update — the ring settles on the
-// exact final cursor spot, it just doesn't re-tessellate at a 120Hz trackpad's
-// pointer rate. Matches the sim's own 30fps render cadence.
+// Rebuilding the ring is costly, so updates are capped to this interval. A last update
+// still lands it on the final cursor spot.
 const GHOST_MS = 33;
-// Vertex ceiling for the ghost ring. circle() scales vertices up with on-screen
-// size (to 360) — smoothness a translucent aiming aid doesn't need at the price
-// of per-mousemove tessellation, exactly for the big radar-range previews.
+// Caps the ring's points, since circle() can use up to 360 and an aiming ring doesn't need them.
 const GHOST_MAX_STEPS = 112;
-// One turn of the range ring every twenty seconds. Slow enough that it reads as
-// a scope holding station rather than a spinner, fast enough that the dashes are
-// visibly travelling while the cursor is still.
+// One turn every twenty seconds: slow, but the dashes still visibly move.
 const GHOST_TURNS_PER_S = 0.05;
 // Rotation refresh. The ring only re-tessellates this often, which is the same
 // budget a moving cursor already spends on it.
 const SPIN_MS = 50;
 // Inner ring, as a fraction of the reach being previewed.
 const GHOST_INNER_FRAC = 0.45;
-// White for a spot that takes the unit, red for one that does not. Literal hex
-// rather than the tokens: these go into MapLibre paint expressions, which are
-// evaluated in the map's own worker and never see a CSS variable.
+// White for a valid spot, red for an invalid one. Literal hex, since MapLibre can't read
+// CSS variables.
 const GHOST_OK = "#ffffff";
 const GHOST_BAD = "#e0574f";
 
-// Match the coverage-ring behavior in useLiveLayers: a true geodesic cap on the
-// globe, the Mercator disc on the flat map (and for rings too wide to read as a
-// cap), so the being-placed ring looks the same as a selected unit's ring.
+// Draws rings the same way as useLiveLayers, so this ring matches a selected unit's ring.
 const coverageRing = (globe, lng, lat, km, steps, innerKm = 0) =>
     (globe && km <= GEODESIC_MAX_KM ? geoCircle : circle)(lng, lat, km, steps, innerKm, GHOST_MAX_STEPS);
 
-// Turn a ring's boundary about its own centre by `turn` (0..1 of a revolution).
-//
-// Neither ring generator takes a start bearing, and the two use different
-// projections, so the rotation is done on the vertices they return: a ring is a
-// closed loop sampled at even parameter steps, and resampling it at a shifted
-// parameter is the same loop rotated. The shift is fractional, so neighbouring
-// vertices are interpolated — an inscribed-polygon error well under a pixel at
-// these vertex counts, and the dash pattern travels with the geometry, which is
-// the whole point.
-//
-// A cap reaching over a pole is not a simple loop (geoCircle traces those in
-// longitude order and closes them across the pole), so those are handed back
-// unturned rather than resampled into nonsense.
+// Rotates a ring by `turn` (0..1) by shifting along its points. Rings over a pole aren't
+// simple loops, so they are returned unturned.
 function spinRing(feature, lat, km, turn) {
     const t = ((turn % 1) + 1) % 1;
     if (!t) return feature;
@@ -89,11 +57,7 @@ const PlacementGhost = forwardRef(function PlacementGhost({placing, moving, w, g
     const [cur, setCur] = useState(null);
     const throttleRef = useRef({last: 0, timer: 0, pending: null});
 
-    // Cancel any queued trailing update and drop the pending probe — shared by
-    // clear(), the leading-edge commit (a straggling timer must not move the
-    // ring BACK to an older probe), and placement end (a surviving timer would
-    // resurrect a stale cursor and re-introduce the stale-ring flash the
-    // end-of-placement effect below exists to prevent).
+    // Cancels any queued update, so a late timer can't move the ring back or show an old one.
     const cancelPending = () => {
         const t = throttleRef.current;
         if (t.timer) {
@@ -146,10 +110,8 @@ const PlacementGhost = forwardRef(function PlacementGhost({placing, moving, w, g
         [],
     );
 
-    // Drop the ghost the moment placement/relocation ends, so re-entering never
-    // flashes a stale ring at the last cursor spot before the first mousemove.
-    // Includes the throttle's queued probe — a trailing timer that fired after
-    // this effect would otherwise resurrect the stale ring.
+    // Clears the ring and any queued update when placement ends, so the next one doesn't
+    // flash the old ring.
     useEffect(() => {
         if (!placing && !moving) {
             cancelPending();
@@ -159,9 +121,7 @@ const PlacementGhost = forwardRef(function PlacementGhost({placing, moving, w, g
 
     const active = !!(placing || moving);
 
-    // Rotation clock for the range ring. It runs only while a unit is being sited
-    // and stands down for a viewer who asked for less motion, in which case the
-    // ring simply holds still — nothing about the placement read depends on it.
+    // Turns the ring during placement. It stays still for players who prefer reduced motion.
     const [turn, setTurn] = useState(0);
     useEffect(() => {
         if (!active) return undefined;
@@ -192,9 +152,7 @@ const PlacementGhost = forwardRef(function PlacementGhost({placing, moving, w, g
             const outer = spinRing(coverageRing(globe, cur.lng, cur.lat, rad, 56, min), cur.lat, rad, turn);
             outer.properties = {color, edge: 1};
             f.push(outer);
-            // Inner ring: a second, fainter graticule inside the reach, turning
-            // against the outer one so the pair reads as a scope rather than a
-            // single boundary. Skipped when a minimum range already draws one.
+            // A fainter inner ring turning the other way. Skipped when a minimum range draws one.
             if (!min) {
                 const innerKm = rad * GHOST_INNER_FRAC;
                 const inner = spinRing(
@@ -243,10 +201,7 @@ const PlacementGhost = forwardRef(function PlacementGhost({placing, moving, w, g
                     }}
                 />
             </Source>
-            {/* The point itself: a bracket box over a crosshair, in the same
-                validity colour as the ring. A Marker rather than a layer, so the
-                mark keeps a constant pixel size at every zoom and costs no
-                tessellation when the cursor moves. */}
+            {/* A Marker, not a layer, so the crosshair stays the same size at every zoom. */}
             {active && cur && (
                 <Marker longitude={cur.lng} latitude={cur.lat} anchor="center">
                     <div
