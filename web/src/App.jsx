@@ -34,7 +34,7 @@ import {SHORTCUTS, scrollToId} from "./lib/nav.js";
 // most visits never open — shipping them in the same bundle makes every visit
 // pay for all four.
 const WikiPage = lazyRoute(() => import("./components/WikiPage.jsx"));
-const DownloadPage = lazyRoute(() => import("./components/DownloadPage.jsx"));
+const DownloadPage = lazyRoute(() => import("./views/downloads/DownloadView.jsx"));
 const DownloadLocked = lazyRoute(() => import("./components/DownloadLocked.jsx"));
 const AdminPanel = lazyRoute(() => import("./components/AdminPanel.jsx"));
 const PrivacyPage = lazyRoute(() => import("./components/PrivacyPage.jsx"));

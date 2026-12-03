@@ -1,12 +1,12 @@
 import {useEffect, useMemo, useState} from "react";
-import Nav from "./Nav.jsx";
-import Footer from "./Footer.jsx";
-import Reveal from "./Reveal.jsx";
-import GameIcon from "./GameIcon.jsx";
-import {Eyebrow} from "./Primitives.jsx";
-import {cn} from "../lib/cn.js";
-import {button, chip, panel} from "../lib/variants.js";
-import useReleaseVersion from "../hooks/useReleaseVersion.js";
+import Nav from "../../components/Nav.jsx";
+import Footer from "../../components/Footer.jsx";
+import Reveal from "../../components/Reveal.jsx";
+import GameIcon from "../../components/GameIcon.jsx";
+import {Eyebrow} from "../../components/Primitives.jsx";
+import {cn} from "../../lib/cn.js";
+import {button, chip, panel} from "../../lib/variants.js";
+import useReleaseVersion from "../../hooks/useReleaseVersion.js";
 
 // Installers are self-hosted on the DomeBreak VPS: the stable root names are
 // symlinks the release process repoints at the newest release, so these links
