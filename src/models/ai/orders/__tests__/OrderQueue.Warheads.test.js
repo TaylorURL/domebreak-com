@@ -7,9 +7,9 @@
 // the platform being cleared for cluster, and on the magazine holding it.
 // Deterministic given the world seed.
 import {describe, expect, it} from "vitest";
-import {UNITS, createWorld, declareWar} from "../../../src/models/worlds/World.js";
-import {buildFrame, capPositions} from "../../../src/models/ai/perception/Perception.js";
-import {applyFires} from "../../../src/models/ai/orders/OrderQueue.js";
+import {UNITS, createWorld, declareWar} from "../../../worlds/World.js";
+import {buildFrame, capPositions} from "../../perception/Perception.js";
+import {applyFires} from "../OrderQueue.js";
 
 const KANSAS = {lng: -98, lat: 39};
 const MOSCOW = {lng: 37.6, lat: 55.75};
