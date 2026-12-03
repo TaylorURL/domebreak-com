@@ -8,9 +8,7 @@ import PlayCTA from "../../components/landing/PlayCTA.jsx";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {button, ctaRow} from "../../constants/styles/VariantConstants.js";
 
-// Anything under a hash this site does not route. Without it an unknown route
-// rendered the landing page under the landing page's title and canonical, so a
-// mistyped or retired link looked like the home page rather than a dead one.
+// Shown for unknown routes, so a broken link doesn't look like the home page.
 export default function NotFoundView({onSignIn, onShowShortcuts}) {
     // The address that missed, read on mount rather than at module scope so the
     // component stays safe to import from the prerender.
