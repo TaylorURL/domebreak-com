@@ -1,29 +1,14 @@
-// `/version.json` is answered here rather than rewritten straight at the
-// download host (see the rewrite in vercel.json). A router rewrite to an
-// external target carries no timeout this project can set, so when that host
-// stops accepting connections the router holds the request open until it gives
-// up on its own: the browser sees a request that never completed and rejects
-// with a bare "Failed to fetch", indistinguishable from the visitor's own
-// connection dropping. Proxying through a function of our own bounds the wait
-// and always answers with JSON, so the fetch resolves and the callers read a
-// status code instead of catching an exception.
-//
-// The body is the download host's latest.json unchanged: it names the version
-// behind the stable installer links, and stamping it is the last step of a
-// release (scripts/ship-dist.sh). Nothing here invents a version — announcing
-// one no installer exists for is the failure this whole path is shaped to
-// avoid.
+// Passes on the download host's latest.json with a time limit. A plain rewrite can hang,
+// and the browser can't tell that apart from a lost connection.
 const LATEST_URL = "https://download.domebreak.com/latest.json";
 
-// A cold round trip to the download host fits inside this comfortably. Past it
-// the host is not answering, and waiting longer only keeps a phone holding an
-// open request for a line of text the page renders fine without.
+// Enough time for a slow reply. Past it the host is down, and the page works fine without
+// the version.
 const TIMEOUT_MS = 3000;
 
 export default async function handler(request, response) {
-    // Read cross-origin by the desktop client's update check, so the permissive
-    // origin is load-bearing rather than decorative; and never cached, because a
-    // cached answer would name a release that has stopped being the current one.
+    // The desktop app reads this from another origin, so CORS is needed. Never cached, or
+    // it could name an old release.
     response.setHeader("Access-Control-Allow-Origin", "*");
     response.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
 
@@ -37,10 +22,8 @@ export default async function handler(request, response) {
         }
         response.status(200).json(await upstream.json());
     } catch {
-        // Unreachable, slower than TIMEOUT_MS, or answering something that is not
-        // JSON. Answering 503 keeps this a completed request: the pages drop the
-        // version line and the update check tries again on its next sweep,
-        // neither of which needs an exception thrown at it.
+        // Host down, too slow, or not JSON. A 503 lets the page hide the version and the
+        // update check try again later.
         response.status(503).json({error: "unavailable"});
     } finally {
         clearTimeout(timer);
