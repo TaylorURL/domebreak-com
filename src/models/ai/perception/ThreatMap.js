@@ -1,10 +1,5 @@
-// Threat map: a coarse grid over a nation's ground scoring where enemy fire can
-// actually land. Each cell carries inbound-fire pressure (what can range it, how
-// hard it hits), the value sitting under it (population, leadership, industry),
-// and the friendly defense coverage already over it. gap = pressure x value /
-// (1 + coverage) — placement pulls the top-gap cells directly, so a THAAD goes
-// where ballistic fire threatens something valuable and uncovered, not just
-// "near the front". Pure: reads the world, allocates its own output.
+// A grid over a nation scoring where enemy fire can land: gap = pressure x value / (1 + coverage).
+// Placement puts new defenses in the cells with the biggest gap.
 import {UNITS, WARHEADS} from "../../../constants/game/GameConstants.js";
 import {haversine} from "../../../utils/geo/GeodesicUtility.js";
 import {defenseRange} from "../../worlds/WorldQueries.js";
@@ -71,10 +66,8 @@ export function buildThreatMap(w, n, {cities, myUnits, enemies, rivals, unitsByS
         }
     }
 
-    // Inbound fire pressure: every hostile offensive platform that can range a
-    // cell projects its shot damage onto it, discounted by distance. Peacetime
-    // rivals project a fraction — the AI pre-positions against neighbours it may
-    // fight, without treating the whole world as inbound.
+    // Each enemy weapon in range adds its damage, less with distance. Rivals at peace add only part of
+    // theirs.
     const sources = [];
     for (const e of enemies) for (const u of unitsBySlot.get(e.slot) || []) sources.push([u, 1]);
     for (const m of rivals) for (const u of unitsBySlot.get(m.slot) || []) sources.push([u, THREAT.peacetimeRivalW]);
@@ -107,9 +100,8 @@ export function buildThreatMap(w, n, {cities, myUnits, enemies, rivals, unitsByS
         }
     }
 
-    // Friendly coverage: each defense envelope over the cell adds its intercept
-    // probability, so overlapping envelopes stack linearly — a second battery
-    // over the same ground buys as much gap relief as the first.
+    // Each defense covering the cell adds its intercept chance, so a second battery helps as much as
+    // the first.
     for (const u of myUnits) {
         const def = UNITS[u.type];
         if (def.kind !== "defense") continue;
@@ -133,8 +125,7 @@ export function topGaps(map, k, pred) {
     return pool.slice(0, k);
 }
 
-// Mean pressure across value-bearing cells — the "how hot is my ground" scalar
-// posture and focus read.
+// Average pressure on cells worth protecting: how much danger the nation is in.
 export function meanPressure(map) {
     let sum = 0,
         k = 0;
