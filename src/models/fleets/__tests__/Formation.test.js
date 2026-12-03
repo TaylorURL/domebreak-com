@@ -1,7 +1,5 @@
-// Naval formation station-keeping (sim/formation.js) and the follow orders that
-// drive it. A following ship steams to a doctrinal station off its guide, holds
-// there when the guide is idle, and is freed the instant its guide is gone.
-// Deterministic — no RNG.
+// Checks Formation.js: a following ship sails to its spot near the guide, stays there,
+// and is let go as soon as the guide is gone.
 import {describe, expect, it} from "vitest";
 import {createWorld, haversine, setFollow, setSail, stopFollow, step, UNITS} from "../../worlds/World.js";
 import {bearing} from "../../../utils/geo/GeodesicUtility.js";
@@ -171,10 +169,8 @@ describe("station-keeping", () => {
     });
 
     it("test_mixed_group_fans_into_a_wedge_not_a_line", () => {
-        // A screen must spread across a wide span of bearings around the guide.
-        // The failure mode this guards is one hull of each type landing on the
-        // guide's centerline (every bearing 0 or 180), which forms a straight
-        // line instead of a wedge.
+        // Guards against escorts lining up straight ahead or behind the guide
+        // instead of spreading into a V.
         const w = seaWorld();
         w.units.push(ship({id: "cv", type: "carrier", lng: -40, lat: 30, face: {lng: -40, lat: 31}})); // heading north
         const escorts = [
@@ -199,9 +195,8 @@ describe("station-keeping", () => {
             const u = w.units.find((x) => x.id === id);
             return bearing(cv.lng, cv.lat, u.lng, u.lat);
         });
-        // Both arms of the wedge are occupied — starboard (bearings ~0-170) and port
-        // (~190-350). A centerline line could never satisfy both; every ship would
-        // share bearing 0 or 180.
+        // Both sides of the V have ships: right (bearings about 0-170) and left
+        // (about 190-350). A straight line would put every ship at 0 or 180.
         const hasStarboard = bearings.some((b) => b > 5 && b < 175);
         const hasPort = bearings.some((b) => b > 185 && b < 355);
         expect(hasStarboard).toBe(true);
