@@ -17,7 +17,7 @@ import {
     setPartyReady,
     watchParty,
 } from "../../services/parties/PartyService.js";
-import {currentUserId} from "../../lib/database.js";
+import {currentUserId} from "../../services/supabase/DatabaseService.js";
 import {useCancellableEffect} from "../../lib/hooks/useCancellableEffect.js";
 
 export function useParty(enabled) {

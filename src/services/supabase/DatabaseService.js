@@ -3,7 +3,7 @@
 // single-row read, current-user id, and the channel + poll live-watch
 // lifecycle. Concrete backend is Supabase (see src/services/supabase/SupabaseService.js).
 
-import {supabase} from "../services/supabase/SupabaseService.js";
+import {supabase} from "./SupabaseService.js";
 
 // Build a `body -> Promise<{ok?, error?, ...data}>` invoker for one db-* edge
 // function. `retries` gives that many extra attempts when the invoke itself

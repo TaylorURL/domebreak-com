@@ -8,7 +8,7 @@
 // server-formed and human-only; a client can only adjust its own seat (iso,
 // ready) and the shared rules.
 import {supabase} from "../supabase/SupabaseService.js";
-import {createEdgeInvoker, currentUserId, readRow, watchRows} from "../../lib/database.js";
+import {createEdgeInvoker, currentUserId, readRow, watchRows} from "../supabase/DatabaseService.js";
 
 const invoke = createEdgeInvoker("db-lobby");
 

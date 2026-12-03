@@ -12,7 +12,7 @@
 import {useEffect, useRef, useState} from "react";
 import {supabase} from "../../services/supabase/SupabaseService.js";
 import {heartbeat} from "../../services/accounts/AccountService.js";
-import {currentUserId} from "../../lib/database.js";
+import {currentUserId} from "../../services/supabase/DatabaseService.js";
 
 const HEARTBEAT_MS = 90_000;
 
