@@ -2,9 +2,9 @@
 // range. Covers the defenseMinRange query and the annulus geometry the map
 // overlay uses to draw the hollow interior. Deterministic, no RNG, no I/O.
 import {describe, expect, it} from "vitest";
-import {defenseMinRange, defenseRange} from "../../../src/models/worlds/World.js";
-import {circle} from "../../../src/utils/geo/GeodesicUtility.js";
-import {UNITS} from "../../../src/constants/game/GameConstants.js";
+import {defenseMinRange, defenseRange} from "../../worlds/World.js";
+import {circle} from "../../../utils/geo/GeodesicUtility.js";
+import {UNITS} from "../../../constants/game/GameConstants.js";
 
 // Minimal world: one nation (slot 0) with no range multipliers.
 function world() {
