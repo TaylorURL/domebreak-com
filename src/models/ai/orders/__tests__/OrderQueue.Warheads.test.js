@@ -1,11 +1,5 @@
-// AI warhead loadout (orders/rollWarhead, exercised through applyFires): the
-// payload a silo flies for a new fire order depends on the target. A target
-// sitting in a dense pocket of hostiles draws the cluster bus — its
-// submunitions fan across the group for more total yield than a single round —
-// while a lone target never wastes cluster on a split payload. Cluster is never
-// forced: it's a density-scaled roll, gated on the goal (never for decap), on
-// the platform being cleared for cluster, and on the magazine holding it.
-// Deterministic given the world seed.
+// Checks the AI's warhead choice through applyFires: crowded targets can get cluster rounds, while lone
+// targets, decap strikes and an empty cluster stock never do.
 import {describe, expect, it} from "vitest";
 import {UNITS, createWorld, declareWar} from "../../../worlds/World.js";
 import {buildFrame, capPositions} from "../../perception/Perception.js";
@@ -14,10 +8,8 @@ import {applyFires} from "../OrderQueue.js";
 const KANSAS = {lng: -98, lat: 39};
 const MOSCOW = {lng: 37.6, lat: 55.75};
 
-// slot 0 = me (US) with one global-reach silo, at war with slot 1 (RU). The RU
-// target set is passed in per-test so we can stage a dense pocket or a lone
-// target around the aim point. My magazine is stocked with every strategic
-// round unless a test empties one.
+// Slot 0 (US) has one silo and every warhead type, and fights slot 1 (RU). Each test supplies RU's
+// targets.
 function fresh({enemyUnits = [], enemyCities = [], ammo = {standard: 6, cluster: 6, thermo: 6, thermomirv: 6}} = {}) {
     const w = createWorld({
         mySlot: 0,
@@ -75,22 +67,19 @@ describe("rollWarhead — cluster is loaded for dense pockets", () => {
     });
 
     it("test_lone_target_never_draws_cluster", () => {
-        // No neighbors within splash: the bus would land split for nothing, so
-        // the loadout falls through to the signature/standard path.
+        // Nothing nearby, so cluster would be wasted and a regular round is used.
         const w = fresh();
         expect(loadFor(w, "b1", "attritional")).not.toBe("cluster");
     });
 
     it("test_decap_keeps_massed_yield_not_cluster", () => {
-        // A leadership kill wants concentrated yield on one point, even when the
-        // capital sits in a crowd — cluster is excluded for the decap goal.
+        // Decap strikes never use cluster, even on a crowded capital.
         const w = fresh(POCKET);
         expect(loadFor(w, "b1", "decap")).not.toBe("cluster");
     });
 
     it("test_no_cluster_when_magazine_is_empty", () => {
-        // Same dense pocket, but the cluster magazine is dry — the platform
-        // can't load what it doesn't have.
+        // Same crowded target, but no cluster rounds in stock.
         const w = fresh({...POCKET, ammo: {standard: 6, cluster: 0, thermo: 6, thermomirv: 6}});
         expect(loadFor(w, "b1", "attritional")).not.toBe("cluster");
     });
