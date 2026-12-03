@@ -1,6 +1,5 @@
-// The C-RAM close-in gun and the Laser Defense Grid. Locks in their build
-// gates, their engage geometry via the engine, and the Laser's defining
-// economics (expensive upfront, cheap to run). Deterministic, no RNG, no I/O.
+// The C-RAM gun and the Laser Defense Grid: their tech gates, their ranges, and the laser's high build cost
+// but cheap upkeep.
 import {describe, expect, it} from "vitest";
 import {defenseMinRange, defenseRange} from "../../../models/worlds/World.js";
 import {UNITS, UNIT_ICON} from "../../game/GameConstants.js";
