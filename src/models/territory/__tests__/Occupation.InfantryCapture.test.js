@@ -1,15 +1,11 @@
-// Infantry city assault: a capture-flagged unit that ATTACKS the city it is
-// holding drives the capture flip CAPTURE.assaultMult times faster than merely
-// standing on it. Also pins the "assault feeds capture, it does not raze"
-// contract at the sim level — the city stays alive/full-HP while being taken.
-// Deterministic: capture is a pure function of positions, war state, and dt.
+// Checks that attacking a held city captures it CAPTURE.assaultMult times faster,
+// and that the city isn't damaged while it is taken.
 import {describe, expect, it} from "vitest";
 import {captureTick} from "../Occupation.js";
 import {CAPTURE} from "../../../constants/game/GameConstants.js";
 
-// Minimal theatre: nation 0 (attacker) at war with nation 1 (city owner), a lone
-// infantry sitting on the enemy city so it is unambiguously the nearest captor
-// and nothing hostile is nearby to contest the hold.
+// Nation 0 is at war with nation 1, with one infantry unit sitting on 1's city
+// and no defenders nearby.
 function theatre({targetId = null} = {}) {
     return {
         time: 0,
