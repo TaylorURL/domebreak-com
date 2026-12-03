@@ -1,6 +1,4 @@
-// Right-click context-menu construction for cities and units — the "Pin", "Declare War",
-// "Command Attack", hangar-order, embark/disembark and dismantle item builders — plus the
-// shared pin-add helper and the menu state itself.
+// Builds the right-click menus for cities and units, and holds the menu state.
 import {useState} from "react";
 import {
     hangarCapOf,
@@ -61,9 +59,7 @@ export function useContextMenus({
         const c = w.cities.find((x) => x.id === id);
         if (!c) return;
         const mine = c.slot === mySlot;
-        // Neutral (inactive) nations are scenery — no war, alliance, or targeting.
-        // Mirrors the guard in GameView's onCityClick; Pin still works so the map
-        // pin bar can hold a neutral landmark.
+        // Neutral nations can't be fought or allied, matching GameView's onCityClick, but they can be pinned.
         if (!mine && !isActive(w, c.slot)) {
             setMenu({
                 title: `${c.name}${c.state ? " · " + c.state : ""}`,
@@ -185,9 +181,8 @@ export function useContextMenus({
                 });
             }
         }
-        // Amphibious transport: embark nearby friendly ground units (one menu item
-        // each, within lift range and while there's spare capacity) and land the
-        // current cargo at a coastal point the player clicks.
+        // Amphibious transport: load nearby ground units if there's room, or land the cargo where the
+        // player clicks on the coast.
         if (mine && UNITS[u.type].capacity) {
             const cap = UNITS[u.type].capacity;
             const loaded = u.cargo?.length || 0;
