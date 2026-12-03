@@ -15,10 +15,8 @@ const RESIZE_SENSITIVITY = 320;
 // on-screen, and a moved panel snaps flush to whichever edge it lands nearest.
 const EDGE_MARGIN = 8;
 
-// Nearest-edge target for a panel rect (in current dx/dy terms): returns the
-// dx/dy that pins the panel flush against the closest screen edge while keeping
-// the other axis fully on-screen. Keeps panels docked to top/bottom/sides and
-// never floating in the middle of the map.
+// The dx/dy that moves a panel against its nearest screen edge, so panels never float in
+// the middle of the map.
 function snapToEdge(left, top, w, h, dx, dy, vw, vh) {
     const M = EDGE_MARGIN;
     const right = left + w,
@@ -34,16 +32,14 @@ function snapToEdge(left, top, w, h, dx, dy, vw, vh) {
     return {dx: dx + (vw - M - right), dy};
 }
 
-// The nearest position that keeps a rect of this size wholly in view along one
-// axis, flush to either end. The full-width panels are docked against an edge,
-// so the edge margin has no part in it.
+// The nearest spot on one axis that keeps the whole panel on screen, against either end.
+// No margin, since full-width panels sit right on the edge.
 function inView(near, size, extent) {
     return Math.max(0, Math.min(near, extent - size));
 }
 
-// Bring a rect fully on-screen along one axis: returns the delta to add to the
-// current offset so the panel sits within [M, extent - M]; pins to the leading
-// edge when the panel is larger than the viewport.
+// How far to shift a panel on one axis to keep it on screen. A panel bigger than the
+// screen is pinned to the top or left edge.
 function onScreenDelta(near, size, extent) {
     const M = EDGE_MARGIN;
     if (size >= extent - 2 * M) return M - near;
@@ -52,26 +48,8 @@ function onScreenDelta(near, size, extent) {
     return 0;
 }
 
-// Wraps an in-game HUD panel and makes it player-adjustable: a toolbar of drag
-// handles for repositioning and resizing, plus an opacity slider, a hide button,
-// and a reset. Repositioning keeps the panel fully on-screen and snaps it flush
-// to the nearest edge. Purely presentational — every change is reported through
-// onChange to the machine-local layout store; this component never touches game
-// state. The caller supplies the panel's docked position via `className` and the
-// toolbar's horizontal edge via `tabAlign`.
-//
-// `edgeSnap={false}` is for a panel that runs the full width of the screen: it
-// already spans both side edges, so the horizontal snap has nothing to pull it
-// to and the margin would only push it off the right. Such a panel travels up
-// and down and stays in view that way; the horizontal offset is left alone.
-//
-// Reachability: the toolbar is opened by CLICKING a small adjust handle that sits
-// at the panel edge (revealed on hover, so it stays out of the way during play).
-// Once open it is PINNED — it stays put no matter where the pointer goes, so the
-// player can travel to the sliders and buttons without it vanishing out from under
-// them. It closes on the Done button, an outside click, or Escape. (A pure-hover
-// reveal would dismiss itself the instant the pointer left the panel to reach
-// the controls, making them effectively unusable.)
+// The toolbar opens on click and stays open, since a hover toolbar closes before the
+// pointer reaches it. Set `edgeSnap={false}` for full-width panels; they only move up and down.
 export default function AdjustablePanel({
     panel,
     onChange,
@@ -90,13 +68,9 @@ export default function AdjustablePanel({
     // Toolbar drops below the panel when there isn't room for it above (e.g. the
     // panel is snapped flush to the top edge), so the controls stay on-screen.
     const [below, setBelow] = useState(false);
-    // Transient live override applied while a drag/slider interaction is in
-    // flight — keeps the motion smooth and defers the persisted commit (and its
-    // localStorage write) to pointer-up.
+    // Holds the value during a drag, so motion is smooth and the save waits for release.
     const [live, setLive] = useState(null);
-    // Whether the adjust toolbar is pinned open. Click the handle to open; it then
-    // stays regardless of pointer position (that's the whole point) until the Done
-    // button, an outside click, or Escape closes it.
+    // Whether the toolbar is open. Done, an outside click or Escape closes it.
     const [open, setOpen] = useState(false);
     // Purely cosmetic: reveal the small adjust handle while the pointer is over the
     // panel, so it doesn't clutter the map during play but is there when wanted.
@@ -105,9 +79,8 @@ export default function AdjustablePanel({
     const onChangeRef = useLatestRef(onChange);
 
     const openToolbar = useCallback(() => {
-        // The toolbar is ~32px tall; if the panel sits nearer the top than that
-        // (e.g. snapped flush to the top edge) there's no room above, so flip it
-        // underneath. The default docks (top-40) keep it above.
+        // The toolbar is about 32px tall, so it goes below a panel that sits closer than
+        // that to the top.
         const r = rootRef.current?.getBoundingClientRect();
         if (r) setBelow(r.top < 44);
         setOpen(true);
@@ -215,9 +188,8 @@ export default function AdjustablePanel({
         [panel.scale, resizeDir.x, resizeDir.y, commit],
     );
 
-    // Keep the panel fully on-screen after a resize and on any window resize —
-    // a bigger panel or a smaller window can push it past an edge. Runs on mount
-    // too, so a layout saved on a larger display still lands on-screen here.
+    // Keeps the panel on screen after a resize. Also runs on mount, for layouts saved on a
+    // bigger screen.
     useEffect(() => {
         const clampIn = () => {
             const el = rootRef.current;
@@ -253,11 +225,8 @@ export default function AdjustablePanel({
         <div
             ref={rootRef}
             className={className}
-            // pointerover/out (which bubble) rather than enter/leave, so hover is
-            // detected even on click-through wrappers whose root has
-            // pointer-events:none — the event still bubbles up from the interactive
-            // children. A move that stays within the panel (relatedTarget inside)
-            // keeps the handle revealed.
+            // pointerover/out bubble up from the children, so hover works even when the
+            // wrapper has pointer-events:none.
             onPointerOver={() => setHovered(true)}
             onPointerOut={(e) => {
                 if (!(e.relatedTarget instanceof Node) || !rootRef.current?.contains(e.relatedTarget))
@@ -271,9 +240,8 @@ export default function AdjustablePanel({
             style={{
                 transform: `translate(${eff.dx}px, ${eff.dy}px) scale(${eff.scale})`,
                 transformOrigin: origin,
-                // Full-width wrappers (the top bar) must not blanket the map with a
-                // click-blocker; the panel content, handle, and toolbar re-enable
-                // pointer events on themselves, so only they stay interactive.
+                // A full-width wrapper lets clicks through to the map; its content turns
+                // pointer events back on for itself.
                 ...(clickThrough ? {pointerEvents: "none"} : null),
             }}
         >
@@ -282,9 +250,8 @@ export default function AdjustablePanel({
             <div className={contentClass} style={{opacity: eff.opacity}}>
                 {children}
             </div>
-            {/* Adjust affordance — a strip pinned to the panel edge, aligned to the
-                given side. The strip itself is click-through; only the handle/toolbar
-                inside it capture the pointer, so empty space never blocks the map. */}
+            {/* The strip lets clicks through; only the handle and toolbar take the pointer,
+                so empty space never blocks the map. */}
             <div className={cn("absolute left-0 right-0 z-30 flex pointer-events-none", alignJustify, vertCls)}>
                 {visible ? (
                     <div
