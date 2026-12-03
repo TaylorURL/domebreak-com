@@ -1,7 +1,5 @@
-// The auto-updater's pure decisions (electron/updater.cjs): which stable
-// download URL a build updates from, how the macOS bundle path is resolved
-// from the running executable, and which install locations block an in-place
-// swap. The runtime flow (download, NSIS handoff, dmg swap) rides on these.
+// The updater's pure decisions: the stable download URL, the macOS bundle path, and which install
+// locations block an in-place swap. The download and install steps rely on these.
 import {describe, expect, it} from "vitest";
 import {installerUrl, macBundlePath, macInstallBlockReason} from "../updater.cjs";
 
