@@ -6,7 +6,7 @@
 // snaps upright at every mark of a route. Deterministic — pure geometry.
 import {describe, expect, it} from "vitest";
 import {steamShip} from "../../../src/game/sim/aircraft.js";
-import {UNITS} from "../../../src/game/data/units.js";
+import {UNITS} from "../../../src/constants/units/UnitConstants.js";
 import {bearing, haversine} from "../../../src/game/geo/geo.js";
 
 // A coastal-style route: several marks, the shape setSail plots around land.

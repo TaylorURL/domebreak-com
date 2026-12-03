@@ -6,7 +6,7 @@
 import {describe, expect, it} from "vitest";
 import {stepMovement} from "../../../src/game/sim/tickPhases.js";
 import {nearestNavalContact} from "../../../src/game/sim/combat.js";
-import {UNITS} from "../../../src/game/data/units.js";
+import {UNITS} from "../../../src/constants/units/UnitConstants.js";
 
 // lat 0 keeps 1 deg ~= 111 km, so separations are easy to reason about against
 // the reaches in units.js (destroyer 180 km, cruiser 220, battleship 340).

@@ -4,7 +4,7 @@
 import {useCallback, useRef} from "react";
 import {screenHeadingDeg, unwrapLng} from "../../utils/geo/GeoUtility.js";
 import {safeMap} from "../lib/mapSafe.js";
-import {UNITS} from "../../game/data/units.js";
+import {UNITS} from "../../constants/units/UnitConstants.js";
 
 // Fixed sprite cant for static assets on the map (airstrip reads as a diagonal
 // runway — angled the opposite way from the naval hulls in the arsenal).

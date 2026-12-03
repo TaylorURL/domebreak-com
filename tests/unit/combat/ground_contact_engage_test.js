@@ -5,7 +5,7 @@
 // direct fire and the contact scan are pure functions of positions and war state.
 import {describe, expect, it} from "vitest";
 import {stepMovement} from "../../../src/game/sim/tickPhases.js";
-import {UNITS} from "../../../src/game/data/units.js";
+import {UNITS} from "../../../src/constants/units/UnitConstants.js";
 
 // Two nations at war. Nation 0's infantry marches east toward `dest`; nation 1's
 // unit sits `enemyLng` away. lat 0 keeps 1 deg ~= 111 km so ranges are easy to

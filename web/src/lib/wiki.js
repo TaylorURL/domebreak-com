@@ -2,7 +2,7 @@
 // drift out of sync with the sim. The wiki view (rows, tiles, stat rows) is
 // built from these records; the numbers themselves come from the source of
 // truth in src/game/data/units.js.
-import {UNITS, UNIT_ICON} from "@game/game/data/units.js";
+import {UNITS, UNIT_ICON} from "@game/constants/units/UnitConstants.js";
 import {WARHEADS} from "@game/game/data/warheads.js";
 
 // Category buckets used by the wiki UI. `include` lists every unit id we

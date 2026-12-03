@@ -360,7 +360,7 @@ export const BATTLE_PLAN = {
 };
 
 // Unit registry (UNITS, UNIT_ICON, unitLabel, armamentOf).
-export * from "../../game/data/units.js";
+export * from "../units/UnitConstants.js";
 
 // Radar coverage overlay ring colors by sensor type. Dedicated ground sensors get
 // distinct hues so the warning tiers read apart; every other emitter keeps its

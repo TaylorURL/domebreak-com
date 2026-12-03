@@ -17,7 +17,7 @@ import SkyLayer from "@game/ui/live/SkyLayer.jsx";
 import CountryLabels from "@game/ui/live/CountryLabels.jsx";
 import Explosion from "@game/ui/live/Explosion.jsx";
 import UnitIcon from "@game/ui/common/UnitIcon.jsx";
-import {UNIT_ICON} from "@game/game/data/units.js";
+import {UNIT_ICON} from "@game/constants/units/UnitConstants.js";
 import {radarRangeOf, UNITS} from "@game/game/engine.js";
 import {geoCircle, interpGC} from "@game/game/geo/geo.js";
 import {frameBox} from "../lib/heroFrame.js";
