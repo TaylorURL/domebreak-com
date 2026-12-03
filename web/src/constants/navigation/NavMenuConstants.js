@@ -1,7 +1,5 @@
-// Grouped navigation used by both the desktop dropdowns and the mobile drawer,
-// so the two never drift. Each item is either an internal target (handled by
-// scrollToId — a scroll anchor, or the "wiki"/"download" hash routes) or an
-// external link.
+// Shared by the desktop and mobile menus. Each item is an internal target for scrollToId
+// or an external link.
 export const NAV_MENUS = [
     {
         label: "Game",
