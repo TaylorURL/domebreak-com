@@ -43,7 +43,7 @@ import ProductionScreen from "../../ui/screens/ProductionScreen.jsx";
 import DiplomacyScreen from "../../ui/screens/DiplomacyScreen.jsx";
 import ControlsOverlay from "./parts/overlays/ControlsOverlay.jsx";
 import PlayerListOverlay from "../../ui/screens/PlayerListOverlay.jsx";
-import CountryInfoPopup from "../../ui/screens/CountryInfoPopup.jsx";
+import CountryInfoPopup from "./parts/overlays/CountryInfoPopup.jsx";
 import MapLayers from "./parts/map/MapLayers.jsx";
 import MapMarkers from "./parts/map/MapMarkers.jsx";
 import PlacementGhost from "./parts/map/PlacementGhost.jsx";

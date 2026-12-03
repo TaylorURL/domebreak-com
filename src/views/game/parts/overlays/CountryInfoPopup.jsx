@@ -5,15 +5,15 @@
 // though it's context-triggered. Presentation only — every war / peace /
 // alliance action goes through the same api entry points DiplomacyScreen
 // uses.
-import ScreenFrame from "./ScreenFrame.jsx";
-import Standing from "./Standing.jsx";
-import Flag from "../../components/icons/Flag.jsx";
-import {DIPLOMACY} from "../../constants/game/GameConstants.js";
-import {miniButton} from "../../constants/styles/VariantConstants.js";
-import {cn} from "../../utils/styles/ClassNameUtility.js";
-import {fmtGdp, fmtPop} from "../../utils/formatting/FormatUtility.js";
-import {useRoster} from "../../hooks/rosters/useRoster.js";
-import {gdpOf, populationOf} from "../../models/worlds/World.js";
+import ScreenFrame from "../../../../ui/screens/ScreenFrame.jsx";
+import Standing from "../../../../ui/screens/Standing.jsx";
+import Flag from "../../../../components/icons/Flag.jsx";
+import {DIPLOMACY} from "../../../../constants/game/GameConstants.js";
+import {miniButton} from "../../../../constants/styles/VariantConstants.js";
+import {cn} from "../../../../utils/styles/ClassNameUtility.js";
+import {fmtGdp, fmtPop} from "../../../../utils/formatting/FormatUtility.js";
+import {useRoster} from "../../../../hooks/rosters/useRoster.js";
+import {gdpOf, populationOf} from "../../../../models/worlds/World.js";
 
 export default function CountryInfoPopup({world, api, mySlot, online, targetSlot, players, onClose}) {
     const me = world.nations.find((n) => n.slot === mySlot);
