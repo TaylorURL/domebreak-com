@@ -1,9 +1,5 @@
-// Battle Planning reconciler: turns player plans (from useBattlePlans) into real orders
-// through the same sanctioned commands the UI uses (commandAttack, produceAmmo), never
-// mutating world state directly. Everything is diffed, so a steady state issues zero
-// commands. Standing+armed plans re-solve on a fixed cadence, and their orders clear on
-// disarm or when a unit drops from the solve (never the player's own orders); one-shot
-// plans apply once per executePlan() fireNonce bump.
+// Turns battle plans into orders through the UI's own commands, sending only what changed. It never
+// clears orders the player gave by hand; one-shot plans fire once per fireNonce bump.
 import {useEffect, useRef} from "react";
 import {solvePlan, prodCount} from "../../models/worlds/World.js";
 import {BATTLE_PLAN} from "../../constants/game/GameConstants.js";
