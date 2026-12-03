@@ -11,7 +11,7 @@ import {describe, expect, it} from "vitest";
 import {UNITS, createWorld, declareWar, haversine, inOwnCountry} from "../../../src/models/worlds/World.js";
 import {isSea} from "../../../src/utils/geo/SeaRouteUtility.js";
 import {buildFrame, capPositions} from "../../../src/models/ai/perception/Perception.js";
-import {makePlacer} from "../../../src/game/sim/ai/placement/placer.js";
+import {makePlacer} from "../../../src/models/ai/placement/Placer.js";
 
 const NYC = {lng: -74.0, lat: 40.71}; // coastal capital — the threatened high-value city
 const DENVER = {lng: -104.99, lat: 39.74}; // quiet interior second city

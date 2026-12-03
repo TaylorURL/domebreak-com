@@ -4,10 +4,10 @@
 // offense points at the priority war axis, industry hides in the quietest
 // ground, command maximizes distance from enemy reach, sensors fan out the
 // radar picture toward the inbound bearings.
-import {UNITS} from "../../../../constants/game/GameConstants.js";
-import {haversine} from "../../../../utils/geo/GeodesicUtility.js";
-import {topGaps} from "../../../../models/ai/perception/ThreatMap.js";
-import {PLACE} from "../../../../constants/ai/AITuningConstants.js";
+import {UNITS} from "../../../constants/game/GameConstants.js";
+import {haversine} from "../../../utils/geo/GeodesicUtility.js";
+import {topGaps} from "../perception/ThreatMap.js";
+import {PLACE} from "../../../constants/ai/AITuningConstants.js";
 import {
     aiRole,
     aiSeaSpot,
@@ -17,7 +17,7 @@ import {
     nearestCity,
     radarCovered,
     spotAround,
-} from "./siting.js";
+} from "../../../game/sim/ai/placement/siting.js";
 
 // Threat pressure at a point: nearest grid cell's reading (0 off-map).
 function pressureAt(threats, lng, lat) {

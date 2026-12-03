@@ -21,7 +21,7 @@ import {assessFocus} from "./assessment/FocusAssessment.js";
 import {assessWarPlans} from "./assessment/WarPlanAssessment.js";
 import {mergedWants, patrolPolicy, scrapBias, selectDoctrines} from "./doctrines/Doctrines.js";
 import {buildBuyPlan} from "./economy/Budget.js";
-import {makePlacer} from "../../game/sim/ai/placement/placer.js";
+import {makePlacer} from "./placement/Placer.js";
 import {buildFirePlans} from "./fires/FirePlans.js";
 import {solveFires} from "./fires/FireSolver.js";
 import {ensureDiplo, trackWarDamage} from "./diplomacy/DiplomacyLedger.js";
