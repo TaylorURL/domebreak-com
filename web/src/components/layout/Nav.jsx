@@ -25,11 +25,8 @@ export default function Nav({onSignIn}) {
     return (
         <header
             className={cn(
-                // Off the top of the page the bar is black glass over a
-                // hairline, which is the one line that says the chrome is
-                // sitting above the page rather than in it. The glass is the
-                // strong chrome: anything thinner lets the hero scene and the
-                // copy scrolling under the bar show through its links.
+                // Once scrolled, the bar gets dark glass and a bottom line. Lighter glass
+                // would let the page behind show through the links.
                 "fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-300 ease-out-db",
                 scrolled
                     ? "border-b border-line bg-chrome-strong backdrop-blur-[10px]"
@@ -39,9 +36,7 @@ export default function Nav({onSignIn}) {
             <nav className="mx-auto flex h-16 max-w-[1400px] items-center justify-between px-5 sm:px-8">
                 <button
                     onClick={() => scrollToId("top")}
-                    // Matches the height of the menu buttons beside it. Left to size
-                    // itself the wordmark comes out shorter than they do, and centring
-                    // puts it on a different top offset — one bar, two rows of items.
+                    // Same height as the menu buttons, so the logo lines up with them.
                     className="flex h-11 items-center gap-3 cursor-pointer"
                     aria-label="DomeBreak home"
                 >
