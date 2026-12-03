@@ -8,17 +8,8 @@ import {useRoster} from "../../../../hooks/rosters/useRoster.js";
 import PopTrend from "../../../../components/stats/PopTrend.jsx";
 import {gdpOf, populationOf, populationTrendOf} from "../../../../models/worlds/World.js";
 
-// In-game scoreboard. Hold Tab to reveal, release to hide (Esc or ✕ also
-// close). Every active power in the match — including eliminated ones,
-// shown ghosted with an "Eliminated" tag — with flag, country, seat
-// (You / online commander / AI), holdings and standing at a glance. Reads
-// engine queries only; never mutates. In multiplayer the netClient's roster
-// supplies each human's username; AI seats stay labelled AI in both single-
-// and multi-player.
-//
-// The Power column takes whatever the fixed figure columns leave, and the
-// Commander column only what its seat tag and name need, so a full nation
-// name fits beside its flag.
+// The scoreboard, shown while Tab is held. The Power column takes the leftover width, so a
+// full nation name fits beside its flag.
 export default function PlayerListOverlay({world, mySlot, players, onOpenCountry, onClose}) {
     const {usernameOf, isHuman} = useRoster(players);
 
