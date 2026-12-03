@@ -1,8 +1,5 @@
-// PerceptionFrame builder — the one snapshot a nation reasons from for a whole
-// think. Data only, no decisions: who I am (force, economy, ground worth
-// protecting), who is around me (profiles of foes and reachable rivals, the
-// human included), where fire can land (threat map), and the front geometry of
-// every active war. Downstream stages are pure functions of this frame.
+// Builds the snapshot a nation reasons from for one think: itself, its neighbors, where fire can land
+// and its war fronts. It holds data only and makes no decisions.
 import {DIPLOMACY} from "../../../constants/game/GameConstants.js";
 import {haversine} from "../../../utils/geo/GeodesicUtility.js";
 import {atWar, industryCapOf} from "../../worlds/WorldQueries.js";
@@ -27,9 +24,7 @@ function aiCities(w, slot) {
     return out;
 }
 
-// High-value points a nation wants shielded: its cities plus its command assets
-// (leadership bunker, space HQ). Value-sorted so callers take the most valuable
-// uncovered one first.
+// The cities and command buildings a nation wants defended, most valuable first.
 function protectPoints(w, slot, myUnits) {
     const pts = [];
     for (const c of w.cities) if (c.slot === slot && c.alive) pts.push({lng: c.lng, lat: c.lat, val: cityValue(c)});
@@ -39,9 +34,7 @@ function protectPoints(w, slot, myUnits) {
     return pts;
 }
 
-// Capital (or first-living-city) positions per slot, cached per sim step —
-// keyed on w.time so a dead capital or a city flipped by occupation refreshes
-// on the next step instead of being read stale for the rest of the match.
+// Each nation's capital position (or first living city), cached for one step so a lost capital updates.
 export function capPositions(w) {
     if (w._capPos && w._capPosAt === w.time) return w._capPos;
     const caps = {};
@@ -63,12 +56,8 @@ export function warRangeFor(n) {
     return DIPLOMACY.warRangeKm + (DECLARE.warRangeMaxKm - DIPLOMACY.warRangeKm) * t;
 }
 
-// Raw national strength: GDP plus a cost x hp-fraction force score, read off the
-// per-step aggregate. Every bloc-power comparison in diplomacy is a ratio of
-// these, so the absolute scale is arbitrary but must stay stable — the
-// DECLARE/ALLY ratios are tuned against it. Callers that hold a unitsBySlot index
-// may pass it as a third argument; the aggregate already folded the force term
-// in, so it is ignored.
+// A nation's strength from GDP and its forces. The DECLARE and ALLY ratios are tuned to this scale, so
+// don't change it; a third argument is accepted and ignored.
 export function nationPower(w, n) {
     return statOf(w, n.slot).power;
 }
@@ -84,9 +73,8 @@ export function blocPower(w, n, unitsBySlot) {
     return sum;
 }
 
-// Does the nation have sea access near any of its cities? Samples a ring around
-// its six most valuable cities; cached per nation, since coastline doesn't
-// change. Gates port and fleet wants before any hull is priced.
+// Whether any of the nation's top six cities is near the sea. Cached, since coastlines don't change;
+// it decides whether the nation wants ports and ships.
 function coastal(w, n, cities) {
     if (n._coastal != null) return n._coastal;
     let found = false;
@@ -123,12 +111,8 @@ function frontPos(w, n, caps) {
     return best;
 }
 
-// Build the frame. `shared` carries the per-tick indices the caller owns:
-// {unitsBySlot, caps, lite}. A LITE frame is the idle-nation economy mode —
-// peacetime nations far from any human skip the threat grid and profile only
-// the nearest few rivals, since nothing is shooting at them and their builds
-// anchor on protect-points anyway. Nations at war or near the player always
-// get the full picture.
+// Builds the frame. A lite frame, for quiet nations far from any human, skips the threat map and looks
+// at fewer rivals; nations at war or near the player get the full frame.
 export function buildFrame(w, n, shared) {
     const {unitsBySlot, caps, lite} = shared;
     const myUnits = unitsBySlot.get(n.slot) || [];
@@ -150,10 +134,7 @@ export function buildFrame(w, n, shared) {
         }
     }
 
-    // In an all-active world a great power can reach most of the planet; the
-    // composition-shaping reads (profiles, threat map) only look at the
-    // NEAREST handful of rivals — distant ones still matter to diplomacy,
-    // which reads the cheap aggregates instead of full profiles.
+    // Only the nearest few rivals get full profiles; diplomacy reads cheaper totals for the rest.
     const profileCap = lite ? THREAT.profiledRivalsLite : THREAT.profiledRivals;
     let rivalsNear = rivals;
     if (rivals.length > profileCap && myCap) {
@@ -167,8 +148,8 @@ export function buildFrame(w, n, shared) {
             .map(([m]) => m);
     }
 
-    // Profiles: every foe, ally, and near rival, plus a grudge-hardened threat
-    // weight — a rival who has hurt us before keeps our guard up in peacetime.
+    // Profiles of every enemy, ally and nearby rival. A rival that did damage before stays a bigger threat
+    // in peacetime.
     const profiles = {};
     for (const m of [...enemies, ...rivalsNear, ...allies]) {
         const p = buildProfile(w, m, unitsBySlot);
