@@ -3,7 +3,7 @@ import Icon from "../common/Icon.jsx";
 import {cn} from "../lib/cn.js";
 import {colorForSlot} from "../../game/data/constants.js";
 import {isTyping} from "../../utils/keybindings/KeybindingUtility.js";
-import {useWindowEvent} from "../../lib/hooks/useWindowEvent.js";
+import {useWindowEvent} from "../../hooks/lifecycle/useWindowEvent.js";
 import {fmtClock} from "../lib/format";
 
 // Matches the server's authoritative cap (Match.chat) so the input can never

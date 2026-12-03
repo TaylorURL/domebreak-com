@@ -5,7 +5,7 @@
 // instant cuts instead of fades.
 import {useCallback, useEffect, useRef, useState} from "react";
 import {cn} from "../lib/cn.js";
-import {useWindowEvent} from "../../lib/hooks/useWindowEvent.js";
+import {useWindowEvent} from "../../hooks/lifecycle/useWindowEvent.js";
 
 const LOGO_MS = 2600;
 const CREDIT_MS = 2300;

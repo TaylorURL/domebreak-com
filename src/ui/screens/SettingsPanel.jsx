@@ -2,7 +2,7 @@ import {useCallback, useState} from "react";
 import {GAME_SPEEDS} from "../../game/data/constants.js";
 import {DEFAULT_KEYS, KEY_ACTIONS, keyLabel, keyToken, resolveKeys} from "../../utils/keybindings/KeybindingUtility.js";
 import {useModal} from "../hooks/useModal.js";
-import {useWindowEvent} from "../../lib/hooks/useWindowEvent.js";
+import {useWindowEvent} from "../../hooks/lifecycle/useWindowEvent.js";
 import {button, card, miniButton, overlay, menuTitle, segment, segmentItem} from "../lib/variants.js";
 import {cn} from "../lib/cn.js";
 import {rangeFill} from "../lib/format.js";
