@@ -137,7 +137,7 @@ export default function WikiView({onSignIn, onShowShortcuts}) {
         }
     }, [activeCategory]);
 
-    // Scroll to top when we mount so the header is visible on route entry.
+    // Scroll to the top on open, so the header shows first.
     useEffect(() => {
         window.scrollTo({top: 0, behavior: "auto"});
     }, []);
