@@ -220,7 +220,7 @@ function buildStyle(globe) {
                 source: "bathymetry",
                 paint: {"fill-color": OCEAN_DEPTH_COLOR, "fill-antialias": false},
             },
-            // Animated coastal shimmer over the shallow shelf (opacity driven in water.js).
+            // Animated coastal shimmer over the shallow shelf (opacity driven in WaterAnimationService.js).
             {
                 id: "ocean-glow",
                 type: "fill",
@@ -228,7 +228,7 @@ function buildStyle(globe) {
                 filter: ["<=", ["get", "depth"], 1],
                 paint: {"fill-color": "#4a4a4a", "fill-opacity": 0.06},
             },
-            // Drifting isobaths / coastline (translate + opacity driven in water.js).
+            // Drifting isobaths / coastline (translate + opacity driven in WaterAnimationService.js).
             {
                 id: "ocean-contour",
                 type: "line",

@@ -9,7 +9,7 @@ import {nearestNavalContact} from "../../../src/models/combat/Combat.js";
 import {UNITS} from "../../../src/constants/units/UnitConstants.js";
 
 // lat 0 keeps 1 deg ~= 111 km, so separations are easy to reason about against
-// the reaches in units.js (destroyer 180 km, cruiser 220, battleship 340).
+// the reaches in UnitConstants.js (destroyer 180 km, cruiser 220, battleship 340).
 function sea({aType = "destroyer", bType = "destroyer", sepDeg = 1, war = true, extra = {}} = {}) {
     return {
         time: 0,

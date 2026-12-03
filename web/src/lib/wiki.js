@@ -1,7 +1,7 @@
 // Wiki data — derived directly from the in-game unit registry so nothing can
 // drift out of sync with the sim. The wiki view (rows, tiles, stat rows) is
 // built from these records; the numbers themselves come from the source of
-// truth in src/game/data/units.js.
+// truth in src/constants/units/UnitConstants.js.
 import {UNITS, UNIT_ICON} from "@game/constants/units/UnitConstants.js";
 import {WARHEADS} from "@game/constants/warheads/WarheadConstants.js";
 
@@ -73,7 +73,7 @@ export const CATEGORIES = [
 ];
 
 // Every warhead-firing platform picks from these display names. Derived
-// straight from the warhead registry (keyed by the ammo ids in units.js —
+// straight from the warhead registry (keyed by the ammo ids in UnitConstants.js —
 // `ammo: ["standard", "cluster", "thermo", "thermomirv"]`) so a wiki reader
 // sees the exact names the sim uses in-game, with no hand-kept copy to drift.
 const WARHEAD_LABEL = Object.fromEntries(Object.entries(WARHEADS).map(([id, w]) => [id, w.name]));

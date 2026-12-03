@@ -1,6 +1,6 @@
 // Ground occupation: infantry/tank battalions that hold an enemy city long enough
 // to capture it, flipping the whole state to the occupier. Territory is a Voronoi
-// partition of living cities (see inTerritory in queries.js), so flipping a city's
+// partition of living cities (see inTerritory in WorldQueries.js), so flipping a city's
 // slot transfers its surrounding territory for free. Pure/deterministic: capture
 // is a function of positions, ownership, war state, and dt.
 import {haversine, withinKm} from "../../utils/geo/GeodesicUtility.js";

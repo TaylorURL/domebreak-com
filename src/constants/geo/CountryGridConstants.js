@@ -2,7 +2,7 @@
 // 0.25-degree world political-ownership grid rasterized from regions-seed.geojson
 // by gid0. Cell (row i/W from lat -90, col i%W from lng -180) holds a 1-byte
 // index into GIDS; 0 = no country (ocean / unclaimed). RLE payload: 3 bytes per
-// run (value, count-lo, count-hi). Decoded and queried in ./countryOwner.js.
+// run (value, count-lo, count-hi). Decoded and queried in CountryOwnerUtility.js.
 export const COUNTRY_W = 1440;
 export const COUNTRY_H = 720;
 export const GIDS = [

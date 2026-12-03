@@ -6,7 +6,7 @@
 // cities) this is the difference between a feasible frame build and a
 // quadratic one. Leaf module: only constants/queries above it, so
 // perception, profiles, diplomacy, and the ledger can all read it cycle-free.
-// The economy formulas MUST mirror queries.js (gdpOf / incomeOf / upkeepOf /
+// The economy formulas MUST mirror WorldQueries.js (gdpOf / incomeOf / upkeepOf /
 // netIncomeOf) — tests assert the agreement.
 import {ECONOMY, UNITS} from "../../../../constants/game/GameConstants.js";
 import {vitalityOf} from "../../../../models/worlds/WorldQueries.js";

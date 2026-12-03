@@ -55,7 +55,7 @@ export const GREAT_POWERS = [
 // active-nation slots players don't claim. A per-match seed randomly samples this
 // pool (see pickActiveIsos) so each game fields a different cast instead of the
 // same great powers every time. Every ISO here has GDP_T / REAL_POP entries in
-// constants.js so a randomly-picked opponent is economically sized like a real
+// GameConstants.js so a randomly-picked opponent is economically sized like a real
 // power, not a fallback minnow.
 const POWER_POOL = [
     "US",

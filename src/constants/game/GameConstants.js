@@ -318,7 +318,7 @@ export const BATTLE_PLAN = {
     // apart, often >12000 km, so a shorter default would leash
     // reachable targets out of range). Players dial DOWN to leash.
     minEngagementKm: 500, // slider floor
-    maxEngagementKm: 20000, // slider ceiling — matches the silo's global reach (units.js silo.range)
+    maxEngagementKm: 20000, // slider ceiling — matches the silo's global reach (UnitConstants.js silo.range)
     engagementStepKm: 500, // slider granularity
     autoBuildIntervalSec: 4, // min game-seconds between auto-resupply queue actions per plan
     // Per-plan preview arc/target colors, cycled by plan index — chosen distinct
@@ -425,7 +425,7 @@ export const PATROL_SIZES = [0, 2, 4];
 // operation at a time (base.op), so departures and arrivals queue — holding
 // traffic stacks and lands in turn.
 // Default patrol endurance in game-seconds. A type may override it with its own
-// `patrolFuel` (units.js): an airframe whose whole job is to loiter — the AEW
+// `patrolFuel` (UnitConstants.js): an airframe whose whole job is to loiter — the AEW
 // picket — has to stay on station far longer than a fighter's CAP cycle, or it
 // spends most of its life in transit and the recovery pattern instead of
 // holding the radar orbit it was launched for.
@@ -519,7 +519,7 @@ export const FLIGHT = {
 };
 
 // Real-world country populations (2024 estimates). City/state populations in the
-// bundled data are metro figures; at setup newGame.js scales them so each nation's
+// bundled data are metro figures; at setup NewGame.js scales them so each nation's
 // total matches reality, and each state's share becomes its economy %.
 export const REAL_POP = {
     US: 335e6,

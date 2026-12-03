@@ -5,7 +5,7 @@
 // observe the sim, they never mutate it.
 //
 // All tuning (counts, coverage thresholds) lives in OBJECTIVES_TUNING in data/
-// constants.js, never inline here — the definitions reference it so a balance pass
+// GameConstants.js, never inline here — the definitions reference it so a balance pass
 // only ever touches one file.
 import {OBJECTIVES_TUNING, UNITS} from "../../constants/game/GameConstants.js";
 import {radarLandCoverage} from "../worlds/WorldQueries.js";

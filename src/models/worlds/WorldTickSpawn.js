@@ -1,5 +1,5 @@
 // Production-line delivery: spawnQueuedUnit, used only by stepEconomy in
-// tickPhases.js.
+// WorldTickPhases.js.
 import {AIRSTRIP_RUNWAY, HANGAR_SPEC, initialWarhead, UNITS} from "../../constants/game/GameConstants.js";
 import {nextId} from "./WorldState.js";
 import {placementBlocked} from "./WorldQueries.js";

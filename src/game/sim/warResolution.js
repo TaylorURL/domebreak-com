@@ -4,7 +4,7 @@
 // moment it's captured, mid-war. This module decides whether those flips STICK or
 // REVERT when the war ends. Each city carries `owner0` (its match-start owner), so
 // "occupied" ≡ `slot !== owner0`. Pure/deterministic — territory moves are a
-// function of ownership only; every RNG roll stays in tick.js's seeded stream.
+// function of ownership only; every RNG roll stays in WorldTick.js's seeded stream.
 import {DIPLOMACY, STABILITY} from "../../constants/game/GameConstants.js";
 import {nationOf, nextId} from "../../models/worlds/WorldState.js";
 import {atWar} from "../../models/worlds/WorldQueries.js";

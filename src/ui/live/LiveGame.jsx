@@ -197,7 +197,7 @@ export default function LiveGame({
     }, [eliminated]);
 
     // Player-adjustable HUD layout — per-panel drag/resize/opacity/hide, persisted
-    // machine-local (see useHudLayout / hudLayout.js). Presentation only; never
+    // machine-local (see useHudLayout / HUDLayoutService.js). Presentation only; never
     // touches world state.
     const {layout: hud, update: setHud, resetPanel: resetHudPanel, resetAll: resetHudAll} = useHudLayout();
 

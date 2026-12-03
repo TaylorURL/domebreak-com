@@ -31,7 +31,7 @@ describe("defenseMinRange", () => {
 });
 
 describe("engage annulus gate", () => {
-    // Mirrors the tick.js firing condition: fire only when the target sits in
+    // Mirrors the WorldTick.js firing condition: fire only when the target sits in
     // [minRange, engageRange]. A target that has dived inside the keep-out is out.
     const engages = (w, d, distKm) => distKm <= defenseRange(w, d) && distKm >= defenseMinRange(w, d);
     it("test_far_target_engaged", () => {

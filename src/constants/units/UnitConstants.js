@@ -470,7 +470,7 @@ export const UNITS = {
     },
     // Tech-gated naval units — subs + logistics
     // Submarines are stealthy: submarine:true hulls are not revealed by ordinary
-    // radar or satellites, only by asw sensors within sonarKm (see queries.js).
+    // radar or satellites, only by asw sensors within sonarKm (see WorldQueries.js).
     "sub-ssn": {
         label: "Attack Submarine (SSN)",
         desc: "Nuclear hunter-killer. A stealthy hull that stalks fleets and lofts land-attack cruise missiles from hiding.",

@@ -1,7 +1,7 @@
 // War resolution: the three war outcomes — Victory, Defeat, White Peace — plus the
 // auto-surrender trigger, the decaying Defeat stability penalty, and the white-peace
 // offer/response flow. Deterministic — territory moves are a pure function of ownership;
-// diplomacy RNG lives in tick.js.
+// diplomacy RNG lives in WorldTick.js.
 import {describe, expect, it} from "vitest";
 import {
     atWar,
