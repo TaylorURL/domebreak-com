@@ -7,7 +7,7 @@ import AlertStack from "./parts/hud/AlertStack.jsx";
 import CommandDeck from "./parts/hud/CommandDeck.jsx";
 import LayerToggles from "./parts/hud/LayerToggles.jsx";
 import EventLog from "./parts/hud/EventLog.jsx";
-import ObjectiveTracker from "../../ui/hud/ObjectiveTracker.jsx";
+import ObjectiveTracker from "./parts/hud/ObjectiveTracker.jsx";
 import NationPanel from "./parts/hud/NationPanel.jsx";
 import WarOutcomeModal from "../../ui/hud/WarOutcomeModal.jsx";
 import ChatBox from "./parts/hud/ChatBox.jsx";
