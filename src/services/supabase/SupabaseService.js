@@ -1,7 +1,5 @@
-// Supabase client for the dedicated DomeBreak project. Anon key + RLS: this
-// client READS only — every write goes through a db-* edge function, reached
-// via createEdgeInvoker in services/supabase/DatabaseService.js. The auth session persists through
-// localStorage and, on desktop, mirrors into the machine-local data folder.
+// This client only reads. Every write goes through a db-* edge function (see
+// createEdgeInvoker in DatabaseService.js).
 import {createClient} from "@supabase/supabase-js";
 import {persistKey, removeKey} from "../storage/LocalDataService.js";
 
