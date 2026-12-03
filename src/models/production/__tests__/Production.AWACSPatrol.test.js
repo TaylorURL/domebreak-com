@@ -1,9 +1,5 @@
-// AWACS patrol from a carrier deck and an airstrip: the picket has to REACH its
-// orbit, HOLD it for the bulk of its sortie, and recover cleanly — including from
-// a carrier that is under way, which steams at a good fraction of the picket's own
-// airspeed. Asserted as behaviour over a run rather than on tuning numbers, so the
-// pins survive retuning: what matters is that the orbit is held and the deck is
-// given back. Deterministic — flight is a pure function of the tick.
+// Checks that an AWACS from a carrier or airstrip reaches its orbit, holds it and lands back,
+// even on a moving carrier. It checks behavior, not tuning numbers, so retuning won't break it.
 import {describe, expect, it} from "vitest";
 import {createWorld, setSail, step, UNITS} from "../../worlds/World.js";
 import {setAwacsPatrol, setPatrolSize} from "../Production.js";
