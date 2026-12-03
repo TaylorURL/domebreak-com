@@ -1,8 +1,5 @@
-// Battle Planning persistence — plans ride on the world so they serialize with the
-// save and survive load. Covers the readBattlePlans / writeBattlePlans round-trip, the
-// deliberate fireNonce reset (a loaded one-shot must NOT auto-fire), and that `armed`
-// round-trips (a plan armed in peacetime stays armed across load).
-// Deterministic, no RNG, no I/O.
+// Checks that plans survive save and load, that fireNonce resets so a loaded one-shot plan doesn't
+// fire, and that `armed` is kept.
 import {describe, expect, it} from "vitest";
 import {createWorld, readBattlePlans, writeBattlePlans} from "../../worlds/World.js";
 
