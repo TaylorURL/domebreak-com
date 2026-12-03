@@ -1,5 +1,5 @@
 import {describe, expect, it} from "vitest";
-import {buildHasMoved, entryScriptSrc, importWithRetry} from "../../../web/src/services/routing/LazyRouteService.js";
+import {buildHasMoved, entryScriptSrc, importWithRetry} from "../LazyRouteService.js";
 
 const noSleep = () => Promise.resolve();
 
