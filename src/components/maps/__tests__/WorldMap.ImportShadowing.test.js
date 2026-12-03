@@ -28,7 +28,7 @@ const RESERVED = [
     "Worker",
 ];
 
-const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
+const ROOT = fileURLToPath(new URL("../../../../", import.meta.url));
 const ROOTS = ["src", "web/src"];
 
 function sourceFiles(dir, out = []) {
