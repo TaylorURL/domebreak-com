@@ -1,16 +1,11 @@
-// Political ownership lookup over the generated 0.25-degree country grid: given a
-// point, returns the GID_0 (ISO3) of the nation that politically owns it, or null
-// over ocean / unclaimed ground. This is the sim's ground truth for national
-// borders — the same boundary the human player is bound to when placing — so the
-// AI can be gated on its own country instead of a Voronoi nearest-city disk.
+// Which country owns a point, from a 0.25-degree grid. The game's real borders, used so
+// the AI is held to the same border as the player.
 import {COUNTRY_H, COUNTRY_RLE_B64, COUNTRY_W, GIDS} from "../../constants/geo/CountryGridConstants.js";
 import {clamp} from "../math/MathUtility.js";
 
 const STEP = 360 / COUNTRY_W;
 
-// Expand the RLE payload (3 bytes/run: value, count-lo, count-hi) into a flat
-// one-byte-per-cell owner-index array, once at module load. Runs of 0 are left
-// as the zero-fill, so only claimed ground is written.
+// Unpacks the compressed grid once at load. Each run is 3 bytes: value, count low, count high.
 const owner = (() => {
     const bin = atob(COUNTRY_RLE_B64);
     const cells = new Uint8Array(COUNTRY_W * COUNTRY_H);
@@ -37,12 +32,8 @@ export function countryGidAt(lng, lat) {
 // held for the life of the process.
 const landCellCache = new Map();
 
-// Every grid cell owned by a country, as {lng, lat} centers carrying a cos(lat)
-// weight `w`. Grid cells shrink toward the poles, so a raw cell count
-// over-weights high-latitude land; weighting by cos(lat) makes the returned
-// `area` — the sum of those weights — a true relative surface area, and the
-// right denominator for any "share of land covered" figure. An unknown or
-// absent gid yields {cells: [], area: 0}.
+// Cells shrink toward the poles, so each is weighted by cos(lat) and `area` is the
+// true relative land area.
 export function countryLandCells(gid) {
     if (!gid) return {cells: [], area: 0};
     const cached = landCellCache.get(gid);
