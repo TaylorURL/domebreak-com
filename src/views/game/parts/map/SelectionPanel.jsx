@@ -1,13 +1,5 @@
-// The selection card: what the player clicked, above the command deck's left
-// end. Its name and place, three stat boxes, its orders as equal-width buttons,
-// and the per-class controls underneath: the hangar and patrol for an airbase,
-// the payload picker for a warhead platform, the leadership airlift for a
-// bunker, the capture readout for ground troops. The unit's description and its
-// full stat sheet sit behind a Details disclosure, so the card at rest is short
-// enough to leave the map under it readable.
-//
-// A pure presentational component: it reads props only and calls back through
-// the api/setState functions the parent owns.
+// The card for the selected unit or city. Full stats sit behind Details, so the card
+// stays short and the map under it stays readable.
 import {useMemo, useState} from "react";
 import UnitIcon from "../../../../components/icons/UnitIcon.jsx";
 import Icon from "../../../../components/icons/Icon.jsx";
@@ -36,9 +28,7 @@ import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 import {clamp01} from "../../../../utils/math/MathUtility.js";
 import {fmtKm, fmtPct, shareOfPct} from "../../../../utils/formatting/FormatUtility.js";
 
-// How far the card will look for a place name before it reports the owner
-// alone. Past this the nearest settlement says nothing useful about where a
-// ship or a satellite actually is.
+// Past this distance the nearest city says nothing useful, so only the owner is shown.
 const PLACE_KM = 600;
 
 // Two-column label/value sheet: Inter labels over mono figures, the readout
@@ -58,9 +48,7 @@ function StatRows({rows, className}) {
     );
 }
 
-// The three boxes across the head of the card. Range is whatever governs this
-// class of unit, the middle box is its magazine where it draws one and its
-// integrity where it does not, and status is the one figure that carries colour.
+// Range, then ammo (or health if the unit has no ammo), then status.
 function statBoxes(w, u, def, nation) {
     const range = def.detect
         ? radarRangeOf(u.type)
@@ -130,10 +118,7 @@ export default function SelectionPanel({
     const mine = selectedUnit.slot === mySlot;
     const hpFrac = clamp01(selectedUnit.hp / def.hp);
     const owner = w.nations.find((n) => n.slot === selectedUnit.slot);
-    // The world is mutated in place, so the unit's own coordinates are what
-    // moves. Quantizing them to a twentieth of a degree keeps the scan over the
-    // city list off every tick of a ship under way, while still finding the next
-    // place name well before the old one stops being true.
+    // Rounded to 1/20 of a degree, so a moving ship doesn't search the cities every tick.
     const cell = `${selectedUnit.id}:${Math.round(selectedUnit.lng * 20)}:${Math.round(selectedUnit.lat * 20)}`;
     // eslint-disable-next-line react-hooks/exhaustive-deps
     const place = useMemo(() => placeOf(w, selectedUnit), [cell]);
@@ -324,9 +309,7 @@ export default function SelectionPanel({
     );
 }
 
-// Hostile/Defensive engagement stance for aircraft and sortie platforms.
-// Hostile auto-engages any enemy that comes within range; Defensive holds fire
-// until attacked, then returns fire on the attacker. Defaults to Defensive.
+// Hostile fires at any enemy in range; Defensive (the default) fires only when attacked.
 function StanceButtons({unit, api}) {
     const stance = unit.stance || "defensive";
     const opts = [
@@ -353,10 +336,7 @@ function StanceButtons({unit, api}) {
     );
 }
 
-// Payload picker — only your own warhead-capable platforms (silo, launcher,
-// sub, orbital). Each cleared round shows its warhead icon, one-word role and
-// current stock, so the picker reads as the platform's identity: a launcher
-// offers the fast HGV, a silo the heavy thermo.
+// Warhead picker for the player's own launch platforms, with each warhead's role and stock.
 function PayloadPicker({unit, def, myNation, api}) {
     const loaded = unit.warhead || initialWarhead(unit.type);
     const lw = WARHEADS[loaded];
@@ -421,10 +401,8 @@ function PayloadPicker({unit, def, myNation, api}) {
     );
 }
 
-// Airbase hangar and standing patrol. Patrol wording follows the base's craft:
-// fixed-wing bases fly a fighter CAP, the Army Base flies a helicopter patrol.
-// Never "ship" — this game has actual naval ships, so the word is reserved for
-// them.
+// Airbase hangar and patrol. Avoid the word "ship" here, since it means naval ships in
+// this game.
 function Hangar({unit, w, myNation, mySlot, api, labelOf, teamColor, flash}) {
     const def = UNITS[unit.type];
     const rotaryPatrol = !!UNITS[PATROL_FIGHTER[unit.type]]?.rotary;
@@ -653,11 +631,8 @@ function Leadership({w, mySlot, api, flash}) {
     );
 }
 
-// Ground capture: the nearest city this unit is close enough to seize. An
-// at-war enemy city is CAPTURED (holding flips its state; assaulting it drives
-// the flip CAPTURE.assaultMult times faster). A bordering passive NEUTRAL city
-// is ANNEXED instead — no war, just hold it — so ground troops are also how you
-// grow into unclaimed territory.
+// The nearest city this unit can take. Enemy cities are captured, faster when assaulted;
+// neighboring neutral cities are annexed without a war.
 function GroundCapture({unit, w, mySlot, api, teamColor}) {
     let city = null,
         best = Infinity,
