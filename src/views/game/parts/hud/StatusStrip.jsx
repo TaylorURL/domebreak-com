@@ -28,13 +28,12 @@ import {gameDate} from "../../../../utils/formatting/GameClockUtility.js";
 // The speed segment's label: the multiplier as the rules define it.
 const speedLabel = (s) => `${s}×`;
 
-// The desktop shell's platform, from the bridge in electron/preload.cjs, or
-// null in a browser, where no window controls sit over the page.
+// The desktop platform, from electron/Preload.cjs, or null in a browser, where no window
+// controls sit over the page.
 const SHELL = typeof window === "undefined" ? null : (window.dbShell?.platform ?? null);
 
-// Whether the desktop window is in full screen, where the OS hides its window
-// controls and the strip has no gutter to keep for them. Always false in a
-// browser.
+// Whether the desktop window is full screen, where the OS hides its window buttons. Always
+// false in a browser.
 function useFullScreen() {
     const [on, setOn] = useState(false);
     useEffect(() => {
@@ -130,10 +129,8 @@ function Gauge({label, read, frac, warn, className, children, ...rest}) {
     );
 }
 
-// A hover breakdown, dropped from the cell it annotates (`anchor`, a ref to the
-// cell). It floats on <body> rather than inside the strip: the strip is one
-// layer of the HUD and the alert stack under it is a higher one, which would
-// cover a breakdown left inside.
+// A hover breakdown under its cell. It renders on <body>, since inside the strip the
+// alert stack below would cover it.
 function Breakdown({anchor, title, read, children}) {
     return (
         <HudFloat
@@ -166,21 +163,8 @@ function Line({label, detail, value, tone}) {
     );
 }
 
-// The status strip: one 52px line across the top of the match carrying who you
-// are, the clock and the speed control, the five national figures, and the two
-// vitals bars. Everything a glance needs and nothing a glance does not.
-//
-// In a match it is also the window's title bar. The desktop shell draws no
-// frame, so the strip's own ground is the drag region, and every control on it,
-// and every cell that opens a breakdown on hover, opts back out: a drag region
-// takes the pointer for the window and the page never sees it. Where the shell
-// draws its window controls over the page, the strip leaves them a gutter of
-// solid ground, the traffic lights at the left on macOS and the caption buttons
-// at the right on Windows, sized to the controls electron/main.cjs places. In
-// full screen, and in a browser, there are no controls and no gutter.
-//
-// The ground is solid, so a country name the map draws under the strip never
-// shows through it.
+// On desktop the strip is the window's drag area, so its controls opt out of dragging. It
+// leaves room for the window buttons that electron/main.cjs places.
 export default function StatusStrip({world, api, myNation, mySlot, keys, online, meBadge}) {
     const K = resolveKeys(keys);
     const fullScreen = useFullScreen();
@@ -230,10 +214,8 @@ export default function StatusStrip({world, api, myNation, mySlot, keys, online,
             </div>
 
             <div className="flex items-center gap-[18px] max-[1441px]:gap-3 px-[22px] max-[1441px]:px-[14px] border-r border-line">
-                {/* Held at the width of its widest reading, "Sep 30, 2026 · 23:59"
-                    or "Sep 30 · 23:59" where the year drops, so the speed control
-                    beside it stays put as the day gains a digit. Every glyph in
-                    the mono face is one ch wide. */}
+                {/* Fixed to the widest date in ch, so the speed control beside it never
+                    shifts as the date changes. */}
                 <span className="min-w-[20ch] max-[1441px]:min-w-[14ch] font-mono text-[13.5px] font-medium tabular-nums text-dim whitespace-nowrap">
                     <b className="font-semibold text-text">
                         <span className="max-[1441px]:hidden">{date}</span>
