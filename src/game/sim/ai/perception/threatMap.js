@@ -9,7 +9,7 @@ import {UNITS, WARHEADS} from "../../../../constants/game/GameConstants.js";
 import {haversine} from "../../../../utils/geo/GeodesicUtility.js";
 import {defenseRange} from "../../../../models/worlds/WorldQueries.js";
 import {loadedWarhead} from "../../../../models/battle-plans/BattlePlan.js";
-import {THREAT} from "../tuning.js";
+import {THREAT} from "../../../../constants/ai/AITuningConstants.js";
 
 // One shot's worth of damage an enemy platform projects, by its loaded payload.
 function platformThreat(u) {

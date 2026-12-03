@@ -7,7 +7,7 @@
 import {UNITS} from "../../../../constants/game/GameConstants.js";
 import {haversine} from "../../../../utils/geo/GeodesicUtility.js";
 import {topGaps} from "../perception/threatMap.js";
-import {PLACE} from "../tuning.js";
+import {PLACE} from "../../../../constants/ai/AITuningConstants.js";
 import {
     aiRole,
     aiSeaSpot,

@@ -6,7 +6,7 @@
 import {describe, expect, it} from "vitest";
 import {createWorld} from "../../../src/models/worlds/World.js";
 import {TRAITS, ensurePersonality} from "../../../src/game/sim/ai/personality.js";
-import {PERSONALITY} from "../../../src/game/sim/ai/tuning.js";
+import {PERSONALITY} from "../../../src/constants/ai/AITuningConstants.js";
 
 // Two nations on their real soil (placement never matters for personality, but
 // the roster mirrors a normal match). isoB/seed vary per test.

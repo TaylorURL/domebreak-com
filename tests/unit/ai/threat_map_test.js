@@ -7,7 +7,7 @@
 import {describe, expect, it} from "vitest";
 import {UNITS, createWorld} from "../../../src/models/worlds/World.js";
 import {buildThreatMap, meanPressure, topGaps} from "../../../src/game/sim/ai/perception/threatMap.js";
-import {THREAT} from "../../../src/game/sim/ai/tuning.js";
+import {THREAT} from "../../../src/constants/ai/AITuningConstants.js";
 
 // slot 0 = my nation (US soil: a capital in Kansas plus Denver), slot 1 = the
 // hostile nation (Russia). Distances: Moscow -> Kansas ~8700 km, so a silo

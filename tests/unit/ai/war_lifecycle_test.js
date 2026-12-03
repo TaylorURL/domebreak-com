@@ -9,7 +9,7 @@ import {DIPLOMACY} from "../../../src/constants/game/GameConstants.js";
 import {deriveWarStates, updateTrends} from "../../../src/game/sim/ai/diplomacy/warLifecycle.js";
 import {ensureDiplo, rel} from "../../../src/game/sim/ai/diplomacy/ledger.js";
 import {buildFrame, capPositions} from "../../../src/game/sim/ai/perception/perception.js";
-import {WAR_STATE} from "../../../src/game/sim/ai/tuning.js";
+import {WAR_STATE} from "../../../src/constants/ai/AITuningConstants.js";
 
 // slot 0 = player (US), slot 1 = the AI under test (RU, five cities so its
 // surviving fraction can land between the surrender floor and the rout margin),

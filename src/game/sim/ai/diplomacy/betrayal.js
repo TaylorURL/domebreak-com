@@ -8,7 +8,7 @@ import {DIPLOMACY} from "../../../../constants/game/GameConstants.js";
 import {haversine} from "../../../../utils/geo/GeodesicUtility.js";
 import {capPositions, warRangeFor} from "../perception/perception.js";
 import {ensureDiplo, rel} from "./ledger.js";
-import {BETRAYAL, PEACE, POSTURE} from "../tuning.js";
+import {BETRAYAL, PEACE, POSTURE} from "../../../../constants/ai/AITuningConstants.js";
 import {warCount} from "../../../../models/diplomacy/Relations.js";
 
 // Is `m` visibly staggering — losing a war it is already in, or led by a

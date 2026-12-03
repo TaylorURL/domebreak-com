@@ -7,7 +7,7 @@
 import {UNITS, WARHEADS} from "../../../../constants/game/GameConstants.js";
 import {prodCount, unitLockReason} from "../../../../models/production/Production.js";
 import {hasAnnexTargets} from "../../../../models/worlds/WorldQueries.js";
-import {WANTS} from "../tuning.js";
+import {WANTS} from "../../../../constants/ai/AITuningConstants.js";
 import {clamp} from "../../../../utils/math/MathUtility.js";
 
 // Wants at or above this urgency block lower-urgency spending while

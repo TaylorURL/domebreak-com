@@ -5,7 +5,7 @@
 // PRIMARY, then stacks situational overlays (FirstStrike on anyone prosecuting
 // a war, Space once GDP and the spaceRush trait allow) whose wants merge in at
 // reduced weight. New doctrines drop in as one file plus a registry line.
-import {DOCTRINE} from "../tuning.js";
+import {DOCTRINE} from "../../../../constants/ai/AITuningConstants.js";
 import {expansionWants, wantList} from "./lib.js";
 import turtle from "./turtle.js";
 import balanced from "./balanced.js";

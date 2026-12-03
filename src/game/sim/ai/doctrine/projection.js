@@ -1,7 +1,7 @@
 // Projection: naval power projection, open only to coastal nations with the
 // sailor gene. Builds the fleet first, keeps the homeland shield adequate
 // rather than deep, and fights its wars from the water.
-import {DOCTRINE, WANTS} from "../tuning.js";
+import {DOCTRINE, WANTS} from "../../../../constants/ai/AITuningConstants.js";
 import {
     ammoWants,
     commandWants,

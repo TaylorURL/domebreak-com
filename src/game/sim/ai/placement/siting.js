@@ -18,7 +18,7 @@ import {
 import {isSea} from "../../../../utils/geo/SeaRouteUtility.js";
 import {cosLatSafe, offsetKmPolar} from "../../../../utils/geo/GeoUtility.js";
 import {jitter, randRange} from "../../../../utils/math/RandomUtility.js";
-import {PLACE} from "../tuning.js";
+import {PLACE} from "../../../../constants/ai/AITuningConstants.js";
 
 export function aiRole(def) {
     if (def.kind === "defense") return "defense";

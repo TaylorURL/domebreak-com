@@ -4,7 +4,7 @@
 // overkill on (saturate the bunker, waste be damned); a war we are actively
 // suing out of holds fire so no shots land while the offer is pending.
 import {UNITS, isAttacker} from "../../../../constants/game/GameConstants.js";
-import {PEACE, FIRES} from "../tuning.js";
+import {PEACE, FIRES} from "../../../../constants/ai/AITuningConstants.js";
 
 // Goal priority when several wars compete for the same launcher.
 const GOAL_RANK = {decap: 0, capture: 1, cityStrike: 2, attritional: 3};

@@ -1,7 +1,7 @@
 // First Strike: the arsenal doctrine. Silos, hypersonics, and deep magazines —
 // counterforce weight over wall depth. Scores for decap-minded nations and
 // stacks as an overlay on anyone prosecuting a war (press, blitz, or decap).
-import {DOCTRINE, WANTS} from "../tuning.js";
+import {DOCTRINE, WANTS} from "../../../../constants/ai/AITuningConstants.js";
 import {
     ammoWants,
     commandWants,

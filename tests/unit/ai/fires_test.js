@@ -12,7 +12,7 @@ import {UNITS, createWorld, declareWar} from "../../../src/models/worlds/World.j
 import {buildFrame, capPositions} from "../../../src/game/sim/ai/perception/perception.js";
 import {buildFirePlans} from "../../../src/game/sim/ai/fires/plans.js";
 import {solveFires} from "../../../src/game/sim/ai/fires/solver.js";
-import {PEACE} from "../../../src/game/sim/ai/tuning.js";
+import {PEACE} from "../../../src/constants/ai/AITuningConstants.js";
 
 const KANSAS = {lng: -98, lat: 39};
 const MOSCOW = {lng: 37.6, lat: 55.75};

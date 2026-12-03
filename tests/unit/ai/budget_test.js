@@ -17,7 +17,7 @@ import {
     offenseWants,
     wantList,
 } from "../../../src/game/sim/ai/doctrine/lib.js";
-import {BUDGET, THINK, WANTS} from "../../../src/game/sim/ai/tuning.js";
+import {BUDGET, THINK, WANTS} from "../../../src/constants/ai/AITuningConstants.js";
 import {buildFrame, capPositions} from "../../../src/game/sim/ai/perception/perception.js";
 import {createWorld, UNITS} from "../../../src/models/worlds/World.js";
 import {ECONOMY} from "../../../src/constants/game/GameConstants.js";

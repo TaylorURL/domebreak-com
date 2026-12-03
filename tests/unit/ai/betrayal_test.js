@@ -9,7 +9,7 @@ import {createWorld, declareWar, formAlliance} from "../../../src/models/worlds/
 import {betrayalTarget} from "../../../src/game/sim/ai/diplomacy/betrayal.js";
 import {ensureDiplo} from "../../../src/game/sim/ai/diplomacy/ledger.js";
 import {buildFrame, capPositions} from "../../../src/game/sim/ai/perception/perception.js";
-import {PEACE} from "../../../src/game/sim/ai/tuning.js";
+import {PEACE} from "../../../src/constants/ai/AITuningConstants.js";
 
 // Slot 1 (US, Kansas) is the AI under test. Canada (2) is the prospective mark —
 // three cities so its surviving fraction can fall to 1/3 without elimination —

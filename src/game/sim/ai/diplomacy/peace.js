@@ -13,7 +13,7 @@ import {nationOf} from "../../../../models/worlds/WorldState.js";
 import {ensurePersonality} from "../personality.js";
 import {damageRatio, ensureDiplo, rel} from "./ledger.js";
 import {nearDecapKill} from "./warLifecycle.js";
-import {PEACE, POSTURE} from "../tuning.js";
+import {PEACE, POSTURE} from "../../../../constants/ai/AITuningConstants.js";
 import {survivingFrac} from "../perception/stats.js";
 import {leadershipPct} from "../../../../models/leadership/Leadership.js";
 

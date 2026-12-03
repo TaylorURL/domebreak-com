@@ -1,7 +1,7 @@
 // Space: the high-GDP orbital path — Space Command HQ, recon constellation,
 // and the kinetic strike platform. Almost always runs as an overlay on another
 // doctrine; leads only for the truly space-obsessed rich.
-import {DOCTRINE, WANTS} from "../tuning.js";
+import {DOCTRINE, WANTS} from "../../../../constants/ai/AITuningConstants.js";
 import {
     ammoWants,
     commandWants,

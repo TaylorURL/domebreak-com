@@ -5,7 +5,7 @@
 // (n.personality) as plain data so it serializes with the save, and it is
 // seeded lazily on first read: the hash never touches the world's RNG stream,
 // so WHEN in a match a nation is first seeded cannot change what it gets.
-import {PERSONALITY} from "./tuning.js";
+import {PERSONALITY} from "../../../constants/ai/AITuningConstants.js";
 
 export const TRAITS = [
     "aggression", // bias toward pressing / opening wars

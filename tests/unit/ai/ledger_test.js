@@ -14,7 +14,7 @@ import {
     rel,
     trackWarDamage,
 } from "../../../src/game/sim/ai/diplomacy/ledger.js";
-import {THINK} from "../../../src/game/sim/ai/tuning.js";
+import {THINK} from "../../../src/constants/ai/AITuningConstants.js";
 
 // slot 0 = player, slots 1 & 2 = AI. B(1) carries a spare city whose hp the
 // tests drop to simulate war damage. Coordinates are abstract — the ledger

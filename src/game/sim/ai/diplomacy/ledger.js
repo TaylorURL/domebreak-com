@@ -6,7 +6,7 @@
 // peace evaluation reads it, and alliance proposals and betrayals both turn on
 // the backstab count.
 import {statOf} from "../perception/stats.js";
-import {THINK} from "../tuning.js";
+import {THINK} from "../../../../constants/ai/AITuningConstants.js";
 
 export function ensureDiplo(n) {
     if (!n.diplo) n.diplo = {ledger: {}, suing: {}, ceaseFire: {}, warState: {}, trend: 0, val: null};

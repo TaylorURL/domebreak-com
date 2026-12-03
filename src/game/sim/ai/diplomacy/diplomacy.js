@@ -14,7 +14,7 @@ import {ensureDiplo, rel} from "./ledger.js";
 import {foesToSue} from "./peace.js";
 import {allianceCandidates, allyToBreak} from "./alliance.js";
 import {betrayalTarget} from "./betrayal.js";
-import {DECLARE, PEACE, POSTURE, WANTS} from "../tuning.js";
+import {DECLARE, PEACE, POSTURE, WANTS} from "../../../../constants/ai/AITuningConstants.js";
 import {sharesEnemy, warCount} from "../../../../models/diplomacy/Relations.js";
 
 // How stocked the war machine is against its own doctrine floor: strike

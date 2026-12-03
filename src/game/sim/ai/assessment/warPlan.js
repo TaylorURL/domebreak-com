@@ -4,7 +4,7 @@
 // lifecycle state changes — a war that turns against us drops the decap dream
 // and grinds the foe's launchers instead.
 import {CAPTURE} from "../../../../constants/game/GameConstants.js";
-import {POSTURE} from "../tuning.js";
+import {POSTURE} from "../../../../constants/ai/AITuningConstants.js";
 
 // Target-category priority per goal (BATTLE_PLAN.targetCategories ids).
 const GOAL_TARGETS = {

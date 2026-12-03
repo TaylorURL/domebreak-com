@@ -6,7 +6,7 @@
 // scrapBias so a projection navy is the last thing a projection nation sells.
 import {UNITS} from "../../../../constants/game/GameConstants.js";
 import {haversine} from "../../../../utils/geo/GeodesicUtility.js";
-import {PLACE} from "../tuning.js";
+import {PLACE} from "../../../../constants/ai/AITuningConstants.js";
 
 // Coarse role for bias lookup — matches the scrapBias keys doctrines publish.
 function unitRole(def) {

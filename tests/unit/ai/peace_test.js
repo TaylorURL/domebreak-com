@@ -11,7 +11,7 @@ import {DIPLOMACY} from "../../../src/constants/game/GameConstants.js";
 import {evaluatePeaceOffer, foesToSue} from "../../../src/game/sim/ai/diplomacy/peace.js";
 import {ensureDiplo, rel} from "../../../src/game/sim/ai/diplomacy/ledger.js";
 import {buildFrame, capPositions} from "../../../src/game/sim/ai/perception/perception.js";
-import {PEACE} from "../../../src/game/sim/ai/tuning.js";
+import {PEACE} from "../../../src/constants/ai/AITuningConstants.js";
 
 // slot 0 = player (US), slot 1 = the AI under test (RU), slot 2 = AI (CN).
 // Real ISO codes on real soil so perception's geography holds up.

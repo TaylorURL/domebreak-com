@@ -12,7 +12,7 @@ import {statOf} from "./stats.js";
 import {buildProfile} from "./profiles.js";
 import {buildThreatMap, meanPressure} from "./threatMap.js";
 import {ensureDiplo, rel} from "../diplomacy/ledger.js";
-import {DECLARE, THREAT} from "../tuning.js";
+import {DECLARE, THREAT} from "../../../../constants/ai/AITuningConstants.js";
 
 // Capital + population weighting used to rank anchor / protect targets.
 function cityValue(c) {

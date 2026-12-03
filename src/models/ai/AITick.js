@@ -36,7 +36,7 @@ import {
     executePatrols,
     executeScrap,
 } from "../../game/sim/ai/orders/orderQueue.js";
-import {THINK} from "../../game/sim/ai/tuning.js";
+import {THINK} from "../../constants/ai/AITuningConstants.js";
 import {warCount} from "../diplomacy/Relations.js";
 
 function nearPlayer(w, n, caps) {

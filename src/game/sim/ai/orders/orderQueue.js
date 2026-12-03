@@ -23,7 +23,7 @@ import {
 import {offerPeace, proposeAlliance} from "../../../../models/diplomacy/WarResolution.js";
 import {pickScrapCandidate} from "../economy/scrap.js";
 import {ensureDiplo, recordPeaceDeclined, rel} from "../diplomacy/ledger.js";
-import {BUDGET, FIRES, THINK, WANTS} from "../tuning.js";
+import {BUDGET, FIRES, THINK, WANTS} from "../../../../constants/ai/AITuningConstants.js";
 
 const lineBusy = (n) => (n.prod.current ? 1 : 0) + n.prod.queue.length;
 
