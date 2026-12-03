@@ -32,7 +32,7 @@ import {
 import {connectMatch} from "./services/matches/GameClientService.js";
 import {supabase} from "./services/supabase/SupabaseService.js";
 import MeBadge from "./ui/common/MeBadge.jsx";
-import TitleBarDrag from "./ui/common/TitleBarDrag.jsx";
+import TitleBarDrag from "./components/app-shell/TitleBarDrag.jsx";
 import SearchingScreen from "./ui/screens/SearchingScreen.jsx";
 import LobbyScreen from "./ui/screens/LobbyScreen.jsx";
 import NetErrorOverlay from "./ui/screens/NetErrorOverlay.jsx";

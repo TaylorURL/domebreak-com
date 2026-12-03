@@ -68,7 +68,7 @@ import {useLiveLayers} from "../hooks/useLiveLayers.js";
 import {useOwnershipLayer} from "../hooks/useOwnershipLayer.js";
 import {useDiplomacyLayer} from "../hooks/useDiplomacyLayer.js";
 import SelectionPanel from "./SelectionPanel.jsx";
-import TitleBarDrag from "../common/TitleBarDrag.jsx";
+import TitleBarDrag from "../../components/app-shell/TitleBarDrag.jsx";
 
 // The desktop shell, where the status strip doubles as the window's title bar.
 const DESKTOP = typeof window !== "undefined" && !!window.dbShell;
