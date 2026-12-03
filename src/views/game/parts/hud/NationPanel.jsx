@@ -41,11 +41,8 @@ function Stat({label, value}) {
     );
 }
 
-// Nation — your own nation in the dock's drawer: population, GDP, industry
-// (living structures against the pop-driven ceiling) and net points over a
-// live, searchable roster of every state you hold and its current status.
-// Reads engine queries only; never mutates. Clicking a territory flies the
-// camera to it.
+// The player's nation stats and a searchable list of its territories. Read-only; clicking
+// a territory moves the camera there.
 export default function NationPanel({world, mySlot, myNation, onFocus, onClose}) {
     const [q, setQ] = useState("");
 
@@ -75,11 +72,8 @@ export default function NationPanel({world, mySlot, myNation, onFocus, onClose})
             indCap: industryCapOf(world, mySlot),
             indOut: industryOutputOf(world, mySlot),
         };
-        // world is mutated in place (stable ref), so key off world.time — it
-        // advances every tick — to keep this recompute live, matching every other
-        // world-derived memo. Without it the memo would freeze at first-mount
-        // values, drifting from the live HUD and player list.
-        // eslint-disable-next-line react-hooks/exhaustive-deps -- world read inside; world.time is the tick clock we intend to key on
+        // The world changes in place, so world.time is the key that keeps this current.
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on world.time
     }, [world, world.time, mySlot]);
 
     if (!myNation) return null;
