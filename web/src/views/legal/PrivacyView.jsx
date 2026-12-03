@@ -1,4 +1,4 @@
-import LegalShell from "../../components/LegalShell.jsx";
+import LegalShell from "../../components/layout/LegalShell.jsx";
 import {UPDATED, CONTACT} from "../../lib/legal.js";
 
 export default function PrivacyPage(props) {

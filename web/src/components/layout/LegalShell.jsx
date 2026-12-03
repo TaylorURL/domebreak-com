@@ -1,8 +1,8 @@
 import {useEffect} from "react";
-import Nav from "./layout/Nav.jsx";
-import Footer from "./layout/Footer.jsx";
-import Reveal from "./Reveal.jsx";
-import {Eyebrow} from "./Primitives.jsx";
+import Nav from "./Nav.jsx";
+import Footer from "./Footer.jsx";
+import Reveal from "../Reveal.jsx";
+import {Eyebrow} from "../Primitives.jsx";
 
 // The shell both legal routes render into. Privacy and Terms differ only in
 // their heading and their sections, and a page of prose has no chrome of its own
