@@ -1,22 +1,12 @@
-// Alliance diplomacy (ai/diplomacy/alliance.js): the accept / propose / break triad.
-// evaluateAllianceOffer answers proposals — shared enemies and relative strength say
-// yes, a dirty ledger (backstabs) or a full ally roster is a hard no, and the loyal
-// lean yes only on an honored record. allianceCandidates gates who an AI courts:
-// loyalty floor, posture (pacts are a turtle/hold move unless a counterweight is
-// needed), backstab memory, and DIPLOMACY.allyRangeKm. allyToBreak lets only the
-// near-disloyal walk out on a strength flip. Deterministic — synthetic worlds, no RNG.
+// Checks how Alliance.js accepts, proposes and breaks alliances, on made-up worlds with no randomness.
 import {describe, expect, it} from "vitest";
 import {createWorld, declareWar, formAlliance} from "../../../worlds/World.js";
 import {allianceCandidates, allyToBreak, evaluateAllianceOffer} from "../Alliance.js";
 import {rel} from "../DiplomacyLedger.js";
 import {buildFrame, capPositions} from "../../perception/Perception.js";
 
-// Slot 1 (US, Kansas) is the AI under test. Canada (2) is the natural pact partner
-// ~1800 km away; Mexico (3) is the shared enemy; Russia (4) sits ~8700 km out —
-// inside great-power war reach (gdp 50 -> ~14000 km) but past DIPLOMACY.allyRangeKm
-// (4200). The human (0) idles out of everyone's reach in Australia. Each nation has
-// one econ-1 capital so gdpOf === n.gdp; the econ-0 spare cities exist purely to
-// move survivingFrac when killed.
+// Slot 1 (the US) is tested. Canada (2) is the partner, Mexico (3) the shared enemy, and Russia (4) is
+// past DIPLOMACY.allyRangeKm; the human (0) sits out of reach in Australia.
 function fresh({gdpA = 5, gdpB = 5, gdpR = 5} = {}) {
     return createWorld({
         mySlot: 0,
@@ -69,7 +59,7 @@ describe("evaluateAllianceOffer — answering a proposal", () => {
         // Equal footing (both surviving fractions 1) already clears the >= bar.
         expect(evaluateAllianceOffer(w, 1, 2)).toBe(true);
         // A wounded evaluator says yes to an untouched proposer all the more.
-        kill(w, "a2"); // my frac 0.5, theirs 1
+        kill(w, "a2"); // evaluator frac 0.5, proposer 1
         expect(evaluateAllianceOffer(w, 1, 2)).toBe(true);
     });
 
@@ -90,14 +80,14 @@ describe("evaluateAllianceOffer — answering a proposal", () => {
 
     it("test_weaker_proposer_without_trust_is_a_no", () => {
         const w = fresh();
-        kill(w, "b2"); // proposer frac 0.5 < my 1
+        kill(w, "b2"); // proposer frac 0.5 < evaluator 1
         nation(w, 1).personality = {loyalty: 0.9}; // loyal, but the record is blank
         expect(evaluateAllianceOffer(w, 1, 2)).toBe(false);
     });
 
     it("test_loyal_nation_leans_yes_on_an_honored_record", () => {
         const w = fresh();
-        kill(w, "b2"); // proposer frac 0.5 < my 1
+        kill(w, "b2"); // proposer frac 0.5 < evaluator 1
         nation(w, 1).personality = {loyalty: 0.9};
         rel(nation(w, 1), 2).honored = 1;
         expect(evaluateAllianceOffer(w, 1, 2)).toBe(true);
@@ -130,7 +120,7 @@ describe("allianceCandidates — who an AI courts", () => {
     });
 
     it("test_counterweight_need_overrides_press_posture", () => {
-        const w = fresh({gdpB: 50}); // Canada dwarfs us — ratio 0.1
+        const w = fresh({gdpB: 50}); // Canada is 10x stronger: ratio 0.1
         const f = frameFor(w, 1);
         expect(f.world.strengthRatio).toBeLessThan(0.9);
         const slots = allianceCandidates(w, f, {mode: "press"}, {loyalty: 0.8}).map(([s]) => s);
@@ -157,10 +147,8 @@ describe("allianceCandidates — who an AI courts", () => {
 });
 
 describe("allyToBreak — walking out on a strength flip", () => {
-    // The flip compares RAW national power, not bloc power — a mutual pact puts
-    // both partners in each other's bloc, which would pin that ratio at 1
-    // forever. A gdp-50 us against a gdp-5 Canada dwarfs the ally 10:1, well
-    // past ALLIANCE.breakStrengthFlip (1.8).
+    // Uses raw national power, since allies share a bloc. A gdp-50 US against a gdp-5 Canada is 10:1,
+    // well past ALLIANCE.breakStrengthFlip (1.8).
     function lopsided() {
         const w = fresh({gdpA: 50});
         formAlliance(w, 1, 2);
