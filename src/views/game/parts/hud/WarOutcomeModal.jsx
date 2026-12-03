@@ -7,11 +7,11 @@
 // unless the player had already paused manually. Online matches never pause (they
 // are speed-locked), so the modal is non-blocking there. All a11y (focus trap,
 // Escape, focus restore) comes from useModal.
-import {nationName} from "../../models/worlds/World.js";
-import {useModal} from "../../hooks/modals/useModal.js";
-import {button, overlay} from "../../constants/styles/VariantConstants.js";
-import {cn} from "../../utils/styles/ClassNameUtility.js";
-import Flag from "../../components/icons/Flag.jsx";
+import {nationName} from "../../../../models/worlds/World.js";
+import {useModal} from "../../../../hooks/modals/useModal.js";
+import {button, overlay} from "../../../../constants/styles/VariantConstants.js";
+import {cn} from "../../../../utils/styles/ClassNameUtility.js";
+import Flag from "../../../../components/icons/Flag.jsx";
 
 // Per-kind copy. `foe` is the other belligerent's display name. `danger` marks
 // the cards that announce a war against you or the loss of one: those carry the

@@ -9,7 +9,7 @@ import LayerToggles from "./parts/hud/LayerToggles.jsx";
 import EventLog from "./parts/hud/EventLog.jsx";
 import ObjectiveTracker from "./parts/hud/ObjectiveTracker.jsx";
 import NationPanel from "./parts/hud/NationPanel.jsx";
-import WarOutcomeModal from "../../ui/hud/WarOutcomeModal.jsx";
+import WarOutcomeModal from "./parts/hud/WarOutcomeModal.jsx";
 import ChatBox from "./parts/hud/ChatBox.jsx";
 import SkyLayer from "../../ui/live/SkyLayer.jsx";
 import CountryLabels from "../../ui/live/CountryLabels.jsx";
