@@ -1,11 +1,5 @@
-// Forward budget (economy/budget.js) + the wants side of doctrine/lib.js.
-// buildBuyPlan packs urgency-sorted wants into an ordered BuyPlan bounded by the
-// treasury, per-item reserves, and the net-income floor: must-haves (urgency >=
-// BLOCK_URGENCY) hold the treasury while unaffordable, routine wants are merely
-// skipped, deficit admits only industry, and the plan never exceeds queueMax.
-// The wants builders must keep every routine item under the block band and put
-// only the deliberate emergencies (bootstrap industry, a naked wartime capital)
-// above it. Deterministic — hand-built frames plus one real buildFrame world.
+// Checks buildBuyPlan in Budget.js and the wants in DoctrineWants.js: must-haves block cheaper buys, a
+// deficit allows only industry, and only emergencies reach BLOCK_URGENCY.
 import {describe, expect, it} from "vitest";
 import {buildBuyPlan} from "../Budget.js";
 import {
@@ -22,13 +16,11 @@ import {buildFrame, capPositions} from "../../perception/Perception.js";
 import {createWorld, UNITS} from "../../../worlds/World.js";
 import {ECONOMY} from "../../../../constants/game/GameConstants.js";
 
-// buildBuyPlan reads only me.points / me.net from the frame.
+// buildBuyPlan reads only the nation's points and net income from the frame.
 const frameOf = (points, net) => ({me: {points, net, units: []}, n: {}});
 const want = (kind, type, urgency, extra = {}) => ({kind, type, target: 1, urgency, reserve: 0, ...extra});
 
-// Hand-built frame for the wants builders. The stub world carries no research
-// record, so every requiresTech unit reads as locked — battery is the only
-// buildable defense tier, a stable deterministic option set.
+// A hand-built frame with no research, so battery is the only defense that can be built.
 function wantsFrame({units = [], indCap = 8, coastal = false, atWar = false, ammo = {}} = {}) {
     const slot = 1;
     return {
@@ -51,9 +43,8 @@ describe("buildBuyPlan — packing order and affordability", () => {
     });
 
     it("test_unaffordable_must_have_holds_the_treasury", () => {
-        // Carrier (800) is out of reach at 300 points. At BLOCK_URGENCY it stops
-        // the whole plan — the affordable battery behind it may not drain the
-        // points the must-have is saving toward.
+        // A carrier (800) at BLOCK_URGENCY with only 300 points stops the plan, so the cheaper
+        // battery can't spend the savings.
         const blocked = buildBuyPlan(frameOf(300, 50), [
             want("unit", "carrier", BLOCK_URGENCY),
             want("unit", "battery", 5),
@@ -83,9 +74,8 @@ describe("buildBuyPlan — packing order and affordability", () => {
 
 describe("buildBuyPlan — net-income floor and deficit", () => {
     it("test_net_floor_skips_non_industry_and_tracks_running_net", () => {
-        // Net covers exactly two batteries above the floor; the silo would dive
-        // far below it and the third battery lands on the wrong side too. The AI
-        // pays the reduced upkeep rate, so marginal upkeep is scaled to match.
+        // Income covers exactly two batteries at the AI's lower upkeep rate; a silo or a third
+        // battery would drop below the floor.
         const net = BUDGET.minNet + 2 * UNITS.battery.upkeep * ECONOMY.aiUpkeepMult;
         const {buys} = buildBuyPlan(frameOf(5000, net), [
             want("unit", "silo", 8),
@@ -135,9 +125,8 @@ describe("buildBuyPlan — net-income floor and deficit", () => {
     });
 
     it("test_broke_deficit_scraps_even_above_the_floor", () => {
-        // A shallow deficit with an empty treasury would deadlock forever —
-        // never enough points for the industry that fixes the income — so any
-        // deficit below the broke-points line also scraps.
+        // Any deficit while broke also scraps, since the nation could never afford the factory
+        // that would fix it.
         expect(buildBuyPlan(frameOf(0, BUDGET.scrapMinNet + 0.1), []).needScrap).toBe(true);
         expect(buildBuyPlan(frameOf(BUDGET.brokePoints - 1, -0.1), []).needScrap).toBe(true);
         // Solvent or funded nations don't.
