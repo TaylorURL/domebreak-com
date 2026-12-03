@@ -1,6 +1,4 @@
-// THAAD keep-out zone: an area-ABM battery can't engage inside its minimum
-// range. Covers the defenseMinRange query and the annulus geometry the map
-// overlay uses to draw the hollow interior. Deterministic, no RNG, no I/O.
+// Checks that THAAD can't fire inside its minimum range, and the hollow ring the map draws for it.
 import {describe, expect, it} from "vitest";
 import {defenseMinRange, defenseRange} from "../../worlds/World.js";
 import {circle} from "../../../utils/geo/GeodesicUtility.js";
