@@ -30,7 +30,7 @@ import {useGameSession} from "../hooks/useGameSession.js";
 import {useEventEffects} from "../hooks/useEventEffects.js";
 import {useWarAlerts} from "../hooks/useWarAlerts.js";
 import {useKeyboardControls} from "../hooks/useKeyboardControls.js";
-import {usePanControls} from "../hooks/usePanControls.js";
+import {usePanControls} from "../../hooks/maps/usePanControls.js";
 import {useUnitStats} from "../hooks/useUnitStats.js";
 import {useUnitHeading} from "../hooks/useUnitHeading.js";
 import {usePlacementChecks} from "../hooks/usePlacementChecks.js";
