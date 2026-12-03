@@ -1,17 +1,9 @@
-// Local save-game system (localStorage, mirrored to the machine-local data
-// folder on desktop). The world is plain JSON-serializable data.
-//
-// There is no backwards compatibility here, by policy: DomeBreak carries no
-// migration or shim code for save formats. Any change to the world's shape bumps
-// VERSION, which makes every save written under a different version unreadable.
-// Those saves are surfaced rather than dropped — listSaves flags them outdated
-// and the load UI says so.
+// Old save formats are never converted. Saves from another VERSION can't load, but
+// listSaves still shows them as outdated so the player knows.
 import {persistKey, removeKey} from "../storage/LocalDataService.js";
 
 const PREFIX = "domebreak.save.";
-// Bump on ANY change to the shape of the world object. Every existing save
-// becomes unreadable at that moment, so this is the one deliberate cost of the
-// no-migration policy.
+// Raise on any change to the world's shape. Every existing save then stops loading.
 const VERSION = 6;
 // Reserved slot name for the rolling autosave (drives the Continue button).
 export const AUTOSAVE = "auto";
