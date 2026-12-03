@@ -1,8 +1,5 @@
-// Boot splash: TaylorURL publisher card, then the solo-developer credit over
-// the boot bar. The publisher plate keeps its light ground because the mark is
-// blue-on-white artwork; the credit beat is black.
-// Skippable at any moment (click or any key) and honors reduced motion with
-// instant cuts instead of fades.
+// The logo card stays light because the logo is blue on white. A click or key skips it,
+// and reduced motion cuts instead of fading.
 import {useCallback, useEffect, useRef, useState} from "react";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {useWindowEvent} from "../../hooks/lifecycle/useWindowEvent.js";
