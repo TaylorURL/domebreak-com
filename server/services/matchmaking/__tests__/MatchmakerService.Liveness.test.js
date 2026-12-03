@@ -1,9 +1,5 @@
-// Matchmaker liveness: a 'waiting' row is only groupable while its owner keeps
-// heartbeating. A player who queued then went offline (app closed, crash, network
-// drop) stops refreshing last_seen, so their row is filtered out and never seated
-// against a real player. Deterministic — `now` is injected. Spec: the
-// offline-matchmaking bug; see server/services/matchmaking/MatchmakerService.js liveWaiters +
-// db-lobby sweep.
+// A player who queued and then went offline stops updating last_seen. liveWaiters must drop their row,
+// so they are never matched with a real player.
 import {describe, expect, it} from "vitest";
 
 // server/constants/server/ServerConfig.js validates SUPABASE_* at import time; stub them so the pure
@@ -39,9 +35,8 @@ describe("matchmaker liveWaiters — offline ghosts are never grouped", () => {
     });
 
     it("test_lone_real_player_plus_ghost_cannot_reach_a_pair", () => {
-        // An abandoned queue row must not count towards a match. Only the live player
-        // survives the filter, so the matchmaker (MIN_PLAYERS = 2) can't form and the
-        // player keeps waiting — rather than being dropped into a match alone.
+        // Only the live player is left, so with MIN_PLAYERS = 2 no match forms. The player keeps waiting
+        // instead of starting a match alone.
         const rows = [
             {user_id: "me", last_seen: ago(2_000)},
             {user_id: "ghost", last_seen: ago(120_000)},
