@@ -52,7 +52,7 @@ export function AccountProvider({children}) {
     // whether the module was loaded on load or on the click that needed it.
     const ensureLive = useCallback(() => {
         livingRef.current ||= (async () => {
-            const a = (modRef.current ||= await import("../../lib/account.js"));
+            const a = (modRef.current ||= await import("../../services/accounts/AccountService.js"));
             if (!aliveRef.current) return a;
             const hydrate = async (s) => {
                 if (!s) {
