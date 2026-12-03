@@ -15,7 +15,7 @@ import SkyLayer from "../../ui/live/SkyLayer.jsx";
 import CountryLabels from "../../ui/live/CountryLabels.jsx";
 import ContextMenu from "../../ui/hud/ContextMenu.jsx";
 import PinnedBar from "../../ui/hud/PinnedBar.jsx";
-import AdjustablePanel from "../../ui/hud/AdjustablePanel.jsx";
+import AdjustablePanel from "./parts/hud/AdjustablePanel.jsx";
 import HudLayoutMenu from "../../ui/hud/HudLayoutMenu.jsx";
 import {HOTBAR} from "../../constants/hotbar/HotbarConstants.js";
 import BattlePlanScreen from "../../ui/screens/BattlePlanScreen.jsx";
