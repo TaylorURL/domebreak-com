@@ -6,7 +6,7 @@ import GameIcon from "../../components/icons/GameIcon.jsx";
 import {Eyebrow} from "../../components/brand/Primitives.jsx";
 import {cn} from "../../lib/cn.js";
 import {button, chip, panel} from "../../lib/variants.js";
-import useReleaseVersion from "../../hooks/useReleaseVersion.js";
+import useReleaseVersion from "../../hooks/releases/useReleaseVersion.js";
 
 // Installers are self-hosted on the DomeBreak VPS: the stable root names are
 // symlinks the release process repoints at the newest release, so these links

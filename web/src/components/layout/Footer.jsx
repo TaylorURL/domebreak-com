@@ -4,7 +4,7 @@ import {NAV_MENUS} from "../../lib/navMenus.js";
 import {Wordmark} from "../brand/Primitives.jsx";
 import GameIcon from "../icons/GameIcon.jsx";
 import ScrollVelocity from "../landing/reactbits/ScrollVelocity.jsx";
-import useReleaseVersion from "../../hooks/useReleaseVersion.js";
+import useReleaseVersion from "../../hooks/releases/useReleaseVersion.js";
 import {chip} from "../../lib/variants.js";
 
 const ICON_STRIP = ["dome", "radar", "interceptor", "thaad", "silo", "reconsat", "carrier", "factory"];
