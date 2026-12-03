@@ -1,4 +1,4 @@
-import {persistKey} from "../../game/platform/localData.js";
+import {persistKey} from "./LocalDataService.js";
 
 // A {load, save} pair over one JSON-encoded localStorage key.
 //

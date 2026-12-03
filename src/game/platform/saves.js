@@ -6,7 +6,7 @@
 // VERSION, which makes every save written under a different version unreadable.
 // Those saves are surfaced rather than dropped — listSaves flags them outdated
 // and the load UI says so.
-import {persistKey, removeKey} from "./localData.js";
+import {persistKey, removeKey} from "../../services/storage/LocalDataService.js";
 
 const PREFIX = "domebreak.save.";
 // Bump on ANY change to the shape of the world object. Every existing save

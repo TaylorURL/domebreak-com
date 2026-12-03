@@ -1,7 +1,7 @@
 import React from "react";
 import {createRoot} from "react-dom/client";
 import App from "./App.jsx";
-import {hydrateLocalData} from "./game/platform/localData.js";
+import {hydrateLocalData} from "./services/storage/LocalDataService.js";
 import "./styles/index.css";
 import "flag-icons/css/flag-icons.min.css";
 
