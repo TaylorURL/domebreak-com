@@ -11,7 +11,7 @@ import CtaBand from "./components/CtaBand.jsx";
 import Footer from "./components/Footer.jsx";
 import AuthModal from "./components/AuthModal.jsx";
 import ShortcutsOverlay from "./components/ShortcutsOverlay.jsx";
-import {AccountProvider} from "./components/AccountContext.jsx";
+import {AccountProvider} from "./context/accounts/AccountContext.jsx";
 import {useAccount} from "./lib/accountStore.js";
 import {useHotkeys} from "./hooks/useHotkeys.js";
 import RouteErrorBoundary from "./components/RouteErrorBoundary.jsx";
