@@ -6,7 +6,7 @@ import Manifesto from "./components/Manifesto.jsx";
 import PlayBand from "./components/PlayBand.jsx";
 import ShowcaseSection from "./components/ShowcaseSection.jsx";
 import StatBand from "./components/StatBand.jsx";
-import FeatureGrid from "./components/FeatureGrid.jsx";
+import FeatureGrid from "./components/landing/FeatureGrid.jsx";
 import CtaBand from "./components/CtaBand.jsx";
 import Footer from "./components/layout/Footer.jsx";
 import AuthModal from "./components/accounts/AuthModal.jsx";
