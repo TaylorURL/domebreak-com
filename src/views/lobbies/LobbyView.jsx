@@ -17,13 +17,8 @@ import GameRulesForm from "../../components/rules/GameRulesForm.jsx";
 import {menuScreen, menuBg, menuInner, menuTitle, menuButton} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 
-// War-room lobby: a live globe you claim your nation on. The roster (real
-// players only — no bots) sits in a left command rail over the globe; clicking a
-// country picks it as your nation, every member's pick is tinted on the sphere,
-// and a Ready button arms the launch. There is no host and no manual start — the
-// server auto-launches once every member is ready (or on its lobby-ready
-// timeout). Each player claims their own nation inside the full
-// living world (every other country is world AI, as in single player).
+// Players pick a nation by clicking the globe. There is no host: the server starts the
+// match once everyone is ready, or when its timer runs out.
 
 const RAIL_PAD = 360; // left projection padding so the globe clears the rail
 const MINE_COLOR = "#ffffff"; // white for YOUR own claimed nation — unmistakable against the grey map
@@ -43,20 +38,15 @@ function centroid(data, iso) {
 }
 
 export default function LobbyView({lobbyId, me, connecting, onLaunch, onLeft, data}) {
-    // undefined = initial fetch still in flight, null = fetched and gone/closed,
-    // object = loaded. Treating the initial `undefined` as "gone" would fire
-    // onLeft() on mount — before fetchLobby() resolves — and bounce the player
-    // straight back to the menu the instant they match.
+    // undefined while loading, null once the lobby is gone. Treating undefined as gone
+    // would send the player back to the menu on mount.
     const [lobby, setLobby] = useState(undefined);
     const [revertErr, setRevertErr] = useState(false);
     const [leaving, setLeaving] = useState(false);
-    // Optimistic nation pick: reflected instantly on the globe/label/camera the
-    // moment you click, so selection never waits on the set-iso round-trip and its
-    // realtime echo. Cleared once the server's lobby row catches up (or on error).
+    // The pick shows at once, before the server confirms it. Cleared once the server agrees.
     const [optimisticIso, setOptimisticIso] = useState(null);
-    // Optimistic ready toggle: the button reflects the intent the instant you click
-    // instead of waiting for the ready write + its realtime echo (which made a
-    // working click look like nothing happened). null = follow the server row.
+    // Ready shows at once, since waiting for the server made clicks look broken. null
+    // follows the server.
     const [readyOpt, setReadyOpt] = useState(null);
     const mapRef = useRef(null);
     const [mapReady, setMapReady] = useState(0);
@@ -113,8 +103,8 @@ export default function LobbyView({lobbyId, me, connecting, onLaunch, onLeft, da
     const humans = members.length; // real players only — no bots
     const countryName = (iso) => data?.countries?.find((c) => c.iso === iso)?.name || iso;
 
-    // My ready state (optimistic-aware) and the ready tally. My own count reflects
-    // the instant optimistic value so the meter never lags a click.
+    // The player's ready state and the ready count, using the instant value so the meter
+    // never lags a click.
     const ready = readyOpt ?? !!myMember?.ready;
     const readyCount = members.filter((m) => (me?.id === m.userId ? ready : !!m.ready)).length;
     const allReady = members.length > 0 && readyCount === members.length;
@@ -163,17 +153,11 @@ export default function LobbyView({lobbyId, me, connecting, onLaunch, onLeft, da
             setFeed((f) => [...f, {id: ++feedIdRef.current, t: "Deploying, establishing theater command…"}].slice(-6));
     }, [starting]);
 
-    // Tint every member's claimed nation on the globe, keyed by slot color. A
-    // dedicated fill layer sits above the base country fill so it never fights
-    // the map's own theming; the paint expression is rebuilt as picks change.
+    // Colors each player's nation on its own layer above the map's fill, so they never clash.
     useEffect(() => {
         const m = mapRef.current;
-        // Bail before touching the map unless its style is fully live. Calling
-        // getLayer/setPaintProperty on a map whose style is still loading OR being
-        // torn down (the lobby -> match handoff) throws inside MapLibre
-        // ("Cannot read properties of undefined (reading 'getLayer')") — and since
-        // LobbyView isn't inside an error boundary, that uncaught throw blanks the
-        // whole app. Guard on isStyleLoaded AND wrap so it can never escape.
+        // MapLibre throws while its style loads or unloads, and with no error boundary
+        // that blanks the app, so check isStyleLoaded and catch.
         if (!m || !m.isStyleLoaded?.()) return;
         try {
             if (!m.getLayer("lobby-pick")) return;
@@ -250,9 +234,8 @@ export default function LobbyView({lobbyId, me, connecting, onLaunch, onLeft, da
     const onMapClick = (e) => {
         const m = mapRef.current;
         if (!m) return;
-        // Forgiving hit test: the exact click point first, then a small box around
-        // it — so a near-miss on a small country (or the curved globe) still selects
-        // instead of doing nothing and making the player click over and over.
+        // Tries the exact point, then a small box around it, so a near-miss on a small
+        // country still works.
         let feat =
             e.features?.find((f) => f.layer?.id === "country-fill") ||
             m.queryRenderedFeatures(e.point, {layers: ["country-fill"]})[0];
@@ -296,9 +279,7 @@ export default function LobbyView({lobbyId, me, connecting, onLaunch, onLeft, da
             .catch(() => setReadyOpt(null));
     };
 
-    // Shared match rules — any seated member may adjust; the write propagates
-    // to everyone via the lobby row's realtime update. The panel starts
-    // collapsed so the roster/globe stays the focus; toggling opens the form.
+    // Any member can change the match rules, and everyone sees the change.
     const [rulesOpen, setRulesOpen] = useState(false);
     // Optimistic overlay so a slider drag reflects instantly instead of waiting
     // on the round-trip. Cleared once the lobby row echoes back.
