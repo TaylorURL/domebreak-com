@@ -8,7 +8,7 @@
 import {describe, expect, it} from "vitest";
 import React from "react";
 import {renderToStaticMarkup} from "react-dom/server";
-import ChatBox from "../../../src/views/game/parts/hud/ChatBox.jsx";
+import ChatBox from "../ChatBox.jsx";
 
 const netWith = (chat) => ({chat, sendChat() {}, _onChat: null});
 
