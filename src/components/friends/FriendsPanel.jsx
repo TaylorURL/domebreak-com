@@ -38,11 +38,8 @@ function relTime(iso) {
     return `${Math.floor(h / 24)}d ago`;
 }
 
-// Command network: add/accept/decline/remove friends, with live presence. A
-// simple modal card — opened from MeBadge, closes on backdrop click or Escape.
-// `presence` is the { [userId]: {activity, at, party} } map of who is currently
-// online. `partyCtl` is the caller's live party controller (party/members/meId
-// + actions) — see useParty.js.
+// Friends and party dialog, opened from MeBadge. `presence` maps each online userId to {activity, at, party};
+// `partyCtl` is the party state and actions from useParty.js.
 export default function FriendsPanel({onClose, presence, partyCtl}) {
     const [friends, setFriends] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -98,9 +95,8 @@ export default function FriendsPanel({onClose, presence, partyCtl}) {
         await fn(...args);
         setPartyBusy(false);
     };
-    // Invite has its own transient "Invited" state per user id, separate from
-    // the busy flag, so a friend's row keeps that feedback after the request
-    // resolves rather than flashing back to "Invite" immediately.
+    // A friend's row shows "Invited" for 5 seconds after the invite goes through, instead of switching
+    // straight back to "Invite".
     const inviteToParty = async (userId) => {
         if (partyBusy) return;
         setPartyBusy(true);
@@ -140,10 +136,8 @@ export default function FriendsPanel({onClose, presence, partyCtl}) {
         );
     };
 
-    // "Your Party" card: roster (with leader badge, ready dot, flag), my own
-    // ready toggle, leader-only kick/join-mode/launch controls, and leave.
-    // Without a party it is one outlined button: Add is the panel's one primary,
-    // since the field beside it is what the panel is for.
+    // The "Your Party" card. With no party it is one outlined button, so Add stays the panel's only
+    // primary button.
     const partySection = () => {
         const {party, members, meId} = partyCtl;
         if (!party) {
@@ -274,9 +268,8 @@ export default function FriendsPanel({onClose, presence, partyCtl}) {
                     <label className="sr-only" htmlFor="db-friends-input">
                         Username
                     </label>
-                    {/* A lookup, not a form the browser should fill: autocomplete off
-                        and a name no contact or login heuristic matches keep its
-                        suggestion list from dropping over the panel. */}
+                    {/* autoComplete off and an unusual name keep the browser's suggestion list from covering
+                        the panel. */}
                     <input
                         id="db-friends-input"
                         name="db-commander-lookup"
