@@ -1,11 +1,11 @@
-import {UNIT_ICON, unitLabel, unitLockReason, WARHEAD_ORDER, WARHEADS} from "../../models/worlds/World.js";
-import {WARHEAD_ICON} from "../../constants/game/GameConstants.js";
-import UnitIcon from "../../components/icons/UnitIcon.jsx";
-import HudTooltip from "./HudTooltip.jsx";
-import {prodLabel, prodTime} from "../../utils/production/ProductionLabelUtility.js";
-import {cn} from "../../utils/styles/ClassNameUtility.js";
-import {HOTBAR} from "../../constants/hotbar/HotbarConstants.js";
-import {unitPhrase} from "../../utils/news/NewsHeadlineUtility.js";
+import {UNIT_ICON, unitLabel, unitLockReason, WARHEAD_ORDER, WARHEADS} from "../../../../models/worlds/World.js";
+import {WARHEAD_ICON} from "../../../../constants/game/GameConstants.js";
+import UnitIcon from "../../../../components/icons/UnitIcon.jsx";
+import HudTooltip from "../../../../ui/hud/HudTooltip.jsx";
+import {prodLabel, prodTime} from "../../../../utils/production/ProductionLabelUtility.js";
+import {cn} from "../../../../utils/styles/ClassNameUtility.js";
+import {HOTBAR} from "../../../../constants/hotbar/HotbarConstants.js";
+import {unitPhrase} from "../../../../utils/news/NewsHeadlineUtility.js";
 
 // One stockpile cell: the round, how many are held, and what it is called. A
 // stockpile of none drops to the faint ink so a glance skips it. The cell's

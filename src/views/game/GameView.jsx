@@ -4,7 +4,7 @@ import StatusStrip from "../../ui/hud/StatusStrip.jsx";
 import Dock from "../../ui/hud/Dock.jsx";
 import Drawer from "../../ui/hud/Drawer.jsx";
 import AlertStack from "./parts/hud/AlertStack.jsx";
-import CommandDeck from "../../ui/hud/CommandDeck.jsx";
+import CommandDeck from "./parts/hud/CommandDeck.jsx";
 import LayerToggles from "../../ui/hud/LayerToggles.jsx";
 import EventLog from "../../ui/hud/EventLog.jsx";
 import ObjectiveTracker from "../../ui/hud/ObjectiveTracker.jsx";
