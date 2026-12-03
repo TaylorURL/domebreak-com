@@ -1,8 +1,5 @@
-// The stacked global keydown effects GameView owns: Escape's cascade of "close whatever's
-// open" handling, the dock hotkeys that toggle each command drawer, the controls-reference
-// toggle, the hotbar placement keys, game-speed hotkeys, and keyboard zoom. Camera pan
-// (WASD) is its own hook (usePanControls); it has enough private state (held-key set,
-// ease-segment timer) to stay separate.
+// GameView's global hotkeys: Escape, dock drawers, controls help, hotbar, speed and zoom.
+// WASD panning lives in usePanControls because it keeps its own state.
 import {isTyping, keyToken} from "../../utils/keybindings/KeybindingUtility.js";
 import {GAME_SPEEDS} from "../../constants/game/GameConstants.js";
 import {clamp} from "../../utils/math/MathUtility.js";
@@ -46,9 +43,7 @@ export function useKeyboardControls({
 }) {
     useWindowEvent("keydown", (e) => {
         if (e.key !== "Escape") return;
-        // A selection only counts while it is on screen: a unit that has died
-        // since it was picked has taken its card with it, and clearing its stale
-        // id would spend a press on nothing the player can see.
+        // Skip a selected unit that has died, so Escape isn't spent clearing something the player can't see.
         const selected =
             (selUnit != null && w.units.some((u) => u.id === selUnit)) ||
             (selCity != null && w.cities.some((c) => c.id === selCity));
@@ -58,9 +53,8 @@ export function useKeyboardControls({
         else if (following) setFollowing?.(null);
         else if (placing) setPlacing(null);
         else if (attackMode) setAttackMode(false);
-        // The dossier popup and the Tab scoreboard sit on top of the map, so they
-        // close first; the selection card and its ring go next, then the open
-        // drawer, and only an empty screen lets Escape through to the pause menu.
+        // Escape closes the top thing first: popups, then the selection, then the drawer. With nothing
+        // open, it reaches the pause menu.
         else if (countryPopupSlot != null) setCountryPopupSlot?.(null);
         else if (playerListOpen) setPlayerListOpen(false);
         else if (selected) {
@@ -70,12 +64,8 @@ export function useKeyboardControls({
         else onPause?.();
     });
 
-    // Hold Tab to show the in-game scoreboard (every active power in the match,
-    // including eliminated ones); release to hide. Fixed binding — never falls
-    // through to browser focus cycling on the map. Stays reachable after the
-    // local player has been eliminated (w.over) so the outcome is legible.
-    // Suppressed while the country dossier popup is on screen so Tab doesn't
-    // pull a second modal underneath it.
+    // Hold Tab for the scoreboard, even after the player is out. It is off while the country popup is
+    // open, so a second modal doesn't open under it.
     useWindowEvent("keydown", (e) => {
         if (overlayOpen || countryPopupSlot != null || e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target)) return;
         if (e.key !== "Tab") return;
@@ -87,14 +77,10 @@ export function useKeyboardControls({
         e.preventDefault();
         setPlayerListOpen(false);
     });
-    // If the window loses focus while Tab is held (e.g. Cmd-Tab), the keyup
-    // fires on the other window and we'd get stuck open — treat any blur as a
-    // release so the scoreboard never lingers.
+    // Cmd-Tab sends the Tab keyup to another window, so losing focus also hides the scoreboard.
     useWindowEvent("blur", () => setPlayerListOpen(false));
 
-    // Dock hotkeys: each one toggles its drawer open or closed (Escape also closes
-    // the open one). Bindings are configurable in Settings; defaults B / P / T /
-    // N / G / L, matching the key badge on each dock item.
+    // Each dock hotkey opens or closes its drawer. Keys are set in Settings and shown on each dock item.
     useWindowEvent("keydown", (e) => {
         if (
             overlayOpen ||
@@ -153,9 +139,7 @@ export function useKeyboardControls({
         onHotbar?.(+slot[1] - 1);
     });
 
-    // Game speed hotkeys, RTS-style: the pause toggle and speed up/down step the
-    // speed (bindings configurable in Settings; defaults Space / = / −). The speed
-    // segment control in the status strip sets a level directly.
+    // Speed hotkeys pause or step the game speed; the keys are set in Settings.
     const nearest = () =>
         GAME_SPEEDS.reduce((b, s, i) => (Math.abs(s - w.speed) < Math.abs(GAME_SPEEDS[b] - w.speed) ? i : b), 0);
     const stepTo = (i) => api.setSpeed(GAME_SPEEDS[clamp(i, 0, GAME_SPEEDS.length - 1)]);
@@ -174,9 +158,7 @@ export function useKeyboardControls({
         }
     });
 
-    // Keyboard zoom (bindings configurable in Settings; defaults Z / X). MapLibre's
-    // own +/- zoom is disabled (WorldMap) so those keys stay reserved for game speed;
-    // zoom lives here instead. Key auto-repeat gives smooth continuous zoom on hold.
+    // Keyboard zoom. WorldMap turns off MapLibre's own +/- zoom so those keys stay free for game speed.
     useWindowEvent("keydown", (e) => {
         if (overlayOpen || e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target)) return;
         const code = keyToken(e);
