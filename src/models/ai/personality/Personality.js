@@ -1,10 +1,5 @@
-// Per-nation personality: a nine-trait bias vector the assessment, doctrine,
-// and diplomacy layers read. Seeded once, deterministically, from (world seed,
-// slot, iso) — the same nation feels the same across replays of a seed but
-// different from its neighbours. The vector is stored on the nation
-// (n.personality) as plain data so it serializes with the save, and it is
-// seeded lazily on first read: the hash never touches the world's RNG stream,
-// so WHEN in a match a nation is first seeded cannot change what it gets.
+// Nine traits per nation, made from the world seed, slot and country code, so a replay gives the same
+// result. Saved on n.personality, and created on first read without using the world's random numbers.
 import {PERSONALITY} from "../../../constants/ai/AITuningConstants.js";
 
 export const TRAITS = [
@@ -19,9 +14,8 @@ export const TRAITS = [
     "patience", // readiness to endure a stall vs sue for peace
 ];
 
-// Small deterministic hash stream over (seed, slot, iso). Deliberately not the
-// world PRNG: drawing from that stream would make a nation's traits depend on
-// how many draws preceded them, and would perturb every later draw in turn.
+// A hash of seed, slot and country code. Using the world's random numbers instead would shift every
+// later random draw.
 function traitStream(seed, slot, iso) {
     let h = (seed >>> 0) ^ Math.imul(slot + 1, 0x9e3779b1);
     for (let i = 0; i < (iso || "").length; i++) h = Math.imul(h ^ iso.charCodeAt(i), 0x85ebca6b);
