@@ -443,9 +443,7 @@ body {
     }
 }
 
-/* Custom scrollbars */
-/* Use .db-scroll on dark scrolling areas to avoid the white browser scrollbar.
-   .db-savelist is another name for it. */
+/* Use .db-scroll on dark scrolling areas to avoid the white browser scrollbar; .db-savelist is another name for it. */
 .db-savelist,
 .db-scroll {
     scrollbar-width: thin;

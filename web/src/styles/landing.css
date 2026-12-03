@@ -493,9 +493,7 @@
     }
 }
 
-/* radioactive fallout: animated cloud epicenter */
-/* --i (0..1) is the live cloud intensity from the sim: it fades the
-       whole epicenter in as the cloud ramps and out as it decays. */
+/* --i (0..1) is the live fallout cloud intensity from the sim: the epicenter fades in and out with it. */
 .db-fallout {
     position: relative;
     width: 34px;
