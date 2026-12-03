@@ -7,7 +7,7 @@ import PlayBand from "./components/landing/PlayBand.jsx";
 import ShowcaseSection from "./components/landing/ShowcaseSection.jsx";
 import StatBand from "./components/landing/StatBand.jsx";
 import FeatureGrid from "./components/landing/FeatureGrid.jsx";
-import CtaBand from "./components/CtaBand.jsx";
+import CtaBand from "./components/landing/CTABand.jsx";
 import Footer from "./components/layout/Footer.jsx";
 import AuthModal from "./components/accounts/AuthModal.jsx";
 import ShortcutsOverlay from "./components/layout/ShortcutsOverlay.jsx";

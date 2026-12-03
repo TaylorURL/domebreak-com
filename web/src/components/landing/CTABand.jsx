@@ -1,10 +1,10 @@
 import {useRef} from "react";
 import {motion, useReducedMotion, useScroll, useTransform} from "motion/react";
-import Reveal from "./landing/Reveal.jsx";
-import PlayCta from "./PlayCta.jsx";
-import {Eyebrow} from "./Primitives.jsx";
-import {cn} from "../lib/cn.js";
-import {button, ctaRow} from "../lib/variants.js";
+import Reveal from "./Reveal.jsx";
+import PlayCta from "../PlayCta.jsx";
+import {Eyebrow} from "../Primitives.jsx";
+import {cn} from "../../lib/cn.js";
+import {button, ctaRow} from "../../lib/variants.js";
 
 const ctaBg = "/shots/population-heat.webp";
 
