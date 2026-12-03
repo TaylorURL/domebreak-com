@@ -1,19 +1,9 @@
-// Political map tint shared by the live map (useOwnershipLayer, painted by
-// MapLayers) and the menu attract sim (AttractSim), so both paint nations the
-// same way and can't drift apart.
-//
-// The map is black and white, and a country's fill says where you stand with
-// it rather than what its flag looks like: your own land is the brightest grey,
-// another power at peace with you a paler one, a neutral non-participant a dim
-// wash, and a nation knocked out of the war darker still. The two colours on
-// the whole map are an ally in pale blue and a power at war with you in red,
-// both at a low alpha so the land underneath still reads as land.
+// Shared by the game map and the menu background so they color nations the same.
+// Countries are greys by relation; only allies (pale blue) and enemies (red) get color.
 import {toGid3} from "../../constants/countries/ISO3Constants.js";
 import {indexBy} from "../collections/CollectionUtility.js";
 
-// The wash over the grey land, one entry per standing. Each carries its own
-// alpha, so the layer's opacity is a single zoom curve and a relation still
-// reads at its own strength inside it.
+// Each relation has its own alpha, so one zoom curve can set the whole layer's opacity.
 export const TINT = {
     mine: "rgba(255,255,255,0.34)",
     ally: "rgba(95,168,255,0.26)",
@@ -45,17 +35,14 @@ export const SOLID = {
     wiped: "#262626",
 };
 
-// Non-participant scenery, and the remnant land of a nation beaten out of the
-// war. Named separately because they are also the fallbacks a match with no
-// roster falls to.
+// Neutral and knocked-out land, named on their own because they are also the fallbacks.
 export const NEUTRAL_TINT = TINT.neutral;
 export const NEUTRAL_LINE = LINE.neutral;
 export const WIPEOUT_TINT = TINT.wiped;
 export const WIPEOUT_LINE = LINE.wiped;
 
-// Where one nation stands relative to the seat the map belongs to, as the key
-// the TINT/LINE tables are read by. A nation beaten out of the war reads as
-// wiped whatever the standing was, and a power sitting the war out is scenery.
+// The TINT/LINE key for a nation as seen by the map's player. Knocked-out nations are
+// always "wiped".
 export function standingKey(n, mySlot, me) {
     if (n.slot === mySlot) return "mine";
     if (n.wipedOut) return "wiped";
@@ -66,16 +53,8 @@ export function standingKey(n, mySlot, me) {
     return "peace";
 }
 
-// Build the country fill-color and line-color MapLibre match expressions,
-// keyed by GID_0, from the roster and the seat the map belongs to.
-//
-// `conquered` is a GID_0 -> conqueror-GID_0 map for countries a single power
-// has fully taken (every city held). Those read in the conqueror's own
-// standing, in the same base layer as its home land, so an annexed country
-// merges seamlessly into the conqueror's territory and fills even provinces
-// that hold no city (the GID_1 ownership overlay only reaches provinces that
-// do). It wins over the roster branch, so a taken country never falls back to
-// its native standing or to neutral.
+// A country fully taken by one power (`conquered`) is colored like the conqueror's own
+// land, including provinces with no city.
 export function buildPoliticalTint({nations = [], mySlot, conquered} = {}) {
     const me = nations.find((n) => n.slot === mySlot);
     const line = [],
@@ -111,25 +90,8 @@ export function standingInk(n, mySlot, me) {
     return SOLID[standingKey(n, mySlot, me)];
 }
 
-// Who controls what, from the live city list — the pure core of the ownership
-// overlay (useOwnershipLayer holds the map plumbing around it).
-//
-// A province is recolored only when the power holding most of its population is
-// NOT its native nation; a native country ALL of whose cities belong to one such
-// power is handed back whole, as `conquered`, so the base tint can paint it in the
-// conqueror's own standing and cover provinces that hold no city.
-//
-// A conquest only counts while its conqueror is still in the match. A nation that
-// has been eliminated or wiped out keeps its slot on every city it took — nothing
-// ever reassigns them — so without the `holds` gate a destroyed power's colour
-// would outlive it for the rest of the match. Dropping those provinces here lets
-// them fall back to the base political tint: the native standing when that nation
-// still stands, otherwise the neutral scenery grey the land started as.
-//
-// `cityRegion` maps cityId -> GID_1, `flags` maps GID_0 -> the css colour that
-// country's land is drawn in. Returns the GID_1 pairs for the fill match, the
-// ids needing a border, and the whole-country conquest map. Pure — mutates
-// nothing.
+// A province is recolored when a foreign power holds most of its people. Conquests by a
+// nation that is out of the match are dropped, or its color would stay on the map.
 export function conquestOverlay({cities, nations, cityRegion, flags = {}}) {
     const prov = new Map(); // GID_1 -> Map(slot -> pop)
     const country = new Map(); // native GID_0 -> Set(owning slot)
