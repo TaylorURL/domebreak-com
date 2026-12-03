@@ -1,6 +1,6 @@
 // Friends surface: reads under RLS, writes through db-social.
-import {supabase} from "../services/supabase/SupabaseService.js";
-import {createEdgeInvoker, currentUserId} from "../lib/database.js";
+import {supabase} from "../supabase/SupabaseService.js";
+import {createEdgeInvoker, currentUserId} from "../../lib/database.js";
 
 const invoke = createEdgeInvoker("db-social");
 
