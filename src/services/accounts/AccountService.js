@@ -17,10 +17,8 @@ export async function signOut() {
     await supabase.auth.signOut();
 }
 
-// The verified user, or null. This is what decides whether the app opens signed
-// in, so it asks the auth server rather than reading the stored session:
-// getSession() returns whatever is in local storage without checking the token's
-// signature, and a decision made on that is a decision made on user input.
+// Asks the auth server, because getSession() trusts local storage without checking
+// the token, and that decides whether the app opens signed in.
 export async function getUser() {
     const {data, error} = await supabase.auth.getUser();
     return error ? null : (data.user ?? null);
@@ -32,11 +30,8 @@ export function onAuth(cb) {
     return () => data.subscription.unsubscribe();
 }
 
-// Scope the read to the signed-in user's own id. Do NOT rely on RLS alone to
-// return a single row — readRow ends in .maybeSingle(), which resolves to null
-// the moment more than one profile is visible, blanking the whole account
-// panel. Falls back to the username carried in auth metadata so the badge
-// always has something to show.
+// Filter by the user's id, because .maybeSingle() returns null if RLS shows more than
+// one profile, which blanks the account panel.
 export async function fetchProfile() {
     const user = await getUser();
     if (!user) return null;
@@ -54,9 +49,8 @@ export async function fetchStats() {
     return await readRow("player_stats", {eq: ["user_id", uid], fallback: zero});
 }
 
-// The profile picture (a unit-icon slug) lives in auth user_metadata alongside
-// the username. Read it from the cached local session (no network call, no
-// contention on the auth lock) — setAvatar refreshes that session on write.
+// Read from the local session to skip a network call. setAvatar refreshes that
+// session after each change.
 export async function fetchAvatar() {
     const {data} = await supabase.auth.getSession();
     return data?.session?.user?.user_metadata?.avatar ?? null;
