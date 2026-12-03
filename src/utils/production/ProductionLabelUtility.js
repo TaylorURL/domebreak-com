@@ -2,10 +2,8 @@ import {UNIT_ICON, unitLabel, UNITS, WARHEADS} from "../../models/worlds/World.j
 import {DEFAULT_BUILD_TIME, WARHEAD_ICON} from "../../constants/game/GameConstants.js";
 import {haversine} from "../geo/GeodesicUtility.js";
 
-// Shared production-item descriptors — a build-queue/line item is either a unit
-// (default) or a warhead ("kind" === "ammo"). One source for the label/icon/
-// build-time lookups so the command deck, the Build drawer and anything else
-// reading the queue never drift apart.
+// A build-queue item is a unit, or a warhead when kind is "ammo". Every screen reads its
+// label, icon and build time from here so they always match.
 export function prodLabel(it, iso) {
     return it.kind === "ammo" ? WARHEADS[it.type].name : unitLabel(it.type, iso);
 }
@@ -23,10 +21,8 @@ export function prodEta(cur) {
     return cur ? Math.max(0, Math.ceil(prodTime(cur.item) * (1 - (cur.progress || 0)))) : 0;
 }
 
-// Where a queued unit is sited, as the name of the nearest city the nation
-// holds. A warhead goes to the national stockpile rather than a place, and a
-// unit queued for an air base carries a base instead of a coordinate, so both
-// read as null.
+// The nearest owned city to a queued unit. Null for warheads and for units sent to an
+// air base, since neither has a map position.
 export function prodSite(it, world, slot) {
     if (!it || it.kind === "ammo" || it.lng == null || it.lat == null) return null;
     let best = null,
@@ -42,9 +38,7 @@ export function prodSite(it, world, slot) {
     return best?.name || null;
 }
 
-// Space assets (the Space Command HQ and everything that requires it) group
-// under their own category regardless of kind; everything else falls to
-// kind/domain.
+// The Space Command HQ and everything that needs it go under Space, whatever their kind.
 const isSpace = (key, u) => key === "spacehq" || u.requiresUnit === "spacehq";
 
 export function prodCategoryOf(key, u) {
@@ -57,14 +51,12 @@ export function prodCategoryOf(key, u) {
     return "Support";
 }
 
-// The categories the arsenal is read in, in tab order. "Munitions" is the
-// warhead line rather than a unit group, so it has no entry in the unit
-// grouping above and is appended by the screen that shows it.
+// Unit categories in tab order. "Munitions" holds warheads, not units, so the screen adds
+// that tab itself.
 export const PROD_CATEGORIES = ["Air Defense", "Strike", "Support", "Industry", "Army", "Naval", "Space"];
 
-// Every buildable unit def grouped by category, cheapest first inside each
-// group. Hidden units (the aircraft that fly off a base, never bought alone)
-// are left out.
+// Buildable units by category, cheapest first. Hidden units, such as aircraft that come
+// with a base, are left out.
 export function prodGroups() {
     const groups = {};
     for (const [key, u] of Object.entries(UNITS)) {
