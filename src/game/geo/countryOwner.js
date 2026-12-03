@@ -3,7 +3,7 @@
 // over ocean / unclaimed ground. This is the sim's ground truth for national
 // borders — the same boundary the human player is bound to when placing — so the
 // AI can be gated on its own country instead of a Voronoi nearest-city disk.
-import {COUNTRY_H, COUNTRY_RLE_B64, COUNTRY_W, GIDS} from "./countryGrid.js";
+import {COUNTRY_H, COUNTRY_RLE_B64, COUNTRY_W, GIDS} from "../../constants/geo/CountryGridConstants.js";
 import {clamp} from "../../utils/math/MathUtility.js";
 
 const STEP = 360 / COUNTRY_W;
