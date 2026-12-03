@@ -1,9 +1,5 @@
-// Player-authored match rules. A tiny knob-set threaded into buildSetup /
-// createWorld so both singleplayer (chosen on the New Game rules screen) and
-// multiplayer (chosen in the lobby before Ready Up) can customize the war they
-// spin up. Roster shape (activeCount, aiPicks, balanced) and startPoints are
-// spent at setup; the rest ride on `world.rules` and are read live by the tick
-// (dominationPopFrac at the win check, playerGraceSec at every declaration).
+// Match rules the player picks before a game. The roster rules and startPoints are used at setup;
+// the rest stay on `world.rules` and the tick reads them during play.
 import {DIPLOMACY, NEUTRAL, START_POINTS} from "../../constants/game/GameConstants.js";
 import {clamp} from "../../utils/math/MathUtility.js";
 
@@ -16,10 +12,8 @@ export const DEFAULT_RULES = Object.freeze({
     aiPicks: [], // ISOs the player pinned as AI belligerents ([] = fully random)
 });
 
-// Per-rule UI metadata: label, help copy, bounds, step, formatter. The
-// GameRulesForm renders one control per entry here. `sp`/`mp` gate which flow a
-// rule appears in, so a knob that doesn't apply online can be kept out of the
-// lobby. `type` selects the control: "range" (default) or "toggle".
+// GameRulesForm draws one control per entry. `sp`/`mp` say whether a rule shows in
+// single-player, multiplayer or both.
 const RULES_META = [
     {
         key: "activeCount",
@@ -90,15 +84,13 @@ function formatGrace(sec) {
     return r === 0 ? `${m}m` : `${m}m ${r}s`;
 }
 
-// Merge caller input over the defaults with per-rule clamps, so a partial,
-// out-of-range, or malformed payload can never propagate an invalid rule into
-// the sim. Unknown keys are dropped.
+// Fills in defaults and clamps each rule so bad input can't reach the game.
+// Unknown keys are dropped.
 export function normalizeRules(input) {
     const out = {...DEFAULT_RULES, aiPicks: []};
     if (!input || typeof input !== "object") return out;
-    // aiPicks isn't a RULES_META control (it's rendered by a dedicated nation
-    // picker, not a slider/toggle) so it's sanitized here: uppercase ISO strings,
-    // de-duped, capped to the active-nation ceiling.
+    // aiPicks has its own picker, not a RULES_META control, so it's cleaned here:
+    // uppercase, no repeats, at most NEUTRAL.maxActive.
     if (Array.isArray(input.aiPicks)) {
         out.aiPicks = [...new Set(input.aiPicks.map((s) => String(s).toUpperCase()).filter(Boolean))].slice(
             0,
