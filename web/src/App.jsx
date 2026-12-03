@@ -38,7 +38,7 @@ const DownloadPage = lazyRoute(() => import("./views/downloads/DownloadView.jsx"
 const DownloadLocked = lazyRoute(() => import("./views/downloads/DownloadLockedView.jsx"));
 const AdminPanel = lazyRoute(() => import("./views/admin/AdminView.jsx"));
 const PrivacyPage = lazyRoute(() => import("./views/legal/PrivacyView.jsx"));
-const TermsPage = lazyRoute(() => import("./components/TermsPage.jsx"));
+const TermsPage = lazyRoute(() => import("./views/legal/TermsView.jsx"));
 const ContactPage = lazyRoute(() => import("./views/contact/ContactView.jsx"));
 const NotFoundPage = lazyRoute(() => import("./components/NotFoundPage.jsx"));
 
