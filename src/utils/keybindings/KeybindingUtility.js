@@ -1,14 +1,5 @@
-// Configurable in-game controls. Every rebindable action maps to a physical key
-// (KeyboardEvent.code), so bindings are keyboard-layout stable and unaffected by
-// Shift or locale.
-//
-// KEY_ACTIONS is the whole rebindable surface: GameView resolves the player's
-// saved bindings through resolveKeys and the Settings panel edits them, so an
-// action listed here is never matched against a literal key code elsewhere.
-// A handful of controls sit deliberately outside that surface and are matched
-// literally in the input hooks — Escape (close whatever is open), Tab (hold for
-// the scoreboard), ? / F1 (controls reference), and the 1-8 keys that place the
-// unit sitting in that command-deck hotbar slot.
+// Bindings use the physical key, so keyboard layout and Shift don't matter. Escape, Tab,
+// ? / F1 and the 1-8 hotbar keys are fixed and handled in the input hooks instead.
 
 // Rebindable actions, in the order and grouping shown by the Settings editor.
 // The Command group is the dock, top to bottom.
