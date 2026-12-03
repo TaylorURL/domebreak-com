@@ -1,7 +1,5 @@
-// The Laser Defense Grid fires a directed-energy beam, not a flying round: the
-// interceptor it spawns is flagged `beam`, holds on the target without travelling,
-// and rolls its kill only after LASER_DWELL_SEC of dwell. Deterministic — fixed
-// geometry, forced hit probabilities, no RNG dependence for the dwell mechanics.
+// Checks that the laser's interceptor is marked `beam`, doesn't move, and rolls to hit
+// only after LASER_DWELL_SEC.
 import {describe, expect, it} from "vitest";
 import {haversine} from "../World.js";
 import {stepCombat, stepInterceptors} from "../WorldTickPhases.js";
