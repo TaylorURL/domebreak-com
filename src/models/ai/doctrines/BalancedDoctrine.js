@@ -1,6 +1,5 @@
-// Balanced: the midcap default — economy first, then a proportionate mix of
-// early warning, layered defense, a credible strike arm, and a small army.
-// Every other doctrine is a deliberate skew away from this one.
+// The default: economy first, then an even mix of radar, defense, strike weapons and a small army.
+// Every other doctrine leans away from this one.
 import {WANTS} from "../../../constants/ai/AITuningConstants.js";
 import {
     ammoWants,
