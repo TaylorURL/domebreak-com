@@ -1,9 +1,5 @@
-// The political map tint shared by the live map (useOwnershipLayer, painted by
-// MapLayers) and the menu attract sim (AttractSim). Both must paint nations
-// identically: a country's fill says where the seat the map belongs to stands
-// with it, a nation wiped out in war falls darker than anything else, and every
-// country outside the roster is neutral scenery. These assertions lock that
-// contract so the two callers can't silently drift apart.
+// Checks the shared map tint in PoliticalTintUtility.js, so the game map and the menu
+// background can't drift apart.
 import {describe, expect, it} from "vitest";
 import {
     buildPoliticalTint,
