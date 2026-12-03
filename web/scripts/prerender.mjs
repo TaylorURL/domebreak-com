@@ -23,7 +23,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "..");
 const dist = resolve(root, "dist");
 const doc = resolve(dist, "index.html");
-const bundle = resolve(root, ".prerender/entry-server.js");
+const bundle = resolve(root, ".prerender/EntryServer.js");
 
 // index.html carries the slot, so the shape of the document stays readable in
 // the file a person edits rather than being inferred by a regular expression.
