@@ -1,17 +1,5 @@
-// Turns the built document into one the browser can paint on its own.
-//
-// Everything on this site is drawn by React, so a document shipping an empty
-// #root paints nothing at all until the bundle has been fetched, parsed and
-// run. That is not a bundle-size problem — the wire goes quiet well before the
-// screen changes — it is that the first paint has nothing to be a paint of. Two
-// edits fix it, and only together: the home route is rendered here at build
-// time and its markup goes in the document, and the stylesheet that would
-// otherwise block that markup from painting goes in with it.
-//
-// Nothing is hydrated. main.jsx mounts with createRoot exactly as before and
-// React replaces what it finds, so no route, session or media query read at
-// build time can disagree with the browser's and raise a mismatch. See
-// src/EntryServer.jsx.
+// Puts the home page's HTML and CSS into the built file, so it shows before the JS loads.
+// React replaces it rather than hydrating, so nothing can mismatch.
 import {readFile, rm, writeFile} from "node:fs/promises";
 import {dirname, resolve} from "node:path";
 import {fileURLToPath, pathToFileURL} from "node:url";
@@ -29,11 +17,8 @@ const bundle = resolve(root, ".prerender/EntryServer.js");
 // the file a person edits rather than being inferred by a regular expression.
 const SLOT = "<!--prerender-->";
 
-// Two strings from opposite ends of the landing page: the doctrine anchor sits
-// deep inside it and the attribution rail is the last thing App renders.
-// Getting a string back is not evidence the page is in it — anything that
-// suspends comes back as App's Suspense fallback, an empty full-height div — so
-// the build is held to the markup rather than to the call having returned.
+// Text from the middle and the end of the page. Checking for both catches a render that
+// only returned the empty loading fallback.
 const PROOF = ['id="doctrine"', "data-taylorurl-bar"];
 
 const {render} = await import(pathToFileURL(bundle).href);
@@ -47,25 +32,12 @@ for (const proof of PROOF) {
 const html = await readFile(doc, "utf8");
 if (!html.includes(SLOT)) throw new Error(`index.html no longer carries the ${SLOT} slot.`);
 
-// display:contents so the wrapper draws no box of its own — the prerendered
-// page lays out exactly as it will once React owns it. The attribute is what
-// the guard in index.html removes on a route that is not the home page.
+// display:contents keeps the layout the same as React's. index.html removes this wrapper
+// on pages other than home.
 let out = html.replace(SLOT, `<div data-prerendered style="display:contents">${markup}</div>`);
 
-// The one stylesheet blocks the first paint, and with the page now in the
-// document that block is the whole of what is left in front of it: the browser
-// has the markup in hand and waits a round trip for the rules before it may
-// draw a pixel of it. Inlining the file whole is what removes that, and it is
-// the only version of this with nothing to get wrong — an extracted "critical"
-// subset is a guess about which rules the first screen needs, and a rule it
-// guesses wrong lands as a flash of the page in the wrong shape, which is worse
-// than the round trip it saves. Whole, there is no subset and no flash.
-//
-// The cost is that the rules stop being a separately cached file. On a site
-// whose router is the hash there is one document per visit to pay it on, and
-// what it costs there is the compressed sheet: a returning visitor downloads it
-// again rather than reading assets/index-<hash>.css out of the immutable cache
-// vercel.json gives it.
+// Inlines the whole stylesheet so the page can draw at once. A partial "critical" set
+// risks a flash of wrong layout; the cost is the CSS isn't cached separately.
 const link = /<link rel="stylesheet"[^>]*href="\/(assets\/[^"]+\.css)"[^>]*>/.exec(out);
 if (!link) throw new Error("index.html has no built stylesheet to inline.");
 const css = await readFile(resolve(dist, link[1]), "utf8");
