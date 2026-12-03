@@ -3,8 +3,8 @@
 // formulas can't silently drift apart, plus the per-step cache key and the
 // zeroed default for empty slots.
 import {describe, expect, it} from "vitest";
-import {createWorld, gdpOf, incomeOf, netIncomeOf, UNITS, upkeepOf} from "../../../src/models/worlds/World.js";
-import {slotStats, statOf, survivingFrac} from "../../../src/models/ai/perception/PerceptionStats.js";
+import {createWorld, gdpOf, incomeOf, netIncomeOf, UNITS, upkeepOf} from "../../../worlds/World.js";
+import {slotStats, statOf, survivingFrac} from "../PerceptionStats.js";
 
 function fresh() {
     const w = createWorld({
