@@ -2,7 +2,7 @@ import {useCallback, useEffect, useMemo, useRef, useState} from "react";
 import {clamp} from "./utils/math/MathUtility.js";
 import StartMenu from "./views/menus/StartMenuView.jsx";
 import NewGame from "./views/menus/NewGameView.jsx";
-import NewGameRules from "./ui/screens/NewGameRules.jsx";
+import NewGameRules from "./views/menus/NewGameRulesView.jsx";
 import LiveGame from "./views/game/GameView.jsx";
 import ErrorBoundary from "./components/app-shell/ErrorBoundary.jsx";
 import PauseMenu from "./ui/screens/PauseMenu.jsx";
