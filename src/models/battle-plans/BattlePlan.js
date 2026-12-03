@@ -1,11 +1,5 @@
-// Battle Planning — the pure attack-plan solver. A "plan" is player-authored
-// intent: a roster of my offensive units, a set of enemy targets, an engagement
-// range, and a couple of toggles. This module turns that intent into concrete
-// per-unit fire assignments (which the reconciler pushes onto units via the
-// commandAttack standing order) plus the munitions the plan wants auto-built.
-// Pure and deterministic — it reads world state and the plan and mutates nothing,
-// so the tick stays reproducible and the solver is unit-testable. All tuning is
-// data-driven (BATTLE_PLAN / UNITS / WARHEADS).
+// Turns a battle plan (attacker types, targets, range) into which unit fires at what, plus the ammo it
+// wants built. It only reads the world and never changes it.
 import {haversine} from "../../utils/geo/GeodesicUtility.js";
 import {BATTLE_PLAN, STRIKE, UNITS, WARHEADS, isAttacker} from "../../constants/game/GameConstants.js";
 import {initialWarhead} from "../../constants/warheads/WarheadConstants.js";
@@ -30,9 +24,8 @@ export function shotDamage(_w, u) {
     return (def.damage || 0) * (wh.dmgMult ?? 1);
 }
 
-// How far a unit can strike under this plan: its hardware range capped by the
-// plan's engagement-range dial. The dial can only ever SHORTEN the reach — never
-// extend it past what the platform can physically do.
+// How far a unit can strike under this plan. The plan's range setting can shorten its reach, never
+// extend it.
 export function reachKm(_w, u, engagementKm) {
     // A sortie platform reaches as far as its bombers fly (sortieKm), not its
     // runway footprint (range); every other platform uses its hardware range.
@@ -50,16 +43,8 @@ function canEngage(u, tgt) {
     return !(td?.domain === "sea" || td?.airSpeed);
 }
 
-// Resolve a plan's attacker ids to live, owned, offensive units — the only
-// platforms the engine can be given a standing strike order. Sorted by id so the
-// solve is deterministic regardless of unit order. A plan selects attacker unit TYPES
-// (not individual units), so this is every live, owned offensive unit whose type the
-// plan includes. Individual aircraft are excluded: they're commanded through their
-// airbase (the airstrip sorties its bombers), never as standalone battle-plan units,
-// so only the airstrip surfaces here. `plan.excludeIds` (optional, a Set) drops
-// specific units from the roster — the AI's staged multi-plan solve uses it to keep
-// an attacker already claimed by a higher-priority plan from phantom-saturating this
-// one's targets. Player-authored plans never set it.
+// The player's live attack units of the plan's types, sorted by id. Planes are left out (their airstrip
+// counts instead). The AI uses `plan.excludeIds` to skip units another plan already took.
 function planAttackers(w, plan, mySlot) {
     const types = new Set(plan.attackerTypes || []);
     return w.units
@@ -75,14 +60,8 @@ function planAttackers(w, plan, mySlot) {
         .sort(cmpStr((u) => u.id));
 }
 
-// The attacker unit TYPES the Battle Planning screen offers. A plan is intent, not a
-// muster roll, so ownership is not required: the picker lists every offensive type the
-// nation could field — live platforms, platforms on the production line, and types whose
-// build prerequisites are currently met — plus any type an existing plan already selected
-// (so a plan never hides a selection the player can no longer toggle off). Aircraft are
-// excluded entirely: they fight from airbase hangars and are commanded through their
-// base, so the offensive air platform a plan controls is the airstrip (its bomber
-// sortie), never an individual jet.
+// The attacker types the Battle Planning screen offers: any attack type the nation has, is building or
+// could build, plus types a plan already picked. Planes are left out; the airstrip stands in for them.
 export function planAttackerTypeOptions(w, mySlot, plans = []) {
     const types = new Set();
     for (const u of w.units) {
@@ -102,20 +81,15 @@ export function planAttackerTypeOptions(w, mySlot, plans = []) {
     return [...types].sort();
 }
 
-// Which target CATEGORY an at-war entity falls into (BATTLE_PLAN.targetCategories): a
-// city is always "city"; a unit maps by its type. Returns null for a unit type in no
-// category (e.g. aircraft), which a plan can't target.
+// The target category of a city or unit, or null for types a plan can't target, like aircraft.
 export function targetCategoryOf(kind, type) {
     if (kind === "city") return "city";
     for (const cat of BATTLE_PLAN.targetCategories) if (cat.types && cat.types.includes(type)) return cat.id;
     return null;
 }
 
-// Live at-war target inventory by category — how many strikeable enemy entities of each
-// category exist RIGHT NOW under the given nation scope, independent of what the plan has
-// selected. Drives the ×N badges on the Battle Planning target picker so a player sees
-// what's actually out there before committing a category. Same at-war + nation gate as
-// planTargets, so a category with a live count is one the plan could hit today.
+// How many enemy targets of each category exist right now, for the ×N badges on the target picker.
+// Uses the same rules as planTargets.
 export function liveTargetCounts(w, mySlot, targetNations) {
     const nations = targetNations?.length ? new Set(targetNations) : null;
     const nationOk = (slot) => (!nations || nations.has(slot)) && atWar(w, mySlot, slot);
@@ -129,15 +103,8 @@ export function liveTargetCounts(w, mySlot, targetNations) {
     return counts;
 }
 
-// Resolve a plan's target CATEGORIES to live at-war enemy entities — every enemy city
-// (when "city" is selected) and every enemy unit whose type falls in a selected
-// category — each annotated with remaining hp and an "allocated damage" tally the
-// solver fills in. A live-but-undamaged city has no `hp` yet, so it falls back to maxHp.
-// A plan may also scope WHICH enemy nations it hits via `plan.targetNations` (a set of
-// nation slots): when non-empty, only entities of those nations are eligible; empty (the
-// default) means every nation you're at war with. This never bypasses the at-war gate —
-// it only narrows an already-at-war target set, so picking a nation you're still at peace
-// with simply yields nothing until war is declared.
+// Enemy cities and units in the plan's categories, each with hp and a damage tally. `plan.targetNations`
+// can narrow the list to some enemies, but a nation at peace never appears.
 export function planTargets(w, plan, mySlot) {
     const cats = new Set(plan.targetTypes || []);
     const nations = plan.targetNations?.length ? new Set(plan.targetNations) : null;
@@ -167,18 +134,8 @@ export function planTargets(w, plan, mySlot) {
     return out;
 }
 
-// The core solver. Assigns each attacker to at most one target under two rules:
-//   • No-overkill — attackers stack on a target only until their combined shot
-//     damage covers its remaining hp; past that the target is "saturated" and no
-//     further attackers commit to it (unless plan.overkill is on).
-//   • Fair spread — when several enemy NATIONS are targeted, each attacker prefers
-//     the enemy nation that has drawn the least firepower so far, so no single
-//     enemy is dogpiled while another is ignored. Ties break to the nearest
-//     target, then to the one with the most hp still standing.
-// Attackers with no reachable target are reported out-of-range; attackers whose
-// every in-reach target is already saturated are reported idle. Returns the
-// assignments plus `ammoWanted` (one desired round per assigned warhead-capable
-// attacker, keyed by loaded payload) for the auto-resupply loop.
+// Gives each attacker one target, adding attackers only until a target's hp is covered (unless
+// plan.overkill) and spreading fire across enemy nations. Also returns ammoWanted for auto-resupply.
 export function solvePlan(w, plan, mySlot) {
     const attackers = planAttackers(w, plan, mySlot);
     const targets = planTargets(w, plan, mySlot);
@@ -222,11 +179,8 @@ export function solvePlan(w, plan, mySlot) {
         ammoWanted[wh] = (ammoWanted[wh] || 0) + 1;
     }
 
-    // Sustained firepower and a clear-the-board estimate. damagePerVolley is the total
-    // shot damage of every attacker that has ANY target in reach (firing + idle-because-
-    // saturated) — the plan's real throughput once saturated targets fall and idle guns
-    // pick up the next ones. volleysToClear divides the total live target hp by that
-    // throughput: a rough "how many salvoes to level everything" readout for the player.
+    // damagePerVolley adds up every attacker with a target in range; volleysToClear is roughly how many
+    // volleys it takes to destroy every target.
     const outSet = new Set(outOfRange);
     const targetHpLive = targets.reduce((s, t) => s + Math.max(0, t.hp), 0);
     let damagePerVolley = 0;
@@ -248,10 +202,8 @@ export function solvePlan(w, plan, mySlot) {
     };
 }
 
-// Preview geometry for the globe overlay, derived from the SAME solve the
-// reconciler fires — so what the player sees is exactly what will shoot. Returns
-// attacker→target great-circle arcs, the live target points, and each attacker's
-// point + reach so the layer can dot and ring them.
+// Map preview lines, targets and attacker rings, from the same solve the reconciler fires, so the
+// preview matches what will shoot.
 export function planPreview(w, plan, mySlot) {
     const attackers = planAttackers(w, plan, mySlot);
     const targets = planTargets(w, plan, mySlot);
@@ -283,11 +235,8 @@ export function planPreview(w, plan, mySlot) {
     };
 }
 
-// The tightest engagement dial that still reaches every hardware-reachable target — for
-// the "Fit" button. For each live target we take the distance from its NEAREST attacker
-// (the closest gun that could hit it), then the plan needs to reach the farthest of those.
-// Rounded up to the slider step and clamped to the dial's bounds. Returns null when there
-// are no attackers or no reachable targets to fit to (nothing to suggest).
+// For the "Fit" button: the shortest range that still reaches every target its nearest attacker can hit,
+// rounded up to the slider step. Null when there is nothing to fit.
 export function suggestEngagementKm(w, plan, mySlot) {
     const attackers = planAttackers(w, plan, mySlot);
     const targets = planTargets(w, plan, mySlot);
@@ -308,16 +257,10 @@ export function suggestEngagementKm(w, plan, mySlot) {
     return Math.min(BATTLE_PLAN.maxEngagementKm, Math.max(BATTLE_PLAN.minEngagementKm, Math.ceil(far / step) * step));
 }
 
-// Persistence bridge (Battle Planning)
-// Attack plans are authored in the UI (useBattlePlans) but stored on the world so
-// they serialize with the save and survive load. These two accessors are the ONLY
-// sanctioned way the UI reads/writes that slot — keeping the mutation "through the
-// engine" and the world shape owned here.
+// Battle plans are saved on the world; the UI reads and writes them only through these two functions.
 
-// The persisted state a plan carries across a save. `fireNonce` is a transient
-// one-shot trigger and is deliberately NOT restored (a loaded one-shot must not
-// auto-fire); everything else — including `armed` — round-trips so a plan armed
-// in peacetime stays armed and engages the moment war begins.
+// Loads saved plans. `fireNonce` resets so a loaded one-shot plan doesn't fire on its own; `armed` is
+// kept, so a plan armed in peacetime fires once war starts.
 export function readBattlePlans(w) {
     const bp = w?.battlePlans;
     // `armed` is standing-only; force it off for any non-standing plan so a plan
@@ -329,8 +272,7 @@ export function readBattlePlans(w) {
     return {plans, activeId};
 }
 
-// Mirror the UI's authored plans back onto the world so the next save captures them.
-// Pure data assignment; the tick never reads this field.
+// Copies the UI's plans onto the world so the next save keeps them. The tick never reads this field.
 export function writeBattlePlans(w, plans, activeId) {
     if (!w) return;
     w.battlePlans = {plans: Array.isArray(plans) ? plans : [], activeId: activeId ?? null};
