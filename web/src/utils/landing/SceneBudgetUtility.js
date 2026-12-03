@@ -1,4 +1,4 @@
-import {drawsInSoftware} from "../../lib/softwareRenderer.js";
+import {drawsInSoftware} from "../graphics/SoftwareRendererUtility.js";
 
 // Whether this machine can afford the hero's WebGL scene.
 //
