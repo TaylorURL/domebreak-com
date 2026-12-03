@@ -23,7 +23,7 @@ let _data = null;
 
 export function gameData() {
     if (_data) return _data;
-    const root = join(here, "..");
+    const root = join(here, "../../..");
     _data = {
         cities: readJson(root, "public/data/cities.json"),
         countries: readJson(root, "public/data/countries.json"),
