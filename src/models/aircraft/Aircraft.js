@@ -1,6 +1,5 @@
-// Airbase and naval flight-deck mechanics: ship steaming along plotted sea
-// routes, and the full aircraft lifecycle (hangar stock, takeoff, patrol
-// orbit, landing pattern, rollout) for carriers and airstrips.
+// Ships moving along their routes, and aircraft at carriers and airstrips: hangar, takeoff, patrol and
+// landing.
 import {
     AIRSTRIP_RUNWAY,
     AWACS_ORBIT_KM,
@@ -31,43 +30,21 @@ import {
     recordTrail,
 } from "./AircraftFlight.js";
 
-// polarFrom is defined in AircraftFlight.js (it's the shared flight-frame primitive the
-// phase controllers build on) but stays part of Aircraft.js's public surface —
-// WorldTick.js imports it from here to place newly-spawned bases' runway icons.
+// WorldTick.js imports polarFrom from here to place new bases' runway icons.
 export {polarFrom} from "./AircraftFlight.js";
 
-// Ships and ground units move continuously to a routed waypoint at their own
-// speed — no point cost. Naval courses are plotted around land over the sea
-// grid; ground marches are plotted around water over its complement. The
-// waypoint list lives on u.route with u.dest as the final mark.
-//
-// Advance one mover along its plotted route this tick, rolling over waypoints
-// mid-step so a fast unit never stalls on a mark. Longitude deltas are wrapped
-// so a Pacific crossing steams through the antimeridian instead of around the
-// world.
-//
-// Floor under the facing look-ahead, in km. A slow hull still needs a marker
-// far enough out to project to a readable length at map zoom.
+// Shortest look-ahead for a unit's facing marker, in km, so even a slow ship's heading is readable.
 const FACE_LOOKAHEAD_MIN_KM = 80;
 
-// `face` is the look-ahead point the UI rotates the sprite toward, and it is held
-// a FIXED distance ahead on the current course — never the waypoint itself. The
-// renderer reads the heading from the projected hull->face vector and needs a
-// minimum screen length to get an angle out of it, so a marker sitting on the
-// mark shrinks to nothing as the hull arrives: the sprite loses its heading and
-// snaps upright for a tick at every waypoint of a coastal route, and at low zoom
-// for whole legs. A constant look-ahead projects the same length wherever the
-// hull is. Aircraft (AircraftFlight.js) and ships under formation control already face
-// this way; this keeps a hull under its own orders consistent with them.
+// Moves a ship or ground unit along u.route, wrapping longitude at the dateline. `face` stays a fixed
+// distance ahead, not on the waypoint, so the icon doesn't lose its heading on arrival.
 export function steamShip(u, def, dt) {
     if (!u.dest) return;
     if (!u.route?.length) u.route = [{...u.dest}]; // no plotted route — steam straight at the mark
     const speed = def.navalSpeed || def.landSpeed;
     const lookKm = Math.max(FACE_LOOKAHEAD_MIN_KM, speed);
     let stepKm = speed * dt;
-    // Point the facing marker a fixed distance down the course to the current
-    // mark. Recomputed against the live position each pass, so a waypoint
-    // rollover mid-step leaves it on the NEW leg rather than the one just flown.
+    // Recomputed from the current position, so after passing a waypoint it points down the new leg.
     const faceAlong = (toLng, toLat) => {
         const [flng, flat] = geoDest(u.lng, u.lat, lookKm, bearing(u.lng, u.lat, toLng, toLat));
         u.face = {lng: flng, lat: flat};
@@ -105,10 +82,8 @@ export function steamShip(u, def, dt) {
 
 export {hangarCapOf};
 
-// Attach hangar stock and patrol state to a base on first use. Any airframe
-// already parked at the base is folded into stock (up to the per-type hangar cap)
-// and struck from the live unit list, so a base's housed aircraft are only ever
-// counters until they launch.
+// Sets up a base's hangar on first use. Planes already parked there become hangar counts and leave the
+// unit list until they take off.
 export function ensureHangar(w, base) {
     if (base.hangar) return;
     base.hangar = {...HANGAR_SPEC[base.type]};
@@ -154,12 +129,8 @@ function launchOne(w, base, type) {
     base.launchT = LAUNCH_GAP;
 }
 
-// Launch one transport from an airstrip on a leadership ferry. Unlike a patrol
-// launch this bypasses the runway/orbit/landing model entirely (cities and the
-// bunker aren't airbases), starting the transport airborne on a mission that
-// flyFerry flies point-to-point. mode "shelter" runs airstrip -> city -> bunker -> home;
-// mode "release" runs the reverse, airstrip -> bunker -> city -> home. Returns the
-// launched transport, or null if no transport stock remains.
+// Launches a transport, already in the air, to carry leaders between a city and the bunker ("shelter")
+// or back ("release"). Returns it, or null if the hangar has none.
 export function launchFerry(w, base, capId, bunkerId, mode = "shelter") {
     ensureHangar(w, base);
     if ((base.hangar.transport || 0) <= 0) return null;
@@ -196,11 +167,8 @@ export function launchFerry(w, base, capId, bunkerId, mode = "shelter") {
     return jet;
 }
 
-// Scramble one escort fighter to shadow a leadership ferry. Draws from the
-// airstrip's patrol-fighter stock (the same type it would fly on CAP) and flies
-// a custom formation profile (flyEscort) — it never enters the patrol/attack
-// logic, so it just guards the ferry and returns to stock when the run ends.
-// Returns the escort, or null if no fighter stock remains.
+// Launches one patrol fighter to escort a leader transport home and back. Returns it, or null if the
+// hangar has none.
 export function launchEscort(w, base, ferryId, idx) {
     ensureHangar(w, base);
     const ftype = PATROL_FIGHTER[base.type];
@@ -229,11 +197,8 @@ export function launchEscort(w, base, ferryId, idx) {
     return jet;
 }
 
-// Launch an offensive bomber package from an airstrip at a tasked target: up to
-// STRIKE.bombersPerSortie bombers, each on a strike mission at the target, plus up
-// to STRIKE.escortsPerSortie fighters flying formation to keep the sky clear. Like
-// the ferry launch, the package starts airborne (bombers don't queue for the runway
-// behind the CAP). Returns the launched bombers, or null if no bombers are in stock.
+// Launches bombers and fighter escorts (STRIKE limits) at a target, already in the air. Returns the
+// bombers, or null if the hangar has none.
 export function launchStrikeSortie(w, base, targetId) {
     ensureHangar(w, base);
     if ((base.hangar.bomber || 0) <= 0) return null;
@@ -293,13 +258,8 @@ export function launchStrikeSortie(w, base, targetId) {
     return bombers;
 }
 
-// Per-tick base controller: keep the requested patrol pattern airborne — launch
-// from stock when short (stock rotation covers refueling), recall extras.
-// `basedHere` is the tick's prebuilt list of aircraft with baseId === base.id
-// (stepMovement builds one map for all bases instead of each base re-filtering
-// the world's whole unit list); it may hold units that died earlier this tick,
-// so everything below still checks hp. Omitted (tests, one-shot callers), the
-// list is derived from the world.
+// Keeps the requested patrol in the air each tick, launching or recalling planes. `basedHere` is a
+// prebuilt list of this base's planes and may include dead ones, so hp is checked.
 export function runAirbase(w, base, dt, basedHere) {
     ensureHangar(w, base);
     if (base.op && !w.units.some((x) => x.id === base.op && x.hp > 0)) base.op = null;
@@ -331,9 +291,8 @@ function runwayAxis(base) {
     return base.runwayA ?? AIRSTRIP_RUNWAY;
 }
 
-// `homeBase` is the caller's already-resolved live home base (or null when it is
-// gone) — stepMovement resolves it once per aircraft per tick instead of paying
-// this O(units) find inside every flight sub-step. Omitted, it is derived here.
+// `homeBase` is the live home base or null, looked up once per tick by stepMovement to skip a slow
+// search; if left out, it is found here.
 export function flyAircraft(w, u, def, dt, homeBase) {
     // Leadership ferries + their escorts fly their own profiles, not the patrol
     // pattern — handled entirely before the airbase/runway machinery below.
