@@ -137,7 +137,7 @@ async function createWindow() {
         titleBarOverlay: {color: "#000000", symbolColor: "#a3a3a3", height: 34},
         webPreferences: {
             contextIsolation: true,
-            preload: path.join(__dirname, "preload.cjs"),
+            preload: path.join(__dirname, "Preload.cjs"),
             devTools: false,
             spellcheck: false,
             backgroundThrottling: false,
