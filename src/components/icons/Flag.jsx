@@ -1,11 +1,7 @@
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 
-// Country flag via the flag-icons pack (SVG — emoji flags do not render on
-// Windows). Keyed by ISO 3166-1 alpha-2, lowercased. Where the code is missing
-// or malformed it falls back to the code itself, set as a mono data chip.
-//
-// Both branches carry `db-flag`, which is the handle callers size the mark by
-// (the lobby rail scales it per row through a `[&_.db-flag]` selector).
+// Flag from the flag-icons SVGs (emoji flags don't show on Windows); a bad code shows as text instead.
+// Both carry `db-flag`, the class callers size it by.
 export default function Flag({iso, className = "", style}) {
     const code = (iso || "").toLowerCase();
     if (code.length !== 2)
