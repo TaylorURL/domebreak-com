@@ -1,6 +1,4 @@
-// Population growth: each living city's people grow per tick, scaled by vitality
-// (hp/maxHp) and national prosperity (effective GDP over baseline GDP), capped at
-// pop0 * growthCapMult. Deterministic, no RNG, no I/O.
+// Checks that cities grow faster when healthy and rich, and stop at pop0 * growthCapMult.
 import {describe, expect, it} from "vitest";
 import {growCities} from "../World.js";
 import {POPULATION, UNITS} from "../../../constants/game/GameConstants.js";
