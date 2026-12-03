@@ -19,7 +19,7 @@ function norm(v) {
 export function parseVersion(v) {
     const s = norm(v);
     if (!s || !/^\d+(\.\d+)*$/.test(s)) return null;
-    return s.split(".").map(Number);
+    return s.split("../../net").map(Number);
 }
 
 // Semver-style compare: negative when a < b, 0 when equal, positive when

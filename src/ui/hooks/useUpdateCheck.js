@@ -1,5 +1,5 @@
 import {useEffect, useState} from "react";
-import {isUpdateAvailable} from "../../net/version.js";
+import {isUpdateAvailable} from "../../utils/versions/VersionUtility.js";
 
 // Polls the published release version and reports when this build is behind it.
 // version.json resolves to the download host's latest.json, stamped as the

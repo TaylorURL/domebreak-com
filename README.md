@@ -27,7 +27,7 @@ The match server in `server/match` imports the same engine the client runs. Onli
 
 Some rules that came out of that:
 
-- Client and server have to be the exact same build. Any skew risks the two sims drifting apart, so the server refuses a hello from a different version and the client says "update required" (`src/net/version.js`).
+- Client and server have to be the exact same build. Any skew risks the two sims drifting apart, so the server refuses a hello from a different version and the client says "update required" (`src/utils/versions/VersionUtility.js`).
 - `server/match/commands.js` is a whitelist, and each command runs as the authenticated socket's nation. A client can't act for anyone else.
 - A full snapshot is hundreds of KB. A socket that can't drain it gets skipped until its buffer clears. Snapshots replace each other anyway, and queueing them would run the server out of memory.
 - Matches start paused on a countdown so everyone loads in, then run locked at 1x. A player who drops gets a reconnect window before the AI takes their nation.

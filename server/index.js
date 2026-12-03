@@ -16,7 +16,7 @@ import {extname, join, normalize} from "path";
 import {WebSocketServer} from "ws";
 import {createClient} from "@supabase/supabase-js";
 import {APP_VERSION, MAX_MATCHES, PORT, SERVICE_ROLE_KEY, SUPABASE_URL, WS_URLS} from "./config.js";
-import {clientAllowed} from "../src/net/version.js";
+import {clientAllowed} from "../src/utils/versions/VersionUtility.js";
 import {Match} from "./match/match.js";
 import {startMatchmaker} from "./matchmaker/matchmaker.js";
 

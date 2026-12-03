@@ -4,7 +4,7 @@
 // into it) never has to re-seat. Auto-reconnects with fresh JWTs.
 const HELLO_TIMEOUT_MS = 4000;
 // Build version sent in the hello; the server requires an exact match
-// (src/net/version.js has the policy). __APP_VERSION__ is a Vite define —
+// (src/utils/versions/VersionUtility.js has the policy). __APP_VERSION__ is a Vite define —
 // absent under vitest's plain-Node runs, where no socket is ever opened.
 const CLIENT_VERSION = typeof __APP_VERSION__ !== "undefined" ? __APP_VERSION__ : "0.0.0";
 const RECONNECT_ATTEMPTS = 5;
