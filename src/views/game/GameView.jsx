@@ -12,7 +12,7 @@ import NationPanel from "./parts/hud/NationPanel.jsx";
 import WarOutcomeModal from "./parts/hud/WarOutcomeModal.jsx";
 import ChatBox from "./parts/hud/ChatBox.jsx";
 import SkyLayer from "../../ui/live/SkyLayer.jsx";
-import CountryLabels from "../../ui/live/CountryLabels.jsx";
+import CountryLabels from "../../components/maps/CountryLabels.jsx";
 import ContextMenu from "./parts/hud/ContextMenu.jsx";
 import PinnedBar from "./parts/hud/PinnedBar.jsx";
 import AdjustablePanel from "./parts/hud/AdjustablePanel.jsx";

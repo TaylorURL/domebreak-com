@@ -14,7 +14,7 @@
    Without them a country name loses the centring that sets it on its anchor and
    the shadow that keeps it legible over the map, and runs off to the right of
    where it was placed. */
-@source "../../src/ui/live/CountryLabels.jsx";
+@source "../../src/components/maps/CountryLabels.jsx";
 @source "../../src/ui/live/SkyLayer.jsx";
 @source "../../src/components/icons/UnitIcon.jsx";
 
