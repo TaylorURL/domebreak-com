@@ -13,12 +13,12 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import {useEffect, useMemo, useRef, useState} from "react";
 import {Layer, Marker, Source} from "react-map-gl/maplibre";
-import WorldMap from "../../components/maps/WorldMap.jsx";
-import SkyLayer from "../../components/maps/SkyLayer.jsx";
-import Explosion from "../../components/maps/Explosion.jsx";
-import KillMark from "../../components/maps/KillMark.jsx";
-import FalloutCloud from "../../components/maps/FalloutCloud.jsx";
-import UnitIcon from "../../components/icons/UnitIcon.jsx";
+import WorldMap from "../maps/WorldMap.jsx";
+import SkyLayer from "../maps/SkyLayer.jsx";
+import Explosion from "../maps/Explosion.jsx";
+import KillMark from "../maps/KillMark.jsx";
+import FalloutCloud from "../maps/FalloutCloud.jsx";
+import UnitIcon from "../icons/UnitIcon.jsx";
 import {
     atWar,
     createWorld,
