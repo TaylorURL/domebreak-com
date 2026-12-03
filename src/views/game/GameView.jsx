@@ -18,7 +18,7 @@ import PinnedBar from "./parts/hud/PinnedBar.jsx";
 import AdjustablePanel from "./parts/hud/AdjustablePanel.jsx";
 import HudLayoutMenu from "./parts/hud/HUDLayoutMenu.jsx";
 import {HOTBAR} from "../../constants/hotbar/HotbarConstants.js";
-import BattlePlanScreen from "../../ui/screens/BattlePlanScreen.jsx";
+import BattlePlanScreen from "./parts/drawer/BattlePlanPanel.jsx";
 import GoalsScreen from "../../ui/screens/GoalsScreen.jsx";
 import LogScreen from "../../ui/screens/LogScreen.jsx";
 import {useHudLayout} from "../../hooks/hud/useHUDLayout.js";

@@ -11,16 +11,16 @@ import {
     UNIT_ICON,
     UNITS,
     unitLabel,
-} from "../../models/worlds/World.js";
-import {BATTLE_PLAN, colorForSlot} from "../../constants/game/GameConstants.js";
-import {DrawerScreen} from "../../views/game/parts/drawer/PanelFrame.jsx";
-import Flag from "../../components/icons/Flag.jsx";
-import Icon from "../../components/icons/Icon.jsx";
-import UnitIcon from "../../components/icons/UnitIcon.jsx";
-import {cn} from "../../utils/styles/ClassNameUtility.js";
-import {button, miniButton} from "../../constants/styles/VariantConstants.js";
-import {cmpStr, countBy} from "../../utils/collections/CollectionUtility.js";
-import {fmtKm, plural, rangeFill} from "../../utils/formatting/FormatUtility.js";
+} from "../../../../models/worlds/World.js";
+import {BATTLE_PLAN, colorForSlot} from "../../../../constants/game/GameConstants.js";
+import {DrawerScreen} from "./PanelFrame.jsx";
+import Flag from "../../../../components/icons/Flag.jsx";
+import Icon from "../../../../components/icons/Icon.jsx";
+import UnitIcon from "../../../../components/icons/UnitIcon.jsx";
+import {cn} from "../../../../utils/styles/ClassNameUtility.js";
+import {button, miniButton} from "../../../../constants/styles/VariantConstants.js";
+import {cmpStr, countBy} from "../../../../utils/collections/CollectionUtility.js";
+import {fmtKm, plural, rangeFill} from "../../../../utils/formatting/FormatUtility.js";
 
 // Plan — the battle planning console in the dock's drawer. The player authors
 // attack plans by picking attacker unit TYPES → target CATEGORIES (type → type)
