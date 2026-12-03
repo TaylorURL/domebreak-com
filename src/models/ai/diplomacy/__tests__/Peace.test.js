@@ -6,12 +6,12 @@
 // with two-front relief when one war is going badly. Personalities are forced
 // explicitly so no assertion rides on seed luck.
 import {describe, expect, it} from "vitest";
-import {createWorld, declareWar, UNITS} from "../../../src/models/worlds/World.js";
-import {DIPLOMACY} from "../../../src/constants/game/GameConstants.js";
-import {evaluatePeaceOffer, foesToSue} from "../../../src/models/ai/diplomacy/Peace.js";
-import {ensureDiplo, rel} from "../../../src/models/ai/diplomacy/DiplomacyLedger.js";
-import {buildFrame, capPositions} from "../../../src/models/ai/perception/Perception.js";
-import {PEACE} from "../../../src/constants/ai/AITuningConstants.js";
+import {createWorld, declareWar, UNITS} from "../../../worlds/World.js";
+import {DIPLOMACY} from "../../../../constants/game/GameConstants.js";
+import {evaluatePeaceOffer, foesToSue} from "../Peace.js";
+import {ensureDiplo, rel} from "../DiplomacyLedger.js";
+import {buildFrame, capPositions} from "../../perception/Perception.js";
+import {PEACE} from "../../../../constants/ai/AITuningConstants.js";
 
 // slot 0 = player (US), slot 1 = the AI under test (RU), slot 2 = AI (CN).
 // Real ISO codes on real soil so perception's geography holds up.
