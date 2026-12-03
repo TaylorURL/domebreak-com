@@ -1,5 +1,5 @@
 import Reveal from "./Reveal.jsx";
-import CountUp from "./CountUp.jsx";
+import CountUp from "./landing/CountUp.jsx";
 
 const MARQUEE = [
     "Leadership",
