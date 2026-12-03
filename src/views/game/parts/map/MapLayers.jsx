@@ -9,8 +9,8 @@
 // colours on it say something: an ally is pale blue, a power at war with you is
 // red, a sensor ring is pale blue, and everything else is a value of grey.
 import {Layer, Source} from "react-map-gl/maplibre";
-import {vitPaint} from "../../utils/vitality/VitalityUtility.js";
-import RadarPulse from "./RadarPulse.jsx";
+import {vitPaint} from "../../../../utils/vitality/VitalityUtility.js";
+import RadarPulse from "../../../../ui/live/RadarPulse.jsx";
 
 const REGIONS_URL = `pmtiles://${typeof window !== "undefined" ? window.location.origin : ""}/assets/regions.pmtiles`;
 // The political wash over the grey land. The inks carry their own alpha (see
