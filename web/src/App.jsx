@@ -27,7 +27,7 @@ import {
     isContactRoute,
 } from "./hooks/routing/useHashRoute.js";
 import useDocumentMeta from "./hooks/seo/useDocumentMeta.js";
-import {SHORTCUTS, scrollToId} from "./lib/nav.js";
+import {SHORTCUTS, scrollToId} from "./utils/navigation/NavigationUtility.js";
 
 // One chunk per route. The landing page is what a first visit loads, and the
 // wiki's unit tables, the installer list and the admin queue are each a page

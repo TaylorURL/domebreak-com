@@ -1,4 +1,4 @@
-import {scrollToId} from "../../lib/nav.js";
+import {scrollToId} from "../../utils/navigation/NavigationUtility.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import GameIcon from "../icons/GameIcon.jsx";
 

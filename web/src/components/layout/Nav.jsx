@@ -1,7 +1,7 @@
 import {useEffect, useState} from "react";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {button} from "../../lib/variants.js";
-import {scrollToId} from "../../lib/nav.js";
+import {scrollToId} from "../../utils/navigation/NavigationUtility.js";
 import {NAV_MENUS} from "../../lib/navMenus.js";
 import {useAccount} from "../../context/accounts/AccountStateContext.js";
 import {Wordmark} from "../brand/Primitives.jsx";

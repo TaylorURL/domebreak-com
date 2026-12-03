@@ -5,7 +5,7 @@ import HeroMap from "./HeroMap.jsx";
 import PlayCta from "./PlayCTA.jsx";
 import {Eyebrow, Wordmark} from "../brand/Primitives.jsx";
 import {button, ctaRow} from "../../lib/variants.js";
-import {scrollToId} from "../../lib/nav.js";
+import {scrollToId} from "../../utils/navigation/NavigationUtility.js";
 import {FRAME_BOX_STYLE, FRAME_STYLE} from "../../utils/landing/HeroFrameUtility.js";
 
 // The stat strip under the rule: an accent marker and a reading on each line.

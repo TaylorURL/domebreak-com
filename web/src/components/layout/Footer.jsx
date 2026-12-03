@@ -1,5 +1,5 @@
 import {Keyboard} from "lucide-react";
-import {scrollToId} from "../../lib/nav.js";
+import {scrollToId} from "../../utils/navigation/NavigationUtility.js";
 import {NAV_MENUS} from "../../lib/navMenus.js";
 import {Wordmark} from "../brand/Primitives.jsx";
 import GameIcon from "../icons/GameIcon.jsx";
