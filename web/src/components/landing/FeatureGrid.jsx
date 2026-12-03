@@ -1,4 +1,4 @@
-import Reveal from "../Reveal.jsx";
+import Reveal from "./Reveal.jsx";
 import {Eyebrow} from "../Primitives.jsx";
 import GameIcon from "../GameIcon.jsx";
 

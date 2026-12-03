@@ -1,5 +1,5 @@
 import {Check} from "lucide-react";
-import Reveal from "../Reveal.jsx";
+import Reveal from "./Reveal.jsx";
 import GameIcon from "../GameIcon.jsx";
 import PlayCta from "../PlayCta.jsx";
 import {Eyebrow} from "../Primitives.jsx";

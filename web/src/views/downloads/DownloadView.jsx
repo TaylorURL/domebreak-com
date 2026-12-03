@@ -1,7 +1,7 @@
 import {useEffect, useMemo, useState} from "react";
 import Nav from "../../components/layout/Nav.jsx";
 import Footer from "../../components/layout/Footer.jsx";
-import Reveal from "../../components/Reveal.jsx";
+import Reveal from "../../components/landing/Reveal.jsx";
 import GameIcon from "../../components/GameIcon.jsx";
 import {Eyebrow} from "../../components/Primitives.jsx";
 import {cn} from "../../lib/cn.js";

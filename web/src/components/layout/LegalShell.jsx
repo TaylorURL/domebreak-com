@@ -1,7 +1,7 @@
 import {useEffect} from "react";
 import Nav from "./Nav.jsx";
 import Footer from "./Footer.jsx";
-import Reveal from "../Reveal.jsx";
+import Reveal from "../landing/Reveal.jsx";
 import {Eyebrow} from "../Primitives.jsx";
 
 // The shell both legal routes render into. Privacy and Terms differ only in

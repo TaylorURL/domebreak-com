@@ -1,4 +1,4 @@
-import Reveal from "./Reveal.jsx";
+import Reveal from "./landing/Reveal.jsx";
 import CountUp from "./landing/CountUp.jsx";
 
 const MARQUEE = [
