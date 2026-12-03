@@ -6,7 +6,7 @@
 import {DIPLOMACY} from "../../../data/constants.js";
 import {haversine} from "../../../geo/geo.js";
 import {rand} from "../../worldState.js";
-import {weightedPick} from "../../../../lib/random.js";
+import {weightedPick} from "../../../../utils/math/RandomUtility.js";
 import {clamp} from "../../../../utils/math/MathUtility.js";
 import {blocPower, capPositions, warRangeFor} from "../perception/perception.js";
 import {defenderCount, have} from "../doctrine/lib.js";

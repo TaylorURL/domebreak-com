@@ -13,7 +13,7 @@ import {DIPLOMACY} from "../../data/constants.js";
 import {haversine} from "../../geo/geo.js";
 import {rand} from "../worldState.js";
 import {ensureProd} from "../production.js";
-import {randRange} from "../../../lib/random.js";
+import {randRange} from "../../../utils/math/RandomUtility.js";
 import {ensurePersonality} from "./personality.js";
 import {buildFrame, capPositions} from "./perception/perception.js";
 import {assessPosture} from "./assessment/posture.js";

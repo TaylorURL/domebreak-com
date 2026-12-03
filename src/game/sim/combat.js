@@ -7,7 +7,7 @@ import {nextId, rand} from "./worldState.js";
 import {atWar, sharedSensedBy} from "./queries.js";
 import {clamp01} from "../../utils/math/MathUtility.js";
 import {byId} from "../../utils/collections/CollectionUtility.js";
-import {jitter, randRange} from "../../lib/random.js";
+import {jitter, randRange} from "../../utils/math/RandomUtility.js";
 
 // Id -> entity map over an entity array, cached on the array itself (WeakMap, so
 // nothing leaks into saves or snapshots). Arrays only ever GROW in place (push)

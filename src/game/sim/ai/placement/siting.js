@@ -11,7 +11,7 @@ import {rand} from "../../worldState.js";
 import {defenseRange, inControlledTerritory, inTerritory, placementBlocked, radarRangeOf} from "../../queries.js";
 import {isSea} from "../../../geo/seaRoute.js";
 import {cosLatSafe, offsetKmPolar} from "../../../../utils/geo/GeoUtility.js";
-import {jitter, randRange} from "../../../../lib/random.js";
+import {jitter, randRange} from "../../../../utils/math/RandomUtility.js";
 import {PLACE} from "../tuning.js";
 
 export function aiRole(def) {
