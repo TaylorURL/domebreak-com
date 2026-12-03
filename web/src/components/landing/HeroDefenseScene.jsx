@@ -1,15 +1,5 @@
-// A pre-made, art-directed "defense of the United States" scene for the hero
-// background. This is NOT the game's simulation — it's a hand-authored loop with
-// no visible restart: waves of incoming ICBMs arc in over the
-// Arctic and the Atlantic toward US cities, and layered US batteries (THAAD,
-// Patriot, Aegis, silos, early-warning radars) throw interceptors up to kill
-// them mid-flight, with the occasional round leaking through to a survivable
-// ground burst. It reuses the game's REAL renderers via the `@game` alias — the
-// flat MapLibre board (WorldMap), the screen-space missile/contrail layer
-// (SkyLayer), and the same detonation sprites the live match uses — so it reads
-// as an actual match, but every launch and intercept is scripted off one clock.
-//
-// Pointer events are disabled: this layer is scenery, never a control surface.
+// A scripted loop, not the real game. It uses the game's own map and missile drawing (via
+// `@game`), so it looks like a real match.
 import {useEffect, useMemo, useRef, useState} from "react";
 import {Layer, Marker, Source, useMap} from "react-map-gl/maplibre";
 import WorldMap from "@game/components/maps/WorldMap.jsx";
@@ -28,12 +18,8 @@ const LOOP_SEC = 24;
 const SIM_SPEED = 1; // scene-seconds per wall-second
 const STATE_HZ = 30; // throttle React state churn / camera repaints
 
-// Camera: flat mercator on the eastern half of the continental US, where the
-// Atlantic waves are met. Its centre is held in the middle of the hero's framed
-// box (framePad below), so the frame shows the seaboard and the interior behind
-// it at every window size, and the labels laid out around that centre keep
-// their place against the frame's hairline. A slow drift + zoom breath keeps it
-// alive without ever reading as a random simulation.
+// The camera is centered in the hero's frame (see framePad below), so the east coast stays
+// in view at every window size. A slow drift keeps it moving.
 const CAM = {lng: -80, lat: 40, zoom: 4.05};
 const ZOOM_AMP = 0.09,
     ZOOM_PERIOD_S = 30;
@@ -42,11 +28,8 @@ const LNG_AMP = 2.2,
 const LAT_AMP = 0.9,
     LAT_PERIOD_S = 38;
 
-// MapLibre paint properties take a literal colour, not a custom property, so
-// the scene carries the theme's own values rather than reading them. The board
-// is black and white: pale blue is the sensor colour and belongs to the
-// coverage rings alone, and everything else is one of the greys the page is
-// already set in.
+// Literal colors, since MapLibre can't read CSS variables. Pale blue is only for sensor
+// rings; everything else is grey.
 const SENSOR = "#9ecbff"; // --cyan: the coverage rings and the interceptors flying
 const DEFENDER = "#f4f4f4"; // --text: US units and the homeland's own cities
 const US_TINT = "#3f3f3f"; // homeland wash — light enough that terrain reads through
@@ -55,15 +38,13 @@ const NEUTRAL_TINT = "#5e5e5e"; // --faint: nations colors.json has no entry for
 const NEUTRAL_LINE = "#1f1f1f"; // --line over black: their borders, one step down from the wash
 const BACKDROP_CITY = "#5e5e5e"; // --faint: every other nation's cities, unlit
 const CITY_HALO = "#f4f4f4"; // --text: ring around the homeland's own cities
-// National tint opacity: the US washed a touch stronger than its neighbors. Flat
-// values (not a zoom ramp) because the hero holds a fixed close zoom — and MapLibre
-// forbids a zoom expression nested inside the per-nation match anyway.
+// The US tint is a bit stronger than its neighbors'. Fixed values, since the zoom is fixed
+// and MapLibre doesn't allow zoom inside a match.
 const US_TINT_OPACITY = 0.34;
 const TINT_OPACITY = 0.17;
 
-// A setTimeout the component can take back. The handle joins `timers` so unmount
-// can clear it, and the callback checks `live` first so one already in the
-// browser's queue at that moment does nothing when it fires.
+// A setTimeout that unmount can cancel. The callback also checks `live`, in case it was
+// already queued.
 function schedule(timers, live, fn, ms) {
     const t = setTimeout(() => {
         timers.delete(t);
@@ -76,11 +57,8 @@ function schedule(timers, live, fn, ms) {
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 const easeOut = (t) => 1 - (1 - t) * (1 - t);
 
-// Layered US missile defense — real game unit types across CONUS. `t` is the unit
-// type (drives the icon and, via the engine's own stats, the coverage ring); `at`
-// is [lng, lat]. Silos in the plains, THAAD/Patriot/Aegis batteries at
-// the cities, Early-Warning Radars on the northern fence, and the two air bases the
-// interceptors fly from — an airstrip inland and a carrier on the Atlantic picket.
+// US defense sites. `t` is the game unit type, which sets the icon and ring; `at` is
+// [lng, lat].
 const SITES = [
     {t: "silo", at: [-111.2, 47.5]}, // Malmstrom, MT
     {t: "silo", at: [-101.3, 48.4]}, // Minot, ND
@@ -101,15 +79,8 @@ const SITES = [
     {t: "carrier", at: [-72.5, 38.2]}, // carrier on the Atlantic picket
 ];
 
-// Belligerent name labels, rendered by the game's own CountryLabels. The US is
-// the defender ("mine"); its neighbors are the in-frame combatants. `w` is the
-// nation weight the component uses for label size + zoom LOD. The US name sits
-// inside the frame rather than at the country's middle, which lies under the
-// copy at most widths: a little south-west of the camera's centre, clear of the
-// Washington battery and the Chesapeake, with room for the drift on every side
-// of even the narrowest frame (448px across, at 1280). The neighbors keep their
-// own middles, which lie far enough off the centre to fall above or below the
-// frame and its caption whatever the window.
+// Country labels; `w` sets label size. The US label is placed inside the frame, since
+// the country's center sits under the page text at most widths.
 const LABELS = [
     {iso: "US", name: "United States", lng: -82, lat: 37.5, w: 1.8, mine: true, combat: true},
     {iso: "CA", name: "Canada", lng: -101, lat: 55, w: 1.4, combat: true},
@@ -117,10 +88,8 @@ const LABELS = [
     {iso: "CU", name: "Cuba", lng: -79, lat: 21.8, w: 0.8, combat: true},
 ];
 
-// Coverage per site, straight from the engine's own unit stats so it matches the
-// live game: defense batteries show their engagement range (with the keep-out inner
-// ring THAAD carries), detection units show their radar range. Everything else
-// (silos, the airstrip) launches or bases but paints no ring.
+// Ring sizes come from the game's unit stats so they match the real game. Silos and the
+// airstrip get no ring.
 const ringOf = (t) => {
     const u = UNITS[t];
     if (u?.kind === "defense") return {kind: "defense", km: u.range, inner: u.minRange || 0};
@@ -129,12 +98,8 @@ const ringOf = (t) => {
     return null;
 };
 
-// Authored threat waves. Each ICBM arcs from an off-map origin (over the Arctic,
-// the North Atlantic or the Pacific) to a US city. `kill` pairs it with the
-// battery that intercepts it and the flight fraction the kill lands at; a threat
-// with no `kill` leaks through to a survivable ground burst. `p` is the launch
-// platform type feeding the trail's altitude arc (silo = tall ballistic lob,
-// launcher = flatter/faster glide). Times are scene-seconds within the loop.
+// Incoming missiles. `kill` names the battery that stops it and when; with no `kill` it
+// hits the ground. `p` sets the arc height; times are in scene seconds.
 const THREATS = [
     {
         t0: 0.3,
@@ -254,20 +219,16 @@ const EVENTS = THREATS.map((th) => {
     return {id: th.id, kind: "hit", time: th.t0 + th.dur, lng: th.to[0], lat: th.to[1]};
 });
 
-// Air Superiority Fighters (the game's `interceptor` — an air unit, not a ground
-// battery) flying combat air patrol from their bases: two off the interior airstrip
-// and one off the carrier's Atlantic picket. Each traces a slow racetrack around
-// its base; the sprite (real interceptor icon) banks to its heading and SkyLayer
-// draws the contrail, exactly as a based aircraft reads in the live game.
+// Fighters (the game's `interceptor` unit) flying slow oval patrols around their bases,
+// with contrails drawn by SkyLayer.
 const PATROLS = [
     {base: [-97.5, 38.6], rx: 8.5, ry: 3.6, period: 33, phase: 0}, // airstrip CAP 1
     {base: [-97.5, 38.6], rx: 4.5, ry: 5.4, period: 26, phase: 2.3}, // airstrip CAP 2
     {base: [-72.5, 38.2], rx: 5.5, ry: 3.0, period: 29, phase: 1.1}, // carrier CAP
 ];
 
-// Reports the MapLibre instance up as soon as react-map-gl creates it — inside
-// the map context, so it never waits on the `load` event that can deadlock when
-// the hero mounts at zero size.
+// Passes the map up as soon as it exists, without waiting for `load`, which can hang when
+// the hero starts at zero size.
 function MapReady({onMap}) {
     const maps = useMap();
     useEffect(() => {
@@ -286,19 +247,12 @@ function Scene({onReady, still}) {
     const [colors, setColors] = useState(null); // per-nation flag tints (GID_0 -> rgb)
     const colorsRef = useRef(null); // latest colors for the styledata handler
 
-    // Same map furniture the live game carries: every nation's cities as dots and
-    // the political flag tints, read from the site's public data. Each file is
-    // applied once; a read cancelled before it lands is asked for again.
+    // Loads city dots and country colors. A load that gets cancelled is retried.
     useEffect(() => {
         let alive = true;
         let controller = null;
-        // The city list runs to a third of a megabyte and both reads start as the
-        // hero mounts, so on a phone they are regularly still open when the
-        // visitor leaves. Holding a controller is the difference between
-        // cancelling a request and leaving the browser to tear it down, and only
-        // the first of those is distinguishable from data that could not be
-        // reached. Entries leave `pending` as they land, so a reissue asks only
-        // for what is still missing.
+        // An AbortController lets a cancel be told apart from a failed load. A retry asks only
+        // for files still in `pending`.
         const pending = new Map([
             ["/data/cities.json", setCities],
             ["/assets/colors.json", setColors],
@@ -334,9 +288,7 @@ function Scene({onReady, still}) {
             controller = null;
         };
 
-        // WebKit drops in-flight requests when a page is hidden or navigated away
-        // from, so they are cancelled ahead of that and reissued if the visitor
-        // comes back before the data arrived.
+        // Safari drops requests when the page is hidden, so cancel first and retry on return.
         const onVisibility = () => {
             if (document.visibilityState === "hidden") stop();
             else load();
@@ -372,11 +324,8 @@ function Scene({onReady, still}) {
         };
     }, []);
 
-    // Paint the political map: every nation washed at the weight its own flag
-    // colour carries, read off colors.json and taken to grey, then the US lifted
-    // out of it with a stronger wash and a white border. Also nudge the terrain
-    // relief up a touch so the close-in view reads at full game fidelity. `cols`
-    // may be null before colors.json loads; the US emphasis still applies.
+    // Each nation gets a grey from its flag color; the US gets a stronger tint and white
+    // border. `cols` may be null before colors.json loads.
     const paintMap = (m, cols) => {
         try {
             const tint = [];
@@ -425,10 +374,8 @@ function Scene({onReady, still}) {
         }
     };
 
-    // One-time map wiring, driven off react-map-gl's useMap() rather than the
-    // MapLibre `load` event: when the hero mounts into a still-settling (or briefly
-    // zero-sized) container, `load` can deadlock and never fire, so we take the map
-    // as soon as react-map-gl creates it and force the first resize/frame ourselves.
+    // Sets up the map as soon as it exists, since `load` may never fire if the hero starts
+    // at zero size. Forces the first resize by hand.
     const initMap = (m) => {
         if (!m || initedRef.current) return;
         initedRef.current = true;
@@ -515,11 +462,7 @@ function Scene({onReady, still}) {
         [cities],
     );
 
-    // Coverage rings straight from engine stats, as geodesic circles anchored
-    // through the camera drift. Two collections drawn with the game's own styling:
-    // defense engagement rings (solid, with THAAD's inner keep-out) and radar
-    // coverage (dashed). Every battery and every radar shows its footprint — no
-    // site with a range is left without a ring.
+    // Range rings from the game's stats: solid for defense batteries, dashed for radars.
     const {defenseFC, radarFC} = useMemo(() => {
         const defense = [],
             radar = [];
@@ -535,9 +478,8 @@ function Scene({onReady, still}) {
         };
     }, []);
 
-    // One frame of the scene at loop-time `st`: derive the live missiles /
-    // interceptors and patrol contrails, fire any detonations we just crossed, and
-    // drift the camera.
+    // One frame at loop time `st`: moves missiles and fighters, sets off explosions whose
+    // time has passed, and moves the camera.
     const tick = (m, st) => {
         const projectiles = [],
             interceptors = [];
@@ -603,7 +545,7 @@ function Scene({onReady, still}) {
 
         setProj({projectiles, interceptors, aircraft});
 
-        // Fire detonations we've just passed (deduped per loop).
+        // Sets off explosions whose time just passed, once per loop.
         const fresh = [];
         for (const e of EVENTS) {
             if (e.time <= st && !seenRef.current.has(e.id)) {
@@ -781,12 +723,8 @@ function Scene({onReady, still}) {
     );
 }
 
-// Projection padding that puts the camera's centre in the middle of the hero's
-// framed box (utils/landing/HeroFrameUtility.js), the same box Hero.jsx draws its hairline
-// around. MapLibre centres the camera in what the padding leaves, so each axis
-// pads its near side by the far side's surplus. Below the width the scene mounts
-// at, the copy covers most of the board and a light bias right of it is all
-// there is to aim for.
+// Padding that centers the camera in the frame from HeroFrameUtility.js. On narrow screens
+// the text covers most of the map, so it just shifts a little right.
 function framePad(m) {
     let w = 0;
     let h = 0;
