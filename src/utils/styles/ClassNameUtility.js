@@ -2,9 +2,8 @@ import {clsx} from "clsx";
 import {twMerge} from "tailwind-merge";
 
 /**
- * Merge conditional class names, de-duplicating conflicting Tailwind utilities
- * (the later class wins). Always pass full, literal class strings — never
- * concatenate class fragments at runtime, or the JIT engine can't see them.
+ * Merge class names; when Tailwind classes conflict, the later one wins. Pass whole class
+ * strings, since Tailwind can't find classes built from pieces at runtime.
  *
  * @param {...(string|false|null|undefined|Record<string, boolean>)} inputs
  * @returns {string}
