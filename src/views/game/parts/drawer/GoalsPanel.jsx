@@ -1,10 +1,10 @@
 import {useMemo} from "react";
-import {evaluateObjectives} from "../../models/worlds/World.js";
-import {DrawerScreen} from "../../views/game/parts/drawer/PanelFrame.jsx";
-import Icon from "../../components/icons/Icon.jsx";
-import Meter from "../../components/stats/Meter.jsx";
-import {cn} from "../../utils/styles/ClassNameUtility.js";
-import {useDisclosure} from "../../hooks/disclosures/useDisclosure.js";
+import {evaluateObjectives} from "../../../../models/worlds/World.js";
+import {DrawerScreen} from "./PanelFrame.jsx";
+import Icon from "../../../../components/icons/Icon.jsx";
+import Meter from "../../../../components/stats/Meter.jsx";
+import {cn} from "../../../../utils/styles/ClassNameUtility.js";
+import {useDisclosure} from "../../../../hooks/disclosures/useDisclosure.js";
 
 // How many incomplete objectives the drawer opens with their tasks showing.
 // The rest are listed behind them as queued, so the top of the list always

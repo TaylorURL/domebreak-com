@@ -19,7 +19,7 @@ import AdjustablePanel from "./parts/hud/AdjustablePanel.jsx";
 import HudLayoutMenu from "./parts/hud/HUDLayoutMenu.jsx";
 import {HOTBAR} from "../../constants/hotbar/HotbarConstants.js";
 import BattlePlanScreen from "./parts/drawer/BattlePlanPanel.jsx";
-import GoalsScreen from "../../ui/screens/GoalsScreen.jsx";
+import GoalsScreen from "./parts/drawer/GoalsPanel.jsx";
 import LogScreen from "../../ui/screens/LogScreen.jsx";
 import {useHudLayout} from "../../hooks/hud/useHUDLayout.js";
 import {HUD_PANELS} from "../../services/hud/HUDLayoutService.js";
