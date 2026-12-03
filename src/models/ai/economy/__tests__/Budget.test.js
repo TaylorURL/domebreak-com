@@ -7,7 +7,7 @@
 // only the deliberate emergencies (bootstrap industry, a naked wartime capital)
 // above it. Deterministic — hand-built frames plus one real buildFrame world.
 import {describe, expect, it} from "vitest";
-import {buildBuyPlan} from "../../../src/models/ai/economy/Budget.js";
+import {buildBuyPlan} from "../Budget.js";
 import {
     BLOCK_URGENCY,
     defenseWants,
@@ -16,11 +16,11 @@ import {
     industryWants,
     offenseWants,
     wantList,
-} from "../../../src/models/ai/doctrines/DoctrineWants.js";
-import {BUDGET, THINK, WANTS} from "../../../src/constants/ai/AITuningConstants.js";
-import {buildFrame, capPositions} from "../../../src/models/ai/perception/Perception.js";
-import {createWorld, UNITS} from "../../../src/models/worlds/World.js";
-import {ECONOMY} from "../../../src/constants/game/GameConstants.js";
+} from "../../doctrines/DoctrineWants.js";
+import {BUDGET, THINK, WANTS} from "../../../../constants/ai/AITuningConstants.js";
+import {buildFrame, capPositions} from "../../perception/Perception.js";
+import {createWorld, UNITS} from "../../../worlds/World.js";
+import {ECONOMY} from "../../../../constants/game/GameConstants.js";
 
 // buildBuyPlan reads only me.points / me.net from the frame.
 const frameOf = (points, net) => ({me: {points, net, units: []}, n: {}});
