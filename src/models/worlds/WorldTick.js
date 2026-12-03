@@ -1,6 +1,4 @@
-// The tick engine's single entry point: step() advances the whole simulation.
-// The tick phases live in ./WorldTickPhases.js and the opponent AI (including its
-// diplomacy) lives in ./ai/ — step() below is a thin orchestrator over both.
+// step() runs one tick by calling the phases in WorldTickPhases.js and the AI in order.
 import {evacTick} from "../leadership/Leadership.js";
 import {updateStability} from "../stability/Stability.js";
 import {captureTick} from "../territory/Occupation.js";
@@ -22,26 +20,13 @@ import {
 
 export {growCities, healCities, populationTrendOf};
 
-// Advances the world by dt seconds: research/production, unit AI and firing,
-// projectile flight and interception, sensor sweeps, opponent AI, and the
-// end-of-tick cleanup (dead unit/projectile pruning, win condition).
-//
-// `predict` marks a CLIENT-SIDE prediction tick in an online match. The server is
-// authoritative and streams full-world snapshots (SNAPSHOT_MS, server/constants/server/ServerConfig.js);
-// between them the client runs this to smooth continuous MOTION (units, missiles,
-// interceptors, sensors, fallout) up to 30fps. A prediction tick must NOT re-run
-// the discrete, server-owned systems — economy/production/research, opponent AI,
-// diplomacy, leadership evac, occupation, war resolution, growth, stability, and
-// the win check — because predicting those makes the client repeatedly "complete"
-// then revert server state against the next snapshot, which the player sees as a
-// production queue that stutters and stalls. Solo play and the authoritative
-// server call step(w, dt) with predict=false: full tick.
+// With `predict`, an online client only moves things smoothly between server snapshots.
+// Running the rest locally would fight the next snapshot and make production stutter.
 export function step(w, dt, predict = false) {
     if (w.over || dt <= 0) return w;
     w.time += dt;
 
-    // Discrete, server-owned economy (production/research/points) — carried by
-    // snapshots online, so a prediction tick leaves it untouched.
+    // Online, the economy comes from server snapshots.
     if (!predict) stepEconomy(w, dt);
     stepMovement(w, dt);
     stepCombat(w, dt);
@@ -50,46 +35,25 @@ export function step(w, dt, predict = false) {
     stepInterceptors(w, dt);
     stepEventPrune(w);
 
-    // A client prediction tick stops here: everything below mutates discrete,
-    // server-authoritative state that arrives via snapshots. Running it locally only
-    // fights the next snapshot.
+    // Everything below comes from server snapshots when online.
     if (predict) return w;
 
     aiTick(w, dt);
-    // Dispatch/relaunch leadership evac ferries for nations actively sheltering
-    // (player pressed Shelter, or an AI that has entered a war). Assignment runs
-    // on a ~4 Hz sweep like the sensor pass: it only decides WHICH ferries to
-    // launch (the aircraft themselves fly every tick), launches are already
-    // spaced by LEADERSHIP.launchGapSec, and each sweep re-scans every active
-    // nation's cities and units — far too heavy to repeat every tick.
+    // Choosing which ferries to launch runs 4 times a second, since it is too slow
+    // for every tick. The planes themselves still fly every tick.
     w._evacT = (w._evacT || 0) + dt;
     if (w._evacT >= 0.25) {
         w._evacT = 0;
         evacTick(w);
     }
-    // Advance ground occupation: capture-flagged units holding cleared enemy cities
-    // flip their state to the occupier. Runs before growth/tally so a captured city
-    // is counted for its new owner's income and domination share this same tick.
+    // Order matters: captures, then surrenders, then leader losses, then healing and growth,
+    // so captured and ceded cities count for their new owners in this same tick.
     captureTick(w, dt);
-    // Resolve wars whose loser has collapsed below the surrender threshold (Defeat /
-    // Victory + territory transfer). Runs right after occupation so it reads this
-    // tick's flips, and before growth/tally so ceded territory counts for its new
-    // owner immediately. See sim/warResolution.js.
     warTick(w);
-    // Decapitation defeat: any nation whose leadership pool is fully wiped out this
-    // tick (bombed in its cities, bunker glassed by a thermonuclear hit, or bunker
-    // captured) surrenders every war and is eliminated. Runs after warTick so it
-    // reads settled relations, and before the win check so the elimination counts.
     decapitationTick(w);
-    // Rebuild damaged cities whose owner is still standing, then grow city
-    // populations — heal first so growth reads this tick's restored vitality, and
-    // both before the tally so income, industry cap, and the domination check all
-    // see the updated figures.
     healCities(w, dt);
     growCities(w, dt);
-    // Ease each nation's stability toward its live target. Runs after
-    // growth/leadership/diplomacy so it reads this tick's population, wars,
-    // leadership, and deficit state.
+    // Last, so it reads this tick's population, wars and leaders.
     updateStability(w, dt);
 
     stepVictory(w);
