@@ -13,13 +13,13 @@
 // React re-reconciling its portal DOM subtree.
 import {memo, useMemo, useRef} from "react";
 import {Marker} from "react-map-gl/maplibre";
-import UnitIcon from "../../components/icons/UnitIcon.jsx";
-import Explosion from "./Explosion.jsx";
-import KillMark from "./KillMark.jsx";
-import FalloutCloud from "./FalloutCloud.jsx";
-import {cn} from "../../utils/styles/ClassNameUtility.js";
-import {falloutIntensity, UNIT_ICON, UNITS} from "../../models/worlds/World.js";
-import {fmtPct} from "../../utils/formatting/FormatUtility.js";
+import UnitIcon from "../../../../components/icons/UnitIcon.jsx";
+import Explosion from "../../../../ui/live/Explosion.jsx";
+import KillMark from "../../../../ui/live/KillMark.jsx";
+import FalloutCloud from "../../../../ui/live/FalloutCloud.jsx";
+import {cn} from "../../../../utils/styles/ClassNameUtility.js";
+import {falloutIntensity, UNIT_ICON, UNITS} from "../../../../models/worlds/World.js";
+import {fmtPct} from "../../../../utils/formatting/FormatUtility.js";
 
 // Screen-pixel lift per unit of def.orbitLift for satellites. Sized so a sat
 // reads as being clearly above the surface layer rather than sitting on the
