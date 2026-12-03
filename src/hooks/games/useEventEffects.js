@@ -1,8 +1,5 @@
-// Battle audio + toast/explosion pipeline: turns fresh world.events into synthesized
-// sfx, screen toasts, and explosion markers.
-//
-// The world is mutated in place; the effect keys off w.time (the tick counter) to
-// drain fresh events each tick — a trigger exhaustive-deps can't model, so it's off here.
+// Turns new world events into sounds, toasts and explosions. The effect runs on w.time because the
+// world changes in place, which exhaustive-deps can't follow.
 /* eslint-disable react-hooks/exhaustive-deps */
 import {useEffect, useRef} from "react";
 import {FALLOUT, haversine} from "../../models/worlds/World.js";
@@ -14,10 +11,8 @@ import {byId} from "../../utils/collections/CollectionUtility.js";
 // Explosion marker lifetime (ms). The fireball CSS animations all finish and
 // hold invisible before this, so unmounting a little late is never visible.
 const EXPLOSION_MS = 850;
-// Per-drain sound budget for the spammable positional event types below: at
-// most this many cues (and their screen-space projections) of one type per
-// tick. Generous enough that normal play never hits it, tight enough that a
-// 200-impact salvo landing on one tick can't fire 200 projections and booms.
+// Most sounds of one map event type per tick, so a 200-hit salvo can't play 200 booms.
+// Normal play never reaches it.
 const SFX_PER_TYPE = 4;
 const CAPPED_SFX = new Set(["hit", "destroy", "miss", "fizzle", "launch", "mirv"]);
 
@@ -34,14 +29,8 @@ export function useEventEffects({w, mySlot, mapRef, setErr, setExplosions, onGam
         if (w.over) seen.current.add("over");
     }
 
-    // Spatial cue: the viewport is the listener. Project the event to the screen,
-    // pan it by horizontal position, and fade its volume radially from dead-centre
-    // out to the corners. Anything projecting past the view (plus a small margin)
-    // is inaudible — combat you can't see doesn't reach you. Return values carry a
-    // three-way meaning for the caller:
-    //   undefined → not a map event (no coords / map not ready): play centred+full
-    //   null      → has coords but off-screen: caller must stay silent
-    //   {pan,gain}→ on-screen: positioned and distance-faded
+    // Pans and fades a sound by where it lands on screen. Returns undefined for no position (play at full),
+    // null when off-screen (stay silent), or {pan, gain}.
     const spatialize = (e) => {
         const m = mapRef.current;
         if (!m || e.lng == null || e.lat == null) return undefined;
@@ -60,15 +49,8 @@ export function useEventEffects({w, mySlot, mapRef, setErr, setExplosions, onGam
         return {pan, gain};
     };
 
-    // Battle audio: every fresh engine event gets a synthesized cue. World impacts
-    // (booms, misses) are positional — they only reach you if they land on-screen,
-    // faded by distance from the camera; a war on the far side of the globe is
-    // silent. Launches and MIRV splits only sound if my sensors actually saw them
-    // (fog of war has ears too) AND they're on-screen. Everything below the WORLD
-    // block is player-specific (my alerts, my diplomacy, my economy) and always
-    // plays full — never another player's private events. Successful interceptor
-    // kills (the "intercept" event) are intentionally silent — the visual flash
-    // still plays, but by request they carry no sound.
+    // Map sounds play only on screen, and launches only if the player's sensors saw them. The player's
+    // own events play at full; successful intercepts are silent on purpose.
     const eventSound = (e) => {
         const WORLD = {
             miss: "miss",
@@ -82,7 +64,7 @@ export function useEventEffects({w, mySlot, mapRef, setErr, setExplosions, onGam
             return sfx(WORLD[e.type], s); // {pan,gain} on-screen, or undefined (full) if map not ready
         }
         if (e.type === "launch" || e.type === "mirv") {
-            if (e.seen && !e.seen.includes(mySlot)) return; // my sensors never saw it
+            if (e.seen && !e.seen.includes(mySlot)) return; // the player's sensors never saw it
             const s = spatialize(e);
             if (s === null) return; // seen, but off-screen → silent
             return sfx(e.type === "mirv" ? "mirv" : "launch", s);
@@ -113,8 +95,7 @@ export function useEventEffects({w, mySlot, mapRef, setErr, setExplosions, onGam
                 const c = byId(w.cities, e.cityId);
                 if (c) cityDeaths.push({name: c.name, mine: c.slot === mySlot, fallout: !!e.fallout});
             }
-            // Attack warning: a launch at me my sensors caught, or a track my
-            // radars picked up mid-flight — either way, the klaxon toast.
+            // Attack warning: a seen launch at the player, or a track radar picked up mid-flight.
             if (
                 (e.type === "launch" && e.tgtSlot === mySlot && e.seen?.includes(mySlot)) ||
                 (e.type === "detected" && e.slot === mySlot)
@@ -122,9 +103,7 @@ export function useEventEffects({w, mySlot, mapRef, setErr, setExplosions, onGam
                 setErr({msg: "Launch detected. Missile inbound.", kind: "err"});
                 setTimeout(() => setErr(null), 2600);
             }
-            // Fallout on home soil: a fresh cloud that covers one of my cities
-            // raises a one-time contamination warning (my own strikes near the
-            // front count too — the radiation doesn't check allegiance).
+            // A new fallout cloud over one of the player's cities warns once, even from the player's own strike.
             if (
                 e.type === "fallout" &&
                 w.cities.some(
@@ -165,9 +144,7 @@ export function useEventEffects({w, mySlot, mapRef, setErr, setExplosions, onGam
                 });
             else if (e.type === "hit" || e.type === "destroy") {
                 fresh.push({id: e.id, lng: e.lng, lat: e.lat, kind: e.type, alt: 0, until: now + EXPLOSION_MS});
-                // A destroyed unit (hp to 0) gets the "target eliminated" reticle
-                // layered over its fireball — a confirmed kill reads apart from a
-                // survivable hit. Cities already have their own death toast.
+                // A kill mark over the fireball sets a kill apart from a hit. Cities have their own toast.
                 if (e.type === "destroy" && e.kind === "unit")
                     fresh.push({
                         id: `${e.id}-kill`,
@@ -179,9 +156,7 @@ export function useEventEffects({w, mySlot, mapRef, setErr, setExplosions, onGam
                     });
             }
         }
-        // City-death toast, aggregated across this tick so a MIRV that levels
-        // several cities raises one notice, not a stack. My losses (red) take
-        // priority over enemy losses (positive) for the single toast slot.
+        // One city-death toast per tick, so a MIRV raises one notice. The player's own losses win the slot.
         if (cityDeaths.length) {
             const fmtList = (names) => names.slice(0, 2).join(", ") + (names.length > 2 ? ` +${names.length - 2}` : "");
             const mine = cityDeaths.filter((d) => d.mine);
@@ -201,12 +176,8 @@ export function useEventEffects({w, mySlot, mapRef, setErr, setExplosions, onGam
             sfx(w.winnerSlot === mySlot ? "win" : "lose");
             onGameEnd?.({result: w.winnerSlot === mySlot ? "win" : "loss"});
         }
-        // Batched expiry: prune played-out explosions inside the drain we're
-        // already running each tick — one state update per tick, where a
-        // per-explosion removal timer would land a barrage as hundreds of
-        // staggered timeouts, each forcing a full-tree render. The updater
-        // keeps the list's identity when nothing changed, so the steady state
-        // costs no re-render at all.
+        // Prune finished explosions here, once per tick: a timer per explosion would turn a barrage into
+        // hundreds of full renders.
         setExplosions((list) => {
             const live = pruneExplosions(list, now);
             return fresh.length ? [...live, ...fresh] : live;
