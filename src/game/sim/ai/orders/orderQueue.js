@@ -21,7 +21,7 @@ import {
     setPatrolSize,
 } from "../../../../models/production/Production.js";
 import {offerPeace, proposeAlliance} from "../../../../models/diplomacy/WarResolution.js";
-import {pickScrapCandidate} from "../economy/scrap.js";
+import {pickScrapCandidate} from "../../../../models/ai/economy/Scrap.js";
 import {ensureDiplo, recordPeaceDeclined, rel} from "../../../../models/ai/diplomacy/DiplomacyLedger.js";
 import {BUDGET, FIRES, THINK, WANTS} from "../../../../constants/ai/AITuningConstants.js";
 

@@ -4,9 +4,9 @@
 // bunker, never an engaged unit, never the last of a kind, never industry
 // (industry is the way OUT of deficit), and biased by the current doctrine's
 // scrapBias so a projection navy is the last thing a projection nation sells.
-import {UNITS} from "../../../../constants/game/GameConstants.js";
-import {haversine} from "../../../../utils/geo/GeodesicUtility.js";
-import {PLACE} from "../../../../constants/ai/AITuningConstants.js";
+import {UNITS} from "../../../constants/game/GameConstants.js";
+import {haversine} from "../../../utils/geo/GeodesicUtility.js";
+import {PLACE} from "../../../constants/ai/AITuningConstants.js";
 
 // Coarse role for bias lookup — matches the scrapBias keys doctrines publish.
 function unitRole(def) {
