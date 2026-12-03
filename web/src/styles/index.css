@@ -7,25 +7,14 @@
 
 @plugin "tailwindcss-animate";
 
-/* The hero draws part of the game's own UI through the @game alias — the
-   country names, the missiles in flight and the unit markers on its board
-   (HeroDefenseScene) — and Tailwind only scans this app's files for the classes
-   it generates. These are the game files whose classes the hero renders.
-   Without them a country name loses the centring that sets it on its anchor and
-   the shadow that keeps it legible over the map, and runs off to the right of
-   where it was placed. */
+/* The hero uses some game components, so Tailwind must scan these game files too.
+   Without them, country names lose their styling and drift out of place. */
 @source "../../../src/components/maps/CountryLabels.jsx";
 @source "../../../src/components/maps/SkyLayer.jsx";
 @source "../../../src/components/icons/UnitIcon.jsx";
 
-/* DomeBreak landing page — shares the in-game design language: black ground,
-   white text, hairline borders and square corners, Inter for words and
-   JetBrains Mono for numbers, and TaylorURL blue as the one accent: the
-   primary action, the selected state, the focus ring, the progress fill and
-   the marker lamp. Every other colour appears only where it means
-   something: red for danger, green for ready, pale blue for an interceptor or
-   a sensor ring. Tokens match the game's src/styles/index.css so the marketing
-   surface reads as the same product. */
+/* Same design tokens as the game's src/styles/index.css, so the site looks like the game.
+   Blue is the one accent; other colors appear only when they mean something. */
 
 :root,
 [data-theme="dark"] {
@@ -42,13 +31,8 @@
     --text: #f4f4f4;
     --dim: #a3a3a3;
     --faint: #5e5e5e;
-    /* The accent is TaylorURL blue, in two steps because one blue cannot do
-       both jobs on black. --accent is the step that reads as a line, a lamp, a
-       progress fill or a word (5.2:1 on the ground); --accent-fill is the
-       deeper step a primary button is filled with, because white ink only
-       clears AA on that one (5.0:1). Hover on a line brightens to --accent-hi;
-       hover on a fill deepens to --accent-fill-hi. --accent-ink is the text on
-       a fill. */
+    /* Two blues: --accent for lines and text, and the darker --accent-fill for buttons,
+       since white text only passes contrast (AA) on the darker one. */
     --accent: #3d76ff;
     --accent-hi: #4f86ff;
     --accent-fill: #2b64f0;
@@ -56,9 +40,8 @@
     --accent-ink: #ffffff;
     --accent-soft: rgba(61, 118, 255, 0.14);
     --accent-line: rgba(61, 118, 255, 0.5);
-    /* --blue is the hover border on a neutral control. --cyan is the one colour
-       a sensor carries: an interceptor in flight and a coverage ring. --ally
-       states a nation's relationship on the map, not a readout. */
+    /* --blue is a hover border, --cyan is for sensors and interceptors, and --ally marks
+       allied nations on the map. */
     --blue: #9a9a9a;
     --cyan: #9ecbff;
     --red: #e0574f;
@@ -66,10 +49,8 @@
     --good: #5fe39a;
     --danger: #e0574f;
 
-    /* Translucent chrome that floats over content: the sticky nav bar and the
-       wiki filter rail, the modal and drawer backdrops, the compact bordered
-       controls in the header cluster, and the solid control surface. Every one
-       is mixed from the page's own black. */
+    /* See-through backgrounds for the nav bar, menus and modal backdrops, all mixed from
+       the page's black. */
     --chrome: rgba(0, 0, 0, 0.72);
     --chrome-strong: rgba(0, 0, 0, 0.86);
     --chrome-soft: rgba(0, 0, 0, 0.55);
@@ -115,11 +96,8 @@
     --scrollbar-thumb-hover: #565656;
     --scrollbar-thumb-active: #707070;
 
-    /* Sprite ink for the hero scene: missile hulls and exhaust, interceptors,
-       detonations and fallout. A missile is white through grey, an interceptor
-       is pale blue, a detonation runs white-hot to grey, and fallout is grey.
-       Each family reads hi / mid / low down its body plus a glow, so a whole
-       sprite retints from four values. */
+    /* Colors for the hero scene's missiles, interceptors, explosions and fallout. Each has
+       hi, mid, low and glow, so four values recolor a whole sprite. */
     --missile-flame: #e6e6e6;
     --missile-hull-hi: #f4f4f4;
     --missile-hull-mid: #a3a3a3;
@@ -185,10 +163,8 @@
     --lift-shadow: rgba(0, 0, 0, 0.45);
 }
 
-/* Gray: the same design one shade lighter. Graphite surfaces lifted off pure
-   black and the same hairlines. The accent's line step moves up one shade,
-   because on the lifted ground the black theme's blue falls short of AA; the
-   fill steps already carry white ink at AA, so they stay. */
+/* The gray theme: one shade lighter. The line blue is brighter too, to keep enough
+   contrast on the lighter background. */
 [data-theme="gray"] {
     --bg: #141414;
     --bg-2: #1c1c1c;
@@ -321,9 +297,7 @@ body {
     color: var(--ink-white);
 }
 
-/* A single on-theme focus ring for keyboard navigation. The UA ring follows the
-   OS accent, so it arrives in whatever colour the machine happens to be set to;
-   this one is the same blue on every machine. Mouse focus stays quiet. */
+/* The same blue focus ring on every computer, for keyboard users only. */
 :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
@@ -339,9 +313,7 @@ body {
         opacity: 0.045;
     }
 
-    /* A plain fade to the page ground at the edges, so a full-bleed band settles
-       into the page rather than ending on a line. It carries no colour of its
-       own: the ink is the ground the section already sits on. */
+    /* Fades a full-width section's edges into the page background. */
     .db-vignette {
         background: radial-gradient(1200px 820px at 50% 46%, transparent 42%, var(--vignette-edge) 100%);
     }
@@ -395,15 +367,11 @@ body {
     }
 }
 
-/* Shared chrome — the vocabulary both surfaces are assembled from. Identical to
-   the block in the game's src/styles/index.css, so a component that moves between them
-   keeps its frame. In @layer vfx, which is declared after Tailwind's utilities,
-   so these sit above them. */
+/* Same as the block in the game's src/styles/index.css. In @layer vfx, which comes after
+   Tailwind's utilities, so these win. */
 @layer vfx {
-    /* Status LED. The tone classes set nothing but the colour; the lamp reads
-       currentColor, so one tone swaps it. Live is the only one that blinks,
-       because a blinking light means something is happening and four of them
-       blinking means nothing does. */
+    /* Status light. Tone classes only set the color. Only "live" blinks, so a blink always
+       means something is happening. */
     .db-led {
         width: 6px;
         height: 6px;
@@ -434,11 +402,8 @@ body {
         }
     }
 
-    /* Segmented meter. Laid over a filled track, it punches a 2px gap every 8px
-       so the fill reads as a row of lit ticks rather than a smooth bar — a
-       quantity a glance can count. The gaps are painted in the track colour,
-       which --db-seg-gap overrides where the track is not --sunk. The track
-       carries the positioning context so the ticks can never paint past it. */
+    /* Cuts a 2px gap every 8px so the bar reads as countable ticks. Set --db-seg-gap when
+       the track isn't --sunk. */
     .db-seg {
         position: relative;
     }
@@ -451,9 +416,8 @@ body {
         background: repeating-linear-gradient(90deg, transparent 0 6px, var(--db-seg-gap, var(--sunk)) 6px 8px);
     }
 
-    /* The panel — every card, popover and floating menu. Black glass, one
-       hairline, square corners. A panel with nothing behind it takes the solid
-       surface from its call site. */
+    /* Every card, popover and menu. A panel with nothing behind it gets a solid background
+       where it's used. */
     .db-hud-panel {
         background: var(--panel);
         border: 1px solid var(--line);
@@ -471,11 +435,8 @@ body {
     }
 }
 
-/* The site's own lamp tone. Each tone in the shared block reports a state, and
-   the game reads them that way. A lamp beside a kicker, a spec line or a status
-   strip reports nothing — it marks the brand — so it takes the accent rather
-   than borrowing a state's colour. Kept out of the shared block so that block
-   stays identical to the game's. */
+/* A brand-colored light that shows no status. Kept here so the shared block above stays
+   the same as the game's. */
 @layer vfx {
     .db-led-accent {
         color: var(--accent);
@@ -483,9 +444,8 @@ body {
 }
 
 /* Custom scrollbars */
-/* .db-scroll is the reusable dark-panel scrollbar; .db-savelist is an alias
-       kept for the existing save list. Apply db-scroll to any dark overflow region
-       so it never falls back to the raw white browser scrollbar. */
+/* Use .db-scroll on dark scrolling areas to avoid the white browser scrollbar.
+   .db-savelist is another name for it. */
 .db-savelist,
 .db-scroll {
     scrollbar-width: thin;
