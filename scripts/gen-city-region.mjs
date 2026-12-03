@@ -1,13 +1,5 @@
-// Precompute which level-1 region (province) each seed city falls inside, by
-// point-in-polygon against regions-seed.geojson. Output keys match the engine's
-// runtime city ids (`${iso}-${index}`, see src/models/games/NewGame.js) so the map's
-// ownership overlay can look up a city's province with zero name-matching (province
-// names in cities.json only agree with the regions' NAME_1 ~80% of the time, and 0% for
-// some countries — geometry is exact where names are not).
-//
-//   node scripts/gen-city-region.mjs
-//
-// Writes public/assets/city-region.json: { "US-0": "USA.5_1", ... }.
+// Writes public/assets/city-region.json ({"US-0": "USA.5_1"}): each city's province by runtime city id (NewGame.js).
+// It matches by geometry because city and province names agree only about 80% of the time.
 import {readFileSync, writeFileSync} from "fs";
 import {fileURLToPath} from "url";
 import {dirname, join} from "path";
