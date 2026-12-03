@@ -1,6 +1,5 @@
-// Game-account access. Players sign in with their existing DomeBreak account.
-// The client only reads profile/stats (RLS scopes to the signed-in user); the
-// single write (last_login) goes through the db-account edge function.
+// The site only reads the player's own profile and stats. Its one write, last_login, goes
+// through the db-account function.
 import {createClient} from "@supabase/supabase-js";
 
 const URL = import.meta.env.VITE_SUPABASE_URL;
@@ -26,10 +25,8 @@ export async function signOut() {
     await supabase.auth.signOut();
 }
 
-// The verified user, or null. getSession() hands back whatever is in local
-// storage without checking the token's signature, so anything deciding what a
-// visitor may see reads this instead; getSession() survives only where the raw
-// token itself is the thing being passed on.
+// The checked user, or null. getSession() doesn't check the token, so use this to decide
+// what a visitor may see.
 export async function getUser() {
     const {data, error} = await supabase.auth.getUser();
     return error ? null : (data.user ?? null);
@@ -57,9 +54,8 @@ export async function fetchStats() {
     const zero = {total_matches: 0, wins: 0, losses: 0, quits: 0, total_playtime_s: 0, last_match_at: null};
     const user = await getUser();
     if (!user) return zero;
-    // player_stats is a security_invoker view over matches, so the rows this
-    // returns are already the caller's own; the filter narrows a scoped read
-    // rather than standing in for one.
+    // The database already limits player_stats to the caller's rows; the filter just
+    // narrows them.
     const {data} = await supabase.from("player_stats").select("*").eq("user_id", user.id).maybeSingle();
     return data ?? zero;
 }
@@ -68,10 +64,8 @@ export function touch() {
     return supabase.functions.invoke("db-account", {body: {action: "touch"}}).catch(() => {});
 }
 
-// Admin-only: read the closed-beta applications through the db-beta function.
-// Sends the signed-in user's access token so the function can confirm is_admin;
-// returns a tagged result so the panel can distinguish "not authorized" (403)
-// from a real failure.
+// Admins only. Returns a tagged result so the panel can tell "not allowed" (403) from a
+// real error.
 export async function listBeta() {
     const {
         data: {session},
