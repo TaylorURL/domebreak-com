@@ -4,9 +4,7 @@ import Footer from "./Footer.jsx";
 import Reveal from "../landing/Reveal.jsx";
 import {Eyebrow} from "../brand/Primitives.jsx";
 
-// The shell both legal routes render into. Privacy and Terms differ only in
-// their heading and their sections, and a page of prose has no chrome of its own
-// worth writing twice.
+// Shared by Privacy and Terms, which differ only in their heading and sections.
 export default function LegalShell({eyebrow, title, intro, updated, sections, onSignIn, onShowShortcuts}) {
     useEffect(() => {
         window.scrollTo({top: 0, behavior: "auto"});
@@ -40,9 +38,7 @@ export default function LegalShell({eyebrow, title, intro, updated, sections, on
 
                 <section className="relative pb-24 sm:pb-28">
                     <div className="mx-auto max-w-[820px] px-5 sm:px-8">
-                        {/* Each section opens on its own hairline, so a long page
-                            of prose reads as a stack of filed clauses rather than
-                            one column. */}
+                        {/* A line above each section breaks up the long page. */}
                         <div className="flex flex-col gap-12">
                             {sections.map((s) => (
                                 <article key={s.heading} className="relative border-t border-line pt-8">
