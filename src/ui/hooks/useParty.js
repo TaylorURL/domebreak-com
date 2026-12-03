@@ -16,7 +16,7 @@ import {
     setPartyJoinMode,
     setPartyReady,
     watchParty,
-} from "../../account/party.js";
+} from "../../services/parties/PartyService.js";
 import {currentUserId} from "../../lib/database.js";
 import {useCancellableEffect} from "../../lib/hooks/useCancellableEffect.js";
 
