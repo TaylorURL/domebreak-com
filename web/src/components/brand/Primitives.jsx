@@ -1,15 +1,11 @@
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 
-// The DOME / BREAK wordmark — dim + bright split, exactly as the game title.
-// It is the one piece of type that keeps its mark: set in caps on a wide track
-// so the two halves read as one lockup. `stacked` renders it as a two-line
-// logotype (DOME over BREAK) with tight leading, for the hero; the default is
-// the inline one-line lockup.
+// The DOME / BREAK logo, matching the game title. `stacked` puts DOME over BREAK for the
+// hero; the default is one line.
 export function Wordmark({className, stacked = false}) {
     if (stacked) {
-        // Tight leading lives on the inner block spans: cn()/tailwind-merge
-        // strips a `leading-*` off the outer span because it collides with the
-        // arbitrary `text-[clamp(...)]` font-size passed in via className.
+        // Line height is on the inner spans, since tailwind-merge drops it from the outer
+        // span when a text size is passed in.
         return (
             <span className={cn("block font-bold uppercase tracking-[0.09em]", className)}>
                 <span className="block leading-[0.82] text-dim">DOME</span>
@@ -25,10 +21,8 @@ export function Wordmark({className, stacked = false}) {
     );
 }
 
-// The kicker over a heading: a short Inter label with a lamp. `tone` picks the
-// lamp — accent, the default, is the brand's own mark and reports nothing; live
-// is the red blink that says something is happening, and the rest are steady
-// states.
+// A small label with a dot over a heading. `tone` sets the dot; "live" blinks red, the
+// others are steady.
 export function Eyebrow({children, dot = true, tone = "accent", className}) {
     return (
         <div className={cn("inline-flex items-center gap-2 text-[12px] font-medium text-faint", className)}>
