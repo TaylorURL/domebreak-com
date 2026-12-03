@@ -1,5 +1,5 @@
 import LegalShell from "../../components/layout/LegalShell.jsx";
-import {UPDATED, CONTACT} from "../../lib/legal.js";
+import {UPDATED, CONTACT} from "../../constants/legal/LegalConstants.js";
 
 // One address, and what reaches a person at it. DomeBreak is run by one person,
 // so there is no queue to route to and no form worth putting in front of the
