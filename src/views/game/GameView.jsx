@@ -41,7 +41,7 @@ import {button, miniButton, overlay, card, sub} from "../../constants/styles/Var
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import ProductionScreen from "../../ui/screens/ProductionScreen.jsx";
 import DiplomacyScreen from "../../ui/screens/DiplomacyScreen.jsx";
-import ControlsOverlay from "../../ui/screens/ControlsOverlay.jsx";
+import ControlsOverlay from "./parts/overlays/ControlsOverlay.jsx";
 import PlayerListOverlay from "../../ui/screens/PlayerListOverlay.jsx";
 import CountryInfoPopup from "../../ui/screens/CountryInfoPopup.jsx";
 import MapLayers from "./parts/map/MapLayers.jsx";
