@@ -2,12 +2,8 @@ import {scrollToId} from "../../utils/navigation/NavigationUtility.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import GameIcon from "../icons/GameIcon.jsx";
 
-// A single menu row: framed icon + label + micro-description. Shared by the
-// desktop dropdown and the mobile drawer so both read identically. Internal
-// items route through scrollToId; external items are real anchors. The hovered
-// row takes the white edge and the accent wash — the one selection treatment
-// the whole interface uses, so a pointer resting on a row reads as a target
-// held.
+// One menu row, shared by the desktop and mobile menus. Internal items use scrollToId;
+// external ones are normal links.
 export default function NavMenuItem({item, onDone}) {
     const icon = <GameIcon name={item.icon} size={18} />;
 
