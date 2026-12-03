@@ -79,20 +79,8 @@ export const UNITS = {
         hp: 60,
         upkeep: 4,
     },
-    // Naval — deploy in coastal ocean inside your territory, never on land.
-    // Carriers ship with their air wing (strike + multirole fighters).
-    // navalSpeed = km per game-second while steaming to a waypoint (see setSail).
-    // Every vessel carries its own radar (radarKm), each hull a different
-    // strength — the fleet senses for itself, no shore radar needed.
-    //
-    // surfaceKm / surfaceDamage / surfaceReload are the hull's ANTI-SHIP battery:
-    // the weapon it fights other vessels with, tracked on its own cooldown and
-    // wholly separate from the strategic missile a hull may also carry (range /
-    // damage / reload). A battleship can therefore shell a city half a world away
-    // and trade fire with a destroyer alongside in the same tick. A hull without
-    // these three never engages surface contacts: the carrier fights through its
-    // air wing, the amphib is a transport, and the boomer's tubes hold only
-    // strategic SLBMs.
+    // Naval units deploy in coastal ocean inside the owner's territory. surfaceKm/Damage/Reload is a separate
+    // anti-ship gun on its own cooldown; a hull without them never fights other ships.
     cruiser: {
         label: "Missile Cruiser",
         desc: "Fleet air-defense flagship with the longest interceptor reach afloat.",
@@ -181,19 +169,13 @@ export const UNITS = {
         hp: 45,
         upkeep: 1,
         wing: ["interceptor", "multirole", "attack", "bomber", "transport", "awacs"],
-        // A support structure that can still be tasked offensively: given an attack
-        // order (Command Attack, a Battle Plan, or a Hostile stance) it launches a
-        // bomber sortie rather than firing itself, so `canAttack` opts it into the
-        // attacker gate the plan solver and commandAttack share.
+        // Answers an attack order by launching a bomber sortie, so it passes isAttacker.
         canAttack: true,
-        // Offensive reach: how far out a target may be for the strip to launch a
-        // bomber sortie against it. Distinct from `range` (the runway footprint).
-        // Drawn as the strike ring when the strip is selected.
+        // How far out a target may be for a bomber sortie; `range` is only the runway footprint.
         sortieKm: 4200,
     },
-    // Ground forces. The Army Base is the land Airstrip: fields the helicopter wing,
-    // prerequisite for all mobile ground units. Mobile ground units (landSpeed) march
-    // over land as ships steam over sea, and engage land targets only (targets: "land").
+    // Ground forces. The Army Base fields the helicopter wing and is required for every mobile ground unit,
+    // which marches over land (landSpeed) and hits land targets only.
     armybase: {
         label: "Army Base",
         desc: "Garrison and helipad. Fields the helicopter wing and stages the ground forces.",
@@ -206,9 +188,7 @@ export const UNITS = {
         upkeep: 1,
         wing: ["helo", "transporthelo"],
     },
-    // Unique national command structure (maxCount caps builds per nation). Shelters
-    // leadership. Immune to all fire except a direct Thermonuclear-class hit; can
-    // still be seized by enemy infantry.
+    // One per nation. Only a direct Thermonuclear-class hit damages it, but enemy infantry can seize it.
     bunker: {
         label: "Leadership Bunker",
         desc: "Hardened national command. Shrugs off everything but a direct Thermonuclear strike, though enemy infantry that capture it decapitate you. Only one may ever be built.",
@@ -275,11 +255,8 @@ export const UNITS = {
         hp: 70,
         upkeep: 1.5,
     },
-    // The army's organic air defense: a kind:"defense" ground vehicle. domain:"land"
-    // + landSpeed march it with the ground forces (Army build tab), while kind:"defense"
-    // keeps it in the interceptor pool — it engages incoming raids on the move, wherever
-    // it currently sits. Tech-gated (def4) like the modern batteries below, but grouped
-    // here with its ground-force siblings since it builds, stages, and marches as one.
+    // Marches with the ground forces (domain "land", landSpeed) yet stays in the interceptor pool
+    // (kind "defense"), so it fires on raids while moving.
     mshorad: {
         label: "Mobile SHORAD",
         desc: "Tracked short-range air defense. Marches with the ground forces and fires on the move. Shorter reach than a fixed battery, but it never gets left behind.",
@@ -304,11 +281,8 @@ export const UNITS = {
         requiresTech: "def4",
         cost: 130,
         buildTime: 7,
-        // Close-in gun: the shortest reach of any defense, but the fastest to
-        // re-engage and the cheapest per burst — cheap shells, thrown fast. gun:true
-        // makes it a continuous-fire mount — it stays on one track, firing every
-        // reload until the round dies or leaves its short envelope, rather than
-        // taking a single one-and-done shot like a missile battery.
+        // A gun stays on one track and fires every reload until the round dies or leaves range,
+        // instead of taking one shot like a missile battery.
         gun: true,
         range: 150,
         intercept: 0.55,
@@ -317,12 +291,8 @@ export const UNITS = {
         hp: 42,
         upkeep: 1,
     },
-    // Tech-gated modern & space-age units. Each carries requiresTech: "<techId>" —
-    // buildable only once that tech is done (enforced in sim/production.js
-    // queueUnit, which quotes TECHS[techId].name in the rejection). The id must
-    // exist in TECHS or the rejection degrades to the raw id; several units may
-    // share one. Space assets also need the Space Command HQ standing, a separate
-    // requiresUnit prereq.
+    // requiresTech must be an id in TECHS: queueUnit in Production.js quotes that tech's name when it
+    // refuses a build. Space assets also need a standing Space Command HQ (requiresUnit).
     hypersonicbty: {
         label: "Hypersonic Missile Battery",
         warheads: true,
@@ -378,9 +348,7 @@ export const UNITS = {
         cost: 460,
         buildTime: 18,
         range: 700,
-        // High-altitude area ABM: it kills reentry vehicles far out and high up.
-        // Inside this keep-out radius the engagement geometry collapses, so the
-        // battery can't fire — that inner gap is the lower tier's (Patriot) job.
+        // Can't fire inside this radius; the Patriot tier covers that gap.
         minRange: 250,
         intercept: 0.85,
         reload: 4,
@@ -397,9 +365,7 @@ export const UNITS = {
         // target and burns it down in place (see stepInterceptors / SkyLayer).
         beam: true,
         requiresTech: "def10",
-        // Expensive upfront, cheap forever after: the highest build cost of any
-        // defense, but the lowest running cost — the magazine is just electricity,
-        // so upkeep and per-shot cost are near nothing.
+        // Highest build cost of any defense, lowest running cost: upkeep and each shot cost almost nothing.
         cost: 900,
         buildTime: 26,
         range: 450,
@@ -410,13 +376,8 @@ export const UNITS = {
         upkeep: 1,
         hint: "Huge upfront cost and minimal running cost, so it is nearly free to keep firing once it is standing.",
     },
-    // Space assets. The two orbital platforms have global reach on a fixed
-    // inclination: stepMovement advances their longitude by orbitSpeedDegPerSec
-    // every tick while latitude stays where the player placed them, so each sweeps
-    // a parallel of latitude around the globe. Instantaneous coverage is a single
-    // OTH-sized footprint under the sat; global reach comes from the orbit passing
-    // over everywhere on that parallel over time. Both need a standing Space
-    // Command HQ, which is itself a ground structure and orbits nothing.
+    // Orbital units keep their placed latitude while stepMovement moves their longitude by
+    // orbitSpeedDegPerSec, so each sweeps one parallel. The Space Command HQ is a ground structure.
     spacehq: {
         label: "Space Command HQ",
         desc: "National space operations center. Only one may be built, and it is the prerequisite for every orbital asset in the arsenal.",
@@ -468,9 +429,8 @@ export const UNITS = {
         hp: 60,
         upkeep: 6,
     },
-    // Tech-gated naval units — subs + logistics
-    // Submarines are stealthy: submarine:true hulls are not revealed by ordinary
-    // radar or satellites, only by asw sensors within sonarKm (see WorldQueries.js).
+    // Submarines are hidden from radar and satellites; only asw sensors within sonarKm reveal them
+    // (see WorldQueries.js).
     "sub-ssn": {
         label: "Attack Submarine (SSN)",
         desc: "Nuclear hunter-killer. A stealthy hull that stalks fleets and lofts land-attack cruise missiles from hiding.",
@@ -533,10 +493,8 @@ export const UNITS = {
         upkeep: 2,
         navalSpeed: 60,
     },
-    // Industry — economic structures. Each adds flat income (output pts/s) and grows
-    // the nation's effective GDP (gdpAdd, $T). They never fight but can be struck;
-    // losing them costs the economy they carried. Industry is the one thing you may
-    // still build while in deficit — the way back out.
+    // Industry adds income (output, pts/s) and GDP (gdpAdd, $T). It is the only thing buildable in deficit,
+    // so a nation can earn its way back out.
     factory: {
         label: "Factory",
         kind: "industry",
@@ -584,12 +542,8 @@ export const UNITS = {
         upkeep: 1,
         hint: "High-tech sector with top-tier income. Needs a Factory.",
     },
-    // Aircraft only arrive as part of a base's `wing` — carrier, airstrip, or army
-    // base — never bought alone, which is what `hidden` keeps them out of the build
-    // menu for. airSpeed = km/game-second in flight; turnRate = max heading change
-    // (rad/s) — its agility. Turn radius = airSpeed/turnRate, kept below the patrol
-    // ring so jets can hold their orbit. `speed` is the munition it fires (unrelated
-    // to flight).
+    // Aircraft come only with a base's `wing`, so `hidden` keeps them off the build menu. Turn radius
+    // (airSpeed/turnRate) must stay inside the patrol ring; `speed` is the munition's, not the plane's.
     multirole: {
         label: "Multirole Fighter",
         desc: "Workhorse multirole fighter. Flexible strike at a friendly price.",
@@ -686,11 +640,8 @@ export const UNITS = {
         radarKm: 900,
         airSpeed: 52,
         turnRate: 0.45,
-        // An AEW picket's whole purpose is persistent coverage, so it loiters far
-        // longer than a fighter's CAP cycle (PATROL_FUEL). On a fighter's fuel the
-        // transit out and back eats the sortie: the picket reaches its orbit only
-        // to turn round, so the radar picture is down more often than up and the
-        // deck spends its time recovering the jet instead of flying it.
+        // Loiters far longer than a fighter's PATROL_FUEL; on fighter fuel the transit would eat the
+        // sortie and the radar would be down more often than up.
         patrolFuel: 220,
         hp: 35,
         upkeep: 3,
@@ -747,11 +698,8 @@ export const UNITS = {
         hp: 44,
         upkeep: 2.5,
     },
-    // Strategic bomber — the airstrip's offensive punch. Launched only on a strike
-    // sortie (never on defensive CAP), it flies to a tasked target under fighter
-    // escort and saturates it with a heavy conventional payload before returning.
-    // `range` is its bomb-release standoff (kept short so it flies onto the target);
-    // the airstrip's `sortieKm` is how far out a target may be to task the sortie.
+    // Flies only on strike sorties, never on CAP. `range` is a short bomb-release standoff so it flies
+    // onto the target; the airstrip's `sortieKm` sets how far away a target may be.
     bomber: {
         label: "Strategic Bomber",
         desc: "Long-range heavy bomber. Flies escorted to a tasked target and saturates it with a heavy payload.",
@@ -828,12 +776,8 @@ export function armamentOf(type) {
     return type === "silo" ? "ICBM" : type === "launcher" ? "SICBM" : null;
 }
 
-// Whether a unit type may be tasked with an offensive strike order — the single
-// gate the Battle Planning solver, the commandAttack order, and the fire phase all
-// share. Every `kind:"offense"` platform qualifies; a non-offense platform can opt
-// in with `canAttack` (the Airstrip — a support structure that answers an attack
-// order by launching a bomber sortie rather than firing itself). Takes a unit def
-// (UNITS[type]); tolerates an unknown type.
+// The one gate for strike orders, shared by the plan solver, commandAttack and the fire phase.
+// Offense units pass, and others can opt in with `canAttack`; an unknown def returns false.
 export function isAttacker(def) {
     return !!def && (def.kind === "offense" || def.canAttack === true);
 }
