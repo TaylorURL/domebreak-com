@@ -1,21 +1,8 @@
-/* The landing page's own rules: the live defence scene in the hero, which
-   renders the game's missile, interceptor, detonation and fallout sprites
-   through the components it shares with the game, plus the alternating band
-   the sections below sit on. Everything here is read by the sections down the
-   home page — Nav, Hero, Manifesto, PlayBand, ShowcaseSection, StatBand,
-   FeatureGrid, CTABand and Footer — and by the auth modal and mobile drawer
-   that open over them.
+/* Home page styles: the hero scene's sprites and the alternating section bands. Not in a
+   layer, so these rules win over Tailwind's utilities. */
 
-   Imported by web/src/styles/index.css, which owns the tokens, the shared chrome
-   utilities and the shared keyframes these rules read. Unlayered, like the
-   rules it holds, so it reliably applies over Tailwind's utilities. */
-
-/* The alternating band down the home page. Every other section sits on the
-   raised surface under the same faint grid the rest of the console wears, so
-   the page reads as one product from the hero to the footer rather than
-   flipping between two. The texture is a pseudo-element behind the content
-   (`isolation` keeps the negative z-index inside the band), so a section drops
-   into a band without a wrapper element or a stacking order of its own. */
+/* Every other section gets a lighter background with a faint grid. `isolation` keeps the
+   grid's negative z-index inside the section. */
 .db-band {
     position: relative;
     isolation: isolate;
@@ -111,9 +98,7 @@
     }
 }
 
-/* per-warhead silhouettes
-       standard = the baseline slim ballistic body above. The three below reshape
-       the sprite to match what each munition actually is. */
+/* Warhead shapes. Standard is the body above; the three below reshape it. */
 
 /* Cluster: a bulkier MIRV bus, banded to hint at the payload stack it carries
        before it splits into sub-munitions on reentry. */
@@ -141,9 +126,8 @@
     width: 10px;
 }
 
-/* HGV: a maneuvering waverider glide body — a slender white-hot dart with a
-       plasma bow-shock flaring off its nose and a thin, bright ionization streak in
-       place of a rocket plume. Reads as the fastest, hottest thing in the sky. */
+/* HGV: a thin glowing dart with a hot glow at the nose and a bright streak instead of
+       a rocket plume. */
 .db-missile.hgv {
     width: 14px;
     filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.35));
@@ -374,12 +358,8 @@
     }
 }
 
-/* detonation (Explosion.jsx)
-       A layered burst: white flash + shock ring + three billowing blooms + a
-       white-hot core + a short smoke wisp + flung embers, all of it running
-       white-hot down to grey. Every kind is the same burst; kinds only change
-       scale and a small ring accent. Pure transform/opacity so dozens can play
-       at once. */
+/* Explosion.jsx. Every kind is the same burst at a different size. Only transform and
+       opacity animate, so dozens can play at once. */
 .db-boom {
     position: relative;
     width: 15px;
@@ -489,9 +469,7 @@
     animation: dbBoomSpark 0.5s ease-out var(--delay, 0ms) forwards;
 }
 
-/* interception accent: the shock ring and embers take the interceptor's pale
-       blue, so a missile-vs-missile kill still reads apart from a ground
-       impact. */
+/* Interceptions use pale blue so they look different from ground hits. */
 .db-boom.intercept .db-boom-ring {
     border-color: var(--intercept-ring);
     box-shadow: 0 0 4px var(--intercept-ring-glow);
