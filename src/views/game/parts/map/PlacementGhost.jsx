@@ -13,10 +13,10 @@
 // white when the spot takes the unit, red when it does not.
 import {forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState} from "react";
 import {Layer, Marker, Source} from "react-map-gl/maplibre";
-import {COAST_KM, radarRangeOf, UNITS} from "../../models/worlds/World.js";
-import {circle, geoCircle, GEODESIC_MAX_KM} from "../../utils/geo/GeodesicUtility.js";
-import {prefersReducedMotion} from "../../services/animation/AnimationFrameService.js";
-import {loadSettings} from "../../services/settings/SettingsService.js";
+import {COAST_KM, radarRangeOf, UNITS} from "../../../../models/worlds/World.js";
+import {circle, geoCircle, GEODESIC_MAX_KM} from "../../../../utils/geo/GeodesicUtility.js";
+import {prefersReducedMotion} from "../../../../services/animation/AnimationFrameService.js";
+import {loadSettings} from "../../../../services/settings/SettingsService.js";
 
 // Every ghost update regenerates the ring polygon and pushes it through the
 // GeoJSON source (worker re-tessellation + buffer upload), so the refresh is

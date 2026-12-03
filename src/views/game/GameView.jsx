@@ -46,7 +46,7 @@ import PlayerListOverlay from "../../ui/screens/PlayerListOverlay.jsx";
 import CountryInfoPopup from "../../ui/screens/CountryInfoPopup.jsx";
 import MapLayers from "./parts/map/MapLayers.jsx";
 import MapMarkers from "./parts/map/MapMarkers.jsx";
-import PlacementGhost from "../../ui/live/PlacementGhost.jsx";
+import PlacementGhost from "./parts/map/PlacementGhost.jsx";
 import HoverPopups from "./parts/map/HoverPopups.jsx";
 import {
     armamentOf,
