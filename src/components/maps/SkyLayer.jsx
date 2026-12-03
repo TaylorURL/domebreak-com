@@ -3,75 +3,38 @@ import {trackPoint, WARHEADS} from "../../models/worlds/World.js";
 import {screenHeadingDeg, unwrapLng} from "../../utils/geo/GeoUtility.js";
 import {clamp, clamp01} from "../../utils/math/MathUtility.js";
 
-// Renders missiles/interceptors and their contrails in SCREEN space with a
-// ballistic altitude baked into every point, so the trail arcs up off the
-// ground track (correct in globe + flat) and the sprite pitches with the arc.
-//
-// Positioning is IMPERATIVE and frame-locked to the map. React only owns the
-// *set* of sprites (a keyed <div> per projectile/interceptor, mounted/unmounted
-// as they spawn and die at sim-tick rate); it never repositions them. Every
-// frame the map paints, MapLibre's `render` event drives update(), which
-// re-projects each sprite and writes its transform directly, and redraws all
-// contrails on a single <canvas>. That keeps the sprites glued to the terrain
-// during a WASD pan — repositioning through React would land one rAF behind the
-// map's own render loop, and reconciling every head div per frame is the lag.
-// A commit-time layout effect covers the other case: the sim advancing a
-// missile while the map itself is still — but it stands down whenever a map
-// render already painted this frame, so pan + tick never run update() twice
-// per frame (see PAINT_FRESH_MS).
-//
-// The other frame-rate battle is the geometry itself. A projectile's ground
-// track is FIXED at launch (from → to, spread lane included), so its
-// great-circle math is computed ONCE into a cached polyline and every frame
-// just lerps + projects cached points — recomputing ~21 trackPoint calls per
-// missile per frame (each a chain of spherical trig) was the bulk of the
-// camera-move lag in a saturation attack.
+// Draws missiles, interceptors and their trails on screen, lifted into an arc. React only adds and removes
+// sprites; update() moves them on every map frame so they stay locked to the map while panning.
 
-// Peak sprite lift per launch-platform type: how tall the trail's altitude arc
-// reads on screen. Orbital-strike rounds fall out of the sky — their platform is
-// literally in orbit — so they read biggest here.
+// A missile's path never changes after launch, so it is worked out once and cached (doing it every frame
+// caused the lag in big attacks).
+
+// How high (px) each launcher's arc rises on screen. Orbital strikes come from orbit, so theirs is highest.
 const ALT = {silo: 92, launcher: 48, hypersonicbty: 26, orbitalstrike: 140, "sub-ssbn": 88, "sub-ssn": 60};
 const SAMPLES = 20;
 const SUB_SAMPLES = 8; // MIRV sub-warheads dive short lanes — fewer points
 const INT_SAMPLES = 10; // interceptor trails are short — fewer points
-// Cached ground-track resolution: the fixed great circle is sampled once at
-// this many segments and every frame interpolates between neighbours. 1/32 of
-// a flight leg is far below a pixel of curvature error at any playable zoom.
+// Segments in a cached path. At 32 the error stays under a pixel at any zoom.
 const TRACK_N = 32;
-// A commit-time update is skipped when a map render painted within this window
-// (the map is animating and will repaint with fresh data shortly anyway).
-// Sized above the slowest continuous paint source — the ocean shimmer's 28fps
-// (~36ms) repaint loop — so during normal play the render path alone drives the
-// sky and commits stand down; below the ~66ms of two missed sim commits, so if
-// painting ever stops (reduced-motion, hidden tab) commits take over within a
-// frame or two.
+// Skip the React-side update if the map painted within this many ms. It sits above the ocean shimmer's
+// ~36ms repaint and below two sim ticks (~66ms), so updates take over quickly if painting stops.
 const PAINT_FRESH_MS = 40;
-// Past this many live trails the wide vapor pass is dropped (bright core keeps
-// full fidelity) — halves canvas raster work exactly when a saturation salvo
-// needs it, invisibly below it.
+// Above this many trails the wide smoke is skipped, which halves the drawing work in big attacks.
 const VAPOR_LOD_TRAILS = 140;
-// Past this many the plume collapses to a single width instead of the three
-// tapered bands (see drawTrail): one stroke per pass rather than three, so the
-// biggest salvos cost no more to draw than a flat plume would.
+// Above this many trails each one is drawn at one width instead of three tapered bands (see drawTrail).
 const TAPER_LOD_TRAILS = 90;
-// The plume's three bands, nose to tail. The vapor body widens as it ages and
-// diffuses; the hot core narrows and dims. Multipliers on the trail's own width,
-// so a heavy booster's plume stays proportionally heavier than a MIRV sub's.
+// The trail's three bands, nose to tail, as multiples of its width: the smoke widens toward the tail and
+// the bright core narrows and fades.
 const VAPOR_BAND_W = [0.62, 2.4, 4.17];
 const CORE_BAND_W = [0.92, 0.58, 0.25];
 const CORE_BAND_A = [0.9, 0.55, 0.22];
-// The vapor fades with the same three steps. Three constant widths leave a
-// shoulder where two bands meet; fading the wider one as well puts the step in
-// brightness and in width at the same place, where neither reads as an edge.
+// The smoke also fades in three steps, so the change in width and brightness happen at the same spot and
+// no edge shows.
 const VAPOR_BAND_A = [0.22, 0.15, 0.09];
 const INT_VAPOR_BAND_A = [0.2, 0.13, 0.08];
 const INT_CORE_BAND_A = [0.95, 0.6, 0.3];
-// The sky is black and white, and a round is painted by whose it is rather than
-// by what it carries. Yours flies white over the grey plume its warhead names,
-// an ally's flies ally blue, and anything else flies red over a red plume. Every
-// interceptor flies in the one pale blue the map reserves for a defender's shot
-// and a sensor ring. Literal hex rather than tokens: these are canvas fill
-// styles and inline custom properties, written every frame.
+// Missiles are colored by owner: the player's white over grey, an ally's blue, anyone else's red, and all
+// interceptors pale blue. Plain hex because these are canvas colors written every frame.
 const OWN_FLAME = "#ffffff";
 const OWN_TRAIL = "#9a9a9a";
 const ALLY_FLAME = "#5fa8ff";
@@ -80,9 +43,8 @@ const HOSTILE_FLAME = "#e0574f";
 const HOSTILE_TRAIL = "#b8635d";
 const INT_TRAIL = "#9ecbff";
 const INT_TRAIL_W = 1.6;
-// Sprite/trail variant per firing battery type. Most defenses share the default
-// dart; these read apart by shape — THAAD's bigger exo-dart, the C-RAM's gun
-// tracer, and the laser (drawn as a beam below, so it gets no dart sprite).
+// Batteries with their own look: THAAD's bigger dart, the C-RAM's gun tracer, and the laser's beam
+// (no sprite). All others use the default dart.
 const INT_VARIANT = {thaad: "thaad", cram: "cram", laser: "laser"};
 const intVariant = (t) => INT_VARIANT[t] || "";
 // Directed-energy beam: a white-hot core inside a pale-blue bolt, the same ink
@@ -99,15 +61,8 @@ function rgba(hex, a) {
     return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
 }
 
-// One projectile's full ground track as an unwrapped polyline, sampled at
-// TRACK_N+1 fixed fractions. Longitudes are unwrapped against their neighbour
-// as they're generated, so a pole- or dateline-crossing track stays continuous
-// and per-frame consumers never re-derive continuity. The entry carries the
-// geometry inputs it was built from: in an ONLINE match the client's prediction
-// ticks can mint a projectile id (a locally-simulated MIRV split) that the next
-// authoritative snapshot reassigns to a different-geometry projectile — an
-// id-only cache would then draw the stale lane for the rest of the flight, so
-// trackFor revalidates five fields per lookup (cheap) and rebuilds on mismatch.
+// A missile's whole path as TRACK_N+1 points, kept continuous across the dateline. Online, a server snapshot
+// can reuse an id for a different missile, so trackFor rebuilds the path when its endpoints change.
 function buildTrack(p) {
     const arr = new Float64Array((TRACK_N + 1) * 2);
     let prev = null;
@@ -146,23 +101,8 @@ function sampleTrack(track, f) {
     return [track[j] + (track[j + 2] - track[j]) * r, track[j + 1] + (track[j + 3] - track[j + 1]) * r];
 }
 
-// Draw one trail: pts is an array of [x,y] screen points (CSS px) in tail-to-head
-// order, with `null` entries marking gaps where the ground track dips behind the
-// globe. Two passes over the same geometry: a wide low-alpha vapor body in the
-// warhead's smoke colour, then a hot narrow core in its flame colour over the
-// top. Both taper, in opposite directions — the vapor widens toward the tail as
-// the plume ages and diffuses, the core narrows and dims — which is what makes a
-// round read as travelling rather than as a line someone drew.
-//
-// The taper is three constant-width bands rather than a per-segment ramp: a
-// twenty-point trail would otherwise cost twenty strokes a pass, and at three
-// the joints disappear under the round caps. Each band shares the boundary point
-// with its neighbour so the plume has no seam.
-//
-// Runs that never enter the (padded) canvas rect are skipped — the projection
-// work is already done, but the raster fill is the expensive half at Retina
-// pixel densities. `vapor` toggles the wide pass (VAPOR_LOD_TRAILS) and `taper`
-// the banding (TAPER_LOD_TRAILS).
+// Draws one trail from tail to nose (null marks a gap behind the globe): wide smoke, then a bright core.
+// Three bands instead of a smooth taper keep it to three strokes; parts off screen aren't drawn.
 function drawTrail(ctx, pts, core, smoke, width, cw, ch, vapor, taper, coreAlpha, vaporAlpha) {
     const last = pts.length - 1;
     if (last < 1) return;
@@ -188,10 +128,7 @@ function drawTrail(ctx, pts, core, smoke, width, cw, ch, vapor, taper, coreAlpha
         run = [];
         visible = false;
     };
-    // Visibility is judged per SEGMENT (AABB overlap with the padded rect), not
-    // per point: at max zoom a long trail's samples can be >1600px apart, so a
-    // segment can cross the whole viewport with both endpoints outside it — a
-    // point-only test blanked exactly those trails.
+    // Checked per segment, not per point: zoomed in, a segment can cross the screen with both ends off it.
     const sees = (a, b) =>
         Math.min(a[0], b[0]) < cw + 60 &&
         Math.max(a[0], b[0]) > -60 &&
@@ -221,24 +158,14 @@ function drawTrail(ctx, pts, core, smoke, width, cw, ch, vapor, taper, coreAlpha
     flush();
 }
 
-// Trail points + head pose for one projectile, in screen space with ballistic
-// lift, sampled from the projectile's cached ground track. Mirrors the
-// interceptor math below. Fresh short trails (and MIRV subs, whose dive lanes
-// are short) carry fewer samples — the arc they describe can't use more.
-// `refLng` anchors the whole (internally continuous) track to the viewport's
-// world copy: a trans-dateline strike unwrapped from its LAUNCH side projects a
-// full 360° of mercator to the side of the defender's view — the missile and
-// its contrail simply invisible to the player being hit.
+// Screen points and heading for one missile, from its cached path. `refLng` shifts the path to the world
+// copy on screen; otherwise a strike across the dateline would be drawn 360° away from its target.
 function projGeom(p, track, project, occluded, refLng) {
     const alt = ALT[p.type] || 60;
     const lift = (f) => (p.altStart != null ? p.altStart * (1 - f) : Math.sin(f * Math.PI));
     const shift = 360 * Math.round((refLng - sampleTrack(track, p.progress)[0]) / 360);
-    // `exact` computes the true trackPoint instead of the cached lerp. The head
-    // uses it: the cached polyline can drift ~30 km off the great circle near a
-    // polar apex, and the engine resolves intercepts/impacts against the TRUE
-    // p.lng/p.lat — an interceptor must not visibly detonate beside the sprite
-    // it killed. One exact call per projectile per frame; the trail keeps the
-    // cheap cache (its sub-pixel-to-few-px sag is invisible in a fading plume).
+    // The nose uses the exact path (`exact`), since the cache can be ~30 km off near the poles and hits are
+    // worked out on the exact path. The trail uses the cache.
     const screenAt = (f, exact) => {
         let lng, lat;
         if (exact) {
@@ -277,14 +204,8 @@ function projGeom(p, track, project, occluded, refLng) {
     return {pts, head: head || null, deg};
 }
 
-// Trail points + head pose for one interceptor, mirroring projGeom's screen-space
-// treatment. Unlike a ballistic round (which arcs up and back down), the
-// interceptor climbs from its battery on the ground toward the target's altitude,
-// so its contrail lifts monotonically to the nose. The straight lng/lat chord
-// matches the engine's own linear stepping (stepInterceptors), so the drawn
-// plume is the flown path. Heading comes from the round's own last step
-// (it.pLng/pLat), so the nose faces its true direction of travel and never
-// snaps 180 at the terminal merge the way aiming at a stale lead point did.
+// Screen points and heading for one interceptor. It climbs in a straight line, as stepInterceptors moves it,
+// and faces along its last step (it.pLng/pLat) so it never flips around just before it hits.
 function intGeom(it, project, occluded, refLng) {
     const clng = unwrapLng(it.lng, it.fromLng);
     // Anchor the whole leg (continuous in the launch battery's frame) to the
@@ -319,9 +240,7 @@ function intGeom(it, project, occluded, refLng) {
     return {pts, head: head || null, deg};
 }
 
-// The two screen endpoints of a laser beam: the emitter on the ground and the
-// point it's burning, lifted to the target's altitude. Mirrors intGeom's
-// unwrap/shift so a dateline- or pole-crossing shot pins to the right world copy.
+// A laser beam's two screen ends: the battery and the target at its height, shifted like intGeom.
 function beamGeom(it, project, occluded, refLng) {
     const tlng0 = unwrapLng(it.toLng, it.fromLng);
     const shift = 360 * Math.round((refLng - tlng0) / 360);
@@ -333,9 +252,7 @@ function beamGeom(it, project, occluded, refLng) {
     return {a: [ax, ay], b: [bx, by - (it.tgtAlt || 0) * 72]};
 }
 
-// A laser bolt: three stacked strokes (wide glow, mid bolt, white-hot core) plus
-// an emitter flare at the battery, with a gentle energy flicker. Cosmetic layer,
-// so wall-clock time for the flicker is fine.
+// A flickering laser beam. Only for looks, so the flicker can use the real clock.
 function drawBeam(ctx, a, b, now) {
     const flick = 0.82 + 0.18 * Math.sin(now * 0.05);
     ctx.save();
@@ -360,9 +277,7 @@ function drawBeam(ctx, a, b, now) {
     ctx.restore();
 }
 
-// A C-RAM gun tracer: pale-blue dashes streaming along the flight path, the
-// dash offset scrolling toward the target so the stream reads as a burst of
-// rounds. `pts` may carry null gaps where the track dips behind the globe.
+// A C-RAM tracer: moving dashes along the path, so it looks like a stream of bullets. Null marks a gap.
 function drawTracer(ctx, pts, now) {
     ctx.save();
     ctx.lineCap = "round";
@@ -391,11 +306,8 @@ function drawTracer(ctx, pts, now) {
     ctx.restore();
 }
 
-// Sprite placement is transform-only: writing left/top would invalidate layout
-// for every sprite every frame (hundreds of reflows at 60fps in a salvo);
-// translate() rides the compositor with the will-change hint instead. Writes
-// are deduped against the element's last-applied values so a static scene
-// costs zero style mutations.
+// Moves a sprite with transform only (left/top would force a layout every frame), and only writes the style
+// when it changed.
 function place(el, head, deg, extra) {
     if (!el) return;
     if (!head) {
@@ -416,9 +328,7 @@ function place(el, head, deg, extra) {
     }
 }
 
-// One frame of work: project every live projectile/interceptor, write sprite
-// transforms directly, and redraw all contrails on the canvas. Pure imperative —
-// no React involved, so it runs at the map's paint rate with no reconciliation.
+// One frame: places every sprite and redraws every trail, without React, at the map's frame rate.
 function update(map, data, canvas, els, tracks) {
     if (!map || !data || !canvas) return;
     const {projectiles, interceptors, aircraft, mySlot, relation} = data;
@@ -431,18 +341,14 @@ function update(map, data, canvas, els, tracks) {
     // Anchor longitude unwrapping to the camera's world copy (see projGeom).
     const refLng = map.getCenter().lng;
     const project = (lng, lat) => {
-        // Safety net: map.project() throws on |lat|>90 or non-finite input, and a
-        // throw here runs inside a layout effect — it would crash the entire match
-        // view (the MATCH ERROR boundary). Sanitize so a degenerate coordinate only
-        // mis-places one sprite for a frame instead of taking the match down.
+        // map.project() throws on a bad coordinate, which here would crash the whole match view. Clean it
+        // so a bad point only misplaces one sprite for a frame.
         const sLat = clamp(lat, -90, 90) || 0;
         const sLng = Number.isFinite(lng) ? lng : 0;
         const p = map.project([sLng, sLat]);
         return [p.x, p.y];
     };
-    // Occlusion only exists on the globe: hoist the capability test out of the
-    // per-point path so flat view pays nothing, and one try/catch guards the
-    // whole frame instead of every sample.
+    // Only the globe can hide points behind it, so the flat map skips this check.
     const t = map.transform;
     const canOcclude = !!t && typeof t.isLocationOccluded === "function";
     const occluded = canOcclude
@@ -463,15 +369,11 @@ function update(map, data, canvas, els, tracks) {
         // revalidates the geometry for the online prediction/snapshot case.
         const track = trackFor(tracks, p);
         const {pts, head, deg} = projGeom(p, track, project, occluded, refLng);
-        // Aircraft-launched ordnance reads apart from strategic missiles by the
-        // weight of its plume: a thin streak for an air-to-air missile, a short
-        // heavier arc for a bomb.
+        // Weapons fired from aircraft get thinner trails: thinnest for air-to-air missiles, a bit wider for bombs.
         const muniWidth = p.muni === "a2a" ? 1.5 : p.muni === "bomb" ? 2 : null;
         trails.push({
             pts,
-            // Core in the round's flame ink, vapor in its smoke ink — the
-            // warhead's own white over grey for one of yours, ally blue for an
-            // ally's, red over red for anything else.
+            // The player's missiles use their warhead's colors; allies' are blue and everyone else's red.
             core: side === "own" ? (wh.flame ?? OWN_FLAME) : side === "ally" ? ALLY_FLAME : HOSTILE_FLAME,
             smoke: side === "own" ? (wh.trail ?? OWN_TRAIL) : side === "ally" ? ALLY_TRAIL : HOSTILE_TRAIL,
             width: muniWidth ?? (p.sub ? 1.3 : wh.trailW || 2.4),
@@ -489,9 +391,7 @@ function update(map, data, canvas, els, tracks) {
     }
     for (const a of aircraft || []) {
         const pts = [];
-        // Unwrap the recorded trail against its neighbours: a raw dateline
-        // crossing (+179 -> -179) would otherwise project a screen-wide streak.
-        // The first point anchors to the viewport's world copy (refLng).
+        // Keep the trail continuous across the dateline, or it would draw a streak across the whole screen.
         let prev = refLng;
         for (const [lng0, lat, al] of [...(a.trail || []), [a.lng, a.lat, a.alt || 0]]) {
             const lng = unwrapLng(lng0, prev);
@@ -525,9 +425,7 @@ function update(map, data, canvas, els, tracks) {
         const {pts, head, deg} = intGeom(it, project, occluded, refLng);
         if (variant === "cram") tracers.push(pts);
         else {
-            // One colour for both passes: an interceptor's plume is pale blue
-            // throughout, which is what keeps it clear of the warhead plumes it is
-            // flying into.
+            // All pale blue, so it stands apart from the missile trails it flies into.
             trails.push({
                 pts,
                 core: INT_TRAIL,
@@ -566,10 +464,8 @@ function update(map, data, canvas, els, tracks) {
     for (const b of beams) drawBeam(ctx, b.a, b.b, now); // beams sit on top of the plumes
 }
 
-// Whose round this is, as the key the inks above are read by. With no seat (the
-// attract sim, the landing page's hero) every round is "own" and the sky reads
-// white over grey. With a seat but no relations, anything that is not yours is
-// treated as fired at you.
+// Whose missile this is, for its color. With no player (the menu and landing page) everything is "own";
+// with no relations, everyone else counts as hostile.
 function sideOf(slot, mySlot, relation) {
     if (mySlot == null || slot === mySlot) return "own";
     return relation?.(slot) === "ally" ? "ally" : "hostile";
@@ -582,9 +478,7 @@ export default function SkyLayer({map, projectiles, interceptors, aircraft, mySl
     const tracksRef = useRef(new Map()); // projectile id -> cached ground-track polyline
     const lastPaintRef = useRef(0); // when a map-render-driven update last ran
 
-    // Stable ref-callbacks that register/unregister each sprite's wrapper node as
-    // React mounts/unmounts it. Memoized per id so the node isn't detached and
-    // re-attached on every commit.
+    // One ref callback per sprite id, kept between renders so React doesn't detach and reattach the node.
     const refFor = useRef(new Map());
     const setRef = (id) => {
         let cb = refFor.current.get(id);
@@ -592,9 +486,7 @@ export default function SkyLayer({map, projectiles, interceptors, aircraft, mySl
             cb = (el) => {
                 if (el) elsRef.current.set(id, el);
                 else {
-                    // Sprite ids are monotonic and never remount after death, so
-                    // the memoized callback can go with the node — otherwise a
-                    // long match accretes one closure per sprite ever flown.
+                    // Ids are never reused, so drop the callback too, or a long match keeps one per missile.
                     elsRef.current.delete(id);
                     refFor.current.delete(id);
                 }
@@ -604,10 +496,8 @@ export default function SkyLayer({map, projectiles, interceptors, aircraft, mySl
         return cb;
     };
 
-    // The sprite node set. Rebuilt only when the *signature* (ids + warhead/kind)
-    // changes — not when positions change — so ticks that only move existing
-    // missiles don't reconcile the whole layer. Positions are written imperatively
-    // by update(); nothing position-dependent lives in this JSX.
+    // The sprites, rebuilt only when the set of missiles or their kinds change, not when they move.
+    // update() sets positions.
     const sig =
         projectiles
             .map(
@@ -687,11 +577,8 @@ export default function SkyLayer({map, projectiles, interceptors, aircraft, mySl
         };
     }, [map]);
 
-    // Reposition on every commit too, so a sim tick that moves a missile while the
-    // map is static still updates the sprites (the map fires no `render` then).
-    // Skipped while the map is actively painting: the render handler above already
-    // ran this frame and will run again next frame with the data set here —
-    // running both doubled every cost exactly when the camera was moving.
+    // Also update after each render, for when the sim moves missiles while the map is still. Skipped if the
+    // map just painted, so the work isn't done twice while the camera moves.
     useLayoutEffect(() => {
         dataRef.current = {projectiles, interceptors, aircraft, mySlot, relation};
         if (performance.now() - lastPaintRef.current > PAINT_FRESH_MS) {
