@@ -15,7 +15,7 @@ import {fmtGdp, fmtNet, fmtPop} from "../../utils/formatting/FormatUtility.js";
 import {DrawerScreen} from "../screens/ScreenFrame.jsx";
 import Icon from "../../components/icons/Icon.jsx";
 import Meter from "../../components/stats/Meter.jsx";
-import PopTrend from "../common/PopTrend.jsx";
+import PopTrend from "../../components/stats/PopTrend.jsx";
 import {input} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 
