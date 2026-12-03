@@ -33,7 +33,7 @@ import {circle, geoCircle, GEODESIC_MAX_KM} from "../../utils/geo/GeodesicUtilit
 import {norm01} from "../../utils/math/MathUtility.js";
 import {MAX_SLOTS} from "../../constants/game/GameConstants.js";
 import {useEngine} from "../hooks/useEngine.js";
-import {vitPaint} from "../lib/status.js";
+import {vitPaint} from "../../utils/vitality/VitalityUtility.js";
 import {buildPoliticalTint, SOLID, standingInk} from "../../utils/maps/PoliticalTintUtility.js";
 
 const CAST_SIZE = MAX_SLOTS; // fill every belligerent slot the engine supports (16)
