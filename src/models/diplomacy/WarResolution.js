@@ -10,7 +10,7 @@ import {nationOf, nextId} from "../worlds/WorldState.js";
 import {atWar} from "../worlds/WorldQueries.js";
 import {formAlliance, makePeace} from "../production/Production.js";
 import {countBy} from "../../utils/collections/CollectionUtility.js";
-import {evaluatePeaceOffer} from "../../game/sim/ai/diplomacy/peace.js";
+import {evaluatePeaceOffer} from "../ai/diplomacy/Peace.js";
 import {evaluateAllianceOffer} from "../ai/diplomacy/Alliance.js";
 import {recordAllianceFormed, recordPeaceDeclined, recordWarEnd} from "../ai/diplomacy/DiplomacyLedger.js";
 import {allyCount} from "./Relations.js";

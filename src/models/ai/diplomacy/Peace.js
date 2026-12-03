@@ -8,14 +8,14 @@
 // evaluatePeaceOffer is ALSO the AI-side answer warResolution.offerPeace calls
 // for any incoming offer (player or AI) — so it must never import
 // warResolution (the offers themselves are sent by the orders layer).
-import {DIPLOMACY} from "../../../../constants/game/GameConstants.js";
-import {nationOf} from "../../../../models/worlds/WorldState.js";
-import {ensurePersonality} from "../../../../models/ai/personality/Personality.js";
-import {damageRatio, ensureDiplo, rel} from "../../../../models/ai/diplomacy/DiplomacyLedger.js";
-import {nearDecapKill} from "./warLifecycle.js";
-import {PEACE, POSTURE} from "../../../../constants/ai/AITuningConstants.js";
-import {survivingFrac} from "../perception/stats.js";
-import {leadershipPct} from "../../../../models/leadership/Leadership.js";
+import {DIPLOMACY} from "../../../constants/game/GameConstants.js";
+import {nationOf} from "../../worlds/WorldState.js";
+import {ensurePersonality} from "../personality/Personality.js";
+import {damageRatio, ensureDiplo, rel} from "./DiplomacyLedger.js";
+import {nearDecapKill} from "../../../game/sim/ai/diplomacy/warLifecycle.js";
+import {PEACE, POSTURE} from "../../../constants/ai/AITuningConstants.js";
+import {survivingFrac} from "../../../game/sim/ai/perception/stats.js";
+import {leadershipPct} from "../../leadership/Leadership.js";
 
 // Sue-for-peace retry interval by state, stretched by patience.
 function cadence(state, patience) {

@@ -11,7 +11,7 @@ import {clamp} from "../../../utils/math/MathUtility.js";
 import {blocPower, capPositions, warRangeFor} from "../../../game/sim/ai/perception/perception.js";
 import {defenderCount, have} from "../../../game/sim/ai/doctrine/lib.js";
 import {ensureDiplo, rel} from "./DiplomacyLedger.js";
-import {foesToSue} from "../../../game/sim/ai/diplomacy/peace.js";
+import {foesToSue} from "./Peace.js";
 import {allianceCandidates, allyToBreak} from "./Alliance.js";
 import {betrayalTarget} from "./Betrayal.js";
 import {DECLARE, PEACE, POSTURE, WANTS} from "../../../constants/ai/AITuningConstants.js";
