@@ -1,7 +1,5 @@
-// Render + logic smoke for two HUD surfaces (left NationPanel, top
-// NewsTicker). Node-env: NationPanel renders via react-dom/server (it has no
-// effects, so a static render exercises the whole component), and the ticker's
-// pure headline() mapping is asserted directly for every newsworthy event type.
+// Checks that NationPanel.jsx renders, and that headline() in NewsHeadlineUtility.js
+// handles every news event type.
 import {describe, expect, it} from "vitest";
 import React from "react";
 import {renderToStaticMarkup} from "react-dom/server";
