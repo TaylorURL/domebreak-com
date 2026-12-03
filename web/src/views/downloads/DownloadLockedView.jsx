@@ -7,11 +7,8 @@ import {Eyebrow} from "../../components/brand/Primitives.jsx";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {button, panel} from "../../constants/styles/VariantConstants.js";
 
-// Shown in place of the download page when the visitor isn't signed in. The game
-// is free, so the installers are gated only by a free account — this card sells
-// creating one. `checking` renders a quiet standby while the lazy account
-// session resolves so we never flash "locked" at a visitor who is actually
-// signed in.
+// Shown instead of downloads to signed-out visitors. `checking` shows a quiet wait, so a
+// signed-in visitor never sees "locked" flash.
 export default function DownloadLockedView({onSignIn, onShowShortcuts, checking = false}) {
     useEffect(() => {
         window.scrollTo({top: 0, behavior: "auto"});
