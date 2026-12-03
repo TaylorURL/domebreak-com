@@ -1,14 +1,5 @@
-// Naval formation station-keeping. A ship with a `followId` is stationed on the
-// ship it points at (its "guide"): every movement tick it steams to a doctrinal
-// station off the guide instead of taking a manual sail order. The guide runs at
-// the rear and the ships sharing it screen it — submarine pickets farthest out at
-// the point, the rest fanning to either side of its course in a widening V, and
-// support hulls in a short column dead ahead. Pure motion, so it runs on both the
-// authoritative server and the client-prediction tick (see stepMovement).
-//
-// State is plain ids/points on the unit: `followId` (the guide's id, resolved
-// each tick — never an object reference) plus the transient `_fRoute`/`_fAnchor`
-// route cache. All of it serializes into snapshots and saves for free.
+// A ship with `followId` keeps station around that ship, its guide, instead of taking sail orders.
+// Only ids and points are stored on the unit, so the state saves and syncs as is.
 import {FORMATION, UNITS} from "../../constants/game/GameConstants.js";
 import {bearing, geoDest, haversine} from "../../utils/geo/GeodesicUtility.js";
 import {isSea, seaRoute} from "../../utils/geo/SeaRouteUtility.js";
@@ -25,17 +16,14 @@ export function stationRoleOf(type) {
     return "screen"; // everything else rides the screen
 }
 
-// Course the guide is making good, in compass degrees. Derived from its look-ahead
-// facing marker (set while steaming and parked past the last mark on arrival, so it
-// persists at anchor); a hull that has never moved defaults to due north.
+// The guide's course in compass degrees, from its facing marker, which stays set at anchor.
+// A ship that has never moved faces north.
 function headingOf(u) {
     if (u?.face) return bearing(u.lng, u.lat, u.face.lng, u.face.lat);
     return 0;
 }
 
-// Relative bearing of the k-th escort in the wedge: pairs alternate starboard/port
-// and widen from the bow, so escort 0 sits off the starboard bow, 1 off the port
-// bow, 2 wider to starboard, and so on — a fanning V, never a centerline stack.
+// Escorts alternate right and left of the bow and spread wider in pairs, making a V.
 function fanBearing(k) {
     const j = k % FORMATION.wedgeStations;
     const side = j % 2 === 0 ? 1 : -1;
@@ -56,9 +44,7 @@ function screenRangeKm(type) {
 // take the tip, then the ASW screen, heavies, and the air-defense ring innermost.
 const SCREEN_ORDER = {van: 0, screen: 1, stern: 2, inner: 3};
 
-// A station point `km` off `u` on compass `brng`, pulled in toward the hull until it
-// lands on open water so a station near a coast never sits inland (worst case: the
-// guide's own position, which is by definition afloat).
+// Pulls the station in toward the guide until it is on water, so it never lands inland.
 function seaStation(u, km, brng) {
     const b = ((brng % 360) + 360) % 360;
     for (const frac of [1, 0.66, 0.4, 0.2]) {
@@ -70,10 +56,8 @@ function seaStation(u, km, brng) {
 
 const byId = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
-// Assign every follower of one guide its station point. The guide runs at the rear;
-// escorts fan out around its course and support hulls form a column dead ahead.
-// Deterministic — escorts are ordered by role then id — so the server and client
-// agree without shared RNG.
+// Escorts fan out ahead and carriers or amphibs line up straight ahead. Sorting by role
+// then id lets the server and client get the same stations.
 function computeStations(guide, followers) {
     const H = headingOf(guide);
     const stations = new Map();
@@ -100,8 +84,7 @@ function computeStations(guide, followers) {
     return stations;
 }
 
-// Direct rhumb-ish segment sampling — cheap open-water test so a station transit only
-// pays for A* sea routing when the straight run would actually cross land.
+// A cheap check so sea routing runs only when the straight line would cross land.
 function directSea(a, b) {
     const dLng = ((b.lng - a.lng + 540) % 360) - 180;
     for (let i = 1; i <= 6; i++) {
@@ -117,10 +100,8 @@ function plotStationRoute(u, station) {
     return r?.length ? r : [station];
 }
 
-// Advance along the cached station route this tick — the steamShip waypoint walk,
-// minus the dest/route bookkeeping (a follower carries no sail order). Facing is
-// left to the caller: a follower points along the guide's course, not toward its
-// own station, so the whole group steers a common heading as it moves.
+// Like steamShip's waypoint walk, without a sail order. The caller sets facing, because
+// followers face the guide's course rather than their station.
 function advanceAlong(u, def, dt) {
     let stepKm = def.navalSpeed * dt;
     const route = u._fRoute;
@@ -153,8 +134,8 @@ function steamToStation(u, def, dt, station, guideHeading) {
         u._fRoute = null;
         u._fAnchor = null;
     } else {
-        // Re-plot when the cache is empty or the station has drifted past the tolerance
-        // (the guide moved) — otherwise ride the existing route so we don't run A* every tick.
+        // Re-plot only when the station has moved past FORMATION.replotKm, so routing
+        // doesn't run every tick.
         if (
             !u._fRoute?.length ||
             !u._fAnchor ||
@@ -165,9 +146,7 @@ function steamToStation(u, def, dt, station, guideHeading) {
         }
         advanceAlong(u, def, dt);
     }
-    // Swing round to match the guide's course — whether steaming to station or holding
-    // on it — so the whole disposition points the same way as it moves, not toward each
-    // hull's own next mark.
+    // Face the guide's course so the whole group points the same way.
     const [flng, flat] = geoDest(u.lng, u.lat, Math.max(6, def.navalSpeed), guideHeading);
     u.face = {lng: flng, lat: flat};
 }
@@ -186,10 +165,8 @@ export function formationGuideOf(w, u) {
     return w.units.find((x) => x.id === u.followId && x.hp > 0) || null;
 }
 
-// Movement phase: steam every following hull to its station. Guides have already
-// advanced this tick (the main mover loop ran first), so followers chase the fresh
-// position. A guide that died, was scrapped, changed hands, or turned out not to be
-// a ship frees its followers on the spot.
+// Guides have already moved this tick. If a guide is gone, changed sides or isn't a ship,
+// its followers are let go.
 export function stepFormations(w, dt, idx) {
     const guideOf = (id) => (idx ? idx.units.get(id) : w.units.find((x) => x.id === id));
     const groups = new Map();
