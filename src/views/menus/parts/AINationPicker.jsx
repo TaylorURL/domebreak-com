@@ -1,9 +1,9 @@
 import {useMemo, useState} from "react";
-import Flag from "../../components/icons/Flag.jsx";
-import {GREAT_POWERS} from "../../models/games/NewGame.js";
-import {chip, input} from "../../constants/styles/VariantConstants.js";
-import {cn} from "../../utils/styles/ClassNameUtility.js";
-import {plural} from "../../utils/formatting/FormatUtility.js";
+import Flag from "../../../components/icons/Flag.jsx";
+import {GREAT_POWERS} from "../../../models/games/NewGame.js";
+import {chip, input} from "../../../constants/styles/VariantConstants.js";
+import {cn} from "../../../utils/styles/ClassNameUtility.js";
+import {plural} from "../../../utils/formatting/FormatUtility.js";
 
 // Multi-select for pinning the exact nations the AI will field. Empty selection =
 // fully random (buildSetup fills the roster from the power pool). Picks here are
