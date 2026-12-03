@@ -6,7 +6,7 @@ import {advanceHoming, nearestEnemyTarget} from "../../../src/models/combat/Comb
 import {launchStrikeSortie} from "../../../src/models/aircraft/Aircraft.js";
 import {flyStrike} from "../../../src/models/aircraft/AircraftFlight.js";
 import {setStance} from "../../../src/game/sim/production.js";
-import {reachKm, shotDamage} from "../../../src/game/sim/battlePlan.js";
+import {reachKm, shotDamage} from "../../../src/models/battle-plans/BattlePlan.js";
 import {STRIKE, UNITS} from "../../../src/constants/game/GameConstants.js";
 import {haversine} from "../../../src/utils/geo/GeodesicUtility.js";
 

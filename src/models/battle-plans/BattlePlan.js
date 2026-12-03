@@ -9,8 +9,8 @@
 import {haversine} from "../../utils/geo/GeodesicUtility.js";
 import {BATTLE_PLAN, STRIKE, UNITS, WARHEADS, isAttacker} from "../../constants/game/GameConstants.js";
 import {initialWarhead} from "../../constants/warheads/WarheadConstants.js";
-import {atWar} from "../../models/worlds/WorldQueries.js";
-import {unitLockReason} from "./production.js";
+import {atWar} from "../worlds/WorldQueries.js";
+import {unitLockReason} from "../../game/sim/production.js";
 import {cmpStr} from "../../utils/collections/CollectionUtility.js";
 
 // The warhead an offense unit will actually fire — its loaded payload, or the

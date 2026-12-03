@@ -226,7 +226,7 @@ export {
     loadedWarhead,
     readBattlePlans,
     writeBattlePlans,
-} from "../../game/sim/battlePlan.js";
+} from "../battle-plans/BattlePlan.js";
 
 export {step, growCities, healCities, populationTrendOf} from "./WorldTick.js";
 

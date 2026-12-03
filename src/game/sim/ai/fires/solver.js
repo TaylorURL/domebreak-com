@@ -8,7 +8,7 @@
 // Pure: the orders layer applies the result. ammoWanted is derived from the
 // merged assignments and feeds the next budget cycle's magazine wants.
 import {UNITS} from "../../../../constants/game/GameConstants.js";
-import {loadedWarhead, solvePlan} from "../../battlePlan.js";
+import {loadedWarhead, solvePlan} from "../../../../models/battle-plans/BattlePlan.js";
 
 export function solveFires(w, frame, firePlans) {
     const assignments = new Map(); // unitId -> {targetId, foe, goal}
