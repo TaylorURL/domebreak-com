@@ -1,16 +1,8 @@
 import {useEffect, useRef} from "react";
 import {useLatestRef} from "../lifecycle/useLatestRef.js";
 
-// Modal accessibility primitive: focus-trap + Escape-to-close + focus
-// restoration. Attach the returned ref to the modal container (give it
-// tabIndex={-1} so it can hold focus). On open, focus moves to the first
-// focusable descendant (or the container); Tab cycles within the modal and
-// can't reach the map behind it; Escape calls onClose and is stopped from
-// falling through to the game's global key handlers; on close, focus returns
-// to whatever was focused when the modal opened.
-//
-// This is the shared a11y contract for every overlay in the game — one place
-// to get focus management right instead of re-solving it per screen.
+// Keeps Tab inside a modal, closes it on Escape without reaching game hotkeys, and returns focus on close.
+// Put the ref on a container with tabIndex={-1}.
 const FOCUSABLE =
     'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 
