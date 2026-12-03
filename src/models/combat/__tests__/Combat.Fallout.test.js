@@ -85,9 +85,8 @@ describe("warhead trigger on impact", () => {
 });
 
 describe("damage over time through the tick", () => {
-    // Two nations, each with a ground-zero-region city and a safe far-away city so
-    // neither is eliminated mid-run (which would end the match and stop the tick).
-    // radius ≈ 240 km ≈ 2.16° at the equator.
+    // Each nation also has a safe faraway city so neither is knocked out, which would stop the tick.
+    // The radius of about 240 km is about 2.16° at the equator.
     function falloutWorld() {
         const w = createWorld({
             mySlot: 0,
