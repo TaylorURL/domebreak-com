@@ -37,7 +37,7 @@ import SearchingScreen from "./ui/screens/SearchingScreen.jsx";
 import LobbyScreen from "./ui/screens/LobbyScreen.jsx";
 import NetErrorOverlay from "./ui/screens/NetErrorOverlay.jsx";
 import UpdateOverlay from "./ui/screens/UpdateOverlay.jsx";
-import {usePresence} from "./ui/hooks/usePresence.js";
+import {usePresence} from "./hooks/presence/usePresence.js";
 import {useParty} from "./hooks/parties/useParty.js";
 import useUpdateCheck from "./ui/hooks/useUpdateCheck.js";
 
