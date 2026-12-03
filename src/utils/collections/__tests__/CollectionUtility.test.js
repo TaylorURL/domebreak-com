@@ -1,5 +1,5 @@
 import {describe, expect, it} from "vitest";
-import {byId, cmpStr, countBy, indexBy} from "../../../src/utils/collections/CollectionUtility.js";
+import {byId, cmpStr, countBy, indexBy} from "../CollectionUtility.js";
 
 describe("byId", () => {
     it("test_finds_matching_element", () => {
