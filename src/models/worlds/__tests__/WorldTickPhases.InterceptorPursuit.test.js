@@ -1,6 +1,5 @@
-// Regression: a fast interceptor must resolve at closest approach, not overshoot
-// the slower target and whip back around before detonating. Deterministic — fixed
-// equatorial geometry, seeded PRNG, no I/O.
+// Checks that a fast interceptor resolves at its closest point instead of overshooting
+// and turning back.
 import {describe, expect, it} from "vitest";
 import {haversine, trackPoint} from "../World.js";
 import {stepInterceptors} from "../WorldTickPhases.js";
@@ -61,9 +60,8 @@ describe("interceptor closest-approach resolution", () => {
 
     it("test_range_never_reopens_while_pursuing", () => {
         const {ranges} = fly();
-        // On every tick the interceptor actually moves, the gap to the target must
-        // shrink. A turnaround shows up as a tick that survives yet reads a wider
-        // range than the tick before it — exactly the failure this test pins.
+        // Each tick the interceptor moves, the gap must shrink. A wider gap would
+        // mean it turned back.
         let prev = Infinity;
         for (const {range, moved} of ranges) {
             if (!moved) break; // the resolving tick may read the first reopening; stop there
