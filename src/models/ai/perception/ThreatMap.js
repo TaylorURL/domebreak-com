@@ -5,11 +5,11 @@
 // (1 + coverage) — placement pulls the top-gap cells directly, so a THAAD goes
 // where ballistic fire threatens something valuable and uncovered, not just
 // "near the front". Pure: reads the world, allocates its own output.
-import {UNITS, WARHEADS} from "../../../../constants/game/GameConstants.js";
-import {haversine} from "../../../../utils/geo/GeodesicUtility.js";
-import {defenseRange} from "../../../../models/worlds/WorldQueries.js";
-import {loadedWarhead} from "../../../../models/battle-plans/BattlePlan.js";
-import {THREAT} from "../../../../constants/ai/AITuningConstants.js";
+import {UNITS, WARHEADS} from "../../../constants/game/GameConstants.js";
+import {haversine} from "../../../utils/geo/GeodesicUtility.js";
+import {defenseRange} from "../../worlds/WorldQueries.js";
+import {loadedWarhead} from "../../battle-plans/BattlePlan.js";
+import {THREAT} from "../../../constants/ai/AITuningConstants.js";
 
 // One shot's worth of damage an enemy platform projects, by its loaded payload.
 function platformThreat(u) {

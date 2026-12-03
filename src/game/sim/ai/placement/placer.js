@@ -6,7 +6,7 @@
 // radar picture toward the inbound bearings.
 import {UNITS} from "../../../../constants/game/GameConstants.js";
 import {haversine} from "../../../../utils/geo/GeodesicUtility.js";
-import {topGaps} from "../perception/threatMap.js";
+import {topGaps} from "../../../../models/ai/perception/ThreatMap.js";
 import {PLACE} from "../../../../constants/ai/AITuningConstants.js";
 import {
     aiRole,

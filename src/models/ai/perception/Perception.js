@@ -10,7 +10,7 @@ import {isSea} from "../../../utils/geo/SeaRouteUtility.js";
 import {leadershipPct} from "../../leadership/Leadership.js";
 import {statOf} from "./PerceptionStats.js";
 import {buildProfile} from "./PerceptionProfiles.js";
-import {buildThreatMap, meanPressure} from "../../../game/sim/ai/perception/threatMap.js";
+import {buildThreatMap, meanPressure} from "./ThreatMap.js";
 import {ensureDiplo, rel} from "../diplomacy/DiplomacyLedger.js";
 import {DECLARE, THREAT} from "../../../constants/ai/AITuningConstants.js";
 
