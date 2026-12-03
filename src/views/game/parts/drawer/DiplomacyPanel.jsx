@@ -1,9 +1,5 @@
-// Talks — every power in the theatre, in the dock's drawer. The war board sits
-// at the top whenever the player is at war (the alert stack's War Board button
-// opens this drawer), then the roster: flag, name, the seat commanding it, its
-// holdings and standing toward you, and the war/peace/alliance controls.
-// Presentation only — declareWar / offerPeace / proposeAlliance / breakAlliance
-// go through the api.
+// The Talks drawer: the war board when at war, then every power with its war, peace and
+// alliance controls. All changes go through the api.
 import {useState} from "react";
 import {DrawerScreen} from "./PanelFrame.jsx";
 import Standing from "../overlays/Standing.jsx";
@@ -62,9 +58,8 @@ export default function DiplomacyPanel({world, api, mySlot, online, players, onC
               : me?.relations[n.slot] === "ally"
                 ? "ally"
                 : "peace";
-    // Diplomatic sort priority — the powers that matter to you rise to the top:
-    // you, then human players, then everyone you're at war with, then your
-    // allies, then the rest. Ties within a bucket fall back to alive-then-holdings.
+    // Order: the player, humans, enemies, allies, then the rest. Ties go to alive nations,
+    // then by holdings.
     const priority = (n) =>
         n.slot === mySlot
             ? 0
@@ -105,9 +100,7 @@ export default function DiplomacyPanel({world, api, mySlot, online, players, onC
     }
     wars.sort((x, y) => y.mine - x.mine);
 
-    // The seat tag says who commands a power, in the same tags the dossier and
-    // the scoreboard use. Ally blue is kept for an alliance, so a human seat
-    // reads in the text colour rather than in a colour that means allied.
+    // Who commands each power. Human seats use the text color, since blue means allied.
     const seat = (n) =>
         n.slot === mySlot
             ? {label: "You", cls: "bg-accent-fill border-accent-fill text-accent-ink"}
@@ -137,10 +130,8 @@ export default function DiplomacyPanel({world, api, mySlot, online, players, onC
                 <Readout label="Alliances" value={allied} tone={allied ? "text-ally" : undefined} />
             </div>
 
-            {/* The war board holds four wars in view and scrolls the rest inside
-                itself, so a theatre at war everywhere never crowds the roster
-                below it down to a row. Each line is 18px with 7px between, so
-                93px is exactly four. */}
+            {/* Shows four wars and scrolls the rest, so the list below keeps its room. 93px
+                is four 18px lines with 7px gaps. */}
             {wars.length > 0 && (
                 <section className="px-4 py-3 border-b border-line">
                     <h4 className="db-sec m-0 mb-2">War Board</h4>
