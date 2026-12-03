@@ -8,12 +8,8 @@ import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {button, chip, panel} from "../../constants/styles/VariantConstants.js";
 import useReleaseVersion from "../../hooks/releases/useReleaseVersion.js";
 
-// Installers are self-hosted on the DomeBreak VPS: the stable root names are
-// symlinks the release process repoints at the newest release, so these links
-// always serve the latest installers and never dead-end mid-release. Past
-// versions live under /vX.Y.Z/ on the same host. The version rendered beside
-// them is read from that same host at runtime (useReleaseVersion) so the number
-// on the page is always the one behind the buttons.
+// These links always point to the newest installers on the DomeBreak server. Old versions
+// are under /vX.Y.Z/.
 const RELEASE_BASE = "https://download.domebreak.com";
 
 // File names must stay in step with what build-dist.sh and ship-dist.sh emit —
@@ -57,15 +53,8 @@ const PLATFORMS = [
     },
 ];
 
-// Which of the four installers this visitor most likely needs. Resolved on the
-// client and never at module scope: there is no navigator during the prerender,
-// and a platform baked into the document would be the build machine's rather
-// than the reader's.
-//
-// The family comes from the platform string, which every engine answers. The CPU
-// inside it only Chromium will say, so where it does not the family's common
-// build stands — Apple Silicon on a Mac, x64 on a PC. A visitor on neither
-// family gets the list in its declared order with nothing singled out.
+// Guesses the visitor's installer in the browser, not at build time. Without a known CPU
+// it picks Apple Silicon on Mac and x64 on PC.
 function useVisitorPlatform() {
     const [id, setId] = useState(null);
 
@@ -124,14 +113,9 @@ function PlatformCard({platform, version, mine}) {
             <div className="mt-auto border-t border-hair pt-3.5">
                 <a
                     href={`${RELEASE_BASE}/${platform.file}`}
-                    // The visible label names the build; the accessible name adds
-                    // the OS and the file's own line for a reader arriving at the
-                    // link out of context.
+                    // Screen readers also hear the OS and file details.
                     aria-label={`Download DomeBreak for ${platform.os} on ${platform.arch}: ${platform.sub}`}
-                    // The visitor's own installer is the page's one primary
-                    // button and the rest are secondary, so four downloads in a
-                    // row still say which one to take. A visitor on neither
-                    // family gets four secondaries, with nothing singled out.
+                    // Only the visitor's own installer is blue, so it's clear which to pick.
                     className={cn(button({variant: mine ? "primary" : "default", size: "lg"}), "w-full")}
                 >
                     Get {platform.arch}
