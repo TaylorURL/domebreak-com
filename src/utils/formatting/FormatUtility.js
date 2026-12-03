@@ -18,9 +18,7 @@ export const fmtNet = (net, decimals = 0) => (net >= 0 ? "+" : "−") + Math.abs
 // Engagement-range readout: "1,250 km", rounding and locale thousands.
 export const fmtKm = (v) => `${Math.round(v).toLocaleString()} km`;
 
-// Trillion-dollar scalar as "$1.34T" (or "$1.3T" at decimals=1). Null-safe so
-// callers drop the `?? 0` dance; unprefixed variant available via includeSign
-// = false if a caller wants only the tail.
+// Trillions as "$1.34T". Null counts as 0; includeSign = false drops the "$".
 export const fmtGdp = (t, decimals = 2, includeSign = true) =>
     `${includeSign ? "$" : ""}${(t ?? 0).toFixed(decimals)}T`;
 
@@ -34,26 +32,15 @@ export const fmtPct = (frac, opts = {}) => {
 // Integer percent share of part / total, safe when total is 0.
 export const shareOfPct = (part, total) => (total > 0 ? Math.round((part / total) * 100) : 0);
 
-// The noun a count takes: `one` for exactly one, `many` for every other count
-// (zero included). The plural defaults to the noun plus "s"; an irregular one
-// passes its own. Returns the noun alone, so the caller can set the figure in
-// mono beside it: `${n} ${plural(n, "city", "cities")}`.
+// Returns only the word, so the caller can style the number: `${n} ${plural(n, "city", "cities")}`.
+// The plural defaults to adding "s".
 export const plural = (n, one, many = `${one}s`) => (n === 1 ? one : many);
 
-// The share of a range slider's track behind its thumb, as the custom property
-// the .db-range track paints its filled stretch from (styles/menus.css).
-// Chromium has no progress pseudo-element, so the input states it in its style.
+// Sets --db-range-fill, since Chrome can't style a slider's filled part (see menus.css).
 export const rangeFill = (value, min, max) => ({"--db-range-fill": `${norm01(value, min, max) * 100}%`});
 
-// Where a power stands with you: the one word every surface says it with, and
-// the colours that word and its lamp carry. One table, so the map's hover card,
-// the Talks drawer, the dossier and the scoreboard can never disagree. Your own
-// nation reads in the text colour, an ally in ally blue (the colour the map
-// paints allies in, never the cyan a sensor carries), a power at war with you in
-// red behind the live lamp, and peace steps back to dim behind a faint lamp. A
-// power out of the war, eliminated or neutral, is dim with no lamp at all.
-// `rel` is "self" | "ally" | "war" | "peace" | "eliminated" | "neutral". The
-// class strings stay literal so Tailwind's scanner sees every one.
+// One table for how each relation is worded and colored, so every screen agrees.
+// Class names are written out in full so Tailwind finds them.
 const STANDING = {
     self: {label: "Yours", tone: "text-text", led: "text-text"},
     ally: {label: "Allied", tone: "text-ally", led: "text-ally"},
@@ -65,11 +52,8 @@ const STANDING = {
 
 export const standingOf = (rel) => STANDING[rel] || STANDING.peace;
 
-// The zone every real-world stamp in the game is written in. A save file, an
-// account date and a chat line are records the studio keeps, and two players
-// in one match reading different times off the same message is the thing this
-// settles. The in-game calendar in LiveHud is a synthetic epoch read through
-// getUTC* accessors and is not this.
+// One time zone for every real-world time, so two players see the same time on a message.
+// The in-game calendar is separate.
 const STUDIO_ZONE = "America/Chicago";
 
 // Render an ISO timestamp as "Month Year" for account-since strips; null on
