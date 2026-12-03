@@ -1,5 +1,5 @@
 import {Fragment} from "react";
-import {keyLabel, resolveKeys} from "../../game/platform/keybindings.js";
+import {keyLabel, resolveKeys} from "../../utils/keybindings/KeybindingUtility.js";
 import {useModal} from "../hooks/useModal.js";
 import {card, menuButton, menuTitle, overlay} from "../lib/variants.js";
 import {cn} from "../lib/cn.js";

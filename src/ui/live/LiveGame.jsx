@@ -62,7 +62,7 @@ import {
 } from "../../game/engine.js";
 import {toGid3} from "../../game/data/iso3.js";
 import {WORLD_ZOOM} from "../../game/data/constants.js";
-import {resolveKeys} from "../../game/platform/keybindings.js";
+import {resolveKeys} from "../../utils/keybindings/KeybindingUtility.js";
 import {sfx} from "../../services/audio/AudioService.js";
 import {useLiveLayers} from "../hooks/useLiveLayers.js";
 import {useOwnershipLayer} from "../hooks/useOwnershipLayer.js";

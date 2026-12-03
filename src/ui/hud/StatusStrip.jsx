@@ -15,7 +15,7 @@ import {
     upkeepOf,
 } from "../../game/engine.js";
 import {GAME_SPEEDS} from "../../game/data/constants.js";
-import {keyLabel, resolveKeys} from "../../game/platform/keybindings.js";
+import {keyLabel, resolveKeys} from "../../utils/keybindings/KeybindingUtility.js";
 import {fmtGdp, fmtNet, fmtPop} from "../lib/format.js";
 import {cn} from "../lib/cn.js";
 import Flag from "../common/Flag.jsx";

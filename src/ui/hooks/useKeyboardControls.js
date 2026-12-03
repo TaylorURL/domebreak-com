@@ -3,7 +3,7 @@
 // toggle, the hotbar placement keys, game-speed hotkeys, and keyboard zoom. Camera pan
 // (WASD) is its own hook (usePanControls); it has enough private state (held-key set,
 // ease-segment timer) to stay separate.
-import {isTyping, keyToken} from "../../game/platform/keybindings.js";
+import {isTyping, keyToken} from "../../utils/keybindings/KeybindingUtility.js";
 import {GAME_SPEEDS} from "../../game/data/constants.js";
 import {clamp} from "../../lib/math.js";
 import {useWindowEvent} from "../../lib/hooks/useWindowEvent.js";

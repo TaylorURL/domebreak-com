@@ -2,7 +2,7 @@ import {useEffect, useRef, useState} from "react";
 import Icon from "../common/Icon.jsx";
 import {cn} from "../lib/cn.js";
 import {colorForSlot} from "../../game/data/constants.js";
-import {isTyping} from "../../game/platform/keybindings.js";
+import {isTyping} from "../../utils/keybindings/KeybindingUtility.js";
 import {useWindowEvent} from "../../lib/hooks/useWindowEvent.js";
 import {fmtClock} from "../lib/format";
 

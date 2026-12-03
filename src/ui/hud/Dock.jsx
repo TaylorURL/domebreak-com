@@ -1,5 +1,5 @@
 import Icon from "../common/Icon.jsx";
-import {keyLabel, resolveKeys} from "../../game/platform/keybindings.js";
+import {keyLabel, resolveKeys} from "../../utils/keybindings/KeybindingUtility.js";
 import {cn} from "../lib/cn.js";
 
 // The dock, top to bottom. `id` is both the drawer it opens and the rebindable

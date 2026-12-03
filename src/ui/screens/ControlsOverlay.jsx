@@ -1,4 +1,4 @@
-import {keyLabel, resolveKeys} from "../../game/platform/keybindings.js";
+import {keyLabel, resolveKeys} from "../../utils/keybindings/KeybindingUtility.js";
 import {useModal} from "../hooks/useModal.js";
 import {button, card, iconButton, overlay, menuTitle} from "../lib/variants.js";
 import Icon from "../common/Icon.jsx";
