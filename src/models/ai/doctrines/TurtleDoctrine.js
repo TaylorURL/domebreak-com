@@ -1,7 +1,4 @@
-// Turtle: the outmatched small nation. A layered wall over everything worth
-// keeping, deep radar, a minimal deterrent so wars against it stay expensive,
-// and no adventures. Scores high for small or clearly outgunned nations and for
-// the deeply paranoid.
+// Heavy defense and radar with a small strike force, for small, outgunned or paranoid nations.
 import {DOCTRINE, WANTS} from "../../../constants/ai/AITuningConstants.js";
 import {
     ammoWants,
