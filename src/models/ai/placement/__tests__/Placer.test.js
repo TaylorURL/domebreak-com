@@ -1,12 +1,5 @@
-// Role-aware placement (makePlacer): defense anchors on the worst threat gap —
-// beside the threatened high-value city, not an untouched interior one —
-// industry hides on the quietest ground, the command bunker digs in farther
-// from the enemy-facing front city than the defense line, naval builds need
-// real sea inside territory (landlocked nations skip them), and every land
-// placement obeys the nation's own POLITICAL border (inOwnCountry). Real
-// geographies because the border gate rasterizes real countries. Deterministic:
-// all sampling runs on the seeded rand(w), so a fixed seed gives fixed spots —
-// the assertions are properties, never exact coordinates.
+// Checks makePlacer on real borders: defense by the threatened city, industry and bunker in quiet ground,
+// ships only with sea nearby, land builds at home. Tests check rules, not exact spots.
 import {describe, expect, it} from "vitest";
 import {UNITS, createWorld, declareWar, haversine, inOwnCountry} from "../../../worlds/World.js";
 import {isSea} from "../../../../utils/geo/SeaRouteUtility.js";
@@ -72,9 +65,7 @@ describe("makePlacer — defense siting", () => {
     it("test_defense_sites_near_the_threatened_high_value_city", () => {
         const {w, frame} = atWarUS();
         const place = makePlacer(w, frame, WAR_PLANS);
-        // Terminal layer answers total pressure; THAAD walks the ballistic-only
-        // gap filter — both must converge on the pressed coastal capital, not
-        // the untouched interior city.
+        // Both the battery and THAAD must go to the threatened coastal capital, not the quiet inland city.
         for (const type of ["battery", "thaad"]) {
             const spot = place(type);
             expect(spot).not.toBeNull();
