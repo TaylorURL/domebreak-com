@@ -1,32 +1,21 @@
-// National Stability.
-//
-// Each nation's stability (0..100) eases every tick toward a live target of
-// 100 − Σ penalties, drawn from population loss, simultaneous wars past the free
-// allowance, leadership killed or bunkered, points deficits, and recently lost
-// wars. It is an ambient pressure readout shown in the HUD; a low bar carries no
-// mechanical consequence of its own. Deterministic — no RNG; the only stateful
-// input is the timestamped defeat penalties, which decay against the clock.
+// Stability (0 to 100) moves each tick toward 100 minus all penalties. It is shown in the HUD;
+// a low value has no effect of its own on the game.
 import {STABILITY} from "../../constants/game/GameConstants.js";
 import {nationOf} from "../worlds/WorldState.js";
 import {netIncomeFromAgg, netIncomeOf, populationOf, slotEconomyAggregates} from "../worlds/WorldQueries.js";
 import {clamp, clamp01} from "../../utils/math/MathUtility.js";
 import {warCount} from "../diplomacy/Relations.js";
 
-// A nation's original total population: the sum of pop0 over ALL its cities (alive
-// or dead), so bombing and lost cities surface as a population-loss penalty. A
-// city with no pop0 counts its current population instead.
+// Counts dead cities too, so bombing and lost cities show up as population loss.
+// A city with no pop0 counts its current population.
 function basePopOf(w, slot) {
     let p = 0;
     for (const c of w.cities) if (c.slot === slot) p += c.pop0 ?? c.pop ?? 0;
     return p;
 }
 
-// Every active stability penalty for a nation, itemized — the reasoning behind the
-// target. One entry per pressure that is currently dragging stability down (nothing
-// is listed when a factor is inactive). Pure; stabilityTarget just sums these, so
-// the HUD breakdown and the simulated target can never diverge. `eco` is an
-// optional {basePop, pop, netIncome} precomputed by the tick's batched aggregate —
-// one-shot HUD callers omit it and take the live per-slot scans.
+// stabilityTarget just adds these up, so the HUD list always matches the real target.
+// The tick passes precomputed `eco` numbers; the HUD leaves it out.
 function stabilityFactors(w, n, eco) {
     const f = [];
     // Population loss (captures depopulation AND cities/territory lost to war).
@@ -76,9 +65,8 @@ function stabilityFactors(w, n, eco) {
             penalty: STABILITY.wDeficit,
             detail: "spending outpaces income",
         });
-    // Recent military defeats: a morale hit that eases linearly to zero over defeatSec
-    // (one in-game year). Each lost war decays independently and they stack. See
-    // sim/warResolution.js, which stamps `defeatPenalties` on the loser.
+    // Each lost war fades to zero over defeatSec, and they add up. WarResolution.js
+    // records `defeatPenalties` on the loser.
     if (n.defeatPenalties?.length) {
         let sum = 0;
         for (const p of n.defeatPenalties) {
@@ -117,9 +105,7 @@ export function stabilityStatus(w, slot) {
     };
 }
 
-// HUD breakdown for the Stability readout: current %, the target it eases toward,
-// and every active penalty itemized (penalties rounded to whole points for display).
-// `factors` is empty when nothing is dragging stability down.
+// Penalties are rounded to whole points for display.
 export function stabilityBreakdown(w, slot) {
     const n = nationOf(w, slot);
     if (!n) return null;
@@ -130,10 +116,8 @@ export function stabilityBreakdown(w, slot) {
     };
 }
 
-// Per-tick: ease every living nation's stability toward its target. The world
-// figures each target needs (population, base population, net income) come from
-// one batched pass, since resolving them per nation walks the whole world once
-// per nation — a cost that dominates this pass at full-world scale.
+// The population and income numbers come from one pass over the world, because
+// working them out per nation was too slow.
 export function updateStability(w, dt) {
     if (dt <= 0) return;
     const k = Math.min(1, STABILITY.easePerSec * dt);
