@@ -2,7 +2,7 @@
 // roster to world, opening freeze, command gating, reconnect grace with AI
 // stewardship, the abandon reaper that frees a capacity slot, and result
 // recording. Fake timers make the timing deterministic. Companion to
-// tests/unit/matchmaking/match_reap_test.js (reaper focus).
+// server/services/matches/__tests__/MatchService.Reaper.test.js (reaper focus).
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 
 // ServerConfig.js reads these at import; set before importing MatchService.js. Short-ish windows
