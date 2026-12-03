@@ -1,17 +1,12 @@
-// AI-authored attack plans — one per active war, shaped exactly like the
-// player's Battle Plans so the shared solver (battlePlan.solvePlan) can run
-// them. The war plan's goal picks the target categories; decap wars run with
-// overkill on (saturate the bunker, waste be damned); a war we are actively
-// suing out of holds fire so no shots land while the offer is pending.
+// One AI attack plan per war, shaped like the player's so solvePlan in BattlePlan.js can run it. A war
+// with a peace offer pending holds fire.
 import {UNITS, isAttacker} from "../../../constants/game/GameConstants.js";
 import {PEACE, FIRES} from "../../../constants/ai/AITuningConstants.js";
 
 // Goal priority when several wars compete for the same launcher.
 const GOAL_RANK = {decap: 0, capture: 1, cityStrike: 2, attritional: 3};
 
-// My offensive platform types the strategic solver may task — everything that
-// isn't a ground-war unit (those maneuver, they don't get standing strike
-// orders from the solver).
+// The nation's attack unit types the solver may use; ground units move on their own instead.
 function attackerTypes(frame) {
     const types = new Set();
     for (const u of frame.me.units) {
@@ -27,9 +22,7 @@ export function buildFirePlans(frame, warPlans) {
     const out = [];
     for (const foe in warPlans) {
         const wp = warPlans[foe];
-        // A war with a peace offer outstanding holds fire while it is pending,
-        // whatever the lifecycle state — the two-front-relief sue fires from
-        // "prosecute", and that war must not keep launching mid-offer either.
+        // Hold fire while a peace offer is pending, whatever the war state.
         const suedAt = frame.diplo.suing[foe];
         const holdFire = suedAt != null && frame.time - suedAt < PEACE.losingRetrySec;
         out.push({
