@@ -44,10 +44,10 @@ import DiplomacyPanel from "./parts/drawer/DiplomacyPanel.jsx";
 import ControlsOverlay from "./parts/overlays/ControlsOverlay.jsx";
 import PlayerListOverlay from "./parts/overlays/PlayerListOverlay.jsx";
 import CountryInfoPopup from "./parts/overlays/CountryInfoPopup.jsx";
-import MapLayers from "./parts/map/MapLayers.jsx";
-import MapMarkers from "./parts/map/MapMarkers.jsx";
-import PlacementGhost from "./parts/map/PlacementGhost.jsx";
-import HoverPopups from "./parts/map/HoverPopups.jsx";
+import MapLayers from "./parts/maps/MapLayers.jsx";
+import MapMarkers from "./parts/maps/MapMarkers.jsx";
+import PlacementGhost from "./parts/maps/PlacementGhost.jsx";
+import HoverPopups from "./parts/maps/HoverPopups.jsx";
 import {
     armamentOf,
     isActive,
@@ -67,7 +67,7 @@ import {sfx} from "../../services/audio/AudioService.js";
 import {useLiveLayers} from "../../hooks/maps/useLiveLayers.js";
 import {useOwnershipLayer} from "../../hooks/maps/useOwnershipLayer.js";
 import {useDiplomacyLayer} from "../../hooks/maps/useDiplomacyLayer.js";
-import SelectionPanel from "./parts/map/SelectionPanel.jsx";
+import SelectionPanel from "./parts/maps/SelectionPanel.jsx";
 import TitleBarDrag from "../../components/app-shell/TitleBarDrag.jsx";
 
 // The desktop shell, where the status strip doubles as the window's title bar.
