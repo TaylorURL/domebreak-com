@@ -1,21 +1,13 @@
-// War outcome / peace-offer modal. Shows the front entry of world.warPopups —
-// enqueued by the engine only when the player is a belligerent (see
-// sim/warResolution.js). victory/defeat/whitepeace/refused are informational
-// (Continue); offer is an interactive Accept/Decline white peace.
-//
-// In single-player the modal pauses the sim while it's up and resumes on close —
-// unless the player had already paused manually. Online matches never pause (they
-// are speed-locked), so the modal is non-blocking there. All a11y (focus trap,
-// Escape, focus restore) comes from useModal.
+// Shows the first of world.warPopups, which WarResolution.js adds only for wars the
+// player is in. An "offer" asks to accept or decline; every other kind just informs.
 import {nationName} from "../../../../models/worlds/World.js";
 import {useModal} from "../../../../hooks/modals/useModal.js";
 import {button, overlay} from "../../../../constants/styles/VariantConstants.js";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 import Flag from "../../../../components/icons/Flag.jsx";
 
-// Per-kind copy. `foe` is the other belligerent's display name. `danger` marks
-// the cards that announce a war against you or the loss of one: those carry the
-// red edge rule, and every other card carries the blue one.
+// Text for each kind. `foe` is the enemy's name; `danger` cards (a new war or a loss) get a
+// red edge, the rest blue.
 function content(kind, foe) {
     switch (kind) {
         case "victory":
@@ -75,12 +67,8 @@ function content(kind, foe) {
     }
 }
 
-// `pop` overrides the queue: online matches have no per-player warPopups (the
-// server can't address one seat), so GameView synthesizes the front alliance
-// offer from the broadcast pendingAlliance queue and passes it in directly.
-// `onDismiss` overrides the Continue/Escape action for informational popups —
-// war-declaration alerts (see GameView's useWarAlerts) live in UI state, not the
-// engine warPopups queue, so they clear themselves rather than via dismissWarPopup.
+// `pop` replaces the queue, since online offers don't use warPopups. `onDismiss` is for
+// war alerts, which live in UI state and clear themselves.
 export default function WarOutcomeModal({world, api, pop: popOverride, onDismiss}) {
     const pop = popOverride ?? world.warPopups?.[0];
     const isOffer = pop?.kind === "offer";
