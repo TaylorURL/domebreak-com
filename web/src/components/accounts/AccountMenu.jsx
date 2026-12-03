@@ -2,7 +2,7 @@ import {useEffect, useRef, useState} from "react";
 import {AnimatePresence, motion, useReducedMotion} from "motion/react";
 import {ChevronDown, LogOut, ShieldCheck} from "lucide-react";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
-import {useAccount} from "../../context/accounts/AccountStateContext.js";
+import {useAccount} from "../../hooks/accounts/useAccount.js";
 import {panel} from "../../constants/styles/VariantConstants.js";
 import GameIcon from "../icons/GameIcon.jsx";
 import {monthYear} from "../../utils/formatting/DateUtility.js";

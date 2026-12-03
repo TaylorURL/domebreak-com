@@ -12,7 +12,7 @@ import Footer from "./components/layout/Footer.jsx";
 import AuthModal from "./components/accounts/AuthModal.jsx";
 import ShortcutsOverlay from "./components/layout/ShortcutsOverlay.jsx";
 import {AccountProvider} from "./context/accounts/AccountContext.jsx";
-import {useAccount} from "./context/accounts/AccountStateContext.js";
+import {useAccount} from "./hooks/accounts/useAccount.js";
 import {useHotkeys} from "./hooks/input/useHotkeys.js";
 import RouteErrorBoundary from "./components/layout/RouteErrorBoundary.jsx";
 import lazyRoute from "./services/routing/LazyRouteService.js";

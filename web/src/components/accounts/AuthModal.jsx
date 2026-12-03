@@ -4,7 +4,7 @@ import {X, Loader2} from "lucide-react";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {button, input, label as labelCva, panel} from "../../constants/styles/VariantConstants.js";
 import {AUTH_RULES} from "../../constants/accounts/AuthRuleConstants.js";
-import {useAccount} from "../../context/accounts/AccountStateContext.js";
+import {useAccount} from "../../hooks/accounts/useAccount.js";
 import GameIcon from "../icons/GameIcon.jsx";
 
 // Sign in / sign up with a DomeBreak game account. Email + password (username on

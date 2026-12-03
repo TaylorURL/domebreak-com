@@ -1,5 +1,4 @@
-import {useCallback, useEffect, useRef, useState} from "react";
-import {AccountCtx} from "./AccountStateContext.js";
+import {createContext, useCallback, useEffect, useRef, useState} from "react";
 
 // Shared DomeBreak game-account state. The account module (which pulls in
 // supabase-js, ~215 KB) is loaded LAZILY, and only by a visit that has an
@@ -30,6 +29,8 @@ function hasStoredSession() {
         return true;
     }
 }
+
+export const AccountContext = createContext(null);
 
 export function AccountProvider({children}) {
     const [session, setSession] = useState(null);
@@ -142,5 +143,5 @@ export function AccountProvider({children}) {
             setStats(null);
         },
     };
-    return <AccountCtx.Provider value={value}>{children}</AccountCtx.Provider>;
+    return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>;
 }

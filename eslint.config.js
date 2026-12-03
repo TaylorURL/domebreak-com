@@ -23,7 +23,8 @@ export default [
         rules: {
             ...js.configs.recommended.rules,
             ...reactHooks.configs.recommended.rules,
-            "react-refresh/only-export-components": "warn",
+            // A context file also exports its provider, so the context object is allowed beside it.
+            "react-refresh/only-export-components": ["warn", {allowExportNames: ["AccountContext"]}],
             "no-unused-vars": ["error", {varsIgnorePattern: "^[A-Z_]"}],
             "react-hooks/refs": "warn",
             "react-hooks/immutability": "warn",

@@ -7,7 +7,7 @@ import {button} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import useReleaseVersion from "../../hooks/releases/useReleaseVersion.js";
 import {NAV_MENUS} from "../../constants/navigation/NavMenuConstants.js";
-import {useAccount} from "../../context/accounts/AccountStateContext.js";
+import {useAccount} from "../../hooks/accounts/useAccount.js";
 import {Wordmark} from "../brand/Primitives.jsx";
 import GameIcon from "../icons/GameIcon.jsx";
 import NavMenuItem from "./NavMenuItem.jsx";
