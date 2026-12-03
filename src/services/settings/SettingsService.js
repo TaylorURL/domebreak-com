@@ -1,6 +1,4 @@
-// User preferences persisted to localStorage — display, audio, and default
-// match options. Any setting the saved blob does not carry falls back to
-// DEFAULT_SETTINGS, so loadSettings always returns a complete object.
+// Missing settings fall back to DEFAULT_SETTINGS, so loadSettings always returns them all.
 import {createPersistedStore} from "../storage/PersistedStoreService.js";
 import {DEFAULT_KEYS} from "../../utils/keybindings/KeybindingUtility.js";
 
@@ -14,9 +12,7 @@ const DEFAULT_SETTINGS = {
     keys: DEFAULT_KEYS,
 };
 
-// Saved settings merge over the defaults. `keys` is merged one level deeper, per
-// action, so a saved binding map missing an action still resolves that action to
-// its default instead of blanking it out.
+// `keys` is merged per action, so an action missing from a save keeps its default key.
 const store = createPersistedStore("domebreak.settings", DEFAULT_SETTINGS, {
     normalize: (saved, defaults) => ({
         ...defaults,
