@@ -4,8 +4,8 @@
 // enemy nations, the target-category filter, and at-war/alive eligibility.
 // Deterministic, no RNG, no I/O — fixtures carry only the fields the solver touches.
 import {describe, expect, it} from "vitest";
-import {solvePlan, planTargets, targetCategoryOf} from "../../../src/models/worlds/World.js";
-import {BATTLE_PLAN} from "../../../src/constants/game/GameConstants.js";
+import {solvePlan, planTargets, targetCategoryOf} from "../../worlds/World.js";
+import {BATTLE_PLAN} from "../../../constants/game/GameConstants.js";
 
 // slot 0 = me, at war with 1 and 2, neutral toward 3. nations[slot] ordering matches
 // slot so nationOf hits directly; each nation carries the mults + ammo the solver reads.
