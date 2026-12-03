@@ -1,16 +1,12 @@
-// Leadership endgame: capturing an unsheltered leader city kills its command (it
-// does NOT defect to the conqueror), capturing the Leadership Bunker decapitates its
-// owner outright, and a fully-decapitated nation surrenders every war and is
-// eliminated from the match. Deterministic — capture and decapitation are pure
-// functions of positions, ownership, war state, and dt (no RNG, no I/O).
+// Checks that leaders in a captured city die instead of switching sides, that taking the bunker
+// kills all leaders, and that a nation with no leaders left loses every war and is out.
 import {describe, expect, it} from "vitest";
 import {captureTick} from "../../territory/Occupation.js";
 import {decapitationTick} from "../WarResolution.js";
 import {atWar} from "../../worlds/WorldQueries.js";
 
-// Two belligerents at war. slot 0 is the player (loser), slot 1 the invader. A big dt
-// (past CAPTURE.captureSec = 22s) drives a held, uncontested capture to completion in
-// a single tick, so the test asserts the outcome without a hold loop.
+// Slot 0 is the player who loses, slot 1 the invader. A dt longer than CAPTURE.captureSec
+// finishes a capture in one tick.
 function warWorld({cities, units, lead0}) {
     return {
         time: 0,
