@@ -7,10 +7,8 @@ import {DEFAULT_RULES, normalizeRules} from "../../models/games/GameRules.js";
 import {button, card, chip, menuTitle, row} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 
-// SP step 2: after the commander picks their nation on NewGameView, this screen
-// lets them customize the war before it launches. Rules live in local state
-// here, seeded from the last-chosen set (passed in as `initialRules`), and are
-// handed back to App on Start War.
+// Single-player step 2. Starts from the last rules used (`initialRules`) and hands the
+// result to App on Start War.
 export default function NewGameRulesView({data, iso, initialRules, onStart, onBack}) {
     const [rules, setRules] = useState(() => normalizeRules(initialRules ?? DEFAULT_RULES));
     const [aiOpen, setAiOpen] = useState(false);
@@ -31,9 +29,7 @@ export default function NewGameRulesView({data, iso, initialRules, onStart, onBa
                         </p>
                     </div>
                 </div>
-                {/* Field names here read at the weight GameRulesForm gives its rule
-                    names, 13px in the text colour, with any explaining sentence
-                    faint and smaller under them. */}
+                {/* Same label style as GameRulesForm. */}
                 {nation && (
                     <div className="mb-4 flex items-center gap-2">
                         <span className="text-[13px] font-medium text-text">Commander</span>
