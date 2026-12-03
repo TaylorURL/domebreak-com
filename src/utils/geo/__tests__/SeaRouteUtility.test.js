@@ -1,8 +1,5 @@
-// Grid routing (geo/seaRoute.js): the component short-circuit and the reused A*
-// scratch buffers. Both are pure optimisations — the routes they return must be
-// exactly the ones the search would have found — so these pin the behaviour that
-// makes them safe: unreachable pairs answer null, reachable ones still route, and
-// nothing leaks between calls now that the buffers are shared.
+// Checks two speedups in SeaRouteUtility.js: unreachable trips return null fast, and
+// reused buffers don't change any route.
 import {describe, expect, it} from "vitest";
 import {landRoute, seaRoute} from "../SeaRouteUtility.js";
 
@@ -32,10 +29,8 @@ describe("landRoute", () => {
     });
 
     it("test_answers_an_unreachable_march_promptly", () => {
-        // The failure this guards is a search that exhausts the whole landmass
-        // before giving up. The AI re-asks on every think, so an unreachable
-        // pair answered by exhaustion dominates the tick. Warm the caches first
-        // so the one-off component build is not being timed.
+        // Guards against searching a whole continent before giving up. The first call
+        // builds the caches so that build isn't timed.
         landRoute(...MADRID, ...WARSAW);
         const t = performance.now();
         for (let i = 0; i < 20; i++) landRoute(...MADRID, ...CHICAGO);
@@ -58,9 +53,8 @@ describe("seaRoute", () => {
 
 describe("shared A* scratch", () => {
     it("test_repeated_and_interleaved_calls_return_identical_routes", () => {
-        // The search reuses one set of grid-sized buffers across every call,
-        // stamped per call rather than cleared. A stale cell leaking into the next
-        // search would show up as a route that changes when another runs between.
+        // If a cell leaked from one search into the next, the same route would come
+        // out different when another search ran in between.
         const a1 = JSON.stringify(landRoute(...MADRID, ...WARSAW));
         const s1 = JSON.stringify(seaRoute(...MID_ATLANTIC, -20, 45));
         for (let i = 0; i < 3; i++) {
