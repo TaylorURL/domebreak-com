@@ -1,14 +1,6 @@
 #!/usr/bin/env bash
-# Deploy the DomeBreak match server to the VPS and verify it.
-#
-# If ship-dist.sh already staged the payload (/root/gd-ship.tgz on the VPS,
-# with /root/gd-ship.version matching), this is a pure in-place swap + restart
-# with nothing left to transfer. Otherwise it packs and uploads dist/, server/,
-# src/, public/data/ and package.json itself, so the script also works
-# standalone.
-#
-# Usage:  scripts/deploy-server.sh <VERSION>
-#   Set GD_FORCE=1 to restart even while matches are live (kills them).
+# Usage: scripts/deploy-server.sh <VERSION>. Uses the payload ship-dist.sh staged for that version or packs
+# its own, restarts the match server and checks its health. GD_FORCE=1 restarts even during live matches.
 set -euo pipefail
 
 V="${1:?usage: deploy-server.sh <VERSION>}"
@@ -26,9 +18,8 @@ HEALTH="https://game.domebreak.com/health"
 
 log() { printf '\n\033[1;36m==> %s\033[0m\n' "$*"; }
 
-# The restart below drops every player in a live match, so ask the running
-# server first. The guard fails open: an unreachable or unparseable health
-# endpoint reads as zero matches and the deploy proceeds.
+# The restart drops every live match, so ask the server first. An unreachable or unreadable health
+# check counts as zero matches.
 matches=$(curl -fsS "$HEALTH" 2>/dev/null | node -pe 'JSON.parse(require("fs").readFileSync(0)).matches ?? 0' 2>/dev/null || echo 0)
 if [ "${matches:-0}" -gt 0 ] && [ "${GD_FORCE:-0}" != 1 ]; then
   echo "There are $matches live match(es). Restarting kills them." >&2
