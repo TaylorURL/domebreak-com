@@ -1,5 +1,5 @@
 import {useEffect} from "react";
-import {ROUTES, abs, breadcrumbLd} from "../../lib/seo.js";
+import {ROUTES, abs, breadcrumbLd} from "../../constants/seo/SEOConstants.js";
 
 // The head this hook writes has to be the head index.html already declares, not
 // a second copy of it. Appending is how a document ends up with two canonicals
