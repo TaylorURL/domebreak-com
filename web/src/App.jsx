@@ -25,7 +25,7 @@ import {
     isPrivacyRoute,
     isTermsRoute,
     isContactRoute,
-} from "./hooks/useHashRoute.js";
+} from "./hooks/routing/useHashRoute.js";
 import useDocumentMeta from "./hooks/seo/useDocumentMeta.js";
 import {SHORTCUTS, scrollToId} from "./lib/nav.js";
 
