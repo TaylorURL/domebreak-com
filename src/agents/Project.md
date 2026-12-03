@@ -50,3 +50,11 @@ settings override the defaults in `server/constants/server/ServerConfig.js`.
 - The macOS build is ad-hoc signed, so the updater mounts the dmg, checks the bundle's seal and
   version, and swaps it in with `ditto`. Windows runs the NSIS installer silently.
 - Unit icons come from game-icons.net (Lorc, Delapouite) under CC BY 3.0. Keep that credit.
+
+## Release
+
+- A merge to `main` deploys only `web/`: Vercel builds `web/` as the project root.
+- Installers and the match server ship by hand with `scripts/build-dist.sh`, `scripts/ship-dist.sh`,
+  `scripts/deploy-server.sh` and `scripts/deploy-site.sh`. The PC skill `domebreak-release` runs them.
+- The server deploy copies `dist`, `server`, `src`, `public/data` and `package.json`, so server code
+  may import from `src/`.
