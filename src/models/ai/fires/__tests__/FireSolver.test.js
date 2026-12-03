@@ -1,12 +1,5 @@
-// AI fires: buildFirePlans shapes one solver-ready plan per active war — the
-// war goal picks the target categories (decap hunts command with overkill on,
-// attritional grinds shooters), only my non-ground offense types are tasked,
-// and a war we are actively suing out of holds fire — with plans ranked decap
-// first. solveFires then merges the staged per-war solves: the highest-priority
-// war claims a shared launcher, held foes draw no shots, and ammoWanted counts
-// one round per assigned warhead-capable attacker across all plans, keyed by
-// its loaded payload. Deterministic — both stages are pure functions of the
-// world and frame.
+// Checks buildFirePlans (one plan per war, decap first, holding fire during peace offers) and solveFires
+// (top war wins a shared launcher, ammoWanted counts one round per attacker).
 import {describe, expect, it} from "vitest";
 import {UNITS, createWorld, declareWar} from "../../../worlds/World.js";
 import {buildFrame, capPositions} from "../../perception/Perception.js";
@@ -18,9 +11,8 @@ const KANSAS = {lng: -98, lat: 39};
 const MOSCOW = {lng: 37.6, lat: 55.75};
 const BEIJING = {lng: 116.4, lat: 39.9};
 
-// slot 0 = me (US), at war with both slot 1 (RU, fields a command bunker — the
-// decap target set) and slot 2 (CN, fields a silo — the attritional target set).
-// My default force is one global-reach silo ("s1") both wars will compete for.
+// Slot 0 (US) fights slot 1 (RU, with a bunker) and slot 2 (CN, with a silo). Both wars compete for
+// the US's one silo, "s1".
 function fresh({myUnits = [{id: "s1", type: "silo", lng: -100, lat: 40}], time = 0} = {}) {
     const w = createWorld({
         mySlot: 0,
@@ -114,9 +106,7 @@ describe("buildFirePlans — holdFire while suing for peace", () => {
     it("test_holdfire_covers_any_pending_offer_but_lapses", () => {
         const frame = frameFor(fresh({time: 100}));
         frame.diplo.suing[1] = 100 - (PEACE.losingRetrySec - 5);
-        // ANY war we just sued out of holds fire while the offer is pending —
-        // the two-front-relief sue fires from "prosecute" and must not keep
-        // launching mid-offer either.
+        // Any war with a pending peace offer holds fire, even one in "prosecute".
         expect(buildFirePlans(frame, {1: wp(1, "attritional", "prosecute")})[0].holdFire).toBe(true);
         // The war resumes fire once the offer window lapses.
         frame.diplo.suing[1] = 100 - (PEACE.losingRetrySec + 1);
@@ -154,10 +144,8 @@ describe("solveFires — merged per-war solve", () => {
     });
 
     it("test_ammo_wanted_aggregates_loaded_warheads_across_plans", () => {
-        // Two wars, two attackers. The east-coast TEL only reaches RU and its
-        // one SICBM shot saturates the RU radar, so the silo is left idle by
-        // the first war and claimed by the second — the merged magazine demand
-        // spans both plans, one round per attacker, keyed by loaded payload.
+        // The TEL covers the RU target alone, so the second war gets the silo. Ammo demand counts one
+        // round per attacker across both plans.
         const w = fresh({
             myUnits: [
                 {id: "l1", type: "launcher", lng: -74.0, lat: 40.7},
