@@ -1,14 +1,11 @@
 import {defineConfig} from "vitest/config";
 
-// Tests are pure Node (no DOM): UI components are exercised through
-// react-dom/server rather than a browser environment. Suites live under
-// tests/unit/<system>/ and end in `_test.js`. JSX uses the automatic runtime so
-// components render in tests without importing React — matching the app's Vite
-// build (components never import React).
+// Suites sit in __tests__ beside their subject and run in Node; JSX uses the automatic runtime.
 export default defineConfig({
     esbuild: {jsx: "automatic"},
     test: {
-        include: ["tests/**/*_test.js"],
+        include: ["**/__tests__/**/*.test.js"],
+        exclude: ["**/node_modules/**", "**/dist/**", "web/.prerender/**"],
         environment: "node",
     },
 });
