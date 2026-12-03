@@ -4,11 +4,11 @@
 // a synthetic USA world. Deterministic — the country grid is static data, no RNG,
 // no I/O, no time dependence.
 import {describe, expect, it} from "vitest";
-import {evaluateObjectives, radarLandCoverage} from "../../../src/models/worlds/World.js";
-import {OBJECTIVES} from "../../../src/models/objectives/Objectives.js";
-import {OBJECTIVES_TUNING, UNITS} from "../../../src/constants/game/GameConstants.js";
-import {toGid3} from "../../../src/constants/countries/ISO3Constants.js";
-import {countryLandCells} from "../../../src/utils/geo/CountryOwnerUtility.js";
+import {evaluateObjectives, radarLandCoverage} from "../../worlds/World.js";
+import {OBJECTIVES} from "../Objectives.js";
+import {OBJECTIVES_TUNING, UNITS} from "../../../constants/game/GameConstants.js";
+import {toGid3} from "../../../constants/countries/ISO3Constants.js";
+import {countryLandCells} from "../../../utils/geo/CountryOwnerUtility.js";
 
 // Minimal world: one USA nation at slot 0, plus whatever units the test supplies.
 // USA is a wide land mass, so a single early-warning radar can't blanket it — that
