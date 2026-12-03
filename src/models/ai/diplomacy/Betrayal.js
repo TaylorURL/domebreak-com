@@ -1,9 +1,5 @@
-// Opportunistic windows. A nation that is pressing, materially ready, and
-// either unprincipled or already wronged scans for a neighbour — rival or ally
-// — that is staggering: losing a war it is already in, or led by a broken
-// command. Deciding here is all this module does; the returned strike becomes
-// declare-war (preceded by a break, when the target is an ally) actions for the
-// orders layer to carry out.
+// Picks a weak neighbor, rival or ally, for a ready and disloyal (or wronged) nation to attack.
+// It only decides; the orders layer declares the war, breaking the alliance first if needed.
 import {DIPLOMACY} from "../../../constants/game/GameConstants.js";
 import {haversine} from "../../../utils/geo/GeodesicUtility.js";
 import {capPositions, warRangeFor} from "../perception/Perception.js";
