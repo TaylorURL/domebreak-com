@@ -13,7 +13,7 @@
 import {useEffect, useMemo, useRef, useState} from "react";
 import {Layer, Marker, Source, useMap} from "react-map-gl/maplibre";
 import WorldMap from "@game/components/maps/WorldMap.jsx";
-import SkyLayer from "@game/ui/live/SkyLayer.jsx";
+import SkyLayer from "@game/components/maps/SkyLayer.jsx";
 import CountryLabels from "@game/components/maps/CountryLabels.jsx";
 import Explosion from "@game/components/maps/Explosion.jsx";
 import UnitIcon from "@game/components/icons/UnitIcon.jsx";

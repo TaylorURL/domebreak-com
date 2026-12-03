@@ -11,7 +11,7 @@ import ObjectiveTracker from "./parts/hud/ObjectiveTracker.jsx";
 import NationPanel from "./parts/hud/NationPanel.jsx";
 import WarOutcomeModal from "./parts/hud/WarOutcomeModal.jsx";
 import ChatBox from "./parts/hud/ChatBox.jsx";
-import SkyLayer from "../../ui/live/SkyLayer.jsx";
+import SkyLayer from "../../components/maps/SkyLayer.jsx";
 import CountryLabels from "../../components/maps/CountryLabels.jsx";
 import ContextMenu from "./parts/hud/ContextMenu.jsx";
 import PinnedBar from "./parts/hud/PinnedBar.jsx";
