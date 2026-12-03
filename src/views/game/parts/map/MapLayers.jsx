@@ -1,35 +1,20 @@
-// All of the MapLibre Sources/Layers behind the live map: the political country
-// fill, the ownership tint, population heat, backdrop cities, radar/defense
-// range overlays, the selection+placement ranges, command/sail traces, fallout
-// haze and the capture-progress ring — plus the live city dots themselves. Pure
-// presentational fan-out over the FeatureCollections computed in
-// useLiveLayers/useOwnershipLayer.
-//
-// The map is black and white. Land is grey, borders are hairlines, and the only
-// colours on it say something: an ally is pale blue, a power at war with you is
-// red, a sensor ring is pale blue, and everything else is a value of grey.
+// The map is grey; color appears only when it means something. Allies and sensor rings
+// are pale blue, and enemies are red.
 import {Layer, Source} from "react-map-gl/maplibre";
 import {vitPaint} from "../../../../utils/vitality/VitalityUtility.js";
 import RadarPulse from "./RadarPulse.jsx";
 
 const REGIONS_URL = `pmtiles://${typeof window !== "undefined" ? window.location.origin : ""}/assets/regions.pmtiles`;
-// The political wash over the grey land. The inks carry their own alpha (see
-// politicalTint), so this curve only decides how far the wash survives as the
-// camera pushes in and the real relief takes over.
+// The colors have their own alpha, so this curve only fades the tint as the camera zooms in.
 const COUNTRY_TINT_OPACITY = ["interpolate", ["linear"], ["zoom"], 2, 1, 3.4, 0.82, 5, 0];
 // Controlled-territory tint: strong enough to read the controller at the whole-earth
 // view, easing off as you zoom in and the real relief takes over.
 const REGION_OWNER_OPACITY = ["interpolate", ["linear"], ["zoom"], 2, 0.62, 4, 0.46, 5.5, 0.28];
 const REGION_OWNER_LINE_WIDTH = ["interpolate", ["linear"], ["zoom"], 2, 0.6, 6, 1.4];
-// Diplomacy filter tint: solid enough at the whole-earth view to read your
-// standing at a glance, easing back as you zoom in so terrain and cities stay
-// legible.
+// Diplomacy filter tint: strong when zoomed out, fading as the camera zooms in.
 const REGION_DIPLO_OPACITY = ["interpolate", ["linear"], ["zoom"], 2, 0.78, 4, 0.6, 6, 0.38];
-// White, as a literal: these go into MapLibre paint expressions, which are
-// evaluated in the map's own worker and never see a CSS variable. The map keeps
-// to its own inks rather than the interface's blue accent, because on the map
-// blue already means an ally. White is the hairline over the land and the ring
-// around your own cities, and a plan with no colour of its own falls back to it.
+// Literal colors, since MapLibre can't read CSS variables. The map avoids the UI's blue
+// accent because blue means an ally there.
 const WHITE = "#ffffff";
 // The dim grey, same source: a bordering neutral city rings in it, so a city you
 // could march on reads apart from one of your own without taking a colour.
@@ -65,12 +50,8 @@ export default function MapLayers({
 }) {
     return (
         <>
-            {/* The base political fill. `country-tint` is the style's own wash
-                layer (see components/maps/WorldMap.jsx); this repaints it with the standing
-                expression useOwnershipLayer derives, so a country's colour says
-                where you stand with it. Hidden with the rest of the country
-                layer by dropping its opacity rather than by unmounting, so the
-                layers the overlays below sit under never disappear. */}
+            {/* Recolors WorldMap.jsx's `country-tint` layer. It hides by opacity, not by
+                unmounting, so the layers placed relative to it stay. */}
             <Layer
                 id="country-tint"
                 type="fill"
@@ -83,9 +64,7 @@ export default function MapLayers({
                 }}
             />
             <Source id="db-regions" type="vector" url={REGIONS_URL}>
-                {/* Controlled-territory recolor: land captured in war in its
-                    controller's standing, drawn under the national borders so
-                    those still read on top. */}
+                {/* Captured land, drawn under the borders so they stay visible. */}
                 {layers.countries && (
                     <Layer
                         id="region-owner"
@@ -105,10 +84,8 @@ export default function MapLayers({
                         paint={{"line-color": INK, "line-width": REGION_OWNER_LINE_WIDTH, "line-opacity": 0.55}}
                     />
                 )}
-                {/* Diplomacy filter: recolor every nation by your standing toward it,
-                    in the same inks the base fill uses and at a far higher opacity.
-                    Keyed by GID_0 so it blankets whole countries; drawn under the
-                    borders (and above the ownership tint) so those still read on top. */}
+                {/* Diplomacy filter: whole countries in the base colors but stronger, drawn
+                    under the borders. */}
                 {layers.diplomacy && (
                     <Layer
                         id="region-diplomacy"
@@ -267,11 +244,8 @@ export default function MapLayers({
                     }}
                 />
             </Source>
-            {/* Battle-plan preview: the active plan's attacker→target strike arcs, a
-                ring on each planned target, and a dot on each attacker origin — all in
-                the plan's colour. Drawn over the standing command lines so a plan you're
-                authoring reads on top. A target being fired on (`hit`) reads solid; a
-                live-but-unreached one reads faint and dashed. */}
+            {/* Battle plan preview, drawn over the command lines. Targets under fire are
+                solid; ones out of reach are faint and dashed. */}
             {planArcsFC && (
                 <Source id="plan-arc" type="geojson" data={planArcsFC}>
                     <Layer
@@ -356,9 +330,8 @@ export default function MapLayers({
                     }}
                 />
             </Source>
-            {/* Radioactive fallout footprint: a grey contamination haze whose
-                opacity tracks the cloud's live intensity, plus a dashed edge marking
-                the danger radius. Drawn under the cities so ruins and dots stay legible. */}
+            {/* Fallout haze that fades with the cloud, with a dashed danger edge. Drawn
+                under the cities. */}
             <Source id="fallout-src" type="geojson" data={falloutFC}>
                 <Layer
                     id="fallout-haze"
@@ -379,9 +352,7 @@ export default function MapLayers({
                     }}
                 />
             </Source>
-            {/* Ground occupation: a ring around each city being captured, filling
-                toward solid in the occupier's colour as capture progress climbs.
-                Drawn under the cities so the city dot stays legible on top. */}
+            {/* A ring that fills in as a city is captured, drawn under the city dot. */}
             <Source id="capture-src" type="geojson" data={captureFC}>
                 <Layer
                     id="capture-fill"
@@ -418,9 +389,8 @@ export default function MapLayers({
                         "circle-stroke-opacity": 0.85,
                     }}
                 />
-                {/* City-health halo: a ring that only appears once a city is damaged,
-                    thickening and reddening (green→white→red) as vitality falls to 0.
-                    Faction fill (below) still encodes ownership. */}
+                {/* A damaged city gets a ring that grows thicker and redder as its health
+                    falls. */}
                 <Layer
                     id="live-city-health"
                     type="circle"
@@ -439,9 +409,8 @@ export default function MapLayers({
                     paint={{
                         "circle-radius": ["case", ["==", ["get", "cap"], 1], 5, 3],
                         "circle-color": ["get", "color"],
-                        // Own cities ring white; a bordering neutral I can annex rings
-                        // in the dim grey so it reads as a target without taking a
-                        // colour; everything else rings in the ground.
+                        // Own cities ring white, neutral cities the player can take ring dim
+                        // grey, and the rest match the ground.
                         "circle-stroke-color": [
                             "case",
                             ["==", ["get", "mine"], 1],
