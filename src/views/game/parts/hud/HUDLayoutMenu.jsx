@@ -1,5 +1,5 @@
 import Icon from "../../../../components/icons/Icon.jsx";
-import HudTooltip from "../../../../ui/hud/HudTooltip.jsx";
+import HudTooltip from "./HUDTooltip.jsx";
 import {HUD_PANELS} from "../../../../services/hud/HUDLayoutService.js";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 import {useDisclosure} from "../../../../hooks/disclosures/useDisclosure.js";

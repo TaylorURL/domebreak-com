@@ -21,7 +21,7 @@ import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 import Flag from "../../../../components/icons/Flag.jsx";
 import Icon from "../../../../components/icons/Icon.jsx";
 import PopTrend from "../../../../components/stats/PopTrend.jsx";
-import HudTooltip, {HudFloat} from "../../../../ui/hud/HudTooltip.jsx";
+import HudTooltip, {HudFloat} from "./HUDTooltip.jsx";
 import {popoverCard, segment, segmentItem} from "../../../../constants/styles/VariantConstants.js";
 import {gameDate} from "../../../../utils/formatting/GameClockUtility.js";
 

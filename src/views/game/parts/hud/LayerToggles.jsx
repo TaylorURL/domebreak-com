@@ -1,5 +1,5 @@
 import Icon from "../../../../components/icons/Icon.jsx";
-import HudTooltip from "../../../../ui/hud/HudTooltip.jsx";
+import HudTooltip from "./HUDTooltip.jsx";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 
 // Every overlay the map can wear, in the order the row reads. The label is the
