@@ -72,7 +72,7 @@ export function keyLabel(code) {
         Equal: "=",
         Minus: "−",
         Comma: ",",
-        Period: "../../game/platform",
+        Period: ".",
         Slash: "/",
         ArrowUp: "↑",
         ArrowDown: "↓",
