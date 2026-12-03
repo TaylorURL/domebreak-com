@@ -1,20 +1,13 @@
-// End-to-end sanity over the opponent-AI pipeline (sim/ai/index.js aiTick) driven
-// through the real tick engine (step). A small real-geography world — US player,
-// RU and CN opponents on their own soil — is stepped for minutes of game time to
-// check the properties the pipeline promises: byte-identical determinism from a
-// seed, organic building with personality/ledger state, save round-trip fidelity
-// (a JSON-revived world keeps running its AI), the opening-grace ceasefire, and
-// live fire assignments + projectiles once two AIs are at war.
+// Runs aiTick in AITick.js through the real engine on a small US, RU and CN world, checking replay from
+// a seed, building, save and reload, the opening ceasefire, and firing at war.
 import {describe, expect, it} from "vitest";
 import {UNITS, atWar, createWorld, declareWar, initialWarhead} from "../../worlds/World.js";
 import {step} from "../../worlds/WorldTick.js";
 import {TRAITS} from "../personality/Personality.js";
 import {PERSONALITY} from "../../../constants/ai/AITuningConstants.js";
 
-// Real ISO codes with cities on the right soil — AI placement rasterizes actual
-// political borders (inOwnCountry), so the geography must be genuine. Moscow and
-// Beijing are ~5800 km apart: inside great-power war range and trivially inside
-// the silo's global strike reach.
+// Real countries and cities, because AI placement reads real borders. Moscow and Beijing are about
+// 5800 km apart, inside war range and silo reach.
 function setup(rules = {}) {
     return {
         mySlot: 0,
