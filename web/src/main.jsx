@@ -7,7 +7,7 @@ import "./styles/index.css";
 // renders it in (scripts/prerender.mjs) so the first paint is the browser's own
 // rather than something React has to arrive before. This mounts over that markup
 // instead of hydrating it, which is why nothing rendered at build time has to
-// agree with what a browser reads. src/entry-server.jsx has the reasoning.
+// agree with what a browser reads. src/EntryServer.jsx has the reasoning.
 createRoot(document.getElementById("root")).render(
     <React.StrictMode>
         <App />

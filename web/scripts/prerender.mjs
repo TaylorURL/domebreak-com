@@ -11,7 +11,7 @@
 // Nothing is hydrated. main.jsx mounts with createRoot exactly as before and
 // React replaces what it finds, so no route, session or media query read at
 // build time can disagree with the browser's and raise a mismatch. See
-// src/entry-server.jsx.
+// src/EntryServer.jsx.
 import {readFile, rm, writeFile} from "node:fs/promises";
 import {dirname, resolve} from "node:path";
 import {fileURLToPath, pathToFileURL} from "node:url";
