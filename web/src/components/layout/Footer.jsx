@@ -87,10 +87,8 @@ export default function Footer({onShowShortcuts}) {
                         <p className="mt-4 max-w-xs text-[13px] leading-relaxed text-dim">
                             A real-time strategy game of missile defense and offense, fought on the real world map.
                         </p>
-                        {/* No Play Free button here: the nav carries one on every
-                            page, and on the home page the closing band just above
-                            carries another. Play Free stays in the Get It column
-                            as a link. */}
+                        {/* No Play Free button here, since the nav already has one. It stays
+                            as a link in Get It. */}
                         <div className="mt-6 inline-flex max-w-full flex-wrap items-center gap-x-4 gap-y-2 border border-line px-3 py-2 text-[12px] text-faint">
                             <span className="flex items-center gap-2">
                                 <span className="db-led db-led-accent" />
@@ -128,9 +126,7 @@ export default function Footer({onShowShortcuts}) {
                     ))}
                 </div>
 
-                {/* No copyright line here: the shared Split Rail below the page
-                    carries the TaylorURL credit, and a second one beside it is the
-                    per-project copy the one shared bar exists to remove. */}
+                {/* No copyright line, since the shared TaylorURL bar below already has one. */}
                 <div className="mt-6 flex flex-col gap-3 border-t border-hair pt-6 sm:flex-row sm:items-center sm:justify-between">
                     <p className="text-[12.5px] text-faint">Made solo by Trenton Taylor</p>
                     <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
