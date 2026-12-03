@@ -13,7 +13,7 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import {useEffect, useMemo, useRef, useState} from "react";
 import {Layer, Marker, Source} from "react-map-gl/maplibre";
-import WorldMap from "../../map/WorldMap.jsx";
+import WorldMap from "../../components/maps/WorldMap.jsx";
 import SkyLayer from "./SkyLayer.jsx";
 import Explosion from "./Explosion.jsx";
 import KillMark from "./KillMark.jsx";

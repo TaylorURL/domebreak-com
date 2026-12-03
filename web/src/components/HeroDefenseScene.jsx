@@ -12,7 +12,7 @@
 // Pointer events are disabled: this layer is scenery, never a control surface.
 import {useEffect, useMemo, useRef, useState} from "react";
 import {Layer, Marker, Source, useMap} from "react-map-gl/maplibre";
-import WorldMap from "@game/map/WorldMap.jsx";
+import WorldMap from "@game/components/maps/WorldMap.jsx";
 import SkyLayer from "@game/ui/live/SkyLayer.jsx";
 import CountryLabels from "@game/ui/live/CountryLabels.jsx";
 import Explosion from "@game/ui/live/Explosion.jsx";

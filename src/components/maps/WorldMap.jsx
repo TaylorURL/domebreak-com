@@ -20,9 +20,9 @@ import {Protocol} from "pmtiles";
 // that takes the whole chunk down before the board ever mounts.
 import MapGL from "react-map-gl/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
-import {startWater} from "../services/maps/WaterAnimationService.js";
-import {COUNTRY_FILL_OPACITY} from "../constants/maps/MapPaintConstants.js";
-import {WORLD_ZOOM} from "../game/data/constants.js";
+import {startWater} from "../../services/maps/WaterAnimationService.js";
+import {COUNTRY_FILL_OPACITY} from "../../constants/maps/MapPaintConstants.js";
+import {WORLD_ZOOM} from "../../game/data/constants.js";
 
 let pmtilesRegistered = false;
 
