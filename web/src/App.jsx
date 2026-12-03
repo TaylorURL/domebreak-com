@@ -26,7 +26,7 @@ import {
     isTermsRoute,
     isContactRoute,
 } from "./hooks/useHashRoute.js";
-import useDocumentMeta from "./hooks/useDocumentMeta.js";
+import useDocumentMeta from "./hooks/seo/useDocumentMeta.js";
 import {SHORTCUTS, scrollToId} from "./lib/nav.js";
 
 // One chunk per route. The landing page is what a first visit loads, and the
