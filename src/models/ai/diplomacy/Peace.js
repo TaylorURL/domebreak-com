@@ -14,7 +14,7 @@ import {ensurePersonality} from "../personality/Personality.js";
 import {damageRatio, ensureDiplo, rel} from "./DiplomacyLedger.js";
 import {nearDecapKill} from "./WarLifecycle.js";
 import {PEACE, POSTURE} from "../../../constants/ai/AITuningConstants.js";
-import {survivingFrac} from "../../../game/sim/ai/perception/stats.js";
+import {survivingFrac} from "../perception/PerceptionStats.js";
 import {leadershipPct} from "../../leadership/Leadership.js";
 
 // Sue-for-peace retry interval by state, stretched by patience.

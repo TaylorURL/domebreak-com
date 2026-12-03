@@ -7,7 +7,7 @@
 import {describe, expect, it} from "vitest";
 import {UNITS, createWorld} from "../../../src/models/worlds/World.js";
 import {buildProfile} from "../../../src/models/ai/perception/PerceptionProfiles.js";
-import {survivingFrac} from "../../../src/game/sim/ai/perception/stats.js";
+import {survivingFrac} from "../../../src/models/ai/perception/PerceptionStats.js";
 
 // slot 0 = player, slot 1 = the profiled AI (two cities so fractions move in
 // halves), slot 2 = a third party that can capture from slot 1.

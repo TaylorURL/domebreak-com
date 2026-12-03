@@ -8,8 +8,8 @@
 // perception, profiles, diplomacy, and the ledger can all read it cycle-free.
 // The economy formulas MUST mirror WorldQueries.js (gdpOf / incomeOf / upkeepOf /
 // netIncomeOf) — tests assert the agreement.
-import {ECONOMY, UNITS} from "../../../../constants/game/GameConstants.js";
-import {vitalityOf} from "../../../../models/worlds/WorldQueries.js";
+import {ECONOMY, UNITS} from "../../../constants/game/GameConstants.js";
+import {vitalityOf} from "../../worlds/WorldQueries.js";
 
 export function slotStats(w) {
     if (w._aiStats && w._aiStatsAt === w.time) return w._aiStats;

@@ -4,7 +4,7 @@
 // zeroed default for empty slots.
 import {describe, expect, it} from "vitest";
 import {createWorld, gdpOf, incomeOf, netIncomeOf, UNITS, upkeepOf} from "../../../src/models/worlds/World.js";
-import {slotStats, statOf, survivingFrac} from "../../../src/game/sim/ai/perception/stats.js";
+import {slotStats, statOf, survivingFrac} from "../../../src/models/ai/perception/PerceptionStats.js";
 
 function fresh() {
     const w = createWorld({

@@ -6,7 +6,7 @@
 // data — no decisions here.
 import {UNITS} from "../../../constants/game/GameConstants.js";
 import {leadershipPct} from "../../leadership/Leadership.js";
-import {statOf} from "../../../game/sim/ai/perception/stats.js";
+import {statOf} from "./PerceptionStats.js";
 
 // Strike platforms by strategic weight — the profile's "arsenal pressure" score.
 const STRIKE_W = {
