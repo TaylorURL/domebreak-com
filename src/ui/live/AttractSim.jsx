@@ -34,7 +34,7 @@ import {norm01} from "../../utils/math/MathUtility.js";
 import {MAX_SLOTS} from "../../constants/game/GameConstants.js";
 import {useEngine} from "../hooks/useEngine.js";
 import {vitPaint} from "../lib/status.js";
-import {buildPoliticalTint, SOLID, standingInk} from "../lib/politicalTint.js";
+import {buildPoliticalTint, SOLID, standingInk} from "../../utils/maps/PoliticalTintUtility.js";
 
 const CAST_SIZE = MAX_SLOTS; // fill every belligerent slot the engine supports (16)
 const SIM_SPEED = 4; // wall-clock drama without the 10× blur

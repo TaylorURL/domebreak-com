@@ -16,7 +16,7 @@ import {
     TINT,
     WIPEOUT_LINE,
     WIPEOUT_TINT,
-} from "../../../src/ui/lib/politicalTint.js";
+} from "../../../src/utils/maps/PoliticalTintUtility.js";
 
 // A roster in the shape the engine keeps it: slot 0 is the seat the map belongs
 // to, and `relations` is that seat's standing toward everyone else.

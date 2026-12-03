@@ -9,7 +9,7 @@
 // the whole map are an ally in pale blue and a power at war with you in red,
 // both at a low alpha so the land underneath still reads as land.
 import {toGid3} from "../../constants/countries/ISO3Constants.js";
-import {indexBy} from "../../utils/collections/CollectionUtility.js";
+import {indexBy} from "../collections/CollectionUtility.js";
 
 // The wash over the grey land, one entry per standing. Each carries its own
 // alpha, so the layer's opacity is a single zoom curve and a relation still

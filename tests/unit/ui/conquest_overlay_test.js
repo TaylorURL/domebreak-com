@@ -1,11 +1,11 @@
-// Ownership overlay logic (src/ui/lib/politicalTint.js — conquestOverlay), the
+// Ownership overlay logic (src/utils/maps/PoliticalTintUtility.js — conquestOverlay), the
 // pure core behind the political map's captured-territory recolor. Pins that
 // captured land wears its conqueror's flag while that power is standing, and that
 // it is handed straight back the moment the conqueror leaves the match — the case
 // where a destroyed nation's color would otherwise outlive it, because the cities
 // it took keep its slot forever. Pure, so it is asserted directly.
 import {describe, expect, it} from "vitest";
-import {conquestOverlay} from "../../../src/ui/lib/politicalTint.js";
+import {conquestOverlay} from "../../../src/utils/maps/PoliticalTintUtility.js";
 
 // Two provinces of FRA plus one of USA. Slot 0 is the USA, slot 1 is France
 // (nations carry ISO-2 codes; toGid3 maps them to the map's GID_0);
