@@ -7,7 +7,7 @@ import {Eyebrow} from "../../components/brand/Primitives.jsx";
 import {cn} from "../../lib/cn.js";
 import {button, chip, panel} from "../../lib/variants.js";
 import {useAccount} from "../../context/accounts/AccountStateContext.js";
-import {BETA_PLATFORMS} from "../../lib/beta.js";
+import {BETA_PLATFORMS} from "../../constants/beta/BetaConstants.js";
 import {fmtDate} from "../../lib/dates.js";
 
 const PLATFORM_LABEL = Object.fromEntries(BETA_PLATFORMS.map((p) => [p.id, p.label]));
