@@ -15,7 +15,7 @@ It's my own game, published under TaylorURL. The game, the match server and the 
 
 ## The simulation
 
-`src/game/engine.js` builds a world from a match setup, and each tick mutates it in place. The whole game state is plain JSON and all randomness comes from the world's seeded stream, so a seed always plays out the same way. Borders come from `scripts/gen-country-grid.mjs`, which rasterizes country polygons into a quarter-degree ownership grid. The sim and the AI both read that grid, so the AI is held to the same borders the player is.
+`src/models/worlds/World.js` builds a world from a match setup, and each tick mutates it in place. The whole game state is plain JSON and all randomness comes from the world's seeded stream, so a seed always plays out the same way. Borders come from `scripts/gen-country-grid.mjs`, which rasterizes country polygons into a quarter-degree ownership grid. The sim and the AI both read that grid, so the AI is held to the same borders the player is.
 
 The map on top is MapLibre over PMTiles, globe or flat, black and white with ownership painted over it.
 

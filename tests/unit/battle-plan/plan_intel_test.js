@@ -3,7 +3,7 @@
 // solver's firepower / volleys-to-clear estimate. Deterministic, no RNG, no I/O; fixtures
 // carry only the fields these functions touch (mirrors plan_solver_test.js).
 import {describe, expect, it} from "vitest";
-import {liveTargetCounts, solvePlan, suggestEngagementKm} from "../../../src/game/engine.js";
+import {liveTargetCounts, solvePlan, suggestEngagementKm} from "../../../src/models/worlds/World.js";
 import {BATTLE_PLAN} from "../../../src/constants/game/GameConstants.js";
 import {haversine} from "../../../src/utils/geo/GeodesicUtility.js";
 

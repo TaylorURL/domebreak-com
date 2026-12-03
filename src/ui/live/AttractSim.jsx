@@ -19,7 +19,15 @@ import Explosion from "./Explosion.jsx";
 import KillMark from "./KillMark.jsx";
 import FalloutCloud from "./FalloutCloud.jsx";
 import UnitIcon from "../common/UnitIcon.jsx";
-import {atWar, createWorld, declareWar, falloutIntensity, UNIT_ICON, UNITS, vitalityOf} from "../../game/engine.js";
+import {
+    atWar,
+    createWorld,
+    declareWar,
+    falloutIntensity,
+    UNIT_ICON,
+    UNITS,
+    vitalityOf,
+} from "../../models/worlds/World.js";
 import {buildSetup} from "../../game/sim/newGame.js";
 import {circle, geoCircle, GEODESIC_MAX_KM} from "../../utils/geo/GeodesicUtility.js";
 import {norm01} from "../../utils/math/MathUtility.js";

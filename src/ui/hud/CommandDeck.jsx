@@ -1,4 +1,4 @@
-import {UNIT_ICON, unitLabel, unitLockReason, WARHEAD_ORDER, WARHEADS} from "../../game/engine.js";
+import {UNIT_ICON, unitLabel, unitLockReason, WARHEAD_ORDER, WARHEADS} from "../../models/worlds/World.js";
 import {WARHEAD_ICON} from "../../constants/game/GameConstants.js";
 import UnitIcon from "../common/UnitIcon.jsx";
 import HudTooltip from "./HudTooltip.jsx";

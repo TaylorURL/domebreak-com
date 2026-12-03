@@ -11,7 +11,7 @@ import {
     UNIT_ICON,
     UNITS,
     unitLabel,
-} from "../../game/engine.js";
+} from "../../models/worlds/World.js";
 import {BATTLE_PLAN, colorForSlot} from "../../constants/game/GameConstants.js";
 import {DrawerScreen} from "./ScreenFrame.jsx";
 import Flag from "../common/Flag.jsx";

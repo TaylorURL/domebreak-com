@@ -1,5 +1,5 @@
 import {unitLabel} from "../../constants/game/GameConstants.js";
-import {nationName} from "../../game/engine.js";
+import {nationName} from "../../models/worlds/World.js";
 import {gameTime} from "./gameClock.js";
 
 // A few names are mass nouns, so a nation deploys Infantry rather than an

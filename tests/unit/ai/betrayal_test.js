@@ -5,7 +5,7 @@
 // losing/routed war of our own, and the post-white-peace cease-fire window.
 // Deterministic — synthetic worlds, no RNG; posture/personality/readiness passed in.
 import {describe, expect, it} from "vitest";
-import {createWorld, declareWar, formAlliance} from "../../../src/game/engine.js";
+import {createWorld, declareWar, formAlliance} from "../../../src/models/worlds/World.js";
 import {betrayalTarget} from "../../../src/game/sim/ai/diplomacy/betrayal.js";
 import {ensureDiplo} from "../../../src/game/sim/ai/diplomacy/ledger.js";
 import {buildFrame, capPositions} from "../../../src/game/sim/ai/perception/perception.js";

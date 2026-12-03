@@ -18,7 +18,7 @@ import Explosion from "./Explosion.jsx";
 import KillMark from "./KillMark.jsx";
 import FalloutCloud from "./FalloutCloud.jsx";
 import {cn} from "../lib/cn.js";
-import {falloutIntensity, UNIT_ICON, UNITS} from "../../game/engine.js";
+import {falloutIntensity, UNIT_ICON, UNITS} from "../../models/worlds/World.js";
 import {fmtPct} from "../lib/format.js";
 
 // Screen-pixel lift per unit of def.orbitLift for satellites. Sized so a sat

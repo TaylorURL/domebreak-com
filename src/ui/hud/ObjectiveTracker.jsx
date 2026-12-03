@@ -1,6 +1,6 @@
 import {useMemo} from "react";
 import Icon from "../common/Icon.jsx";
-import {evaluateObjectives} from "../../game/engine.js";
+import {evaluateObjectives} from "../../models/worlds/World.js";
 import {cn} from "../lib/cn.js";
 
 // The objective tracker: the one goal in front of you, its tasks, and how far

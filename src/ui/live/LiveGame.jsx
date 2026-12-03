@@ -59,7 +59,7 @@ import {
     unitLabel,
     unitLockReason,
     UNITS,
-} from "../../game/engine.js";
+} from "../../models/worlds/World.js";
 import {toGid3} from "../../constants/countries/ISO3Constants.js";
 import {WORLD_ZOOM} from "../../constants/game/GameConstants.js";
 import {resolveKeys} from "../../utils/keybindings/KeybindingUtility.js";

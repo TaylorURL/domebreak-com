@@ -13,7 +13,7 @@ import {
     respondAlliance,
     respondPeace,
     stabilityBreakdown,
-} from "../../../src/game/engine.js";
+} from "../../../src/models/worlds/World.js";
 import {step} from "../../../src/game/sim/tick.js";
 import {DIPLOMACY, STABILITY} from "../../../src/constants/game/GameConstants.js";
 

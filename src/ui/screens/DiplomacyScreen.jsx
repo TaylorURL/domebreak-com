@@ -14,7 +14,7 @@ import {miniButton, input} from "../lib/variants.js";
 import {cn} from "../lib/cn.js";
 import {fmtGdp, plural} from "../lib/format.js";
 import {useRoster} from "../lib/roster.js";
-import {gdpOf} from "../../game/engine.js";
+import {gdpOf} from "../../models/worlds/World.js";
 
 // One figure in the strip under the header.
 function Readout({label, value, tone}) {

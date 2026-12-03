@@ -7,7 +7,7 @@
 // unless the player had already paused manually. Online matches never pause (they
 // are speed-locked), so the modal is non-blocking there. All a11y (focus trap,
 // Escape, focus restore) comes from useModal.
-import {nationName} from "../../game/engine.js";
+import {nationName} from "../../models/worlds/World.js";
 import {useModal} from "../hooks/useModal.js";
 import {button, overlay} from "../lib/variants.js";
 import {cn} from "../lib/cn.js";

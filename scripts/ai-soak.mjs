@@ -9,7 +9,7 @@
 import {readFileSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 import {dirname, join} from "node:path";
-import {createWorld, step, netIncomeOf, UNITS} from "../src/game/engine.js";
+import {createWorld, step, netIncomeOf, UNITS} from "../src/models/worlds/World.js";
 import {buildSetup} from "../src/game/sim/newGame.js";
 import * as TUNING from "../src/game/sim/ai/tuning.js";
 

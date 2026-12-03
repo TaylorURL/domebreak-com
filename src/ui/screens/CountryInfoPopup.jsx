@@ -13,7 +13,7 @@ import {miniButton} from "../lib/variants.js";
 import {cn} from "../lib/cn.js";
 import {fmtGdp, fmtPop} from "../lib/format.js";
 import {useRoster} from "../lib/roster.js";
-import {gdpOf, populationOf} from "../../game/engine.js";
+import {gdpOf, populationOf} from "../../models/worlds/World.js";
 
 export default function CountryInfoPopup({world, api, mySlot, online, targetSlot, players, onClose}) {
     const me = world.nations.find((n) => n.slot === mySlot);

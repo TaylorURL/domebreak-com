@@ -1,5 +1,5 @@
 import {useMemo} from "react";
-import {evaluateObjectives} from "../../game/engine.js";
+import {evaluateObjectives} from "../../models/worlds/World.js";
 import {DrawerScreen} from "./ScreenFrame.jsx";
 import Icon from "../common/Icon.jsx";
 import Meter from "../common/Meter.jsx";

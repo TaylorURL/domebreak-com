@@ -10,7 +10,7 @@ import {
     isAttacker,
     SCRAP_REFUND_FRAC,
     UNITS,
-} from "../../game/engine.js";
+} from "../../models/worlds/World.js";
 import {DIPLOMACY} from "../../constants/game/GameConstants.js";
 
 // Client-side amphibious lift radius — mirrors AMPHIB_LIFT_KM in production.js so

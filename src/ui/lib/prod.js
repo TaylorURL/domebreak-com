@@ -1,4 +1,4 @@
-import {UNIT_ICON, unitLabel, UNITS, WARHEADS} from "../../game/engine.js";
+import {UNIT_ICON, unitLabel, UNITS, WARHEADS} from "../../models/worlds/World.js";
 import {DEFAULT_BUILD_TIME, WARHEAD_ICON} from "../../constants/game/GameConstants.js";
 import {haversine} from "../../utils/geo/GeodesicUtility.js";
 import {HOTBAR} from "./hotbar.js";

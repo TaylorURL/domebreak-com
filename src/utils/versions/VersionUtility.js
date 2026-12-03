@@ -3,7 +3,7 @@
 // runnable under plain Node).
 //
 // The server runs the same simulation code the client predicts with
-// (server/match imports src/game/engine.js), so ANY version skew between the
+// (server/match imports src/models/worlds/World.js), so ANY version skew between the
 // two risks divergent prediction and snapshot shape. Multiplayer therefore
 // requires an EXACT version match, not a minimum: the server rejects a hello
 // whose version differs from its own, and the client treats that rejection as

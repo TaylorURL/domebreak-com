@@ -2,9 +2,16 @@
 // This is the public facade the UI and the netcode import: world creation lives
 // here, and every other engine symbol is re-exported from the focused module
 // that owns it, so callers never reach past this file into ./sim or ./geo.
-import {AMMO_START, CAPITAL_HP, CITY_HP, START_POINTS, TECHS, colorForSlot} from "../constants/game/GameConstants.js";
-import {distributeLeadership} from "./sim/leadership.js";
-import {DEFAULT_RULES, normalizeRules} from "./sim/gameRules.js";
+import {
+    AMMO_START,
+    CAPITAL_HP,
+    CITY_HP,
+    START_POINTS,
+    TECHS,
+    colorForSlot,
+} from "../../constants/game/GameConstants.js";
+import {distributeLeadership} from "../../game/sim/leadership.js";
+import {DEFAULT_RULES, normalizeRules} from "../../game/sim/gameRules.js";
 
 // Builds a fresh world from a match setup: {mySlot, seed, nations: [{slot,
 // name, iso, isAi, gdp}], cities: [{id, slot, name, state, cap, pop, econ,
@@ -120,11 +127,11 @@ export {
     HANGAR_SPEC,
     PATROL_FIGHTER,
     PATROL_SIZES,
-} from "../constants/game/GameConstants.js";
+} from "../../constants/game/GameConstants.js";
 
-export {haversine} from "../utils/geo/GeodesicUtility.js";
+export {haversine} from "../../utils/geo/GeodesicUtility.js";
 
-export {countryGidAt} from "../utils/geo/CountryOwnerUtility.js";
+export {countryGidAt} from "../../utils/geo/CountryOwnerUtility.js";
 
 export {
     airborne,
@@ -167,9 +174,9 @@ export {
     placementBlocked,
     nationName,
     isActive,
-} from "./sim/queries.js";
+} from "../../game/sim/queries.js";
 
-export {OBJECTIVES, evaluateObjectives} from "./sim/objectives.js";
+export {OBJECTIVES, evaluateObjectives} from "../../game/sim/objectives.js";
 
 export {
     declareWar,
@@ -198,15 +205,15 @@ export {
     queueAmmo,
     cancelProd,
     setWarhead,
-} from "./sim/production.js";
+} from "../../game/sim/production.js";
 
-export {hangarCapOf} from "./sim/aircraft.js";
+export {hangarCapOf} from "../../game/sim/aircraft.js";
 
-export {formationGuideOf} from "./sim/formation.js";
+export {formationGuideOf} from "../../game/sim/formation.js";
 
-export {shelterLeadership, releaseLeadership, leadershipStatus, leadershipPct} from "./sim/leadership.js";
+export {shelterLeadership, releaseLeadership, leadershipStatus, leadershipPct} from "../../game/sim/leadership.js";
 
-export {trackPoint, leadInterceptPoint} from "./sim/combat.js";
+export {trackPoint, leadInterceptPoint} from "../../game/sim/combat.js";
 
 export {
     solvePlan,
@@ -219,11 +226,11 @@ export {
     loadedWarhead,
     readBattlePlans,
     writeBattlePlans,
-} from "./sim/battlePlan.js";
+} from "../../game/sim/battlePlan.js";
 
-export {step, growCities, healCities, populationTrendOf} from "./sim/tick.js";
+export {step, growCities, healCities, populationTrendOf} from "../../game/sim/tick.js";
 
-export {updateStability, stabilityStatus, stabilityBreakdown, stabilityTarget} from "./sim/stability.js";
+export {updateStability, stabilityStatus, stabilityBreakdown, stabilityTarget} from "../../game/sim/stability.js";
 
 export {
     endWar,
@@ -232,4 +239,4 @@ export {
     proposeAlliance,
     respondAlliance,
     dismissWarPopup,
-} from "./sim/warResolution.js";
+} from "../../game/sim/warResolution.js";

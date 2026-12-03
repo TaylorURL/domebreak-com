@@ -1,5 +1,5 @@
 import {useEffect, useLayoutEffect, useMemo, useRef} from "react";
-import {trackPoint, WARHEADS} from "../../game/engine.js";
+import {trackPoint, WARHEADS} from "../../models/worlds/World.js";
 import {screenHeadingDeg, unwrapLng} from "../../utils/geo/GeoUtility.js";
 import {clamp, clamp01} from "../../utils/math/MathUtility.js";
 

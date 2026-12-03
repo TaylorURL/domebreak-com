@@ -2,7 +2,7 @@
 // per-launcher warhead allow-list (which platform may load which payload, and the
 // reverse map that drives the production UI). Deterministic, no RNG, no I/O.
 import {describe, expect, it} from "vitest";
-import {allowedAmmo, launchersForAmmo, setWarhead} from "../../../src/game/engine.js";
+import {allowedAmmo, launchersForAmmo, setWarhead} from "../../../src/models/worlds/World.js";
 import {resolveHit} from "../../../src/game/sim/combat.js";
 import {BLAST, WARHEADS} from "../../../src/constants/game/GameConstants.js";
 

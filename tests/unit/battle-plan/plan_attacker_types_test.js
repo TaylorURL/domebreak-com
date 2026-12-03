@@ -5,7 +5,7 @@
 // Regression coverage for orbital strike platforms, which are planned around long
 // before the first one reaches orbit.
 import {describe, expect, it} from "vitest";
-import {planAttackerTypeOptions} from "../../../src/game/engine.js";
+import {planAttackerTypeOptions} from "../../../src/models/worlds/World.js";
 import {TECHS} from "../../../src/constants/techs/TechConstants.js";
 
 // Nation 0 = me, with every tech done (matching createWorld's all-unlocked baseline).

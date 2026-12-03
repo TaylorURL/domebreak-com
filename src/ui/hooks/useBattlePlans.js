@@ -7,7 +7,7 @@
 // overlap. The reconciler (useBattlePlanReconciler) turns plans into real orders.
 import {useCallback, useEffect, useMemo, useState} from "react";
 import {BATTLE_PLAN} from "../../constants/game/GameConstants.js";
-import {readBattlePlans, writeBattlePlans} from "../../game/engine.js";
+import {readBattlePlans, writeBattlePlans} from "../../models/worlds/World.js";
 import {byId} from "../../utils/collections/CollectionUtility.js";
 
 // Monotonic plan id source (UI-only), kept out of the state updaters so those stay pure

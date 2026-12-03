@@ -2,7 +2,7 @@
 // the slower target and whip back around before detonating. Deterministic — fixed
 // equatorial geometry, seeded PRNG, no I/O.
 import {describe, expect, it} from "vitest";
-import {haversine, trackPoint} from "../../../src/game/engine.js";
+import {haversine, trackPoint} from "../../../src/models/worlds/World.js";
 import {stepInterceptors} from "../../../src/game/sim/tickPhases.js";
 
 // Advance an eastbound equatorial target the way stepCombat would, then hand the

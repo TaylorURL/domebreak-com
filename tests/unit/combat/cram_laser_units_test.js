@@ -2,7 +2,7 @@
 // gates, their engage geometry via the engine, and the Laser's defining
 // economics (expensive upfront, cheap to run). Deterministic, no RNG, no I/O.
 import {describe, expect, it} from "vitest";
-import {defenseMinRange, defenseRange} from "../../../src/game/engine.js";
+import {defenseMinRange, defenseRange} from "../../../src/models/worlds/World.js";
 import {UNITS, UNIT_ICON} from "../../../src/constants/game/GameConstants.js";
 import {TECHS} from "../../../src/constants/techs/TechConstants.js";
 

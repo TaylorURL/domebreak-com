@@ -29,7 +29,7 @@ import {
     shelterLeadership,
     step,
     stopSail,
-} from "../../game/engine.js";
+} from "../../models/worlds/World.js";
 
 // Drives a supplied world (created by App from a new setup or a loaded save).
 // Mutated in place; re-renders on a throttled tick. `online` marks a networked

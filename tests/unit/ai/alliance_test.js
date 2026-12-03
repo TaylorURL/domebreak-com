@@ -6,7 +6,7 @@
 // needed), backstab memory, and DIPLOMACY.allyRangeKm. allyToBreak lets only the
 // near-disloyal walk out on a strength flip. Deterministic — synthetic worlds, no RNG.
 import {describe, expect, it} from "vitest";
-import {createWorld, declareWar, formAlliance} from "../../../src/game/engine.js";
+import {createWorld, declareWar, formAlliance} from "../../../src/models/worlds/World.js";
 import {allianceCandidates, allyToBreak, evaluateAllianceOffer} from "../../../src/game/sim/ai/diplomacy/alliance.js";
 import {rel} from "../../../src/game/sim/ai/diplomacy/ledger.js";
 import {buildFrame, capPositions} from "../../../src/game/sim/ai/perception/perception.js";

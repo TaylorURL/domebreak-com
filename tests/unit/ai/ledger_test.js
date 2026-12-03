@@ -4,7 +4,7 @@
 // absence at peace), the cadence gate, the equal split across foes, damageRatio
 // math, and the event recorders warResolution/diplomacy call into.
 import {describe, expect, it} from "vitest";
-import {createWorld, declareWar} from "../../../src/game/engine.js";
+import {createWorld, declareWar} from "../../../src/models/worlds/World.js";
 import {
     damageRatio,
     ensureDiplo,

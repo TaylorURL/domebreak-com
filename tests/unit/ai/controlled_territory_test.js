@@ -7,7 +7,7 @@
 //
 // Real geographies, because the gate rasterizes real countries. Deterministic.
 import {describe, expect, it} from "vitest";
-import {countryGidAt, inControlledTerritory, inTerritory} from "../../../src/game/engine.js";
+import {countryGidAt, inControlledTerritory, inTerritory} from "../../../src/models/worlds/World.js";
 
 const US_POINT = {lng: -106.75, lat: 32.1}; // inside the USA
 const MX_CITY = {lng: -106.6, lat: 31.4}; // inside MEX, ~80 km south

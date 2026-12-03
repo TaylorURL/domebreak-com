@@ -6,7 +6,7 @@ import {cn} from "../lib/cn.js";
 import {fmtGdp, fmtPop} from "../lib/format.js";
 import {useRoster} from "../lib/roster.js";
 import PopTrend from "../common/PopTrend.jsx";
-import {gdpOf, populationOf, populationTrendOf} from "../../game/engine.js";
+import {gdpOf, populationOf, populationTrendOf} from "../../models/worlds/World.js";
 
 // In-game scoreboard. Hold Tab to reveal, release to hide (Esc or ✕ also
 // close). Every active power in the match — including eliminated ones,

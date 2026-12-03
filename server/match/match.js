@@ -3,7 +3,7 @@
 // ends. Humans who drop get a reconnect grace window, then their nation goes
 // to the AI; a permanent drop is recorded as a quit.
 import {randomUUID} from "crypto";
-import {createWorld, step} from "../../src/game/engine.js";
+import {createWorld, step} from "../../src/models/worlds/World.js";
 import {buildSetup, GREAT_POWERS} from "../../src/game/sim/newGame.js";
 import {normalizeRules} from "../../src/game/sim/gameRules.js";
 import {gameData} from "../data.js";

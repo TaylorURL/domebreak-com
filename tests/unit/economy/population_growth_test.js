@@ -2,7 +2,7 @@
 // (hp/maxHp) and national prosperity (effective GDP over baseline GDP), capped at
 // pop0 * growthCapMult. Deterministic, no RNG, no I/O.
 import {describe, expect, it} from "vitest";
-import {growCities} from "../../../src/game/engine.js";
+import {growCities} from "../../../src/models/worlds/World.js";
 import {POPULATION, UNITS} from "../../../src/constants/game/GameConstants.js";
 
 const {growthPerSec: R, growthCapMult: CAP} = POPULATION;

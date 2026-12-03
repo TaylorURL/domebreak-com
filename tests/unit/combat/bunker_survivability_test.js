@@ -3,7 +3,7 @@
 // blast wave, fallout, and ground fire all bounce off. Deterministic — no RNG, no
 // I/O. Regression guard for the "bunker only falls to a direct thermo hit" rule.
 import {describe, expect, it} from "vitest";
-import {createWorld, step} from "../../../src/game/engine.js";
+import {createWorld, step} from "../../../src/models/worlds/World.js";
 import {directFire, findTarget, resolveHit, spawnFallout} from "../../../src/game/sim/combat.js";
 
 // Minimal world with the fields resolveHit/directFire/applyBlast touch.

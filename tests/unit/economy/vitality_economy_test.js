@@ -9,7 +9,7 @@ import {
     populationOf,
     queueUnit,
     vitalityOf,
-} from "../../../src/game/engine.js";
+} from "../../../src/models/worlds/World.js";
 import {ECONOMY, INDUSTRY} from "../../../src/constants/game/GameConstants.js";
 
 // A city with explicit hp/maxHp; defaults to full health.

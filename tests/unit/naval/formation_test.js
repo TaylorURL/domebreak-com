@@ -3,7 +3,7 @@
 // there when the guide is idle, and is freed the instant its guide is gone.
 // Deterministic — no RNG.
 import {describe, expect, it} from "vitest";
-import {createWorld, haversine, setFollow, setSail, stopFollow, step, UNITS} from "../../../src/game/engine.js";
+import {createWorld, haversine, setFollow, setSail, stopFollow, step, UNITS} from "../../../src/models/worlds/World.js";
 import {bearing} from "../../../src/utils/geo/GeodesicUtility.js";
 import {stationRoleOf} from "../../../src/game/sim/formation.js";
 import {FORMATION} from "../../../src/constants/game/GameConstants.js";

@@ -29,7 +29,7 @@ import {
     stopFollow,
     shelterLeadership,
     stopSail,
-} from "../../src/game/engine.js";
+} from "../../src/models/worlds/World.js";
 
 const num = (v) => (Number.isFinite(v) ? v : null);
 const str = (v, max = 40) => (typeof v === "string" ? v.slice(0, max) : null);

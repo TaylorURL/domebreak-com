@@ -11,7 +11,7 @@ import SaveLoadPanel from "./ui/screens/SaveLoadPanel.jsx";
 import LoginScreen from "./ui/screens/LoginScreen.jsx";
 import SplashSequence from "./ui/screens/SplashSequence.jsx";
 import AttractSim from "./ui/live/AttractSim.jsx";
-import {createWorld} from "./game/engine.js";
+import {createWorld} from "./models/worlds/World.js";
 import {buildSetup, loadGameData} from "./game/sim/newGame.js";
 import {DEFAULT_RULES, normalizeRules} from "./game/sim/gameRules.js";
 import {loadSettings, saveSettings} from "./services/settings/SettingsService.js";

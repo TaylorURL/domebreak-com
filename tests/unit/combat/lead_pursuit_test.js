@@ -1,7 +1,7 @@
 // Lead pursuit: interceptors steer to where the target will be, not where it is.
 // Deterministic — fixed geometry on the equator, no RNG, no I/O.
 import {describe, expect, it} from "vitest";
-import {haversine, leadInterceptPoint, trackPoint} from "../../../src/game/engine.js";
+import {haversine, leadInterceptPoint, trackPoint} from "../../../src/models/worlds/World.js";
 
 // Target flying west→east along the equator (lat stays 0), currently at its
 // midpoint (lng 10). trackPoint(p, f) => [20f, 0]; lng/lat mirror the live

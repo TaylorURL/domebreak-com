@@ -13,7 +13,7 @@
 // white when the spot takes the unit, red when it does not.
 import {forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState} from "react";
 import {Layer, Marker, Source} from "react-map-gl/maplibre";
-import {COAST_KM, radarRangeOf, UNITS} from "../../game/engine.js";
+import {COAST_KM, radarRangeOf, UNITS} from "../../models/worlds/World.js";
 import {circle, geoCircle, GEODESIC_MAX_KM} from "../../utils/geo/GeodesicUtility.js";
 import {prefersReducedMotion} from "../../services/animation/AnimationFrameService.js";
 import {loadSettings} from "../../services/settings/SettingsService.js";

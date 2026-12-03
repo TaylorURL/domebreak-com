@@ -10,7 +10,7 @@ import {
     populationOf,
     populationTrendOf,
     vitalityOf,
-} from "../../game/engine.js";
+} from "../../models/worlds/World.js";
 import {fmtGdp, fmtNet, fmtPop} from "../lib/format.js";
 import {DrawerScreen} from "../screens/ScreenFrame.jsx";
 import Icon from "../common/Icon.jsx";

@@ -6,7 +6,7 @@
 // with two-front relief when one war is going badly. Personalities are forced
 // explicitly so no assertion rides on seed luck.
 import {describe, expect, it} from "vitest";
-import {createWorld, declareWar, UNITS} from "../../../src/game/engine.js";
+import {createWorld, declareWar, UNITS} from "../../../src/models/worlds/World.js";
 import {DIPLOMACY} from "../../../src/constants/game/GameConstants.js";
 import {evaluatePeaceOffer, foesToSue} from "../../../src/game/sim/ai/diplomacy/peace.js";
 import {ensureDiplo, rel} from "../../../src/game/sim/ai/diplomacy/ledger.js";

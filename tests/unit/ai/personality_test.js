@@ -4,7 +4,7 @@
 // divergence across slots/isos/seeds, trait bounds, serialization onto the
 // nation, and the no-reseed guarantee for an existing vector.
 import {describe, expect, it} from "vitest";
-import {createWorld} from "../../../src/game/engine.js";
+import {createWorld} from "../../../src/models/worlds/World.js";
 import {TRAITS, ensurePersonality} from "../../../src/game/sim/ai/personality.js";
 import {PERSONALITY} from "../../../src/game/sim/ai/tuning.js";
 

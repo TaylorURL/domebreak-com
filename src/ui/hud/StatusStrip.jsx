@@ -13,7 +13,7 @@ import {
     stabilityBreakdown,
     stabilityStatus,
     upkeepOf,
-} from "../../game/engine.js";
+} from "../../models/worlds/World.js";
 import {GAME_SPEEDS} from "../../constants/game/GameConstants.js";
 import {keyLabel, resolveKeys} from "../../utils/keybindings/KeybindingUtility.js";
 import {fmtGdp, fmtNet, fmtPop} from "../lib/format.js";

@@ -5,7 +5,7 @@
 import {describe, expect, it} from "vitest";
 import React from "react";
 import {renderToStaticMarkup} from "react-dom/server";
-import {createWorld} from "../../../src/game/engine.js";
+import {createWorld} from "../../../src/models/worlds/World.js";
 import NationPanel from "../../../src/ui/hud/NationPanel.jsx";
 import {headline, unitPhrase} from "../../../src/ui/lib/newsHeadline.js";
 

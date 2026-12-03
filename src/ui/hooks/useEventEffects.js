@@ -5,7 +5,7 @@
 // drain fresh events each tick — a trigger exhaustive-deps can't model, so it's off here.
 /* eslint-disable react-hooks/exhaustive-deps */
 import {useEffect, useRef} from "react";
-import {FALLOUT, haversine} from "../../game/engine.js";
+import {FALLOUT, haversine} from "../../models/worlds/World.js";
 import {AUDIO_SPATIAL} from "../../constants/game/GameConstants.js";
 import {sfx} from "../../services/audio/AudioService.js";
 import {clampSym} from "../../utils/math/MathUtility.js";

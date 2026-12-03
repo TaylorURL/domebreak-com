@@ -8,7 +8,7 @@ import {
     radarLinked,
     radarRangeOf,
     UNITS,
-} from "../../game/engine.js";
+} from "../../models/worlds/World.js";
 import {fmtKm as km} from "../lib/format.js";
 import {createElement} from "react";
 import Points from "../common/Points.jsx";

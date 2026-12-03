@@ -4,7 +4,7 @@
 // wars that ended; updateTrends keeps the per-think power/cities baseline and the
 // city-loss rate those derivations read. Deterministic — no RNG consumed.
 import {describe, expect, it} from "vitest";
-import {createWorld, declareWar} from "../../../src/game/engine.js";
+import {createWorld, declareWar} from "../../../src/models/worlds/World.js";
 import {DIPLOMACY} from "../../../src/constants/game/GameConstants.js";
 import {deriveWarStates, updateTrends} from "../../../src/game/sim/ai/diplomacy/warLifecycle.js";
 import {ensureDiplo, rel} from "../../../src/game/sim/ai/diplomacy/ledger.js";

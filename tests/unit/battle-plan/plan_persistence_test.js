@@ -4,7 +4,7 @@
 // round-trips (a plan armed in peacetime stays armed across load).
 // Deterministic, no RNG, no I/O.
 import {describe, expect, it} from "vitest";
-import {createWorld, readBattlePlans, writeBattlePlans} from "../../../src/game/engine.js";
+import {createWorld, readBattlePlans, writeBattlePlans} from "../../../src/models/worlds/World.js";
 
 // Minimal setup for createWorld — one nation, no cities.
 const setup = () => ({

@@ -5,7 +5,7 @@
 // survivingFrac against the owner0 match-start baseline (deaths drop it,
 // captures count for the holder). Pure data — no RNG anywhere.
 import {describe, expect, it} from "vitest";
-import {UNITS, createWorld} from "../../../src/game/engine.js";
+import {UNITS, createWorld} from "../../../src/models/worlds/World.js";
 import {buildProfile} from "../../../src/game/sim/ai/perception/profiles.js";
 import {survivingFrac} from "../../../src/game/sim/ai/perception/stats.js";
 

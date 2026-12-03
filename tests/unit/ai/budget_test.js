@@ -19,7 +19,7 @@ import {
 } from "../../../src/game/sim/ai/doctrine/lib.js";
 import {BUDGET, THINK, WANTS} from "../../../src/game/sim/ai/tuning.js";
 import {buildFrame, capPositions} from "../../../src/game/sim/ai/perception/perception.js";
-import {createWorld, UNITS} from "../../../src/game/engine.js";
+import {createWorld, UNITS} from "../../../src/models/worlds/World.js";
 import {ECONOMY} from "../../../src/constants/game/GameConstants.js";
 
 // buildBuyPlan reads only me.points / me.net from the frame.

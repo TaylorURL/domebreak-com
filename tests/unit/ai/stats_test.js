@@ -3,7 +3,7 @@
 // formulas can't silently drift apart, plus the per-step cache key and the
 // zeroed default for empty slots.
 import {describe, expect, it} from "vitest";
-import {createWorld, gdpOf, incomeOf, netIncomeOf, UNITS, upkeepOf} from "../../../src/game/engine.js";
+import {createWorld, gdpOf, incomeOf, netIncomeOf, UNITS, upkeepOf} from "../../../src/models/worlds/World.js";
 import {slotStats, statOf, survivingFrac} from "../../../src/game/sim/ai/perception/stats.js";
 
 function fresh() {

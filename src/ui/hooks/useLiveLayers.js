@@ -22,7 +22,7 @@ import {
     UNITS,
     unitVisibleTo,
     vitalityOf,
-} from "../../game/engine.js";
+} from "../../models/worlds/World.js";
 import {CAPTURE, NEUTRAL} from "../../constants/game/GameConstants.js";
 import {circle, gcTrail, geoCircle, GEODESIC_MAX_KM, withinKm} from "../../utils/geo/GeodesicUtility.js";
 

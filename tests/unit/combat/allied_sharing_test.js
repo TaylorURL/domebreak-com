@@ -10,7 +10,7 @@ import {
     sharedSubSensorsOf,
     sensorsOf,
     unitVisibleTo,
-} from "../../../src/game/engine.js";
+} from "../../../src/models/worlds/World.js";
 import {stepCombat} from "../../../src/game/sim/tickPhases.js";
 
 // Three powers: 0 (me), 1 (my ally), 2 (the enemy). Relations are supplied per

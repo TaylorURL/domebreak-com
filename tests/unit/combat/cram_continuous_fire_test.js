@@ -3,7 +3,7 @@
 // short envelope. A missile battery, by contrast, commits one interceptor per
 // track and never re-engages it. Deterministic — fixed geometry, seeded PRNG.
 import {describe, expect, it} from "vitest";
-import {haversine} from "../../../src/game/engine.js";
+import {haversine} from "../../../src/models/worlds/World.js";
 import {stepCombat} from "../../../src/game/sim/tickPhases.js";
 
 // One inbound round ~111 km from a slot-1 defender (inside the C-RAM's 150 km

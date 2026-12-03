@@ -9,7 +9,7 @@
 //
 // Deterministic, no RNG, no I/O — the country grid is a bundled constant.
 import {describe, expect, it} from "vitest";
-import {countryGidAt, inOwnCountry, inTerritory} from "../../../src/game/engine.js";
+import {countryGidAt, inOwnCountry, inTerritory} from "../../../src/models/worlds/World.js";
 import {toGid3} from "../../../src/constants/countries/ISO3Constants.js";
 
 // A US point ~80 km north of the border and a Mexican city just south of it.

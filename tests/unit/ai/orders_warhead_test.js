@@ -7,7 +7,7 @@
 // the platform being cleared for cluster, and on the magazine holding it.
 // Deterministic given the world seed.
 import {describe, expect, it} from "vitest";
-import {UNITS, createWorld, declareWar} from "../../../src/game/engine.js";
+import {UNITS, createWorld, declareWar} from "../../../src/models/worlds/World.js";
 import {buildFrame, capPositions} from "../../../src/game/sim/ai/perception/perception.js";
 import {applyFires} from "../../../src/game/sim/ai/orders/orderQueue.js";
 

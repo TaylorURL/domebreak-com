@@ -4,7 +4,7 @@
 // snapshot (the online production-queue stutter/stall bug). The full tick
 // (predict=false, used solo and by the server) advances everything. Deterministic.
 import {describe, expect, it} from "vitest";
-import {createWorld} from "../../../src/game/engine.js";
+import {createWorld} from "../../../src/models/worlds/World.js";
 import {step} from "../../../src/game/sim/tick.js";
 import {WARHEADS} from "../../../src/constants/game/GameConstants.js";
 

@@ -5,7 +5,7 @@
 // disarm or when a unit drops from the solve (never the player's own orders); one-shot
 // plans apply once per executePlan() fireNonce bump.
 import {useEffect, useRef} from "react";
-import {solvePlan, prodCount} from "../../game/engine.js";
+import {solvePlan, prodCount} from "../../models/worlds/World.js";
 import {BATTLE_PLAN} from "../../constants/game/GameConstants.js";
 import {useLatestRef} from "../../hooks/lifecycle/useLatestRef.js";
 

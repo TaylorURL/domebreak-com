@@ -20,7 +20,7 @@ import {
     UNIT_ICON,
     UNITS,
     vitalityOf,
-} from "../../game/engine.js";
+} from "../../models/worlds/World.js";
 
 // Where you stand with a power, as the word and tone every other surface gives
 // it (see standingOf): red at war, ally blue allied, dim at peace, and the text

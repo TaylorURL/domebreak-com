@@ -3,7 +3,7 @@
 // growCities/healCities apply — pop growth (until the cap) plus heal-driven
 // vitality gain (until full hp, owner standing). Drives the HUD PopTrend caret.
 import {describe, expect, it} from "vitest";
-import {growCities, healCities, populationOf, populationTrendOf} from "../../../src/game/engine.js";
+import {growCities, healCities, populationOf, populationTrendOf} from "../../../src/models/worlds/World.js";
 import {POPULATION, CITY_REGEN} from "../../../src/constants/game/GameConstants.js";
 
 function city(over = {}) {

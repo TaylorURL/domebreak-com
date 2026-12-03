@@ -8,7 +8,7 @@
 // its loaded payload. Deterministic — both stages are pure functions of the
 // world and frame.
 import {describe, expect, it} from "vitest";
-import {UNITS, createWorld, declareWar} from "../../../src/game/engine.js";
+import {UNITS, createWorld, declareWar} from "../../../src/models/worlds/World.js";
 import {buildFrame, capPositions} from "../../../src/game/sim/ai/perception/perception.js";
 import {buildFirePlans} from "../../../src/game/sim/ai/fires/plans.js";
 import {solveFires} from "../../../src/game/sim/ai/fires/solver.js";

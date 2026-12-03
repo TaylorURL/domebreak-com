@@ -5,7 +5,7 @@
 // its args. Deterministic.
 import {describe, expect, it} from "vitest";
 import {COMMANDS} from "../../../server/match/commands.js";
-import {createWorld} from "../../../src/game/engine.js";
+import {createWorld} from "../../../src/models/worlds/World.js";
 
 // Every command the online client can actually send: its api, minus ONLY the
 // LOCAL_ONLY UI controls (setSpeed/pause/play/dismissWarPopup). Everything else in
