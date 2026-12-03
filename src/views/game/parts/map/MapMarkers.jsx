@@ -1,16 +1,5 @@
-// All of the on-map Markers for the live match: the selected-city ring, the
-// floating capture-progress badges, unit icons (with heading rotation/fade),
-// fallout clouds, and impact explosions. Pure presentational fan-out over
-// state/derived data computed in GameView.
-//
-// Perf: GameView re-renders this tree at ~30fps. The library <Marker> is
-// React.memo'd with guarded setters, but that memo only holds if every prop —
-// including the children ELEMENT — keeps its identity across renders. Each
-// marker kind is therefore its own memo component taking primitive/stable
-// props only, and builds its children element in a useMemo keyed on the visual
-// inputs. A marker whose inputs didn't move costs one shallow prop compare per
-// tick; one that moved updates through Marker's guarded setLngLat without
-// React re-reconciling its portal DOM subtree.
+// GameView re-renders this about 30 times a second. Each marker is a memo component with
+// stable props, so a marker that hasn't changed costs almost nothing.
 import {memo, useMemo, useRef} from "react";
 import {Marker} from "react-map-gl/maplibre";
 import UnitIcon from "../../../../components/icons/UnitIcon.jsx";
@@ -21,27 +10,19 @@ import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 import {falloutIntensity, UNIT_ICON, UNITS} from "../../../../models/worlds/World.js";
 import {fmtPct} from "../../../../utils/formatting/FormatUtility.js";
 
-// Screen-pixel lift per unit of def.orbitLift for satellites. Sized so a sat
-// reads as being clearly above the surface layer rather than sitting on the
-// map — combined with per-type orbitLift multipliers this puts orbital assets
-// well up in the sky column, matching the "in orbit" flavor.
+// Pixels a satellite rises per unit of def.orbitLift, so it looks in orbit, not on the map.
 const ORBIT_LIFT_PX = 34;
 
-// Heading step (deg) unit icons snap to. The 170ms CSS rotation transition
-// smooths the steps out, and snapping means a slowly turning unit invalidates
-// its memoized marker children a few times per turn instead of every frame.
+// Icons turn in steps of this many degrees, smoothed by CSS, so a turning unit re-renders
+// a few times instead of every frame.
 const HEADING_STEP_DEG = 2;
 
 // Quantize a continuously-varying visual input (altitude, fade, intensity) so
 // it only changes identity when the difference could actually show on screen.
 const quantize = (v, steps) => Math.round(v * steps) / steps;
 
-// Module-stable pieces shared by every render: the selection marks' children
-// elements and the capture badge's fixed screen offset. Constant identity keeps
-// the library Marker memo intact even while the badge/ring reposition.
-//
-// Selection is a corner box on the map in the accent blue. The city keeps a
-// ring inside it because a city is a place rather than a thing.
+// Made once so their identity never changes and the Marker memo holds. A selected city
+// also gets a ring, since it is a place rather than a thing.
 const SELECTION_MARK = (
     <span className="db-sel-mark" aria-hidden="true">
         <i className="tr" />
@@ -56,9 +37,7 @@ const SELECTED_CITY = (
 );
 const CAPTURE_OFFSET = [0, -13];
 
-// Floating capture-progress badge over one city being taken. Progress arrives
-// pre-rounded to an integer percent, so the badge subtree only re-reconciles
-// when a visible digit (or the color/label) actually changes.
+// Capture badge. Progress is a whole percent, so it re-renders only when the number changes.
 const CaptureMarker = memo(function CaptureMarker({lng, lat, pct, col, label}) {
     const children = useMemo(
         () => (
@@ -84,11 +63,8 @@ const CaptureMarker = memo(function CaptureMarker({lng, lat, pct, col, label}) {
     );
 });
 
-// A single unit icon. While a unit sits still — the common case for hundreds
-// of ground installations in a full-scale war — the memo holds and the tick
-// stops here at a shallow compare. Event handlers go through the stable
-// `events` dispatch (see MapMarkers) so they never break the memo, and they
-// resolve the unit by id at event time so nothing captured here can go stale.
+// A unit that isn't moving skips re-rendering. Handlers come from the stable `events`
+// object and look the unit up by id, so they never go stale.
 const UnitMarker = memo(function UnitMarker({
     id,
     type,
@@ -109,9 +85,7 @@ const UnitMarker = memo(function UnitMarker({
 }) {
     const children = useMemo(() => {
         const iconStyle = {};
-        // Ground units are top-down silhouettes (like the naval hulls), so
-        // they rotate to the EXACT heading and read correctly at any angle —
-        // no facing snap, no tip-over.
+        // Ground units are drawn from above, so they turn to the exact heading.
         if (heading != null) iconStyle.transform = `rotate(${heading}deg)`;
         if (air) {
             iconStyle.opacity = vis; // engine drives fade-in on takeoff / out on landing
@@ -121,10 +95,8 @@ const UnitMarker = memo(function UnitMarker({
         return (
             <div
                 className={cn(
-                    // db-unit: the map contextmenu handler's guard (GameView onCtx)
-                    // targets it so a unit right-click deterministically runs the
-                    // UNIT menu instead of racing the map handler for a city
-                    // underneath — without it the outcome hangs on event ordering.
+                    // GameView's right-click handler skips db-unit, so a unit always gets the
+                    // unit menu, not the menu for a city under it.
                     "db-unit relative grid place-items-center cursor-pointer [filter:drop-shadow(0_0_3px_rgba(0,0,0,0.9))_drop-shadow(0_1px_2px_#000)] opacity-(--db-unit-opacity,1)",
                     selected && "scale-[1.35] transition-transform duration-[140ms] ease-out-db",
                 )}
@@ -145,22 +117,14 @@ const UnitMarker = memo(function UnitMarker({
                 >
                     <UnitIcon name={UNIT_ICON[type]} color={color} size={air ? 16 : orbital ? 18 : 22} />
                 </span>
-                {/* The bracket box sits outside the rotating/scaling icon span so
-                    it stays square to the screen whatever heading the unit holds.
-                    Its own scale rides the selected transform above, which is what
-                    makes it snap on rather than pop in. */}
+                {/* Outside the rotating icon, so the box stays square to the screen whatever
+                    way the unit faces. */}
                 {selected && SELECTION_MARK}
             </div>
         );
     }, [id, type, slot, air, alt, vis, heading, orbital, selected, color, labelOf, nationName, events]);
-    // Orbital units always float above the surface with a subtle hover so
-    // they read as being in orbit rather than sitting on the ground. The
-    // per-type orbitLift lifts the icon in screen space; no ground tether
-    // — a sat sweeps its parallel of latitude and the engine advances
-    // its longitude every tick (stepMovement), so the icon visibly walks
-    // around the globe on its own. Works identically in flat and globe
-    // modes: the marker anchor stays on the sat's live ground coordinate
-    // and the icon is offset in CSS pixels above it.
+    // Satellites float above their ground spot by orbitLift pixels, on the flat map and
+    // the globe alike.
     const offset = useMemo(() => (orbital ? [0, -lift] : air ? [0, -alt * 30] : undefined), [orbital, lift, air, alt]);
     return (
         <Marker longitude={lng} latitude={lat} anchor="center" opacityWhenCovered="0" offset={offset}>
@@ -169,9 +133,7 @@ const UnitMarker = memo(function UnitMarker({
     );
 });
 
-// An active fallout cloud's animated epicenter. Intensity is quantized in the
-// parent, so the cloud subtree re-reconciles as the cloud visibly ramps and
-// decays — not 30 times a second for imperceptible fractions.
+// A fallout cloud. Intensity is rounded, so it re-renders only on visible changes.
 const FalloutMarker = memo(function FalloutMarker({lng, lat, intensity}) {
     const children = useMemo(() => <FalloutCloud intensity={intensity} />, [intensity]);
     return (
@@ -181,9 +143,7 @@ const FalloutMarker = memo(function FalloutMarker({lng, lat, intensity}) {
     );
 });
 
-// One detonation. Every prop is fixed for the explosion's whole ~850ms life, so
-// after mount the memo holds outright and the ~15-node burn never re-reconciles
-// — a MIRV salvo pays for its DOM once, at mount.
+// One explosion. Its props never change, so it renders once.
 const ExplosionMarker = memo(function ExplosionMarker({lng, lat, alt, kind}) {
     const children = useMemo(() => (kind === "kill" ? <KillMark /> : <Explosion kind={kind} />), [kind]);
     const offset = useMemo(() => [0, -alt * 70], [alt]);
@@ -213,14 +173,8 @@ export default function MapMarkers({
     moving,
     explosions,
 }) {
-    // The unit markers' event handlers must be referentially stable or they'd
-    // defeat every memo above. One dispatch object (created once) closes over
-    // this ref, which is refreshed each render — so handlers always read the
-    // CURRENT world and interaction state at event time, never a stale capture.
-    // The cursor position goes into the mutated hoverPos ref, NOT state — hover
-    // state only changes when the hovered ENTITY changes, so tracking the mouse
-    // across a unit costs zero re-renders (the readout repositions from the ref
-    // on the sim's own ~30fps renders).
+    // One handler object, made once, reads current state from this ref so the memos hold.
+    // The cursor position goes in a ref, not state, so moving the mouse doesn't re-render.
     const ctxRef = useRef(null);
     ctxRef.current = {w, onUnitClick, openUnitMenu, setHover, hoverPos, placing, moving};
     const unitEvents = useMemo(() => {
@@ -232,9 +186,7 @@ export default function MapMarkers({
                 p.y = e.clientY;
             }
         };
-        // Hand the hover an updater, unless a placement or a relocation owns the
-        // cursor. Each updater returns the same object when nothing changes, so
-        // React bails out and a pointer resting on a unit costs nothing.
+        // Skipped while placing or moving a unit. Returning the same object skips the render.
         const hoverUnit = (take) => {
             const {placing, moving, setHover} = ctxRef.current;
             if (!placing && !moving) setHover(take);
@@ -252,11 +204,8 @@ export default function MapMarkers({
                 trackPos(e);
                 hoverUnit((h) => (h && h.kind === "unit" && h.id === id ? h : {kind: "unit", id}));
             },
-            // Moving over a unit takes the hover back only while nothing holds it.
-            // That is how a readout the camera cleared as it started to move (see
-            // GameView) returns on the next nudge of the pointer, without ever
-            // taking the hover from the country or city readout the map probe put
-            // there.
+            // Takes the hover only when it's empty, so the readout comes back after a camera
+            // move without replacing a country or city readout.
             move: (id, e) => {
                 trackPos(e);
                 hoverUnit((h) => h || {kind: "unit", id});
@@ -271,10 +220,8 @@ export default function MapMarkers({
                     {SELECTED_CITY}
                 </Marker>
             )}
-            {/* Capture HUD: a floating badge over every city being taken — the
-                occupier's color, live progress %, whether an assault is pressing
-                it, and a mini bar. Pairs with the ground ring below the cities so
-                a capture reads at a glance (yours, an ally's, or your own falling). */}
+            {/* A badge over each city being captured, in the attacker's color with its
+                progress. */}
             {w.cities
                 .filter((c) => c.alive && c.capture && c.capture.progress > 0.02)
                 .map((c) => (
