@@ -6,27 +6,16 @@ import Meter from "../../../../components/stats/Meter.jsx";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 import {useDisclosure} from "../../../../hooks/disclosures/useDisclosure.js";
 
-// How many incomplete objectives the drawer opens with their tasks showing.
-// The rest are listed behind them as queued, so the top of the list always
-// reads as what to do next.
+// How many unfinished goals show their tasks. The rest are listed as queued below them.
 const MAX_ACTIVE = 3;
 
-// Goals — every strategic objective, in the dock's drawer: the ones in hand
-// first with their tasks and live progress, then the queue behind them, then a
-// completed log. The map's tracker shows the current objective alone; this is
-// the whole list. Presentation only — it reads the world through
-// evaluateObjectives (sim/objectives.js owns what the goals ARE and whether
-// they're met) and never touches game state.
-//
-// The land-coverage objective runs a full country-grid scan, so evaluation is
-// memoized on the whole-second game clock rather than every animation frame — a
-// checkmark can lag reaching a goal by at most one game-second, imperceptible
-// here.
+// Goals come from Objectives.js. One goal scans the whole map, so they are checked once
+// per game second, not every frame.
 export default function GoalsPanel({world, mySlot, onClose}) {
     const second = Math.floor(world.time);
     const objectives = useMemo(
         () => evaluateObjectives(world, mySlot),
-        // eslint-disable-next-line react-hooks/exhaustive-deps -- throttled to the game-second clock; world/mySlot read inside
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per game second
         [second, mySlot],
     );
     const {open: logOpen, toggle: toggleLog} = useDisclosure(false);
