@@ -1,7 +1,5 @@
-// DomeBreak real-time simulation engine. Pure and deterministic given its seed.
-// This is the public facade the UI and the netcode import: world creation lives
-// here, and every other engine symbol is re-exported from the focused module
-// that owns it, so callers never reach past this file into ./sim or ./geo.
+// The one file the UI and network code import from. It builds the world and re-exports
+// everything else, so callers never import the game modules directly.
 import {
     AMMO_START,
     CAPITAL_HP,
@@ -13,13 +11,9 @@ import {
 import {distributeLeadership} from "../leadership/Leadership.js";
 import {DEFAULT_RULES, normalizeRules} from "../games/GameRules.js";
 
-// Builds a fresh world from a match setup: {mySlot, seed, nations: [{slot,
-// name, iso, isAi, gdp}], cities: [{id, slot, name, state, cap, pop, econ,
-// lng, lat}]}. The returned object is the entire game state — plain
-// JSON-serializable data that the tick mutates in place.
+// The result is the whole game state as plain JSON data, which the tick changes in place.
 export function createWorld(setup) {
-    // Author's rules, threaded in through buildSetup. Falling back to the
-    // defaults means a handcrafted setup still yields a complete rule set.
+    // A setup with no rules still gets the full default set.
     const rules = normalizeRules(setup.rules ?? DEFAULT_RULES);
     const startPoints = rules.startPoints ?? START_POINTS;
     const nations = setup.nations.map((n) => ({
@@ -27,34 +21,30 @@ export function createWorld(setup) {
         name: n.name,
         iso: n.iso,
         isAi: !!n.isAi,
-        // Active = a participating nation (human or AI). Inactive = passive neutral
-        // (never ticks AI/diplomacy, but capturable). Defaults to active when the
-        // setup doesn't specify, so all-active matches (multiplayer, attract) work.
+        // Inactive nations are neutral: no AI turns, but they can be captured.
+        // Active unless the setup says otherwise.
         active: n.active !== false,
         gdp: n.gdp || 0,
         color: colorForSlot(n.slot),
         points: startPoints,
         alive: true,
         relations: {},
-        // Small staggered first-think offset. Modulo (not raw slot) so the
-        // singleplayer neutral-world roster — where active AIs are scattered
-        // across a 222-nation slot space — can't leave a high-slot participant
-        // idle for over a minute waiting for its first tick.
+        // Staggers each AI's first turn. The modulo keeps a high slot number from waiting
+        // over a minute for its first turn.
         _ai: 2 + (n.slot % 20) * 0.3,
-        // Every tech id is marked done so every requiresTech unit is buildable
-        // from the first tick. A tech is a pure unit-unlock gate and carries no
-        // stat effect (see requiresTech in data/units.js).
+        // Every tech starts done, so every unit can be built from the start.
+        // Techs only unlock units and have no other effect.
         research: {done: Object.keys(TECHS)},
         ammo: {...AMMO_START},
         prod: {queue: [], current: null},
-        stability: 100, // national stability 0–100 (see sim/stability.js)
+        stability: 100, // 0 to 100, see Stability.js
     }));
     const cities = setup.cities.map((c) => ({
         id: c.id,
         slot: c.slot,
         name: c.name,
         state: c.state || "",
-        region: c.region ?? null, // GID_1 province — capture flips a whole one (see occupation.flipState)
+        region: c.region ?? null, // province, captured as a whole (see flipState in Occupation.js)
         cap: c.cap ? 1 : 0,
         pop: c.pop || 0,
         pop0: c.pop || 0, // starting population — growth ceiling baseline (see POPULATION)
@@ -85,13 +75,11 @@ export function createWorld(setup) {
         interceptors: [],
         effects: [],
         events: [],
-        warPopups: [], // player-facing war outcomes/offers queued for the modal (see sim/warResolution.js)
+        warPopups: [], // war results and offers waiting to pop up (see WarResolution.js)
         pendingPeace: [], // open white-peace offers: {from, to, t}
         pendingAlliance: [], // open alliance proposals: {from, to, t} — online clients drive their offer prompt off this
-        // Authored attack plans (Battle Planning). Player INTENT, not simulation state:
-        // the tick never reads this. It rides on the world purely so it serializes with
-        // the save — plans can be drafted in peacetime and persist across load. The UI
-        // (useBattlePlans) reads/writes it through readBattlePlans / writeBattlePlans.
+        // The player's battle plans. The tick never reads them; they live here only so
+        // they are saved with the game.
         battlePlans: {plans: [], activeId: null},
         winnerSlot: null,
         over: false,
