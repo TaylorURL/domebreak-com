@@ -1,8 +1,5 @@
-// The unit icons a commander can pick as a profile picture. These are the SVG
-// slugs under public/icons/ (same art UnitIcon renders). Curated to the
-// recognizable hardware — a commander's "insignia" — and ordered for the picker
-// grid. Server validation (db-account set_avatar) only bounds the shape, so this
-// list is the single source of what the UI offers.
+// The unit icons (public/icons/) a player can pick as a profile picture, in picker order. The server only
+// checks the format, so this list alone decides what is offered.
 export const AVATAR_ICONS = [
     "aegis",
     "thaad",
