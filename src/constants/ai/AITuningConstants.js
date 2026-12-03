@@ -23,7 +23,7 @@ export const THREAT = {
     profiledRivalsLite: 4, // same cap for an idle nation's lite frame (no threat grid)
 };
 
-// Posture thresholds (models/ai/assessment/PostureAssessment.js).
+// Posture thresholds (models/ai/assessments/PostureAssessment.js).
 export const POSTURE = {
     turtleRatio: 0.6, // my bloc power / strongest opposing bloc below this -> turtle
     blitzRatio: 1.5, // clear superiority at war -> blitz (with aggression)
