@@ -12,7 +12,7 @@ import {DIPLOMACY} from "../../constants/game/GameConstants.js";
 import {miniButton} from "../lib/variants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {fmtGdp, fmtPop} from "../../utils/formatting/FormatUtility.js";
-import {useRoster} from "../lib/roster.js";
+import {useRoster} from "../../hooks/rosters/useRoster.js";
 import {gdpOf, populationOf} from "../../models/worlds/World.js";
 
 export default function CountryInfoPopup({world, api, mySlot, online, targetSlot, players, onClose}) {
