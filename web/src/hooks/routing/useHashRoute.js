@@ -1,17 +1,12 @@
 import {useEffect, useState} from "react";
 
-// The address the build-time prerender renders at: no window, and the home page
-// is what the document is prerendered as. A hash never reaches a server anyway,
-// so the empty string is not a stand-in here — it is the whole of what the
-// address bar can be known to hold before the browser has the document.
+// The prerender has no window, so it uses the empty hash, which is the home page.
 function currentHash() {
     return typeof window === "undefined" ? "" : window.location.hash;
 }
 
-// Minimal hash router — reads window.location.hash and re-renders on change.
-// The whole marketing site is a single page, so this saves us pulling in a full
-// router just to swap in the Wiki. Returns the current hash (empty string on
-// the landing page, "#/wiki" and friends elsewhere) and a `navigate` helper.
+// A tiny hash router, since the site is one page and doesn't need a full router. Returns
+// the current hash and a `navigate` function.
 export function useHashRoute() {
     const [hash, setHash] = useState(currentHash);
 
@@ -21,9 +16,7 @@ export function useHashRoute() {
         return () => window.removeEventListener("hashchange", onHash);
     }, []);
 
-    // Navigate by plain hash assignment: the browser fires hashchange itself
-    // (re-rendering via the listener above) and each route gets a history
-    // entry, so Back/Forward keep working.
+    // Setting the hash adds a history entry, so Back and Forward work.
     function navigate(target) {
         if (target === window.location.hash) return;
         window.location.hash = target;
@@ -32,10 +25,8 @@ export function useHashRoute() {
     return [hash, navigate];
 }
 
-// The home page answers for the bare address, for its in-page anchors (#doctrine,
-// #play), and for the home route spelled out, #/ or #/home — the address a
-// "Back to the Home Page" link writes. Any other #/ hash names a route of its
-// own. index.html's prerender guard makes the same call before the bundle runs.
+// Home is no hash, an in-page anchor like #play, #/ or #/home. index.html makes the same
+// check before the JS loads.
 export function isHomeRoute(hash = currentHash()) {
     return !hash.startsWith("#/") || /^#\/(home\/?)?$/.test(hash);
 }
