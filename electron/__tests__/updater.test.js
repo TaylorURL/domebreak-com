@@ -3,7 +3,7 @@
 // from the running executable, and which install locations block an in-place
 // swap. The runtime flow (download, NSIS handoff, dmg swap) rides on these.
 import {describe, expect, it} from "vitest";
-import {installerUrl, macBundlePath, macInstallBlockReason} from "../../../electron/updater.cjs";
+import {installerUrl, macBundlePath, macInstallBlockReason} from "../updater.cjs";
 
 describe("installerUrl", () => {
     it("test_maps_every_shipped_platform_arch_to_its_stable_artifact", () => {

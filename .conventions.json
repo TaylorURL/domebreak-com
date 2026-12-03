@@ -12,10 +12,11 @@
   ],
   "acronyms": ["HUD", "ISO", "VFX", "SEO", "CTA", "AWACS", "THAAD", "CRAM"],
   "names": ["Trenton", "Trent", "Taylor"],
-  "keep": ["web/api", "supabase/functions", "electron/updater.cjs"],
+  "keep": ["web/api", "supabase/functions", "electron/updater.cjs", "electron/__tests__/updater.test.js"],
   "keepWhy": {
     "web/api": "Vercel builds web/ as the project root and serves each file under api/ at the URL its path spells. web/vercel.json rewrites /version.json to /api/published-version, and installed desktop clients poll https://domebreak.com/version.json for updates (src/hooks/updates/useUpdateCheck.js, scripts/deploy-site.sh checks it). Shipped clients cannot change in the same commit.",
     "supabase/functions": "The folder names are the deployed edge-function names. Installed desktop clients call db-account, db-lobby, db-party and db-social by name (createEdgeInvoker in src/services/*), and the site calls db-beta. A rename would need a new deploy that shipped clients would not reach.",
-    "electron/updater.cjs": "The release skill on the Windows PC (C:\\Users\\trent\\.claude\\skills\\domebreak-release\\SKILL.md, line 29) names electron/updater.cjs by path, and this repo cannot change that file in the same commit. The file is the in-app updater that installed copies of the game run."
+    "electron/updater.cjs": "The release skill on the Windows PC (C:\\Users\\trent\\.claude\\skills\\domebreak-release\\SKILL.md, line 29) names electron/updater.cjs by path, and this repo cannot change that file in the same commit. The file is the in-app updater that installed copies of the game run.",
+    "electron/__tests__/updater.test.js": "A test is named for its subject, and its subject electron/updater.cjs keeps its name (see that entry). The suite guards the updater that installed copies of the game run."
   }
 }

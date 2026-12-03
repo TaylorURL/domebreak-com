@@ -3,7 +3,7 @@
 // the manual-download fallback link, an old desktop shell without the bridge
 // keeps the website link, and a browser client is told to reload. Node-env via
 // react-dom/server; the live progress wiring is main-process behavior covered
-// by tests/unit/electron/updater_test.js.
+// by electron/__tests__/updater.test.js.
 import {afterEach, describe, expect, it} from "vitest";
 import React from "react";
 import {renderToStaticMarkup} from "react-dom/server";
