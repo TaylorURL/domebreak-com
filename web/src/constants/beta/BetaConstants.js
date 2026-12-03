@@ -1,6 +1,5 @@
-// Platform labels for the admin beta-review panel. Closed-beta applications are
-// historical data — nothing creates new rows — and these ids map the `platform`
-// value stored on those rows so the admin table (AdminView) can label them.
+// Labels for the `platform` value on old beta applications, shown in AdminView. No new
+// applications are created.
 export const BETA_PLATFORMS = [
     {id: "mac", label: "macOS"},
     {id: "win", label: "Windows"},
