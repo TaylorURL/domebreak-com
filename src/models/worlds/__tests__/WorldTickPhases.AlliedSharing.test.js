@@ -3,15 +3,8 @@
 // Covers alliedSlots / sharedSensorsOf / unitVisibleTo and the stepCombat shared-
 // defense gate. Deterministic — fixed equatorial geometry, seeded PRNG, no I/O.
 import {describe, expect, it} from "vitest";
-import {
-    alliedSlots,
-    haversine,
-    sharedSensorsOf,
-    sharedSubSensorsOf,
-    sensorsOf,
-    unitVisibleTo,
-} from "../../../src/models/worlds/World.js";
-import {stepCombat} from "../../../src/models/worlds/WorldTickPhases.js";
+import {alliedSlots, haversine, sharedSensorsOf, sharedSubSensorsOf, sensorsOf, unitVisibleTo} from "../World.js";
+import {stepCombat} from "../WorldTickPhases.js";
 
 // Three powers: 0 (me), 1 (my ally), 2 (the enemy). Relations are supplied per
 // test so the same roster can model an alliance, a lapsed pact, or plain peace.
