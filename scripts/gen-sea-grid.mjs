@@ -182,8 +182,8 @@ const carve = (pts) => {
 };
 for (const [, pts] of STRAITS) carve(pts);
 
-// Flood from the mid-Atlantic and make sure every sea a ship can start in or
-// be sent to reaches the world ocean. Fails the build if one is cut off.
+// A flood fill from the mid-Atlantic checks that every sea a ship can use joins
+// the world ocean. The build fails if one is cut off.
 const CHECKS = [
     ["Mediterranean", 18, 34.5],
     ["Black Sea", 34, 43],
