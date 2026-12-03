@@ -1,14 +1,11 @@
-// Focus: how a nation's next budget window should split across the spending
-// axes. The doctrine layer multiplies each of its want groups by the matching
-// axis weight, so focus is the knob that makes two nations running the same
-// doctrine buy different things.
+// How a nation splits its next budget across spending areas. Doctrines scale their wants by these
+// weights, so two nations with the same doctrine still buy different things.
 
 // The spending axes, in the order the doctrines consume them.
 export const AXES = ["economy", "radar", "defense", "offense", "warheads", "ground", "air", "navy", "space"];
 
-// Weights per axis, roughly 0..2. Reactive by construction: the neighbours'
-// force profiles, the live threat map, posture, and personality all move it,
-// so a nation re-weights every think without any per-situation special case.
+// Weights from about 0 to 2, recomputed each think from neighbors' forces, threats, posture and
+// personality.
 export function assessFocus(frame, posture, personality) {
     const f = {
         economy: 1,
@@ -30,17 +27,12 @@ export function assessFocus(frame, posture, personality) {
     );
     f.economy *= (1.4 - indFill) * (0.7 + 0.6 * personality.industrialism);
 
-    // Paranoia widens both the shield and the picture; live inbound pressure on
-    // our own ground only buys more shield.
+    // Paranoia raises defense and radar; incoming fire on home ground raises only defense.
     f.defense *= (0.7 + 0.6 * personality.paranoia) * (1 + Math.min(1.5, frame.pressure / 40));
     f.radar *= 0.7 + 0.6 * personality.paranoia;
 
-    // What the neighbours actually field reshapes the answer: a strike-heavy
-    // force pulls defense and radar up, a ground-heavy one pulls our own ground
-    // arm up, a broadly aggressive one pulls both sides of the exchange up.
-    // Declared enemies count at full weight and everyone else at 0.4, because a
-    // rival's arsenal still has to be answered before it is pointed at us.
-    // Allies are skipped outright — theirs never will be.
+    // Neighbors' forces shift the weights: enemies count fully, other non-allies at 0.4, and allies
+    // not at all.
     for (const slot in frame.world.profiles) {
         if (frame.n.relations[slot] === "ally") continue;
         const p = frame.world.profiles[slot];
