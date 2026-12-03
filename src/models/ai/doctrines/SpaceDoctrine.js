@@ -1,6 +1,5 @@
-// Space: the high-GDP orbital path — Space Command HQ, recon constellation,
-// and the kinetic strike platform. Almost always runs as an overlay on another
-// doctrine; leads only for the truly space-obsessed rich.
+// Space units for rich nations. Usually added on top of another doctrine; it leads only for nations
+// with a strong spaceRush trait.
 import {DOCTRINE, WANTS} from "../../../constants/ai/AITuningConstants.js";
 import {
     ammoWants,
