@@ -1,6 +1,6 @@
 // Turns wants into an ordered buy list that fits the points, reserves and minimum income. A must-have
 // (urgency >= BLOCK_URGENCY) stops cheaper buys until it can be paid for.
-import {ECONOMY, UNITS, WARHEADS} from "../../../constants/game/GameConstants.js";
+import {ECONOMY, UNITS, WARHEADS} from "../../../constants/games/GameConstants.js";
 import {BLOCK_URGENCY} from "../doctrines/DoctrineWants.js";
 import {BUDGET, THINK} from "../../../constants/ai/AITuningConstants.js";
 

@@ -14,7 +14,7 @@ import {
     stabilityStatus,
     upkeepOf,
 } from "../../../../models/worlds/World.js";
-import {GAME_SPEEDS} from "../../../../constants/game/GameConstants.js";
+import {GAME_SPEEDS} from "../../../../constants/games/GameConstants.js";
 import {keyLabel, resolveKeys} from "../../../../utils/keybindings/KeybindingUtility.js";
 import {fmtGdp, fmtNet, fmtPop} from "../../../../utils/formatting/FormatUtility.js";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";

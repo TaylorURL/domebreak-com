@@ -1,7 +1,7 @@
 // Checks that an airstrip spaces out its ferry takeoffs and sends fighters with each ferry.
 import {describe, expect, it} from "vitest";
 import {evacTick} from "../Leadership.js";
-import {LEADERSHIP} from "../../../constants/game/GameConstants.js";
+import {LEADERSHIP} from "../../../constants/games/GameConstants.js";
 
 // Minimal shelter-in-progress world: one nation actively evacuating, one capital
 // still holding all its leaders, a bunker to fly them to, and one airstrip.

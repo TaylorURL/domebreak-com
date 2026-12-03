@@ -1,6 +1,6 @@
 // Gives each war a goal and the target types it means for the fires solver. A war turning bad switches
 // the goal to hitting the enemy's launchers.
-import {CAPTURE} from "../../../constants/game/GameConstants.js";
+import {CAPTURE} from "../../../constants/games/GameConstants.js";
 import {POSTURE} from "../../../constants/ai/AITuningConstants.js";
 
 // Target-category priority per goal (BATTLE_PLAN.targetCategories ids).

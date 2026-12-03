@@ -1,7 +1,7 @@
 // GameView's global hotkeys: Escape, dock drawers, controls help, hotbar, speed and zoom.
 // WASD panning lives in usePanControls because it keeps its own state.
 import {isTyping, keyToken} from "../../utils/keybindings/KeybindingUtility.js";
-import {GAME_SPEEDS} from "../../constants/game/GameConstants.js";
+import {GAME_SPEEDS} from "../../constants/games/GameConstants.js";
 import {clamp} from "../../utils/math/MathUtility.js";
 import {useWindowEvent} from "../lifecycle/useWindowEvent.js";
 

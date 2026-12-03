@@ -1,6 +1,6 @@
 // A want is one purchase the budget can price: {kind, type, target, urgency, reserve, minNet?}. target
 // counts built plus queued units; reserve is the points kept on hand after paying.
-import {UNITS, WARHEADS} from "../../../constants/game/GameConstants.js";
+import {UNITS, WARHEADS} from "../../../constants/games/GameConstants.js";
 import {prodCount, unitLockReason} from "../../production/Production.js";
 import {hasAnnexTargets} from "../../worlds/WorldQueries.js";
 import {WANTS} from "../../../constants/ai/AITuningConstants.js";

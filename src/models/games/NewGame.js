@@ -1,6 +1,6 @@
 // The player is slot 0. Only `activeCount` nations fight; the rest stay neutral.
 // A hand-picked `aiIsos` list, used by the menu background game, has every nation fight.
-import {GDP_FALLBACK_T, GDP_T, NEUTRAL, REAL_POP} from "../../constants/game/GameConstants.js";
+import {GDP_FALLBACK_T, GDP_T, NEUTRAL, REAL_POP} from "../../constants/games/GameConstants.js";
 import {haversine} from "../../utils/geo/GeodesicUtility.js";
 import {clamp} from "../../utils/math/MathUtility.js";
 import {cmpStr} from "../../utils/collections/CollectionUtility.js";

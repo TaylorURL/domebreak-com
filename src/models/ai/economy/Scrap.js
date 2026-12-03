@@ -1,6 +1,6 @@
 // In deficit, scraps the spare unit with the highest upkeep. It never scraps capital or bunker defenders,
 // fighting units, the last of a type, or industry, and follows the doctrine's scrapBias.
-import {UNITS} from "../../../constants/game/GameConstants.js";
+import {UNITS} from "../../../constants/games/GameConstants.js";
 import {haversine} from "../../../utils/geo/GeodesicUtility.js";
 import {PLACE} from "../../../constants/ai/AITuningConstants.js";
 

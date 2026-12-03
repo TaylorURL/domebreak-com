@@ -2,7 +2,7 @@
 import {describe, expect, it} from "vitest";
 import {evaluateObjectives, radarLandCoverage} from "../../worlds/World.js";
 import {OBJECTIVES} from "../Objectives.js";
-import {OBJECTIVES_TUNING, UNITS} from "../../../constants/game/GameConstants.js";
+import {OBJECTIVES_TUNING, UNITS} from "../../../constants/games/GameConstants.js";
 import {toGid3} from "../../../constants/countries/ISO3Constants.js";
 import {countryLandCells} from "../../../utils/geo/CountryOwnerUtility.js";
 

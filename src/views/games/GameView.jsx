@@ -61,7 +61,7 @@ import {
     UNITS,
 } from "../../models/worlds/World.js";
 import {toGid3} from "../../constants/countries/ISO3Constants.js";
-import {WORLD_ZOOM} from "../../constants/game/GameConstants.js";
+import {WORLD_ZOOM} from "../../constants/games/GameConstants.js";
 import {resolveKeys} from "../../utils/keybindings/KeybindingUtility.js";
 import {sfx} from "../../services/audio/AudioService.js";
 import {useLiveLayers} from "../../hooks/maps/useLiveLayers.js";

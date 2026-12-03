@@ -1,6 +1,6 @@
 // Runs AI war plans through solvePlan in BattlePlan.js, higher-priority wars and target types first.
 // The orders layer applies the result; ammoWanted feeds the next budget.
-import {UNITS} from "../../../constants/game/GameConstants.js";
+import {UNITS} from "../../../constants/games/GameConstants.js";
 import {loadedWarhead, solvePlan} from "../../battle-plans/BattlePlan.js";
 
 export function solveFires(w, frame, firePlans) {

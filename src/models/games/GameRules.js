@@ -1,6 +1,6 @@
 // Match rules the player picks before a game. The roster rules and startPoints are used at setup;
 // the rest stay on `world.rules` and the tick reads them during play.
-import {DIPLOMACY, NEUTRAL, START_POINTS} from "../../constants/game/GameConstants.js";
+import {DIPLOMACY, NEUTRAL, START_POINTS} from "../../constants/games/GameConstants.js";
 import {clamp} from "../../utils/math/MathUtility.js";
 
 export const DEFAULT_RULES = Object.freeze({

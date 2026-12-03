@@ -1,6 +1,6 @@
 // Picks a spot {lng, lat} for a unit type, or null to skip the build. Defense covers the biggest threat
 // gap, offense faces the main war, and industry and command hide in quiet ground.
-import {UNITS} from "../../../constants/game/GameConstants.js";
+import {UNITS} from "../../../constants/games/GameConstants.js";
 import {haversine} from "../../../utils/geo/GeodesicUtility.js";
 import {topGaps} from "../perception/ThreatMap.js";
 import {PLACE} from "../../../constants/ai/AITuningConstants.js";

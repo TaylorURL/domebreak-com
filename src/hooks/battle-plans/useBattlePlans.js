@@ -1,7 +1,7 @@
 // The player's battle plans, saved with the world. Each attacker unit type belongs to at most one plan;
 // target categories may overlap. useBattlePlanReconciler turns plans into orders.
 import {useCallback, useEffect, useMemo, useState} from "react";
-import {BATTLE_PLAN} from "../../constants/game/GameConstants.js";
+import {BATTLE_PLAN} from "../../constants/games/GameConstants.js";
 import {readBattlePlans, writeBattlePlans} from "../../models/worlds/World.js";
 import {byId} from "../../utils/collections/CollectionUtility.js";
 

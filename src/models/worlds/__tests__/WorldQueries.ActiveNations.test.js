@@ -3,7 +3,7 @@ import {describe, expect, it} from "vitest";
 import {stepVictory} from "../WorldTickPhases.js";
 import {isActive} from "../WorldQueries.js";
 import {buildSetup, pickActiveIsos} from "../../games/NewGame.js";
-import {NEUTRAL} from "../../../constants/game/GameConstants.js";
+import {NEUTRAL} from "../../../constants/games/GameConstants.js";
 
 // Minimal world for stepVictory: nations[slot] ordered so nationOf hits directly.
 function world(nations, cities) {

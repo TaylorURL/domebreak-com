@@ -2,7 +2,7 @@
 // and the industry-capacity cap. Deterministic, no RNG, no I/O.
 import {describe, expect, it} from "vitest";
 import {gdpOf, incomeOf, industryCapOf, industryCountOf, populationOf, queueUnit, vitalityOf} from "../World.js";
-import {ECONOMY, INDUSTRY} from "../../../constants/game/GameConstants.js";
+import {ECONOMY, INDUSTRY} from "../../../constants/games/GameConstants.js";
 
 // A city with explicit hp/maxHp; defaults to full health.
 function city(over = {}) {

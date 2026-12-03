@@ -1,6 +1,6 @@
 // Each war's state for one side, worked out each think without randomness: opening, prosecute, stall,
 // losing, routed or collapsed. The state sets the war goal and when to ask for peace.
-import {DIPLOMACY} from "../../../constants/game/GameConstants.js";
+import {DIPLOMACY} from "../../../constants/games/GameConstants.js";
 import {ensureDiplo, damageRatio} from "./DiplomacyLedger.js";
 import {WAR_STATE, POSTURE} from "../../../constants/ai/AITuningConstants.js";
 

@@ -1,7 +1,7 @@
 // Checks that cities grow faster when healthy and rich, and stop at pop0 * growthCapMult.
 import {describe, expect, it} from "vitest";
 import {growCities} from "../World.js";
-import {POPULATION, UNITS} from "../../../constants/game/GameConstants.js";
+import {POPULATION, UNITS} from "../../../constants/games/GameConstants.js";
 
 const {growthPerSec: R, growthCapMult: CAP} = POPULATION;
 

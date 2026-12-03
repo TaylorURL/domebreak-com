@@ -2,7 +2,7 @@
 // enemies, category filters, and only live enemies at war.
 import {describe, expect, it} from "vitest";
 import {solvePlan, planTargets, targetCategoryOf} from "../../worlds/World.js";
-import {BATTLE_PLAN} from "../../../constants/game/GameConstants.js";
+import {BATTLE_PLAN} from "../../../constants/games/GameConstants.js";
 
 // Slot 0 is the player, at war with 1 and 2, neutral toward 3. nations[slot] ordering matches
 // slot so nationOf hits directly; each nation carries the mults + ammo the solver reads.

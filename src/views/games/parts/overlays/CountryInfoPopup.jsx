@@ -3,7 +3,7 @@
 import PanelFrame from "../drawer/PanelFrame.jsx";
 import Standing from "./Standing.jsx";
 import Flag from "../../../../components/icons/Flag.jsx";
-import {DIPLOMACY} from "../../../../constants/game/GameConstants.js";
+import {DIPLOMACY} from "../../../../constants/games/GameConstants.js";
 import {miniButton} from "../../../../constants/styles/VariantConstants.js";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 import {fmtGdp, fmtPop} from "../../../../utils/formatting/FormatUtility.js";

@@ -1,6 +1,6 @@
 // Loading veil + first-frame camera framing for the live match.
 import {useEffect} from "react";
-import {START_CAM} from "../../constants/game/GameConstants.js";
+import {START_CAM} from "../../constants/games/GameConstants.js";
 import {unwrapLng} from "../../utils/geo/GeoUtility.js";
 import {safeMap} from "../../utils/maps/SafeMapUtility.js";
 

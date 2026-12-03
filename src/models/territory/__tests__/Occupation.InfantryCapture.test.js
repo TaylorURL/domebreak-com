@@ -2,7 +2,7 @@
 // and that the city isn't damaged while it is taken.
 import {describe, expect, it} from "vitest";
 import {captureTick} from "../Occupation.js";
-import {CAPTURE} from "../../../constants/game/GameConstants.js";
+import {CAPTURE} from "../../../constants/games/GameConstants.js";
 
 // Nation 0 is at war with nation 1, with one infantry unit sitting on 1's city
 // and no defenders nearby.

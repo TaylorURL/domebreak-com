@@ -2,7 +2,7 @@
 // tiles 60 times a second and stutter; short eases do that heavy work about once a second.
 import {useEffect} from "react";
 import {isTyping, keyToken} from "../../utils/keybindings/KeybindingUtility.js";
-import {PAN_LAT_LIMIT, PAN_PX_PER_SEC} from "../../constants/game/GameConstants.js";
+import {PAN_LAT_LIMIT, PAN_PX_PER_SEC} from "../../constants/games/GameConstants.js";
 import {clampSym} from "../../utils/math/MathUtility.js";
 
 export function usePanControls({globe, overlayOpen, K, mapRef}) {

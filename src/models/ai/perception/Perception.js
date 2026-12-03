@@ -1,6 +1,6 @@
 // Builds the snapshot a nation reasons from for one think: itself, its neighbors, where fire can land
 // and its war fronts. It holds data only and makes no decisions.
-import {DIPLOMACY} from "../../../constants/game/GameConstants.js";
+import {DIPLOMACY} from "../../../constants/games/GameConstants.js";
 import {haversine} from "../../../utils/geo/GeodesicUtility.js";
 import {atWar, industryCapOf} from "../../worlds/WorldQueries.js";
 import {isSea} from "../../../utils/geo/SeaRouteUtility.js";

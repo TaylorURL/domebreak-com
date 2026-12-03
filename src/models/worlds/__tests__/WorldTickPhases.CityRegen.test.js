@@ -2,7 +2,7 @@
 // surrendered, and that destroyed or empty cities never do.
 import {describe, expect, it} from "vitest";
 import {healCities} from "../World.js";
-import {CITY_REGEN, STABILITY} from "../../../constants/game/GameConstants.js";
+import {CITY_REGEN, STABILITY} from "../../../constants/games/GameConstants.js";
 
 const R = CITY_REGEN.hpFracPerSec;
 

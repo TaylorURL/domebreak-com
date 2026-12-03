@@ -2,7 +2,7 @@
 // sets the personality itself, so no result depends on the random seed.
 import {describe, expect, it} from "vitest";
 import {createWorld, declareWar, UNITS} from "../../../worlds/World.js";
-import {DIPLOMACY} from "../../../../constants/game/GameConstants.js";
+import {DIPLOMACY} from "../../../../constants/games/GameConstants.js";
 import {evaluatePeaceOffer, foesToSue} from "../Peace.js";
 import {ensureDiplo, rel} from "../DiplomacyLedger.js";
 import {buildFrame, capPositions} from "../../perception/Perception.js";

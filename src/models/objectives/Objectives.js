@@ -1,6 +1,6 @@
 // The player's goals and whether each is met. GoalsPanel.jsx only shows what this returns,
 // and the numbers live in OBJECTIVES_TUNING. Never changes the world.
-import {OBJECTIVES_TUNING, UNITS} from "../../constants/game/GameConstants.js";
+import {OBJECTIVES_TUNING, UNITS} from "../../constants/games/GameConstants.js";
 import {radarLandCoverage} from "../worlds/WorldQueries.js";
 
 // In the order the player should do them. A task is either "build N of a type" or

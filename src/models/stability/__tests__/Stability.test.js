@@ -3,7 +3,7 @@
 import {describe, expect, it} from "vitest";
 import {stabilityStatus, stabilityTarget, updateStability} from "../../worlds/World.js";
 import {evacTick} from "../../leadership/Leadership.js";
-import {STABILITY} from "../../../constants/game/GameConstants.js";
+import {STABILITY} from "../../../constants/games/GameConstants.js";
 
 // A living, healthy city with matching pop0 baseline unless overridden.
 function city(over = {}) {

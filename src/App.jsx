@@ -3,7 +3,7 @@ import {clamp} from "./utils/math/MathUtility.js";
 import StartMenuView from "./views/menus/StartMenuView.jsx";
 import NewGameView from "./views/menus/NewGameView.jsx";
 import NewGameRulesView from "./views/menus/NewGameRulesView.jsx";
-import GameView from "./views/game/GameView.jsx";
+import GameView from "./views/games/GameView.jsx";
 import ErrorBoundary from "./components/app-shell/ErrorBoundary.jsx";
 import PauseMenu from "./components/menus/PauseMenu.jsx";
 import SettingsPanel from "./components/menus/SettingsPanel.jsx";

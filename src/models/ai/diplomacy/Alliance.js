@@ -1,6 +1,6 @@
 // How AI nations propose, accept and break alliances. proposeAlliance in WarResolution.js calls in here,
 // so this file must never import WarResolution.js.
-import {DIPLOMACY} from "../../../constants/game/GameConstants.js";
+import {DIPLOMACY} from "../../../constants/games/GameConstants.js";
 import {haversine} from "../../../utils/geo/GeodesicUtility.js";
 import {nationOf} from "../../worlds/WorldState.js";
 import {ensurePersonality} from "../personality/Personality.js";

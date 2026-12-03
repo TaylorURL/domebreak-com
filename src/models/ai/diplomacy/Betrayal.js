@@ -1,6 +1,6 @@
 // Picks a weak neighbor, rival or ally, for a ready and disloyal (or wronged) nation to attack.
 // It only decides; the orders layer declares the war, breaking the alliance first if needed.
-import {DIPLOMACY} from "../../../constants/game/GameConstants.js";
+import {DIPLOMACY} from "../../../constants/games/GameConstants.js";
 import {haversine} from "../../../utils/geo/GeodesicUtility.js";
 import {capPositions, warRangeFor} from "../perception/Perception.js";
 import {ensureDiplo, rel} from "./DiplomacyLedger.js";

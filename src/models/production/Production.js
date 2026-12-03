@@ -12,7 +12,7 @@ import {
     UNITS,
     WARHEADS,
     isAttacker,
-} from "../../constants/game/GameConstants.js";
+} from "../../constants/games/GameConstants.js";
 import {nationOf, nextId} from "../worlds/WorldState.js";
 import {
     atWar,

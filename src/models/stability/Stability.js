@@ -1,6 +1,6 @@
 // Stability (0 to 100) moves each tick toward 100 minus all penalties. It is shown in the HUD;
 // a low value has no effect of its own on the game.
-import {STABILITY} from "../../constants/game/GameConstants.js";
+import {STABILITY} from "../../constants/games/GameConstants.js";
 import {nationOf} from "../worlds/WorldState.js";
 import {netIncomeFromAgg, netIncomeOf, populationOf, slotEconomyAggregates} from "../worlds/WorldQueries.js";
 import {clamp, clamp01} from "../../utils/math/MathUtility.js";

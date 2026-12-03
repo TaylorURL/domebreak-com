@@ -1,5 +1,5 @@
 import {UNIT_ICON, unitLabel, UNITS, WARHEADS} from "../../models/worlds/World.js";
-import {DEFAULT_BUILD_TIME, WARHEAD_ICON} from "../../constants/game/GameConstants.js";
+import {DEFAULT_BUILD_TIME, WARHEAD_ICON} from "../../constants/games/GameConstants.js";
 import {haversine} from "../geo/GeodesicUtility.js";
 
 // A build-queue item is a unit, or a warhead when kind is "ammo". Every screen reads its

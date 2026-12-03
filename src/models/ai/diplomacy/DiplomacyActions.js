@@ -1,6 +1,6 @@
 // One nation's diplomacy choices: peace, alliances, betrayals and new wars. It returns a list of actions
 // for the orders module, which makes every change to the world.
-import {DIPLOMACY} from "../../../constants/game/GameConstants.js";
+import {DIPLOMACY} from "../../../constants/games/GameConstants.js";
 import {haversine} from "../../../utils/geo/GeodesicUtility.js";
 import {rand} from "../../worlds/WorldState.js";
 import {weightedPick} from "../../../utils/math/RandomUtility.js";

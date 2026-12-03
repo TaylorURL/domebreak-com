@@ -10,7 +10,7 @@ import {
     setReady,
     watchLobby,
 } from "../../services/lobbies/LobbyService.js";
-import {SLOT_COLOR} from "../../constants/game/GameConstants.js";
+import {SLOT_COLOR} from "../../constants/games/GameConstants.js";
 import {fromGid3, toGid3} from "../../constants/countries/ISO3Constants.js";
 import {DEFAULT_RULES, normalizeRules} from "../../models/games/GameRules.js";
 import GameRulesForm from "../../components/rules/GameRulesForm.jsx";

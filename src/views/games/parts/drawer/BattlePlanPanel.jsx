@@ -12,7 +12,7 @@ import {
     UNITS,
     unitLabel,
 } from "../../../../models/worlds/World.js";
-import {BATTLE_PLAN, colorForSlot} from "../../../../constants/game/GameConstants.js";
+import {BATTLE_PLAN, colorForSlot} from "../../../../constants/games/GameConstants.js";
 import {DrawerScreen} from "./PanelFrame.jsx";
 import Flag from "../../../../components/icons/Flag.jsx";
 import Icon from "../../../../components/icons/Icon.jsx";

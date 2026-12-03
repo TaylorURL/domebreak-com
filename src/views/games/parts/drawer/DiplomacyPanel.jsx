@@ -5,7 +5,7 @@ import {DrawerScreen} from "./PanelFrame.jsx";
 import Standing from "../overlays/Standing.jsx";
 import Flag from "../../../../components/icons/Flag.jsx";
 import Icon from "../../../../components/icons/Icon.jsx";
-import {colorForSlot, DIPLOMACY} from "../../../../constants/game/GameConstants.js";
+import {colorForSlot, DIPLOMACY} from "../../../../constants/games/GameConstants.js";
 import {miniButton, input} from "../../../../constants/styles/VariantConstants.js";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 import {fmtGdp, plural} from "../../../../utils/formatting/FormatUtility.js";

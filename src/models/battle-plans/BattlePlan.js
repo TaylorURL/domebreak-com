@@ -1,7 +1,7 @@
 // Turns a battle plan (attacker types, targets, range) into which unit fires at what, plus the ammo it
 // wants built. It only reads the world and never changes it.
 import {haversine} from "../../utils/geo/GeodesicUtility.js";
-import {BATTLE_PLAN, STRIKE, UNITS, WARHEADS, isAttacker} from "../../constants/game/GameConstants.js";
+import {BATTLE_PLAN, STRIKE, UNITS, WARHEADS, isAttacker} from "../../constants/games/GameConstants.js";
 import {initialWarhead} from "../../constants/warheads/WarheadConstants.js";
 import {atWar} from "../worlds/WorldQueries.js";
 import {unitLockReason} from "../production/Production.js";

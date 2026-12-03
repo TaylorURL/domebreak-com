@@ -2,7 +2,7 @@
 // tracks power and the city-loss rate. No randomness is used.
 import {describe, expect, it} from "vitest";
 import {createWorld, declareWar} from "../../../worlds/World.js";
-import {DIPLOMACY} from "../../../../constants/game/GameConstants.js";
+import {DIPLOMACY} from "../../../../constants/games/GameConstants.js";
 import {deriveWarStates, updateTrends} from "../WarLifecycle.js";
 import {ensureDiplo, rel} from "../DiplomacyLedger.js";
 import {buildFrame, capPositions} from "../../perception/Perception.js";

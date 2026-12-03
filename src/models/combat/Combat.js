@@ -1,7 +1,7 @@
 // Missile launch, flight, impact and MIRV splits. findTarget lives here too, since all of them look up
 // cities and units the same way.
 import {bearing, geoDest, haversine, interpGC, withinKm} from "../../utils/geo/GeodesicUtility.js";
-import {BLAST, FALLOUT, LEADERSHIP, MISSILE_SPEED, UNITS, WARHEADS} from "../../constants/game/GameConstants.js";
+import {BLAST, FALLOUT, LEADERSHIP, MISSILE_SPEED, UNITS, WARHEADS} from "../../constants/games/GameConstants.js";
 import {nextId, rand} from "../worlds/WorldState.js";
 import {atWar, sharedSensedBy} from "../worlds/WorldQueries.js";
 import {clamp01} from "../../utils/math/MathUtility.js";

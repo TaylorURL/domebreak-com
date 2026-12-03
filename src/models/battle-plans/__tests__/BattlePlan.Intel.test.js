@@ -2,7 +2,7 @@
 // firepower and volleys-to-clear estimate.
 import {describe, expect, it} from "vitest";
 import {liveTargetCounts, solvePlan, suggestEngagementKm} from "../../worlds/World.js";
-import {BATTLE_PLAN} from "../../../constants/game/GameConstants.js";
+import {BATTLE_PLAN} from "../../../constants/games/GameConstants.js";
 import {haversine} from "../../../utils/geo/GeodesicUtility.js";
 
 // Slot 0 is the player, at war with 1 and 2, at peace with 3. Same shape the solver test uses.

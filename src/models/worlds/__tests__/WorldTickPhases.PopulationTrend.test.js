@@ -1,7 +1,7 @@
 // Checks populationTrendOf, the people gained per second that the HUD's PopTrend arrow shows.
 import {describe, expect, it} from "vitest";
 import {growCities, healCities, populationOf, populationTrendOf} from "../World.js";
-import {POPULATION, CITY_REGEN} from "../../../constants/game/GameConstants.js";
+import {POPULATION, CITY_REGEN} from "../../../constants/games/GameConstants.js";
 
 function city(over = {}) {
     const pop = over.pop ?? 1e6;

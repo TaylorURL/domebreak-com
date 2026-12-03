@@ -2,7 +2,7 @@
 // clears orders the player gave by hand; one-shot plans fire once per fireNonce bump.
 import {useEffect, useRef} from "react";
 import {solvePlan, prodCount} from "../../models/worlds/World.js";
-import {BATTLE_PLAN} from "../../constants/game/GameConstants.js";
+import {BATTLE_PLAN} from "../../constants/games/GameConstants.js";
 import {useLatestRef} from "../lifecycle/useLatestRef.js";
 
 const RECONCILE_MS = 300; // min wall-clock between full reconcile passes

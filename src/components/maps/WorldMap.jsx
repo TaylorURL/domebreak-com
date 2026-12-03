@@ -9,7 +9,7 @@ import MapGL from "react-map-gl/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
 import {startWater} from "../../services/maps/WaterAnimationService.js";
 import {COUNTRY_FILL_OPACITY} from "../../constants/maps/MapPaintConstants.js";
-import {WORLD_ZOOM} from "../../constants/game/GameConstants.js";
+import {WORLD_ZOOM} from "../../constants/games/GameConstants.js";
 
 let pmtilesRegistered = false;
 

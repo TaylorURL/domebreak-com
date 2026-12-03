@@ -1,7 +1,7 @@
 import {useEffect, useRef, useState} from "react";
 import Icon from "../../../../components/icons/Icon.jsx";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
-import {colorForSlot} from "../../../../constants/game/GameConstants.js";
+import {colorForSlot} from "../../../../constants/games/GameConstants.js";
 import {isTyping} from "../../../../utils/keybindings/KeybindingUtility.js";
 import {useWindowEvent} from "../../../../hooks/lifecycle/useWindowEvent.js";
 import {fmtClock} from "../../../../utils/formatting/FormatUtility";

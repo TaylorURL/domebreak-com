@@ -1,6 +1,6 @@
 // A grid over a nation scoring where enemy fire can land: gap = pressure x value / (1 + coverage).
 // Placement puts new defenses in the cells with the biggest gap.
-import {UNITS, WARHEADS} from "../../../constants/game/GameConstants.js";
+import {UNITS, WARHEADS} from "../../../constants/games/GameConstants.js";
 import {haversine} from "../../../utils/geo/GeodesicUtility.js";
 import {defenseRange} from "../../worlds/WorldQueries.js";
 import {loadedWarhead} from "../../battle-plans/BattlePlan.js";

@@ -3,7 +3,7 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import {useEffect, useRef} from "react";
 import {FALLOUT, haversine} from "../../models/worlds/World.js";
-import {AUDIO_SPATIAL} from "../../constants/game/GameConstants.js";
+import {AUDIO_SPATIAL} from "../../constants/games/GameConstants.js";
 import {sfx} from "../../services/audio/AudioService.js";
 import {clampSym} from "../../utils/math/MathUtility.js";
 import {byId} from "../../utils/collections/CollectionUtility.js";

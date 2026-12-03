@@ -1,6 +1,6 @@
 // Per-nation totals from one pass over cities and units, cached per step, so the AI doesn't rescan the
 // world for each question. Economy math must match WorldQueries.js; tests check this.
-import {ECONOMY, UNITS} from "../../../constants/game/GameConstants.js";
+import {ECONOMY, UNITS} from "../../../constants/games/GameConstants.js";
 import {vitalityOf} from "../../worlds/WorldQueries.js";
 
 export function slotStats(w) {

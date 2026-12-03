@@ -2,7 +2,7 @@
 // airstrip doesn't send a ferry that finds the city empty.
 import {describe, expect, it} from "vitest";
 import {evacTick} from "../Leadership.js";
-import {LEADERSHIP} from "../../../constants/game/GameConstants.js";
+import {LEADERSHIP} from "../../../constants/games/GameConstants.js";
 
 const P = LEADERSHIP.perPlane;
 const ferries = (w) => w.units.filter((u) => u.mission?.role === "leadershipFerry");

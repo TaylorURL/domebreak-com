@@ -3,7 +3,7 @@
 import {describe, expect, it} from "vitest";
 import {createWorld, falloutDoseAt, falloutIntensity, falloutProximity, step} from "../../worlds/World.js";
 import {resolveHit, spawnFallout} from "../Combat.js";
-import {FALLOUT} from "../../../constants/game/GameConstants.js";
+import {FALLOUT} from "../../../constants/games/GameConstants.js";
 
 // Minimal world with a couple of cities/units and the fields resolveHit touches.
 function miniWorld(cities = [], units = []) {

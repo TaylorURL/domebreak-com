@@ -1,6 +1,6 @@
 // Finds build spots using seeded rand(w). Land spots must be on land the nation controls, the human's
 // rule too; sea has no country shape, so naval spots use inTerritory.
-import {COAST_KM, UNITS} from "../../../constants/game/GameConstants.js";
+import {COAST_KM, UNITS} from "../../../constants/games/GameConstants.js";
 import {haversine} from "../../../utils/geo/GeodesicUtility.js";
 import {rand} from "../../worlds/WorldState.js";
 import {

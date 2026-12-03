@@ -1,6 +1,6 @@
 // Each AI nation runs perception, assessment, doctrine, budget, placement, fires, diplomacy and orders.
 // Only orders changes the world, using seeded rand(w) so matches replay; quiet faraway nations think less.
-import {DIPLOMACY} from "../../constants/game/GameConstants.js";
+import {DIPLOMACY} from "../../constants/games/GameConstants.js";
 import {haversine} from "../../utils/geo/GeodesicUtility.js";
 import {rand} from "../worlds/WorldState.js";
 import {ensureProd} from "../production/Production.js";

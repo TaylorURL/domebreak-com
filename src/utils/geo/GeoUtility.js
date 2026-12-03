@@ -1,6 +1,6 @@
 // Flat-map math that stays safe at the ±180 line and near the poles.
 
-import {KM_PER_DEG} from "../../constants/game/GameConstants.js";
+import {KM_PER_DEG} from "../../constants/games/GameConstants.js";
 
 const RAD = Math.PI / 180;
 const DEG = 180 / Math.PI;

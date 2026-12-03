@@ -3,7 +3,7 @@
 import {describe, expect, it} from "vitest";
 import {createWorld} from "../World.js";
 import {step} from "../WorldTick.js";
-import {WARHEADS} from "../../../constants/game/GameConstants.js";
+import {WARHEADS} from "../../../constants/games/GameConstants.js";
 
 const ammoType = Object.keys(WARHEADS).find((t) => WARHEADS[t].prodTime > 0);
 const prodTime = WARHEADS[ammoType].prodTime;

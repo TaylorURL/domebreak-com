@@ -14,7 +14,7 @@ import {
 import {BUDGET, THINK, WANTS} from "../../../../constants/ai/AITuningConstants.js";
 import {buildFrame, capPositions} from "../../perception/Perception.js";
 import {createWorld, UNITS} from "../../../worlds/World.js";
-import {ECONOMY} from "../../../../constants/game/GameConstants.js";
+import {ECONOMY} from "../../../../constants/games/GameConstants.js";
 
 // buildBuyPlan reads only the nation's points and net income from the frame.
 const frameOf = (points, net) => ({me: {points, net, units: []}, n: {}});

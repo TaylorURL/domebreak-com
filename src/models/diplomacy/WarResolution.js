@@ -1,6 +1,6 @@
 // Decides whether cities captured in a war (see Occupation.js) stay taken or go back when it ends.
 // A city is occupied when `slot !== owner0`, its owner at match start.
-import {DIPLOMACY, STABILITY} from "../../constants/game/GameConstants.js";
+import {DIPLOMACY, STABILITY} from "../../constants/games/GameConstants.js";
 import {nationOf, nextId} from "../worlds/WorldState.js";
 import {atWar} from "../worlds/WorldQueries.js";
 import {formAlliance, makePeace} from "../production/Production.js";

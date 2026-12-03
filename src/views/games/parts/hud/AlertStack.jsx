@@ -1,6 +1,6 @@
 import {useEffect, useRef, useState} from "react";
 import {atWar, leadershipStatus} from "../../../../models/worlds/World.js";
-import {DIPLOMACY} from "../../../../constants/game/GameConstants.js";
+import {DIPLOMACY} from "../../../../constants/games/GameConstants.js";
 import Flag from "../../../../components/icons/Flag.jsx";
 import Icon from "../../../../components/icons/Icon.jsx";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";

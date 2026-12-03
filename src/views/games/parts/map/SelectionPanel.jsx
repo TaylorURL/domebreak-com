@@ -23,7 +23,7 @@ import {
     UNITS,
     WARHEADS,
 } from "../../../../models/worlds/World.js";
-import {CAPTURE, NEUTRAL, WARHEAD_ICON} from "../../../../constants/game/GameConstants.js";
+import {CAPTURE, NEUTRAL, WARHEAD_ICON} from "../../../../constants/games/GameConstants.js";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 import {clamp01} from "../../../../utils/math/MathUtility.js";
 import {fmtKm, fmtPct, shareOfPct} from "../../../../utils/formatting/FormatUtility.js";

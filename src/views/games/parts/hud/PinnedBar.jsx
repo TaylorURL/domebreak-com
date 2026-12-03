@@ -1,4 +1,4 @@
-import {colorForSlot} from "../../../../constants/game/GameConstants.js";
+import {colorForSlot} from "../../../../constants/games/GameConstants.js";
 import HUDTooltip from "./HUDTooltip.jsx";
 
 // The player's saved map points. A name that gets cut off shows in full in a tooltip to

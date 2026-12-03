@@ -15,7 +15,7 @@ import {
     STABILITY,
     TERRITORY_RADIUS,
     UNITS,
-} from "../../constants/game/GameConstants.js";
+} from "../../constants/games/GameConstants.js";
 import {clamp, clamp01} from "../../utils/math/MathUtility.js";
 
 // The tick uses this for damage and the map for how dark the cloud looks, so what

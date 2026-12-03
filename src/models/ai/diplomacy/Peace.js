@@ -1,6 +1,6 @@
 // When an AI asks for peace and how it answers an offer. offerPeace in WarResolution.js calls
 // evaluatePeaceOffer, so this file must never import WarResolution.js.
-import {DIPLOMACY} from "../../../constants/game/GameConstants.js";
+import {DIPLOMACY} from "../../../constants/games/GameConstants.js";
 import {nationOf} from "../../worlds/WorldState.js";
 import {ensurePersonality} from "../personality/Personality.js";
 import {damageRatio, ensureDiplo, rel} from "./DiplomacyLedger.js";

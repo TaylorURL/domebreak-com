@@ -4,7 +4,7 @@ import {describe, expect, it} from "vitest";
 import {createWorld, setSail, step, UNITS} from "../../worlds/World.js";
 import {setAwacsPatrol, setPatrolSize} from "../Production.js";
 import {haversine} from "../../../utils/geo/GeodesicUtility.js";
-import {AWACS_ORBIT_KM} from "../../../constants/game/GameConstants.js";
+import {AWACS_ORBIT_KM} from "../../../constants/games/GameConstants.js";
 
 // Five powers with unequal populations, so neither the last-standing nor the
 // domination check ends the match mid-run and freezes the sim.

@@ -1,6 +1,6 @@
 // Sums up another nation's forces, human or AI, by their makeup. Many silos with thin defense reads as
 // first-strike, many tanks as steamroller.
-import {UNITS} from "../../../constants/game/GameConstants.js";
+import {UNITS} from "../../../constants/games/GameConstants.js";
 import {leadershipPct} from "../../leadership/Leadership.js";
 import {statOf} from "./PerceptionStats.js";
 

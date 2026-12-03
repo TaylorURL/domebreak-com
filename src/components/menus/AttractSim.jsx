@@ -21,7 +21,7 @@ import {
 import {buildSetup} from "../../models/games/NewGame.js";
 import {circle, geoCircle, GEODESIC_MAX_KM} from "../../utils/geo/GeodesicUtility.js";
 import {norm01} from "../../utils/math/MathUtility.js";
-import {MAX_SLOTS} from "../../constants/game/GameConstants.js";
+import {MAX_SLOTS} from "../../constants/games/GameConstants.js";
 import {useEngine} from "../../hooks/games/useEngine.js";
 import {vitPaint} from "../../utils/vitality/VitalityUtility.js";
 import {buildPoliticalTint, SOLID, standingInk} from "../../utils/maps/PoliticalTintUtility.js";

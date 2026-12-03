@@ -1,6 +1,6 @@
 // One AI attack plan per war, shaped like the player's so solvePlan in BattlePlan.js can run it. A war
 // with a peace offer pending holds fire.
-import {UNITS, isAttacker} from "../../../constants/game/GameConstants.js";
+import {UNITS, isAttacker} from "../../../constants/games/GameConstants.js";
 import {PEACE, FIRES} from "../../../constants/ai/AITuningConstants.js";
 
 // Goal priority when several wars compete for the same launcher.

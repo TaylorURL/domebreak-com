@@ -1,6 +1,6 @@
 // Leaders are whole-number tokens placed in a nation's top cities and flown to the bunker in war.
 // Losses are read from the city.alive and unit.hp flags that combat already sets.
-import {LEADERSHIP} from "../../constants/game/GameConstants.js";
+import {LEADERSHIP} from "../../constants/games/GameConstants.js";
 import {nationOf, nextId} from "../worlds/WorldState.js";
 import {atWar} from "../worlds/WorldQueries.js";
 import {ensureHangar, launchEscort, launchFerry} from "../aircraft/Aircraft.js";

@@ -2,7 +2,7 @@
 // takes it without a war, and the event is marked `annex`.
 import {describe, expect, it} from "vitest";
 import {captureTick} from "../Occupation.js";
-import {NEUTRAL} from "../../../constants/game/GameConstants.js";
+import {NEUTRAL} from "../../../constants/games/GameConstants.js";
 
 // Slot 0 fights and has a city at the origin; slot 1 is neutral, about `gapKm` away.
 // One infantry unit sits on the neutral city with nothing to oppose it.

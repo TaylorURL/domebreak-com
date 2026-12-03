@@ -1,6 +1,6 @@
 // The only AI stage that changes the world. It carries out the other stages' choices through the same
 // commands the human player uses.
-import {allowedAmmo, HANGAR_SPEC, UNITS, WARHEADS, initialWarhead} from "../../../constants/game/GameConstants.js";
+import {allowedAmmo, HANGAR_SPEC, UNITS, WARHEADS, initialWarhead} from "../../../constants/games/GameConstants.js";
 import {haversine} from "../../../utils/geo/GeodesicUtility.js";
 import {rand} from "../../worlds/WorldState.js";
 import {atWar, nearestAnnexTarget, netIncomeOf} from "../../worlds/WorldQueries.js";

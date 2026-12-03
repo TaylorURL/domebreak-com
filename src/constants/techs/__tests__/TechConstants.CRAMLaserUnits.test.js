@@ -2,7 +2,7 @@
 // but cheap upkeep.
 import {describe, expect, it} from "vitest";
 import {defenseMinRange, defenseRange} from "../../../models/worlds/World.js";
-import {UNITS, UNIT_ICON} from "../../game/GameConstants.js";
+import {UNITS, UNIT_ICON} from "../../games/GameConstants.js";
 import {TECHS} from "../TechConstants.js";
 
 function world() {

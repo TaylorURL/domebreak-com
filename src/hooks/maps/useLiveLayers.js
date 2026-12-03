@@ -17,7 +17,7 @@ import {
     unitVisibleTo,
     vitalityOf,
 } from "../../models/worlds/World.js";
-import {CAPTURE, NEUTRAL} from "../../constants/game/GameConstants.js";
+import {CAPTURE, NEUTRAL} from "../../constants/games/GameConstants.js";
 import {circle, gcTrail, geoCircle, GEODESIC_MAX_KM, withinKm} from "../../utils/geo/GeodesicUtility.js";
 
 // Rings are true circles on the globe and Mercator discs on the flat map. Past GEODESIC_MAX_KM a globe

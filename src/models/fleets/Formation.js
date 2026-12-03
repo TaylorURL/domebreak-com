@@ -1,6 +1,6 @@
 // A ship with `followId` keeps station around that ship, its guide, instead of taking sail orders.
 // Only ids and points are stored on the unit, so the state saves and syncs as is.
-import {FORMATION, UNITS} from "../../constants/game/GameConstants.js";
+import {FORMATION, UNITS} from "../../constants/games/GameConstants.js";
 import {bearing, geoDest, haversine} from "../../utils/geo/GeodesicUtility.js";
 import {isSea, seaRoute} from "../../utils/geo/SeaRouteUtility.js";
 

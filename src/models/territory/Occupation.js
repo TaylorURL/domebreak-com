@@ -1,7 +1,7 @@
 // Land belongs to the nearest living city (see inTerritory in WorldQueries.js), so changing
 // a city's slot also hands over the land around it.
 import {haversine, withinKm} from "../../utils/geo/GeodesicUtility.js";
-import {CAPTURE, NEUTRAL, UNITS} from "../../constants/game/GameConstants.js";
+import {CAPTURE, NEUTRAL, UNITS} from "../../constants/games/GameConstants.js";
 import {nationOf, nextId} from "../worlds/WorldState.js";
 import {atWar, bordersTerritory, neutralSlotSet} from "../worlds/WorldQueries.js";
 import {captureCityLeaders, decapitateNation} from "../leadership/Leadership.js";

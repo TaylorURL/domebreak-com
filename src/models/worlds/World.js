@@ -7,7 +7,7 @@ import {
     START_POINTS,
     TECHS,
     colorForSlot,
-} from "../../constants/game/GameConstants.js";
+} from "../../constants/games/GameConstants.js";
 import {distributeLeadership} from "../leadership/Leadership.js";
 import {DEFAULT_RULES, normalizeRules} from "../games/GameRules.js";
 
@@ -115,7 +115,7 @@ export {
     HANGAR_SPEC,
     PATROL_FIGHTER,
     PATROL_SIZES,
-} from "../../constants/game/GameConstants.js";
+} from "../../constants/games/GameConstants.js";
 
 export {haversine} from "../../utils/geo/GeodesicUtility.js";
 

@@ -23,7 +23,7 @@ import {
     WARHEAD_ORDER,
     WARHEADS,
 } from "../../../../models/worlds/World.js";
-import {FALLOUT, INTERCEPT_CAP, WARHEAD_ICON} from "../../../../constants/game/GameConstants.js";
+import {FALLOUT, INTERCEPT_CAP, WARHEAD_ICON} from "../../../../constants/games/GameConstants.js";
 import {fmtGdp, fmtKm, fmtNet} from "../../../../utils/formatting/FormatUtility.js";
 import {
     prodEta,

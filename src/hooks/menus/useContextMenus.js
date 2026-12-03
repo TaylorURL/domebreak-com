@@ -9,7 +9,7 @@ import {
     SCRAP_REFUND_FRAC,
     UNITS,
 } from "../../models/worlds/World.js";
-import {DIPLOMACY} from "../../constants/game/GameConstants.js";
+import {DIPLOMACY} from "../../constants/games/GameConstants.js";
 
 // Client-side amphibious lift radius — mirrors AMPHIB_LIFT_KM in Production.js so
 // the context menu only offers embark on ground units the engine will accept.
