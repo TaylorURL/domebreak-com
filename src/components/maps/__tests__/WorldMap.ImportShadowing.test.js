@@ -3,15 +3,8 @@ import {join} from "node:path";
 import {fileURLToPath} from "node:url";
 import {describe, expect, it} from "vitest";
 
-// An import bound to the name of a built-in constructor takes that name for the
-// rest of the module, and nothing in the language, the linter or the build says
-// so. `import Map from "react-map-gl/maplibre"` put a React component under the
-// name `Map`, and the `new Map()` written months later in the same file built
-// that component with `new` and threw at module scope, which took the whole
-// lazily-loaded chunk down before the hero scene could mount.
-//
-// The names below are the ones a UI module plausibly reaches for by accident.
-// Import under a different name and the file keeps the global.
+// No UI file may import something under a built-in's name. `import Map from ...` once hid the real Map,
+// so `new Map()` threw and the map never loaded, and no linter or build step caught it.
 const RESERVED = [
     "Map",
     "Set",
