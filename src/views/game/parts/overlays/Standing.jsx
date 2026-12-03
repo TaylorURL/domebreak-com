@@ -1,5 +1,5 @@
-import {cn} from "../../utils/styles/ClassNameUtility.js";
-import {standingOf} from "../../utils/formatting/FormatUtility.js";
+import {cn} from "../../../../utils/styles/ClassNameUtility.js";
+import {standingOf} from "../../../../utils/formatting/FormatUtility.js";
 
 // A power's standing toward you, as a lamp and a word, in the colours standingOf
 // gives every surface. The Talks drawer, the dossier and the scoreboard all set

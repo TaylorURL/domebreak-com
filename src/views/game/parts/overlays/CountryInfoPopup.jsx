@@ -6,7 +6,7 @@
 // alliance action goes through the same api entry points DiplomacyScreen
 // uses.
 import ScreenFrame from "../../../../ui/screens/ScreenFrame.jsx";
-import Standing from "../../../../ui/screens/Standing.jsx";
+import Standing from "./Standing.jsx";
 import Flag from "../../../../components/icons/Flag.jsx";
 import {DIPLOMACY} from "../../../../constants/game/GameConstants.js";
 import {miniButton} from "../../../../constants/styles/VariantConstants.js";

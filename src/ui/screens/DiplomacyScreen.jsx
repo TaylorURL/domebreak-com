@@ -6,7 +6,7 @@
 // go through the api.
 import {useState} from "react";
 import {DrawerScreen} from "./ScreenFrame.jsx";
-import Standing from "./Standing.jsx";
+import Standing from "../../views/game/parts/overlays/Standing.jsx";
 import Flag from "../../components/icons/Flag.jsx";
 import Icon from "../../components/icons/Icon.jsx";
 import {colorForSlot, DIPLOMACY} from "../../constants/game/GameConstants.js";
