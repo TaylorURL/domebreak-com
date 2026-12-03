@@ -1,4 +1,4 @@
-// Render smoke for the update prompt (src/ui/screens/UpdateOverlay.jsx): the
+// Render smoke for the update prompt (src/components/updates/UpdateOverlay.jsx): the
 // desktop app with the updater bridge gets the automated Update Now flow plus
 // the manual-download fallback link, an old desktop shell without the bridge
 // keeps the website link, and a browser client is told to reload. Node-env via
@@ -7,7 +7,7 @@
 import {afterEach, describe, expect, it} from "vitest";
 import React from "react";
 import {renderToStaticMarkup} from "react-dom/server";
-import UpdateOverlay from "../../../src/ui/screens/UpdateOverlay.jsx";
+import UpdateOverlay from "../../../src/components/updates/UpdateOverlay.jsx";
 
 const render = (props) =>
     renderToStaticMarkup(
