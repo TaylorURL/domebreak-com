@@ -14,7 +14,7 @@ import {ensureDiplo, rel} from "./ledger.js";
 import {capPositions, nationPower} from "../perception/perception.js";
 import {survivingFrac} from "../perception/stats.js";
 import {ALLIANCE} from "../tuning.js";
-import {allyCount, sharesEnemy} from "../../relations.js";
+import {allyCount, sharesEnemy} from "../../../../models/diplomacy/Relations.js";
 
 // Weighted [slot, weight] candidates this nation would approach right now, or []
 // when it should not be proposing at all. The caller (diplomacyActions) rolls

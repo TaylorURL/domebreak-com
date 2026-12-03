@@ -13,7 +13,7 @@ import {countBy} from "../../utils/collections/CollectionUtility.js";
 import {evaluatePeaceOffer} from "./ai/diplomacy/peace.js";
 import {evaluateAllianceOffer} from "./ai/diplomacy/alliance.js";
 import {recordAllianceFormed, recordPeaceDeclined, recordWarEnd} from "./ai/diplomacy/ledger.js";
-import {allyCount} from "./relations.js";
+import {allyCount} from "../../models/diplomacy/Relations.js";
 
 // A city's original owner (falls back to the current slot for saves without owner0).
 const origin = (c) => c.owner0 ?? c.slot;

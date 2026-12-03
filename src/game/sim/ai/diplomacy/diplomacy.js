@@ -15,7 +15,7 @@ import {foesToSue} from "./peace.js";
 import {allianceCandidates, allyToBreak} from "./alliance.js";
 import {betrayalTarget} from "./betrayal.js";
 import {DECLARE, PEACE, POSTURE, WANTS} from "../tuning.js";
-import {sharesEnemy, warCount} from "../../relations.js";
+import {sharesEnemy, warCount} from "../../../../models/diplomacy/Relations.js";
 
 // How stocked the war machine is against its own doctrine floor: strike
 // platforms, a standing wall, and rounds in the magazine. Prevents

@@ -10,7 +10,7 @@ import {STABILITY} from "../../constants/game/GameConstants.js";
 import {nationOf} from "../worlds/WorldState.js";
 import {netIncomeFromAgg, netIncomeOf, populationOf, slotEconomyAggregates} from "../worlds/WorldQueries.js";
 import {clamp, clamp01} from "../../utils/math/MathUtility.js";
-import {warCount} from "../../game/sim/relations.js";
+import {warCount} from "../diplomacy/Relations.js";
 
 // A nation's original total population: the sum of pop0 over ALL its cities (alive
 // or dead), so bombing and lost cities surface as a population-loss penalty. A

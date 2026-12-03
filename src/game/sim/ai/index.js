@@ -37,7 +37,7 @@ import {
     executeScrap,
 } from "./orders/orderQueue.js";
 import {THINK} from "./tuning.js";
-import {warCount} from "../relations.js";
+import {warCount} from "../../../models/diplomacy/Relations.js";
 
 function nearPlayer(w, n, caps) {
     const a = caps[n.slot],
