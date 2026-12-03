@@ -10,7 +10,7 @@
 // Recompute is gated on a rolling checksum of the player's relations + who's alive,
 // so the (cheap) rebuild runs only when a war/alliance actually changes.
 import {useEffect, useRef, useState} from "react";
-import {toGid3} from "../../game/data/iso3.js";
+import {toGid3} from "../../constants/countries/ISO3Constants.js";
 import {SOLID, standingInk} from "../lib/politicalTint.js";
 
 const EMPTY = "rgba(0,0,0,0)";

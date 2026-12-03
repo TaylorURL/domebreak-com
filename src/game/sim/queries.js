@@ -2,7 +2,7 @@
 // coverage, and defense-range queries. No mutation of world state.
 import {haversine, withinKm} from "../geo/geo.js";
 import {countryGidAt, countryLandCells} from "../geo/countryOwner.js";
-import {toGid3} from "../data/iso3.js";
+import {toGid3} from "../../constants/countries/ISO3Constants.js";
 import {nationOf} from "./worldState.js";
 import {
     AIRBORNE_ALT,

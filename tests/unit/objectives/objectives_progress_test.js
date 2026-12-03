@@ -7,7 +7,7 @@ import {describe, expect, it} from "vitest";
 import {evaluateObjectives, radarLandCoverage} from "../../../src/game/engine.js";
 import {OBJECTIVES} from "../../../src/game/sim/objectives.js";
 import {OBJECTIVES_TUNING, UNITS} from "../../../src/constants/game/GameConstants.js";
-import {toGid3} from "../../../src/game/data/iso3.js";
+import {toGid3} from "../../../src/constants/countries/ISO3Constants.js";
 import {countryLandCells} from "../../../src/game/geo/countryOwner.js";
 
 // Minimal world: one USA nation at slot 0, plus whatever units the test supplies.

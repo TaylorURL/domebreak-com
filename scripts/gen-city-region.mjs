@@ -17,7 +17,7 @@ const cities = JSON.parse(readFileSync(join(root, "public/data/cities.json"), "u
 const seed = JSON.parse(readFileSync(join(root, "public/assets/regions-seed.geojson"), "utf8"));
 
 // ISO2 -> GID_0 (ISO3), parsed straight out of the source table.
-const iso3src = readFileSync(join(root, "src/game/data/iso3.js"), "utf8");
+const iso3src = readFileSync(join(root, "src/constants/countries/ISO3Constants.js"), "utf8");
 const ISO3 = {};
 const block = iso3src.match(/export const ISO3 = \{([\s\S]*?)\};/)[1];
 for (const p of block.matchAll(/"?([A-Za-z]{2})"?\s*:\s*"([A-Z]{3})"/g)) ISO3[p[1].toUpperCase()] = p[2];

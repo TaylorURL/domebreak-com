@@ -9,7 +9,7 @@ import Meter from "../common/Meter.jsx";
 import UnitIcon from "../common/UnitIcon.jsx";
 import HoverReadout from "./HoverReadout.jsx";
 import {fmtGdp, fmtKm, fmtPop, standingOf} from "../lib/format.js";
-import {toGid3} from "../../game/data/iso3.js";
+import {toGid3} from "../../constants/countries/ISO3Constants.js";
 import {
     defenseRange,
     FALLOUT,

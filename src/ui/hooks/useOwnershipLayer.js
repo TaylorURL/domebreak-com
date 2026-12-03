@@ -18,7 +18,7 @@
 import {useEffect, useRef, useState} from "react";
 import {loadJsonAsset} from "../../services/assets/JSONAssetService.js";
 import {useCancellableEffect} from "../../hooks/lifecycle/useCancellableEffect.js";
-import {toGid3} from "../../game/data/iso3.js";
+import {toGid3} from "../../constants/countries/ISO3Constants.js";
 import {buildPoliticalTint, conquestOverlay, NEUTRAL_TINT, standingInk} from "../lib/politicalTint.js";
 
 const EMPTY = "rgba(0,0,0,0)";

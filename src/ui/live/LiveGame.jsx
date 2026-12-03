@@ -60,7 +60,7 @@ import {
     unitLockReason,
     UNITS,
 } from "../../game/engine.js";
-import {toGid3} from "../../game/data/iso3.js";
+import {toGid3} from "../../constants/countries/ISO3Constants.js";
 import {WORLD_ZOOM} from "../../constants/game/GameConstants.js";
 import {resolveKeys} from "../../utils/keybindings/KeybindingUtility.js";
 import {sfx} from "../../services/audio/AudioService.js";
