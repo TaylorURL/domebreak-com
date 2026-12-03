@@ -9,9 +9,9 @@
 // A pure presentational component: it reads props only and calls back through
 // the api/setState functions the parent owns.
 import {useMemo, useState} from "react";
-import UnitIcon from "../../components/icons/UnitIcon.jsx";
-import Icon from "../../components/icons/Icon.jsx";
-import Meter from "../../components/stats/Meter.jsx";
+import UnitIcon from "../../../../components/icons/UnitIcon.jsx";
+import Icon from "../../../../components/icons/Icon.jsx";
+import Meter from "../../../../components/stats/Meter.jsx";
 import {
     allowedAmmo,
     annexableBySlot,
@@ -30,11 +30,11 @@ import {
     UNIT_ICON,
     UNITS,
     WARHEADS,
-} from "../../models/worlds/World.js";
-import {CAPTURE, NEUTRAL, WARHEAD_ICON} from "../../constants/game/GameConstants.js";
-import {cn} from "../../utils/styles/ClassNameUtility.js";
-import {clamp01} from "../../utils/math/MathUtility.js";
-import {fmtKm, fmtPct, shareOfPct} from "../../utils/formatting/FormatUtility.js";
+} from "../../../../models/worlds/World.js";
+import {CAPTURE, NEUTRAL, WARHEAD_ICON} from "../../../../constants/game/GameConstants.js";
+import {cn} from "../../../../utils/styles/ClassNameUtility.js";
+import {clamp01} from "../../../../utils/math/MathUtility.js";
+import {fmtKm, fmtPct, shareOfPct} from "../../../../utils/formatting/FormatUtility.js";
 
 // How far the card will look for a place name before it reports the owner
 // alone. Past this the nearest settlement says nothing useful about where a

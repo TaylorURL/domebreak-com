@@ -67,7 +67,7 @@ import {sfx} from "../../services/audio/AudioService.js";
 import {useLiveLayers} from "../../hooks/maps/useLiveLayers.js";
 import {useOwnershipLayer} from "../../hooks/maps/useOwnershipLayer.js";
 import {useDiplomacyLayer} from "../../hooks/maps/useDiplomacyLayer.js";
-import SelectionPanel from "../../ui/live/SelectionPanel.jsx";
+import SelectionPanel from "./parts/map/SelectionPanel.jsx";
 import TitleBarDrag from "../../components/app-shell/TitleBarDrag.jsx";
 
 // The desktop shell, where the status strip doubles as the window's title bar.
