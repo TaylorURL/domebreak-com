@@ -8,7 +8,7 @@ import {useModal} from "../hooks/useModal.js";
 import {miniButton} from "../lib/variants.js";
 import {cn} from "../lib/cn.js";
 import {fmtMonthYear, fmtPlaytimeHours, winRatePct} from "../lib/format.js";
-import {useDisclosure} from "../../lib/hooks/useDisclosure.js";
+import {useDisclosure} from "../../hooks/disclosures/useDisclosure.js";
 
 // The commander's identity glyph: their chosen unit icon, or the first letter of
 // their username as a fallback, inside a circle ringed in the accent blue.

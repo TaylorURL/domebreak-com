@@ -2,7 +2,7 @@ import Icon from "../common/Icon.jsx";
 import HudTooltip from "./HudTooltip.jsx";
 import {HUD_PANELS} from "../../services/hud/HUDLayoutService.js";
 import {cn} from "../lib/cn.js";
-import {useDisclosure} from "../../lib/hooks/useDisclosure.js";
+import {useDisclosure} from "../../hooks/disclosures/useDisclosure.js";
 
 // The HUD hub, docked in the bottom-right corner beside the layer row. It's the
 // reliable way back for anything the player has hidden or dragged astray: toggle

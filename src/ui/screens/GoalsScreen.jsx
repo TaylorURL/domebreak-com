@@ -4,7 +4,7 @@ import {DrawerScreen} from "./ScreenFrame.jsx";
 import Icon from "../common/Icon.jsx";
 import Meter from "../common/Meter.jsx";
 import {cn} from "../lib/cn.js";
-import {useDisclosure} from "../../lib/hooks/useDisclosure.js";
+import {useDisclosure} from "../../hooks/disclosures/useDisclosure.js";
 
 // How many incomplete objectives the drawer opens with their tasks showing.
 // The rest are listed behind them as queued, so the top of the list always
