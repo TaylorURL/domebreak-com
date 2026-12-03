@@ -4,11 +4,11 @@
 // the line itself sits at the foot with what is building and what is behind it.
 // Presentation only — every mutation goes through the engine api.
 import {useState} from "react";
-import {DrawerScreen, DrawerTabs} from "../../views/game/parts/drawer/PanelFrame.jsx";
-import UnitIcon from "../../components/icons/UnitIcon.jsx";
-import Icon from "../../components/icons/Icon.jsx";
-import Points from "../../components/stats/Points.jsx";
-import Meter from "../../components/stats/Meter.jsx";
+import {DrawerScreen, DrawerTabs} from "./PanelFrame.jsx";
+import UnitIcon from "../../../../components/icons/UnitIcon.jsx";
+import Icon from "../../../../components/icons/Icon.jsx";
+import Points from "../../../../components/stats/Points.jsx";
+import Meter from "../../../../components/stats/Meter.jsx";
 import {
     armamentOf,
     gdpOf,
@@ -25,9 +25,9 @@ import {
     upkeepOf,
     WARHEAD_ORDER,
     WARHEADS,
-} from "../../models/worlds/World.js";
-import {FALLOUT, INTERCEPT_CAP, WARHEAD_ICON} from "../../constants/game/GameConstants.js";
-import {fmtGdp, fmtKm, fmtNet} from "../../utils/formatting/FormatUtility.js";
+} from "../../../../models/worlds/World.js";
+import {FALLOUT, INTERCEPT_CAP, WARHEAD_ICON} from "../../../../constants/game/GameConstants.js";
+import {fmtGdp, fmtKm, fmtNet} from "../../../../utils/formatting/FormatUtility.js";
 import {
     prodEta,
     prodGroups,
@@ -36,10 +36,10 @@ import {
     prodSite,
     prodTime,
     PROD_CATEGORIES,
-} from "../../utils/production/ProductionLabelUtility.js";
-import {hotbarKeyOf} from "../../constants/hotbar/HotbarConstants.js";
-import {cn} from "../../utils/styles/ClassNameUtility.js";
-import {miniButton} from "../../constants/styles/VariantConstants.js";
+} from "../../../../utils/production/ProductionLabelUtility.js";
+import {hotbarKeyOf} from "../../../../constants/hotbar/HotbarConstants.js";
+import {cn} from "../../../../utils/styles/ClassNameUtility.js";
+import {miniButton} from "../../../../constants/styles/VariantConstants.js";
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const TABS = [...PROD_CATEGORIES.map((id) => ({id, label: id})), {id: "Munitions", label: "Munitions"}];

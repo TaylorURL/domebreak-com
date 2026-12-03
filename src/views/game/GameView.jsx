@@ -39,7 +39,7 @@ import {useMapBoot} from "../../hooks/maps/useMapBoot.js";
 import {useMapVisualEffects} from "../../hooks/maps/useMapVisualEffects.js";
 import {button, miniButton, overlay, card, sub} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
-import ProductionScreen from "../../ui/screens/ProductionScreen.jsx";
+import ProductionScreen from "./parts/drawer/ProductionPanel.jsx";
 import DiplomacyScreen from "./parts/drawer/DiplomacyPanel.jsx";
 import ControlsOverlay from "./parts/overlays/ControlsOverlay.jsx";
 import PlayerListOverlay from "./parts/overlays/PlayerListOverlay.jsx";
