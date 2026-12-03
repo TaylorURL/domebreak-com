@@ -1,13 +1,5 @@
-// The shells the command screens are built in.
-//
-// DrawerScreen is the one the dock's drawer mounts: a header row (the title, a
-// dim caption on the right, a close control), an optional tab row, and a body
-// that scrolls inside the drawer's height. It is not a modal — no scrim, no
-// focus trap — because the map stays live beside it and the dock is what
-// navigates between screens.
-//
-// PanelFrame is the modal shell the country dossier floats in: a scrim over
-// the map, the panel centred inside it, Esc to close.
+// DrawerScreen is not a modal, since the map beside it stays usable. PanelFrame is the
+// modal for the country popup, closed with Esc.
 import {useModal} from "../../../../hooks/modals/useModal.js";
 import {iconButton} from "../../../../constants/styles/VariantConstants.js";
 import Icon from "../../../../components/icons/Icon.jsx";
