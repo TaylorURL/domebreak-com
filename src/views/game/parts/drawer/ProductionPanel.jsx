@@ -1,8 +1,5 @@
-// Build — the arsenal, in the dock's drawer. A tab per category over a grid of
-// build tiles; the eight tiles the hotbar reaches carry their key. Picking a
-// unit arms placement on the map, a warhead queues straight onto the line, and
-// the line itself sits at the foot with what is building and what is behind it.
-// Presentation only — every mutation goes through the engine api.
+// The Build drawer. Picking a unit starts placing it on the map; picking a warhead adds it
+// to the queue. All changes go through the api.
 import {useState} from "react";
 import {DrawerScreen, DrawerTabs} from "./PanelFrame.jsx";
 import UnitIcon from "../../../../components/icons/UnitIcon.jsx";
@@ -110,9 +107,8 @@ export default function ProductionPanel({world, api, mySlot, placing, setPlacing
     };
 
     const unitTile = (key, u) => {
-        // null when buildable, else a short reason (locked by tech, prereq or
-        // cap). A locked tile drops to 40% and reads its requirement where the
-        // cost sits; it cannot arm placement.
+        // Null when buildable, else why not. A locked tile is dimmed, shows the reason in
+        // place of the cost, and can't be placed.
         const lock = unitLockReason(world, mySlot, key);
         const afford = points >= u.cost && (net >= 0 || u.kind === "industry");
         const qn = queuedOf("unit", key);
