@@ -1,8 +1,5 @@
-// Ship-to-ship gunnery: a vessel carrying an anti-ship battery (surfaceKm /
-// surfaceDamage / surfaceReload) engages the nearest at-war enemy hull inside that
-// reach, on its own cooldown, without halting and without touching the strategic
-// missile the same hull may also carry. Deterministic — the contact scan and the
-// damage are pure functions of position, war state, and cooldown.
+// Checks that a ship with an anti-ship gun fires at the nearest enemy ship in range, on its own reload,
+// without stopping and without using its missiles.
 import {describe, expect, it} from "vitest";
 import {stepMovement} from "../../worlds/WorldTickPhases.js";
 import {nearestNavalContact} from "../Combat.js";
