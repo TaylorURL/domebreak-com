@@ -1,10 +1,5 @@
-// Render smoke for the multiplayer chat box (src/views/game/parts/hud/ChatBox.jsx): a static
-// render seeds its list from the net client's rolling log, labels the local
-// player's lines "You" instead of their username, shows other players by their
-// roster name, and falls back to the empty state + input prompt when nothing
-// has been said. Node-env via react-dom/server, matching the other HUD render
-// smokes (effects — the live _onChat wiring — are covered by the match relay
-// tests on the server side).
+// Checks ChatBox.jsx renders the chat log, labels the player's own lines "You", and shows
+// the empty state when nobody has spoken.
 import {describe, expect, it} from "vitest";
 import React from "react";
 import {renderToStaticMarkup} from "react-dom/server";
