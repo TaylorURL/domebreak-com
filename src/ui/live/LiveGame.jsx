@@ -33,7 +33,7 @@ import {useKeyboardControls} from "../hooks/useKeyboardControls.js";
 import {usePanControls} from "../../hooks/maps/usePanControls.js";
 import {useUnitStats} from "../hooks/useUnitStats.js";
 import {useUnitHeading} from "../../hooks/maps/useUnitHeading.js";
-import {usePlacementChecks} from "../hooks/usePlacementChecks.js";
+import {usePlacementChecks} from "../../hooks/games/usePlacementChecks.js";
 import {useContextMenus} from "../hooks/useContextMenus.js";
 import {useMapBoot} from "../../hooks/maps/useMapBoot.js";
 import {useMapVisualEffects} from "../../hooks/maps/useMapVisualEffects.js";
