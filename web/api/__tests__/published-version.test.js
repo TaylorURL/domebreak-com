@@ -1,5 +1,5 @@
 import {afterEach, describe, expect, it, vi} from "vitest";
-import handler from "../../../web/api/published-version.js";
+import handler from "../published-version.js";
 
 // A stand-in for Vercel's response helpers: enough of them for the handler, and
 // a record of what it set.
