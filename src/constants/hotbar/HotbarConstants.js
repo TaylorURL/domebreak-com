@@ -1,6 +1,4 @@
-// The eight command-deck slots, in key order. The keys 1-8 place the unit in the
-// matching slot, and the Build drawer badges the same eight tiles with their key
-// so the two surfaces read as one.
+// The eight hotbar units, in order: keys 1-8 place them, and the Build drawer shows the same keys.
 export const HOTBAR = [
     {type: "battery", short: "SAM"},
     {type: "patriot", short: "Patriot"},
