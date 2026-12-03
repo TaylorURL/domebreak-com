@@ -1,16 +1,13 @@
-// Server-side twin of the client's loadGameData (src/models/games/NewGame.js): the
-// same JSON, read from disk instead of fetched. The deploy ships public/data
-// alongside server/, so paths resolve against the repo root above this file.
+// The server's copy of loadGameData in NewGame.js: the same JSON, read from disk instead of fetched.
+// The deploy ships public/data next to server/, so paths start from the folder above server/.
 import {readFileSync} from "fs";
 import {dirname, join} from "path";
 import {fileURLToPath} from "url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-// Parse a bundled JSON asset, tolerating absence. city-region.json lives under
-// public/assets, which the server payload does not carry, so it is routinely
-// missing here — its loss degrades capture grouping to the state string, exactly
-// as it does on a client whose fetch fails.
+// A missing file returns the fallback. city-region.json is usually missing on the server, so captures group
+// by state name, the same as on a client whose fetch failed.
 function readJson(root, rel, fallback = null) {
     try {
         return JSON.parse(readFileSync(join(root, rel), "utf8"));
