@@ -1,9 +1,5 @@
-// Enemy/rival profiles: the rolling force read every AI builds of its
-// neighbours. Covers roster counting (arsenal / defense / ground buckets),
-// posture inference from force shape (first-strike, steamroller, turtle,
-// aggressive, balanced), hangar aircraft not counting as standing force, and
-// survivingFrac against the owner0 match-start baseline (deaths drop it,
-// captures count for the holder). Pure data — no RNG anywhere.
+// Checks how an AI sums up a neighbor's forces: unit counts, the stance guessed from them, hangar planes
+// left out, and survivingFrac. No randomness is used.
 import {describe, expect, it} from "vitest";
 import {UNITS, createWorld} from "../../../worlds/World.js";
 import {buildProfile} from "../PerceptionProfiles.js";
