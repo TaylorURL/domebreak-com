@@ -5,11 +5,8 @@ import {chip, input} from "../../../constants/styles/VariantConstants.js";
 import {cn} from "../../../utils/styles/ClassNameUtility.js";
 import {plural} from "../../../utils/formatting/FormatUtility.js";
 
-// Multi-select for pinning the exact nations the AI will field. Empty selection =
-// fully random (buildSetup fills the roster from the power pool). Picks here are
-// forced-active AI belligerents; the map's other countries stay passive neutrals.
-// Modeled on NewGameView's great-power quick-pick + free-search pattern. `excludeIso`
-// is the commander's own nation, which can never be pinned as an opponent.
+// Picks the AI's nations; none picked means random. `excludeIso` is the player's own
+// nation, which can't be an opponent.
 export default function AINationPicker({data, selected, excludeIso, onChange}) {
     const [q, setQ] = useState("");
     const picked = useMemo(() => new Set(selected), [selected]);
