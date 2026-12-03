@@ -3,8 +3,8 @@
 // identical batteries (two Aegis) never double-commit to the same warhead.
 // Deterministic — fixed equatorial geometry, seeded PRNG, no I/O.
 import {describe, expect, it} from "vitest";
-import {haversine} from "../../../src/models/worlds/World.js";
-import {stepCombat} from "../../../src/models/worlds/WorldTickPhases.js";
+import {haversine} from "../World.js";
+import {stepCombat} from "../WorldTickPhases.js";
 
 // One inbound ballistic missile (slot 2) diving on a slot-1 city, with the given
 // defenders co-located near its mid-flight point so every battery is in range.
