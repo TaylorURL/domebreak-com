@@ -5,7 +5,7 @@
 import {describe, expect, it} from "vitest";
 import {stepVictory} from "../../../src/models/worlds/WorldTickPhases.js";
 import {isActive} from "../../../src/models/worlds/WorldQueries.js";
-import {buildSetup, pickActiveIsos} from "../../../src/game/sim/newGame.js";
+import {buildSetup, pickActiveIsos} from "../../../src/models/games/NewGame.js";
 import {NEUTRAL} from "../../../src/constants/game/GameConstants.js";
 
 // Minimal world for stepVictory: nations[slot] ordered so nationOf hits directly.

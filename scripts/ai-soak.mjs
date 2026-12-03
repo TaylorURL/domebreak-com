@@ -10,7 +10,7 @@ import {readFileSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 import {dirname, join} from "node:path";
 import {createWorld, step, netIncomeOf, UNITS} from "../src/models/worlds/World.js";
-import {buildSetup} from "../src/game/sim/newGame.js";
+import {buildSetup} from "../src/models/games/NewGame.js";
 import * as TUNING from "../src/game/sim/ai/tuning.js";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));

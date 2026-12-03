@@ -1,4 +1,4 @@
-// Server-side twin of the client's loadGameData (src/game/sim/newGame.js): the
+// Server-side twin of the client's loadGameData (src/models/games/NewGame.js): the
 // same JSON, read from disk instead of fetched. The deploy ships public/data
 // alongside server/, so paths resolve against the repo root above this file.
 import {readFileSync} from "fs";

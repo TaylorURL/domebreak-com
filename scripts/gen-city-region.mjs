@@ -1,6 +1,6 @@
 // Precompute which level-1 region (province) each seed city falls inside, by
 // point-in-polygon against regions-seed.geojson. Output keys match the engine's
-// runtime city ids (`${iso}-${index}`, see src/game/sim/newGame.js) so the map's
+// runtime city ids (`${iso}-${index}`, see src/models/games/NewGame.js) so the map's
 // ownership overlay can look up a city's province with zero name-matching (province
 // names in cities.json only agree with the regions' NAME_1 ~80% of the time, and 0% for
 // some countries — geometry is exact where names are not).

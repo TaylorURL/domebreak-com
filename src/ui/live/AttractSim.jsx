@@ -28,7 +28,7 @@ import {
     UNITS,
     vitalityOf,
 } from "../../models/worlds/World.js";
-import {buildSetup} from "../../game/sim/newGame.js";
+import {buildSetup} from "../../models/games/NewGame.js";
 import {circle, geoCircle, GEODESIC_MAX_KM} from "../../utils/geo/GeodesicUtility.js";
 import {norm01} from "../../utils/math/MathUtility.js";
 import {MAX_SLOTS} from "../../constants/game/GameConstants.js";

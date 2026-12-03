@@ -12,7 +12,7 @@ import LoginScreen from "./ui/screens/LoginScreen.jsx";
 import SplashSequence from "./ui/screens/SplashSequence.jsx";
 import AttractSim from "./ui/live/AttractSim.jsx";
 import {createWorld} from "./models/worlds/World.js";
-import {buildSetup, loadGameData} from "./game/sim/newGame.js";
+import {buildSetup, loadGameData} from "./models/games/NewGame.js";
 import {DEFAULT_RULES, normalizeRules} from "./game/sim/gameRules.js";
 import {loadSettings, saveSettings} from "./services/settings/SettingsService.js";
 import {resolveKeys} from "./utils/keybindings/KeybindingUtility.js";
