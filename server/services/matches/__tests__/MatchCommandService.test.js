@@ -4,8 +4,8 @@
 // Shelter-Leadership bug), (b) act only for the SENDER'S slot, and (c) sanitize
 // its args. Deterministic.
 import {describe, expect, it} from "vitest";
-import {COMMANDS} from "../../../server/services/matches/MatchCommandService.js";
-import {createWorld} from "../../../src/models/worlds/World.js";
+import {COMMANDS} from "../MatchCommandService.js";
+import {createWorld} from "../../../../src/models/worlds/World.js";
 
 // Every command the online client can actually send: its api, minus ONLY the
 // LOCAL_ONLY UI controls (setSpeed/pause/play/dismissWarPopup). Everything else in
