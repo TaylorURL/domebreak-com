@@ -6,7 +6,7 @@
 import {isTyping, keyToken} from "../../utils/keybindings/KeybindingUtility.js";
 import {GAME_SPEEDS} from "../../constants/game/GameConstants.js";
 import {clamp} from "../../utils/math/MathUtility.js";
-import {useWindowEvent} from "../../hooks/lifecycle/useWindowEvent.js";
+import {useWindowEvent} from "../lifecycle/useWindowEvent.js";
 
 // The six dock items, in dock order. The binding id and the drawer id are the
 // same token, so one lookup covers both.

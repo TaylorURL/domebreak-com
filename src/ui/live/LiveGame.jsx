@@ -29,7 +29,7 @@ import Flag from "../../components/icons/Flag.jsx";
 import {useGameSession} from "../../hooks/games/useGameSession.js";
 import {useEventEffects} from "../../hooks/games/useEventEffects.js";
 import {useWarAlerts} from "../../hooks/games/useWarAlerts.js";
-import {useKeyboardControls} from "../hooks/useKeyboardControls.js";
+import {useKeyboardControls} from "../../hooks/input/useKeyboardControls.js";
 import {usePanControls} from "../../hooks/maps/usePanControls.js";
 import {useUnitStats} from "../../hooks/games/useUnitStats.js";
 import {useUnitHeading} from "../../hooks/maps/useUnitHeading.js";
