@@ -67,7 +67,7 @@ export function evaluateAllianceOffer(w, ai, from) {
 // An ally this nation should walk away from right now, or null. Freeloaders
 // (allies who sat out our wars) and — for the near-disloyal — allies we now
 // dwarf are both fair game. Betrayal-driven breaks (attacking the ex-ally)
-// come from betrayal.js instead.
+// come from Betrayal.js instead.
 export function allyToBreak(w, frame, personality, unitsBySlot) {
     const n = frame.n;
     const d = ensureDiplo(n);

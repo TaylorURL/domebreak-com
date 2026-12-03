@@ -43,7 +43,7 @@ export function executeScrap(w, frame, bias) {
 }
 
 // Queue the BuyPlan through the production line. Every order revalidates in
-// production.js (tech, prerequisites, caps, deficit, points) — a refusal just
+// Production.js (tech, prerequisites, caps, deficit, points) — a refusal just
 // skips the item. Territory is the exception: the placer already sited the spot
 // inside controlled ground, so queueUnit is told to take it as given.
 export function executeBuys(w, frame, buys, place) {
@@ -215,7 +215,7 @@ export function applyFires(w, frame, solved) {
 // budget (WANTS.artilleryShare, more under Steamroller).
 //
 // With no war to fight, a capture-flagged unit instead expands the nation:
-// it marches on the nearest bordering NEUTRAL city to annex it (occupation.js
+// it marches on the nearest bordering NEUTRAL city to annex it (Occupation.js
 // flips it after the hold), so the AI keeps taking territory — and the room to
 // build on it — before its home country fills up, instead of standing idle.
 export function executeGround(w, frame, warPlans) {

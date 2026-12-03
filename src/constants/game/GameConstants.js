@@ -287,7 +287,7 @@ export const LEADERSHIP = {
     // The Leadership Bunker is hardened: ONLY a direct hit from one of these
     // warheads destroys it — everything else (conventional/cluster/HGV strikes,
     // blast waves, fallout, and ground fire) bounces off. Enemy infantry capturing
-    // the bunker also decapitates its owner (see occupation.js). A nation whose
+    // the bunker also decapitates its owner (see Occupation.js). A nation whose
     // leadership is fully wiped out (lost >= total) surrenders every war and is
     // eliminated from the match (see warResolution.decapitationTick).
     bunkerKillWarheads: ["thermo", "thermomirv"],

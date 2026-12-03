@@ -13,7 +13,7 @@ import {
 } from "../../models/worlds/World.js";
 import {DIPLOMACY} from "../../constants/game/GameConstants.js";
 
-// Client-side amphibious lift radius — mirrors AMPHIB_LIFT_KM in production.js so
+// Client-side amphibious lift radius — mirrors AMPHIB_LIFT_KM in Production.js so
 // the context menu only offers embark on ground units the engine will accept.
 const AMPHIB_LIFT_KM = 120;
 

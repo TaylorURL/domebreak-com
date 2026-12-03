@@ -35,7 +35,7 @@ export const POSTURE = {
     pressAggression: 0.7, // peacetime aggression bias above this leans press
 };
 
-// Personality distribution (personality.js). Traits are seeded per nation from
+// Personality distribution (Personality.js). Traits are seeded per nation from
 // (world seed, slot, iso) — reproducible across saves and replays.
 export const PERSONALITY = {
     floor: 0.12,

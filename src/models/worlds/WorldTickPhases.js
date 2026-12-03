@@ -373,7 +373,7 @@ export function stepMovement(w, dt) {
                     //
                     // One exception: a capture-flagged unit (infantry/tank) firing
                     // on an enemy CITY it could take doesn't raze it — the assault
-                    // is converted to capture pressure (occupation.js speeds the
+                    // is converted to capture pressure (Occupation.js speeds the
                     // flip by CAPTURE.assaultMult while u.targetId is this city).
                     // Fire on enemy ground UNITS still lands as normal damage.
                     if (!(def.capture && t.kind === "city")) directFire(w, u, t);

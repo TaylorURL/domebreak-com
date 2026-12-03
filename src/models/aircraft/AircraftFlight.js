@@ -1,7 +1,7 @@
 // Aircraft flight state-machine phase helpers: orbit/turn kinematics primitives,
 // hangar-capacity lookup, and the per-phase flight controllers (leadership ferry
 // legs, escort formation, rotary-wing patrol, and the fixed-wing climb/cruise/
-// hold/approach/landing pattern) driven by aircraft.js's flyAircraft/flyFerry
+// hold/approach/landing pattern) driven by Aircraft.js's flyAircraft/flyFerry
 // dispatchers.
 import {
     APPROACH_KM,

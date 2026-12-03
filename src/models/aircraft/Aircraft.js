@@ -31,8 +31,8 @@ import {
     recordTrail,
 } from "./AircraftFlight.js";
 
-// polarFrom is defined in flight.js (it's the shared flight-frame primitive the
-// phase controllers build on) but stays part of aircraft.js's public surface —
+// polarFrom is defined in AircraftFlight.js (it's the shared flight-frame primitive the
+// phase controllers build on) but stays part of Aircraft.js's public surface —
 // WorldTick.js imports it from here to place newly-spawned bases' runway icons.
 export {polarFrom} from "./AircraftFlight.js";
 
@@ -57,7 +57,7 @@ const FACE_LOOKAHEAD_MIN_KM = 80;
 // mark shrinks to nothing as the hull arrives: the sprite loses its heading and
 // snaps upright for a tick at every waypoint of a coastal route, and at low zoom
 // for whole legs. A constant look-ahead projects the same length wherever the
-// hull is. Aircraft (flight.js) and ships under formation control already face
+// hull is. Aircraft (AircraftFlight.js) and ships under formation control already face
 // this way; this keeps a hull under its own orders consistent with them.
 export function steamShip(u, def, dt) {
     if (!u.dest) return;
