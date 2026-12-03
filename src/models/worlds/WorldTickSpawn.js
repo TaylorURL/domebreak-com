@@ -3,7 +3,7 @@
 import {AIRSTRIP_RUNWAY, HANGAR_SPEC, initialWarhead, UNITS} from "../../constants/game/GameConstants.js";
 import {nextId} from "./WorldState.js";
 import {placementBlocked} from "./WorldQueries.js";
-import {ensureHangar, polarFrom} from "../../game/sim/aircraft.js";
+import {ensureHangar, polarFrom} from "../aircraft/Aircraft.js";
 
 // Delivers one finished production-line item into the world: a replacement
 // aircraft goes straight into its ordering base's hangar stock; a new unit

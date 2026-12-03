@@ -15,7 +15,7 @@ import {
     UNITS,
 } from "../../constants/game/GameConstants.js";
 import {bearing, geoDest, haversine} from "../../utils/geo/GeodesicUtility.js";
-import {nextId} from "../../models/worlds/WorldState.js";
+import {nextId} from "../worlds/WorldState.js";
 import {
     bearingTo,
     flyClimb,
@@ -29,12 +29,12 @@ import {
     flyStrike,
     hangarCapOf,
     recordTrail,
-} from "./flight.js";
+} from "../../game/sim/flight.js";
 
 // polarFrom is defined in flight.js (it's the shared flight-frame primitive the
 // phase controllers build on) but stays part of aircraft.js's public surface —
 // WorldTick.js imports it from here to place newly-spawned bases' runway icons.
-export {polarFrom} from "./flight.js";
+export {polarFrom} from "../../game/sim/flight.js";
 
 // Ships and ground units move continuously to a routed waypoint at their own
 // speed — no point cost. Naval courses are plotted around land over the sea

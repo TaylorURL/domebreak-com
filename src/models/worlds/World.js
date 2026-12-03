@@ -207,7 +207,7 @@ export {
     setWarhead,
 } from "../../game/sim/production.js";
 
-export {hangarCapOf} from "../../game/sim/aircraft.js";
+export {hangarCapOf} from "../aircraft/Aircraft.js";
 
 export {formationGuideOf} from "../../game/sim/formation.js";
 

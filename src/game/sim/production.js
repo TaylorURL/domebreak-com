@@ -29,7 +29,7 @@ import {
 } from "../../models/worlds/WorldQueries.js";
 import {recordAllianceBroken} from "./ai/diplomacy/ledger.js";
 import {findTarget, idMapInvalidate} from "../../models/combat/Combat.js";
-import {ensureHangar, hangarCapOf} from "./aircraft.js";
+import {ensureHangar, hangarCapOf} from "../../models/aircraft/Aircraft.js";
 import {landRoute, seaRoute} from "../../utils/geo/SeaRouteUtility.js";
 import {haversine} from "../../utils/geo/GeodesicUtility.js";
 import {clearFollow} from "./formation.js";
