@@ -3,14 +3,8 @@ import {occludedByGlobe} from "../../utils/geo/GeodesicUtility.js";
 import {clamp} from "../../utils/math/MathUtility.js";
 import {safeMap} from "../../utils/maps/SafeMapUtility.js";
 
-// Screen-space country name labels. The map style ships no glyphs, so these are
-// projected HTML (works offline in Electron). Only belligerents are labeled —
-// neutral/unplayed nations are unnamed background geography. Level of detail:
-// only the largest belligerents show when zoomed right out; smaller ones fade in
-// as you zoom, and all fade away once you zoom in close.
-//
-// Your own nation reads white, every other power dim. The only thing behind a
-// label is a tight black drop so a name stays legible over pale land.
+// Country names as HTML, because the map style has no fonts (this also works offline). Only nations at war
+// get a name; small ones appear as the map zooms in, and all hide when zoomed in close.
 const HIDE_ZOOM = 4.4;
 
 export default function CountryLabels({map, labels}) {
