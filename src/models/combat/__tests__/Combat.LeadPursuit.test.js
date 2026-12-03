@@ -3,9 +3,7 @@
 import {describe, expect, it} from "vitest";
 import {haversine, leadInterceptPoint, trackPoint} from "../../worlds/World.js";
 
-// Target flying west→east along the equator (lat stays 0), currently at its
-// midpoint (lng 10). trackPoint(p, f) => [20f, 0]; lng/lat mirror the live
-// projectile's current position as the sim keeps them.
+// A target flying east along the equator, now halfway (lng 10). trackPoint(p, f) gives [20f, 0].
 function eastboundTarget(over = {}) {
     return {
         fromLng: 0,
