@@ -5,7 +5,7 @@ import GameIcon from "../../components/icons/GameIcon.jsx";
 import Reveal from "../../components/landing/Reveal.jsx";
 import {Eyebrow} from "../../components/brand/Primitives.jsx";
 import {CATEGORIES_WITH_UNITS, UNIT_MAX} from "../../lib/wiki.js";
-import {cn} from "../../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {chip, panel} from "../../lib/variants.js";
 
 // A value's share of the largest that field reaches anywhere in the roster,

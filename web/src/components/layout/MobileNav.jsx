@@ -4,7 +4,7 @@ import {AnimatePresence, motion, useReducedMotion} from "motion/react";
 import {Menu, X, LogIn, LogOut, ShieldCheck} from "lucide-react";
 import {scrollToId} from "../../lib/nav.js";
 import {button} from "../../lib/variants.js";
-import {cn} from "../../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 import useReleaseVersion from "../../hooks/releases/useReleaseVersion.js";
 import {NAV_MENUS} from "../../lib/navMenus.js";
 import {useAccount} from "../../context/accounts/AccountStateContext.js";

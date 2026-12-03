@@ -4,7 +4,7 @@ import GameIcon from "../icons/GameIcon.jsx";
 import PlayCta from "./PlayCTA.jsx";
 import {Eyebrow} from "../brand/Primitives.jsx";
 import {button, panel} from "../../lib/variants.js";
-import {cn} from "../../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 
 const PERKS = [
     "Free to play, with no purchase and no paywall",

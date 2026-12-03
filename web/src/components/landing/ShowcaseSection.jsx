@@ -1,6 +1,6 @@
 import {useRef} from "react";
 import {motion, useReducedMotion, useScroll, useTransform} from "motion/react";
-import {cn} from "../../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 import Reveal from "./Reveal.jsx";
 import {Eyebrow} from "../brand/Primitives.jsx";
 import {chip} from "../../lib/variants.js";

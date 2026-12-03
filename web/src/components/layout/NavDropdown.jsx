@@ -1,7 +1,7 @@
 import {useEffect, useId, useRef, useState} from "react";
 import {AnimatePresence, motion, useReducedMotion} from "motion/react";
 import {ChevronDown} from "lucide-react";
-import {cn} from "../../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {panel} from "../../lib/variants.js";
 import NavMenuItem from "./NavMenuItem.jsx";
 

@@ -1,5 +1,5 @@
 import {scrollToId} from "../../lib/nav.js";
-import {cn} from "../../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 import GameIcon from "../icons/GameIcon.jsx";
 
 // A single menu row: framed icon + label + micro-description. Shared by the

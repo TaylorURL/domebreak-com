@@ -1,5 +1,5 @@
 import {useEffect, useState} from "react";
-import {cn} from "../../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {button} from "../../lib/variants.js";
 import {scrollToId} from "../../lib/nav.js";
 import {NAV_MENUS} from "../../lib/navMenus.js";

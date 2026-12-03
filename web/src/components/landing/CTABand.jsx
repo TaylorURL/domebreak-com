@@ -3,7 +3,7 @@ import {motion, useReducedMotion, useScroll, useTransform} from "motion/react";
 import Reveal from "./Reveal.jsx";
 import PlayCta from "./PlayCTA.jsx";
 import {Eyebrow} from "../brand/Primitives.jsx";
-import {cn} from "../../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {button, ctaRow} from "../../lib/variants.js";
 
 const ctaBg = "/shots/population-heat.webp";

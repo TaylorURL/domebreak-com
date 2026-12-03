@@ -4,7 +4,7 @@ import Footer from "../../components/layout/Footer.jsx";
 import Reveal from "../../components/landing/Reveal.jsx";
 import GameIcon from "../../components/icons/GameIcon.jsx";
 import {Eyebrow} from "../../components/brand/Primitives.jsx";
-import {cn} from "../../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {button, chip, panel} from "../../lib/variants.js";
 import useReleaseVersion from "../../hooks/releases/useReleaseVersion.js";
 

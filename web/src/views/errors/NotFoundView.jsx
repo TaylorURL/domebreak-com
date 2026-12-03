@@ -5,7 +5,7 @@ import Footer from "../../components/layout/Footer.jsx";
 import Reveal from "../../components/landing/Reveal.jsx";
 import {Eyebrow} from "../../components/brand/Primitives.jsx";
 import PlayCta from "../../components/landing/PlayCTA.jsx";
-import {cn} from "../../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {button, ctaRow} from "../../lib/variants.js";
 
 // Anything under a hash this site does not route. Without it an unknown route

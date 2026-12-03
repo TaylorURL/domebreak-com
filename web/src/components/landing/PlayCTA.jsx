@@ -1,5 +1,5 @@
 import {Play} from "lucide-react";
-import {cn} from "../../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {scrollToId} from "../../lib/nav.js";
 import {button} from "../../lib/variants.js";
 

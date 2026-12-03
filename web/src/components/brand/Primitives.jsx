@@ -1,4 +1,4 @@
-import {cn} from "../../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 
 // The DOME / BREAK wordmark — dim + bright split, exactly as the game title.
 // It is the one piece of type that keeps its mark: set in caps on a wide track
