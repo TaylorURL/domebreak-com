@@ -1,9 +1,5 @@
-// Leadership airlift over-dispatch guard: a ferry sitting on a pickup pad LOADING
-// has already claimed that source's leaders, but it hasn't drawn them out of the
-// stock yet (that happens the instant loading finishes). The evac controller must
-// count a loading ferry as coverage — otherwise a second airstrip re-sends a ferry
-// for leaders already being lifted, and it arrives to an empty source: a wasted
-// round trip. This is the multi-airfield bug. Deterministic — evacTick has no RNG.
+// Checks that a ferry still loading counts as already fetching those leaders, so a second
+// airstrip doesn't send a ferry that finds the city empty.
 import {describe, expect, it} from "vitest";
 import {evacTick} from "../Leadership.js";
 import {LEADERSHIP} from "../../../constants/game/GameConstants.js";
@@ -11,10 +7,8 @@ import {LEADERSHIP} from "../../../constants/game/GameConstants.js";
 const P = LEADERSHIP.perPlane;
 const ferries = (w) => w.units.filter((u) => u.mission?.role === "leadershipFerry");
 
-// Two airstrips (the multi-airfield case), a bunker, and one capital. Optionally
-// seeds a ferry already LOADING at the capital so we can prove it counts as
-// coverage. time is past the takeoff gap so the queue interval is never the thing
-// suppressing a launch — only the coverage accounting is under test.
+// Two airstrips, a bunker and a capital, plus an optional ferry loading at the capital.
+// The time is past the takeoff gap, so only the loading-ferry count can stop a launch.
 function shelterWorld(cityLeaders, {loading = false} = {}) {
     const w = {
         time: LEADERSHIP.launchGapSec + 1,
@@ -110,9 +104,8 @@ describe("leadership airlift over-dispatch", () => {
     });
 
     it("test_incomplete_coverage_still_dispatches_but_not_more_than_needed", () => {
-        // Capital holds 2*perPlane; the loading ferry covers one plane-load, so
-        // exactly ONE more ferry is needed — not two. Coverage accounting must
-        // neither over-suppress (stranding leaders) nor over-send.
+        // The capital holds two plane-loads and one ferry is loading,
+        // so exactly one more ferry should launch.
         const w = shelterWorld(P * 2, {loading: true});
         evacTick(w);
         expect(ferries(w).length).toBe(2);
