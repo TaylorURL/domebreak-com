@@ -1,10 +1,8 @@
 import LegalShell from "../../components/layout/LegalShell.jsx";
 import {UPDATED, CONTACT} from "../../constants/legal/LegalConstants.js";
 
-// One address, and what reaches a person at it. DomeBreak is run by one person,
-// so there is no queue to route to and no form worth putting in front of the
-// mailbox — the page exists so somebody with a crash, a takedown, or a data
-// request can see where to send it and what to put in it.
+// One person runs DomeBreak, so there's no contact form, just an email address and what
+// to include.
 export default function ContactView(props) {
     return (
         <LegalShell
