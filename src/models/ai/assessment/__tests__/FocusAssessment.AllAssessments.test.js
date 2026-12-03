@@ -1,9 +1,5 @@
-// Assessment stage: posture (the one-word strategic stance derived from the
-// strength ratio, war state, and decapitation windows), focus (the spending-axis
-// weight vector reshaped by enemy force profiles), and warPlan (per-war goals and
-// the target categories they imply for the fires solver). Every test builds a
-// synthetic two-nation world, derives a real PerceptionFrame from it, and asserts
-// on the pure assessment functions. Deterministic — no RNG is consumed.
+// Posture, focus and war-plan checks on a made-up two-nation world with a real PerceptionFrame.
+// No randomness is used.
 import {describe, expect, it} from "vitest";
 import {UNITS, createWorld} from "../../../worlds/World.js";
 import {buildFrame, capPositions} from "../../perception/Perception.js";
@@ -181,7 +177,7 @@ describe("assessWarPlans — per-war goals and target categories", () => {
     it("test_losing_war_drops_the_decap_dream_for_attrition", () => {
         const w = makeWorld({war: true});
         const frame = frameFor(w);
-        frame.diplo.warState[1] = "losing"; // cached lifecycle state says we're bleeding
+        frame.diplo.warState[1] = "losing"; // the saved war state says this nation is losing
         const plans = assessWarPlans(frame, {mode: "decap", decapFoe: 1, aggression: 0.8}, persona());
         expect(plans[1].goal).toBe("attritional");
         expect(plans[1].state).toBe("losing");
