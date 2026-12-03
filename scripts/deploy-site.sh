@@ -1,14 +1,6 @@
 #!/usr/bin/env bash
-# Verify the DomeBreak website is serving a release.
-#
-# Nothing is deployed from here. Vercel's git integration builds and deploys
-# main on every merge, so by the time this runs the site is already up; what is
-# left to check is the version it advertises. version.json is a rewrite to the
-# download host's latest.json (web/vercel.json), which ship-dist.sh stamps when
-# it repoints the stable installer links, so the marker only moves once the
-# installers behind it are the ones players get.
-#
-# Usage:  scripts/deploy-site.sh <VERSION>
+# Usage: scripts/deploy-site.sh <VERSION>. Deploys nothing (Vercel deploys main on merge); it checks
+# that domebreak.com/version.json, which ship-dist.sh stamps, announces this version.
 set -euo pipefail
 
 V="${1:?usage: deploy-site.sh <VERSION>}"
@@ -26,9 +18,7 @@ if [ "$got" != "$V" ]; then
   echo "not published. Run ship-dist.sh for v$V first." >&2
   exit 1
 fi
-# The apex must answer version.json directly: the game's update check reads it
-# cross-origin, so a redirect breaks it outright and a missing CORS header
-# leaves clients unable to read the response — which silently stops every
+# The game reads version.json cross-origin, so a redirect or a missing CORS header stops every
 # desktop client from ever seeing another update.
 hdr=$(curl -fsSI "https://domebreak.com/version.json" || true)
 grep -qiE '^HTTP/.* 200' <<<"$hdr" || { echo "version.json is not a direct 200:" >&2; echo "$hdr" >&2; exit 1; }
