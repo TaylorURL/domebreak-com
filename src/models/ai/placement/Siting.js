@@ -5,20 +5,20 @@
 // and it spreads from live same-role units. Sea candidates have no country
 // polygon under them, so naval siting falls back to the Voronoi inTerritory test.
 // All sampling uses the seeded rand(w) so placement is reproducible.
-import {COAST_KM, UNITS} from "../../../../constants/game/GameConstants.js";
-import {haversine} from "../../../../utils/geo/GeodesicUtility.js";
-import {rand} from "../../../../models/worlds/WorldState.js";
+import {COAST_KM, UNITS} from "../../../constants/game/GameConstants.js";
+import {haversine} from "../../../utils/geo/GeodesicUtility.js";
+import {rand} from "../../worlds/WorldState.js";
 import {
     defenseRange,
     inControlledTerritory,
     inTerritory,
     placementBlocked,
     radarRangeOf,
-} from "../../../../models/worlds/WorldQueries.js";
-import {isSea} from "../../../../utils/geo/SeaRouteUtility.js";
-import {cosLatSafe, offsetKmPolar} from "../../../../utils/geo/GeoUtility.js";
-import {jitter, randRange} from "../../../../utils/math/RandomUtility.js";
-import {PLACE} from "../../../../constants/ai/AITuningConstants.js";
+} from "../../worlds/WorldQueries.js";
+import {isSea} from "../../../utils/geo/SeaRouteUtility.js";
+import {cosLatSafe, offsetKmPolar} from "../../../utils/geo/GeoUtility.js";
+import {jitter, randRange} from "../../../utils/math/RandomUtility.js";
+import {PLACE} from "../../../constants/ai/AITuningConstants.js";
 
 export function aiRole(def) {
     if (def.kind === "defense") return "defense";

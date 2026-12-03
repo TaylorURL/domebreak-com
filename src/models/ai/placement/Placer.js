@@ -17,7 +17,7 @@ import {
     nearestCity,
     radarCovered,
     spotAround,
-} from "../../../game/sim/ai/placement/siting.js";
+} from "./Siting.js";
 
 // Threat pressure at a point: nearest grid cell's reading (0 off-map).
 function pressureAt(threats, lng, lat) {
