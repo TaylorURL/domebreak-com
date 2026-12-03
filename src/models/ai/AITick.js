@@ -14,7 +14,7 @@ import {haversine} from "../../utils/geo/GeodesicUtility.js";
 import {rand} from "../worlds/WorldState.js";
 import {ensureProd} from "../production/Production.js";
 import {randRange} from "../../utils/math/RandomUtility.js";
-import {ensurePersonality} from "../../game/sim/ai/personality.js";
+import {ensurePersonality} from "./personality/Personality.js";
 import {buildFrame, capPositions} from "../../game/sim/ai/perception/perception.js";
 import {assessPosture} from "../../game/sim/ai/assessment/posture.js";
 import {assessFocus} from "../../game/sim/ai/assessment/focus.js";

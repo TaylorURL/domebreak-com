@@ -9,7 +9,7 @@
 import {DIPLOMACY} from "../../../../constants/game/GameConstants.js";
 import {haversine} from "../../../../utils/geo/GeodesicUtility.js";
 import {nationOf} from "../../../../models/worlds/WorldState.js";
-import {ensurePersonality} from "../personality.js";
+import {ensurePersonality} from "../../../../models/ai/personality/Personality.js";
 import {ensureDiplo, rel} from "./ledger.js";
 import {capPositions, nationPower} from "../perception/perception.js";
 import {survivingFrac} from "../perception/stats.js";

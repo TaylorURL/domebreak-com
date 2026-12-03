@@ -10,7 +10,7 @@
 // warResolution (the offers themselves are sent by the orders layer).
 import {DIPLOMACY} from "../../../../constants/game/GameConstants.js";
 import {nationOf} from "../../../../models/worlds/WorldState.js";
-import {ensurePersonality} from "../personality.js";
+import {ensurePersonality} from "../../../../models/ai/personality/Personality.js";
 import {damageRatio, ensureDiplo, rel} from "./ledger.js";
 import {nearDecapKill} from "./warLifecycle.js";
 import {PEACE, POSTURE} from "../../../../constants/ai/AITuningConstants.js";

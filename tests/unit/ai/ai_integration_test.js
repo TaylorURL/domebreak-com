@@ -8,7 +8,7 @@
 import {describe, expect, it} from "vitest";
 import {UNITS, atWar, createWorld, declareWar, initialWarhead} from "../../../src/models/worlds/World.js";
 import {step} from "../../../src/models/worlds/WorldTick.js";
-import {TRAITS} from "../../../src/game/sim/ai/personality.js";
+import {TRAITS} from "../../../src/models/ai/personality/Personality.js";
 import {PERSONALITY} from "../../../src/constants/ai/AITuningConstants.js";
 
 // Real ISO codes with cities on the right soil — AI placement rasterizes actual
