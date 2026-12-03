@@ -1,7 +1,4 @@
-// geoCircle: the globe-view geodesic range ring. The tricky case is a cap that
-// reaches over a pole (a high-latitude airstrip's wide sortie ring) — its boundary
-// sweeps every longitude and can't close as a simple loop, so it's capped across
-// the pole instead. Deterministic, no RNG, no I/O.
+// Checks geoCircle, especially a ring that reaches over a pole and must be closed across it.
 import {describe, expect, it} from "vitest";
 import {geoCircle} from "../GeodesicUtility.js";
 import {haversine} from "../GeodesicUtility.js";
@@ -29,18 +26,16 @@ describe("geoCircle", () => {
     });
 
     it("test_polar_cap_is_bounded_and_reaches_the_pole", () => {
-        // Centre at 70N with a 4200 km reach swallows the North Pole, where naive
-        // bearing-walk vertices run past ±180. The capped polygon must stay in
-        // range and plant vertices at the pole so the fill covers the cap.
+        // A 4200 km ring at 70N covers the North Pole. Its points must stay within ±180
+        // and include the pole.
         const ring = geoCircle(0, 70, 4200).geometry.coordinates[0];
         expect(ring.every(([lng]) => lng >= -180 && lng <= 180)).toBe(true);
         expect(ring.some(([, lat]) => lat === 90)).toBe(true);
     });
 
     it("test_polar_cap_fills_the_region_it_should", () => {
-        // Truth is haversine reach from the centre. Points well inside the cap fall
-        // inside the polygon; points well outside fall outside — including a point on
-        // the far side of the pole that a naive Mercator disc would wrongly enclose.
+        // Points within reach must be inside the shape and points beyond it outside,
+        // including one past the pole.
         const c = [0, 70],
             km = 4200;
         const ring = geoCircle(c[0], c[1], km).geometry.coordinates[0];
