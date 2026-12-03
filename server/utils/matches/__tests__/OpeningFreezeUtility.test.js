@@ -1,9 +1,7 @@
 import {describe, expect, test} from "vitest";
 import {openingFreeze} from "../OpeningFreezeUtility.js";
 
-// The opening freeze holds an online match paused for a fixed countdown, then
-// releases it to live play. START/UNTIL are fixed anchors so the transition is
-// deterministic (no wall-clock reads).
+// START and UNTIL are fixed times, so the test never reads the real clock.
 const START = 1_000_000;
 const UNTIL = START + 30_000; // 30s freeze
 
