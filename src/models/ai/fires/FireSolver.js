@@ -1,12 +1,5 @@
-// Fires solve: run each AI war plan through the SAME saturation/no-overkill
-// solver the player's Battle Plans use (battlePlan.solvePlan). Two layers of
-// priority the raw solver doesn't have:
-//   - across wars, higher-priority plans claim launchers first (a decapitation
-//     strike is never starved by an attritional sideshow);
-//   - within a plan, target CATEGORIES are staged in order — a decap plan
-//     saturates command before anything spills onto sensors.
-// Pure: the orders layer applies the result. ammoWanted is derived from the
-// merged assignments and feeds the next budget cycle's magazine wants.
+// Runs AI war plans through solvePlan in BattlePlan.js, higher-priority wars and target types first.
+// The orders layer applies the result; ammoWanted feeds the next budget.
 import {UNITS} from "../../../constants/game/GameConstants.js";
 import {loadedWarhead, solvePlan} from "../../battle-plans/BattlePlan.js";
 
@@ -18,10 +11,8 @@ export function solveFires(w, frame, firePlans) {
             holdFoes.add(fp.foe);
             continue;
         }
-        // Stage the categories: each solve excludes attackers already claimed
-        // by an earlier stage or war, so a busy launcher can't phantom-claim
-        // (and saturate) a later stage's target that a genuinely free launcher
-        // should have taken. Earlier categories and earlier wars stay on top.
+        // Each solve skips launchers already taken, so a busy launcher can't claim a target a free one
+        // should take.
         for (const category of fp.plan.targetTypes) {
             const plan = {...fp.plan, targetTypes: [category], excludeIds: new Set(assignments.keys())};
             const solved = solvePlan(w, plan, frame.me.slot);
