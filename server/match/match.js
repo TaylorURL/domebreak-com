@@ -7,7 +7,7 @@ import {createWorld, step} from "../../src/models/worlds/World.js";
 import {buildSetup, GREAT_POWERS} from "../../src/models/games/NewGame.js";
 import {normalizeRules} from "../../src/models/games/GameRules.js";
 import {gameData} from "../services/game-data/GameDataService.js";
-import {COMMANDS} from "./commands.js";
+import {COMMANDS} from "../services/matches/MatchCommandService.js";
 import {openingFreeze} from "./openingFreeze.js";
 import {
     ABANDON_GRACE_S,
