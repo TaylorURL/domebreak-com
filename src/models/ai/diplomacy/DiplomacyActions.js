@@ -1,8 +1,5 @@
-// Diplomacy decisions for one nation's think: sue for peace by lifecycle
-// state, form coalitions, cut loose freeloaders, take betrayal windows, and
-// open wars deliberately — readiness-gated, bandwidth-gated, and grudge-
-// weighted. Pure decision layer: returns an action list the orders module
-// executes, so every world mutation still flows through one door.
+// One nation's diplomacy choices: peace, alliances, betrayals and new wars. It returns a list of actions
+// for the orders module, which makes every change to the world.
 import {DIPLOMACY} from "../../../constants/game/GameConstants.js";
 import {haversine} from "../../../utils/geo/GeodesicUtility.js";
 import {rand} from "../../worlds/WorldState.js";
@@ -17,9 +14,8 @@ import {betrayalTarget} from "./Betrayal.js";
 import {DECLARE, PEACE, POSTURE, WANTS} from "../../../constants/ai/AITuningConstants.js";
 import {sharesEnemy, warCount} from "../../diplomacy/Relations.js";
 
-// How stocked the war machine is against its own doctrine floor: strike
-// platforms, a standing wall, and rounds in the magazine. Prevents
-// "declare then scramble".
+// How ready the military is for war: launchers, defenses and ammo, so a nation doesn't declare first and
+// build later.
 function warReadiness(frame) {
     const strikers =
         have(frame, "silo") +
@@ -42,13 +38,8 @@ function warReadiness(frame) {
     );
 }
 
-// Picks a slot to declare war on, or null. Hard gates come first — war count,
-// the opening grace period, posture, readiness, no second war while one is
-// already going badly, and the per-pass declare roll — and only then are the
-// in-reach rivals weighed. The weighing is weakness-first (bloc-power and
-// surviving-city advantage) with the grudge ledger biasing it, then a weighted
-// draw from the top few, so the AI leans toward the weakest reachable target
-// without picking it predictably.
+// A nation to declare war on, or null. After the hard checks it favors weak rivals and old grudges, then
+// draws from the top few so the choice isn't predictable.
 function declareTarget(w, frame, posture, personality, readiness, unitsBySlot) {
     const n = frame.n;
     if (warCount(n) >= DIPLOMACY.maxWars) return null;
@@ -79,8 +70,7 @@ function declareTarget(w, frame, posture, personality, readiness, unitsBySlot) {
             Math.pow(myBloc / Math.max(0.1, theirBloc), DECLARE.blocGdpWeight) *
             Math.pow(cA / cB, DECLARE.blocForceWeight);
         if (sharesEnemy(n, m)) weight *= 1 + DIPLOMACY.allySharedEnemyW * 0.25;
-        // Grudges: damage they've done us and peace they've refused us both
-        // raise the odds, scaled by how much this nation dwells on the past.
+        // Past damage and refused peace offers raise the odds, scaled by how much this nation holds grudges.
         const r = rel(n, m.slot);
         weight *= 1 + DECLARE.grudgeW * personality.vindictiveness * Math.min(2, r.taken / DECLARE.grudgeDamageT);
         weight *= 1 + DECLARE.declinedW * Math.min(3, r.declined);
