@@ -1,6 +1,4 @@
-// The two facts both legal routes state and the footer repeats. Held once so the
-// address a visitor is told to write to cannot drift between the three places it
-// appears.
+// Used by both legal pages and the footer, so the contact address is the same everywhere.
 
 // Stamped rather than derived: a policy's date is the day its terms last moved,
 // which a clock cannot know. Move it when the prose on either page changes.
