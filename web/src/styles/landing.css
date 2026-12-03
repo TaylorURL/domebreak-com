@@ -6,7 +6,7 @@
    FeatureGrid, CtaBand and Footer — and by the auth modal and mobile drawer
    that open over them.
 
-   Imported by web/src/index.css, which owns the tokens, the shared chrome
+   Imported by web/src/styles/index.css, which owns the tokens, the shared chrome
    utilities and the shared keyframes these rules read. Unlayered, like the
    rules it holds, so it reliably applies over Tailwind's utilities. */
 

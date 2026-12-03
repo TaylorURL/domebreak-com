@@ -2,7 +2,7 @@
    page and its locked state, the legal pages, contact, the admin panel, the
    shortcuts overlay and the 404.
 
-   Imported by web/src/index.css, which owns the tokens, the shared chrome
+   Imported by web/src/styles/index.css, which owns the tokens, the shared chrome
    utilities and the shared keyframes these rules read. Unlayered, so a rule
    added here reliably applies over Tailwind's utilities. */
 

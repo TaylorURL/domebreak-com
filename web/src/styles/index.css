@@ -2,8 +2,8 @@
 
 /* One file per region of the site. Each reads the tokens, chrome utilities and
    keyframes below, so a rule is only ever in one place. */
-@import "./styles/landing.css";
-@import "./styles/pages.css";
+@import "./landing.css";
+@import "./pages.css";
 
 @plugin "tailwindcss-animate";
 
@@ -14,9 +14,9 @@
    Without them a country name loses the centring that sets it on its anchor and
    the shadow that keeps it legible over the map, and runs off to the right of
    where it was placed. */
-@source "../../src/components/maps/CountryLabels.jsx";
-@source "../../src/components/maps/SkyLayer.jsx";
-@source "../../src/components/icons/UnitIcon.jsx";
+@source "../../../src/components/maps/CountryLabels.jsx";
+@source "../../../src/components/maps/SkyLayer.jsx";
+@source "../../../src/components/icons/UnitIcon.jsx";
 
 /* DomeBreak landing page — shares the in-game design language: black ground,
    white text, hairline borders and square corners, Inter for words and

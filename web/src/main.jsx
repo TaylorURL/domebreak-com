@@ -1,7 +1,7 @@
 import React from "react";
 import {createRoot} from "react-dom/client";
 import App from "./App.jsx";
-import "./index.css";
+import "./styles/index.css";
 
 // The document already holds the landing page when it gets here — the build
 // renders it in (scripts/prerender.mjs) so the first paint is the browser's own
