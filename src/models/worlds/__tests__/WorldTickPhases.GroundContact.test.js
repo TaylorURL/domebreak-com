@@ -1,15 +1,11 @@
-// Troops in contact: a marching ground combatant that comes within weapons range
-// of an at-war enemy mobile ground unit halts its march and engages until that
-// contact is destroyed, then resumes movement. Also pins that the reactive lock
-// preserves and restores a standing Command Attack order. Deterministic — ground
-// direct fire and the contact scan are pure functions of positions and war state.
+// Checks that marching troops stop to fight enemy troops in range, then march on,
+// and that their earlier attack order comes back afterward.
 import {describe, expect, it} from "vitest";
 import {stepMovement} from "../WorldTickPhases.js";
 import {UNITS} from "../../../constants/units/UnitConstants.js";
 
-// Two nations at war. Nation 0's infantry marches east toward `dest`; nation 1's
-// unit sits `enemyLng` away. lat 0 keeps 1 deg ~= 111 km so ranges are easy to
-// reason about (infantry range is 250 km).
+// Nation 0's infantry marches east; nation 1's unit sits `enemyLng` away. At lat 0,
+// 1 degree is about 111 km, and infantry range is 250 km.
 function theatre({
     enemyLng = 0.5,
     enemyType = "infantry",
