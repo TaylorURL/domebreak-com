@@ -38,7 +38,7 @@ import LobbyScreen from "./ui/screens/LobbyScreen.jsx";
 import NetErrorOverlay from "./ui/screens/NetErrorOverlay.jsx";
 import UpdateOverlay from "./ui/screens/UpdateOverlay.jsx";
 import {usePresence} from "./ui/hooks/usePresence.js";
-import {useParty} from "./ui/hooks/useParty.js";
+import {useParty} from "./hooks/parties/useParty.js";
 import useUpdateCheck from "./ui/hooks/useUpdateCheck.js";
 
 // DEV-ONLY login-gate bypass for automated local UI testing (single-player). Hard
