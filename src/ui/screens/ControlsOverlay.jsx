@@ -1,7 +1,7 @@
 import {keyLabel, resolveKeys} from "../../utils/keybindings/KeybindingUtility.js";
 import {useModal} from "../hooks/useModal.js";
 import {button, card, iconButton, overlay, menuTitle} from "../../constants/styles/VariantConstants.js";
-import Icon from "../common/Icon.jsx";
+import Icon from "../../components/icons/Icon.jsx";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 
 // In-game command reference. Reads the live key bindings so rebinds show through,

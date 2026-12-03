@@ -1,4 +1,4 @@
-import Icon from "../common/Icon.jsx";
+import Icon from "../../components/icons/Icon.jsx";
 import {keyLabel, resolveKeys} from "../../utils/keybindings/KeybindingUtility.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 

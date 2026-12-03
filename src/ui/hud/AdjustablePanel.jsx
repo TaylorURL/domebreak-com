@@ -1,5 +1,5 @@
 import {useCallback, useEffect, useRef, useState} from "react";
-import Icon from "../common/Icon.jsx";
+import Icon from "../../components/icons/Icon.jsx";
 import {HUD_OPACITY_MAX, HUD_OPACITY_MIN, HUD_SCALE_MAX, HUD_SCALE_MIN} from "../../services/hud/HUDLayoutService.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {clamp} from "../../utils/math/MathUtility.js";

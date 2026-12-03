@@ -8,7 +8,7 @@ import {useState} from "react";
 import {DrawerScreen} from "./ScreenFrame.jsx";
 import Standing from "./Standing.jsx";
 import Flag from "../../components/icons/Flag.jsx";
-import Icon from "../common/Icon.jsx";
+import Icon from "../../components/icons/Icon.jsx";
 import {colorForSlot, DIPLOMACY} from "../../constants/game/GameConstants.js";
 import {miniButton, input} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";

@@ -10,7 +10,7 @@
 // the api/setState functions the parent owns.
 import {useMemo, useState} from "react";
 import UnitIcon from "../common/UnitIcon.jsx";
-import Icon from "../common/Icon.jsx";
+import Icon from "../../components/icons/Icon.jsx";
 import Meter from "../common/Meter.jsx";
 import {
     allowedAmmo,

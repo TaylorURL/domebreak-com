@@ -4,7 +4,7 @@
 // ref value ({x, y}) — read fresh on every render rather than carried in hover
 // state, so cursor motion alone never re-renders the tree.
 import Flag from "../../components/icons/Flag.jsx";
-import Icon from "../common/Icon.jsx";
+import Icon from "../../components/icons/Icon.jsx";
 import Meter from "../common/Meter.jsx";
 import UnitIcon from "../common/UnitIcon.jsx";
 import HoverReadout from "./HoverReadout.jsx";

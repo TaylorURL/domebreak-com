@@ -1,6 +1,6 @@
 import {useEffect, useMemo, useRef, useState} from "react";
 import Flag from "../../components/icons/Flag.jsx";
-import Icon from "../common/Icon.jsx";
+import Icon from "../../components/icons/Icon.jsx";
 import WorldMap from "../../components/maps/WorldMap.jsx";
 import {
     fetchLobby,

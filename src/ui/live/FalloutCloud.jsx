@@ -3,7 +3,7 @@
 // the geographic haze fill in useLiveLayers; this is the living centerpiece that
 // sits on top of it. `intensity` (0..1) fades the whole thing in and out in step
 // with the cloud's lifecycle so it grows as the cloud ramps and dims as it decays.
-import Icon from "../common/Icon.jsx";
+import Icon from "../../components/icons/Icon.jsx";
 
 export default function FalloutCloud({intensity = 1}) {
     return (

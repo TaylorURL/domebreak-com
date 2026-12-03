@@ -15,7 +15,7 @@ import {
 import {BATTLE_PLAN, colorForSlot} from "../../constants/game/GameConstants.js";
 import {DrawerScreen} from "./ScreenFrame.jsx";
 import Flag from "../../components/icons/Flag.jsx";
-import Icon from "../common/Icon.jsx";
+import Icon from "../../components/icons/Icon.jsx";
 import UnitIcon from "../common/UnitIcon.jsx";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {button, miniButton} from "../../constants/styles/VariantConstants.js";

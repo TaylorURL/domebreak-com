@@ -1,6 +1,6 @@
 import {fmtPop} from "../../utils/formatting/FormatUtility.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
-import Icon from "./Icon.jsx";
+import Icon from "../../components/icons/Icon.jsx";
 
 // Population-growth signifier: a small upward caret shown whenever a population is
 // climbing — repopulation and city rebuilding made visible beside any pop readout.

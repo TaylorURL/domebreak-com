@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState} from "react";
-import Icon from "./Icon.jsx";
+import Icon from "../../components/icons/Icon.jsx";
 import Flag from "../../components/icons/Flag.jsx";
 import FriendsPanel from "./FriendsPanel.jsx";
 import UnitIcon from "./UnitIcon.jsx";

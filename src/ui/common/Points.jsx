@@ -1,4 +1,4 @@
-import Icon from "./Icon.jsx";
+import Icon from "../../components/icons/Icon.jsx";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 
 // The command-points currency mark followed by an amount — the single place that

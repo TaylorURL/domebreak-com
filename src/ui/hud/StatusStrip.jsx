@@ -19,7 +19,7 @@ import {keyLabel, resolveKeys} from "../../utils/keybindings/KeybindingUtility.j
 import {fmtGdp, fmtNet, fmtPop} from "../../utils/formatting/FormatUtility.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import Flag from "../../components/icons/Flag.jsx";
-import Icon from "../common/Icon.jsx";
+import Icon from "../../components/icons/Icon.jsx";
 import PopTrend from "../common/PopTrend.jsx";
 import HudTooltip, {HudFloat} from "./HudTooltip.jsx";
 import {popoverCard, segment, segmentItem} from "../../constants/styles/VariantConstants.js";

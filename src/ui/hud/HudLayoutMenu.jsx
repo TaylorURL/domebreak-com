@@ -1,4 +1,4 @@
-import Icon from "../common/Icon.jsx";
+import Icon from "../../components/icons/Icon.jsx";
 import HudTooltip from "./HudTooltip.jsx";
 import {HUD_PANELS} from "../../services/hud/HUDLayoutService.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
