@@ -22,14 +22,8 @@ import {button, miniButton} from "../../../../constants/styles/VariantConstants.
 import {cmpStr, countBy} from "../../../../utils/collections/CollectionUtility.js";
 import {fmtKm, plural, rangeFill} from "../../../../utils/formatting/FormatUtility.js";
 
-// Plan — the battle planning console in the dock's drawer. The player authors
-// attack plans by picking attacker unit TYPES → target CATEGORIES (type → type)
-// rather than clicking individual units on the map. Presentation only: it reads
-// the pure solver for live status and edits plan intent through the
-// useBattlePlans handlers (`bp`); the reconciler turns intent into real orders.
-//
-// The world is mutated in place; the memos below derive from w keyed on w.time
-// (the tick counter) — a trigger exhaustive-deps can't model, so it's off here.
+// Plans pick unit types to strike target types, not single units. The memos key on w.time
+// because the world changes in place, which exhaustive-deps can't see.
 /* eslint-disable react-hooks/exhaustive-deps */
 
 // One row of the drawer's pick lists: a box, a label, and a figure at the end.
@@ -77,14 +71,12 @@ function Section({title, action, children}) {
 export default function BattlePlanPanel({world: w, mySlot, bp, onClose}) {
     const {plans, active, activeId, setActiveId} = bp;
 
-    // My live offensive platforms, tallied by type — the ×N figure per option.
+    // The player's live attack units counted by type, for the ×N figure on each option.
     const typeCounts = useMemo(() => {
         const live = w.units.filter((u) => u.slot === mySlot && u.hp > 0 && isAttacker(UNITS[u.type]));
         return Object.fromEntries(countBy(live, (u) => u.type));
     }, [w.units, w.time, mySlot]);
-    // The attacker options — everything the nation could field (owned, on the
-    // production line, or buildable now), not just what it currently owns, so a
-    // plan can be drawn up around platforms still being built.
+    // Includes units being built or buildable, so a plan can use units not yet owned.
     const offenseTypes = useMemo(() => planAttackerTypeOptions(w, mySlot, plans), [w.units, w.time, mySlot, plans]);
     // type -> the plan that currently commands it (attacker types are exclusive).
     const ownerOfType = useMemo(() => {
@@ -93,10 +85,8 @@ export default function BattlePlanPanel({world: w, mySlot, bp, onClose}) {
         return m;
     }, [plans]);
 
-    // The enemy powers a plan may be scoped to: every ACTIVE (participating)
-    // nation but me. Neutrals never appear — they can't be warred or struck.
-    // Each carries whether I'm at war with it so the picker can flag live vs.
-    // pre-planned targets.
+    // Every other active nation, with whether the player is at war with it. Neutrals are
+    // left out since they can't be attacked.
     const enemyNations = useMemo(
         () =>
             w.nations
@@ -115,20 +105,16 @@ export default function BattlePlanPanel({world: w, mySlot, bp, onClose}) {
     // Live solve for the active plan — drives the status readout and the
     // arm/execute gating.
     const solved = useMemo(() => (active ? solvePlan(w, active, mySlot) : null), [w, mySlot, active]);
-    // Live count of strikeable enemy assets per category under the plan's nation
-    // scope — the ×N figures on the target picker, so a category is never chosen
-    // blind.
+    // Enemy targets per category, for the ×N figures on the target picker.
     const liveCounts = useMemo(
         () => liveTargetCounts(w, mySlot, active?.targetNations),
         [w, w.time, mySlot, active?.targetNations],
     );
-    // The tightest engagement dial that still reaches every hardware-reachable
-    // target, for the "Fit" shortcut. Null (button hidden) when there's nothing
-    // to fit to or the dial is already at or under the suggestion.
+    // The smallest range that still reaches every target, for "Fit". Null hides the button
+    // when there's nothing to fit or the range is already that small.
     const fitKm = useMemo(() => (active ? suggestEngagementKm(w, active, mySlot) : null), [w, w.time, active, mySlot]);
-    // Munitions readiness: for a firing plan, do we hold (or have on the line)
-    // the warheads its assigned shots want? `short` is the deficit summed across
-    // payloads.
+    // Whether a firing plan has the warheads it needs, in stock or being built. `short` is
+    // the total missing.
     const myNation = w.nations.find((x) => x.slot === mySlot);
     const munitions = useMemo(() => {
         if (!solved || !myNation) return null;
@@ -150,9 +136,8 @@ export default function BattlePlanPanel({world: w, mySlot, bp, onClose}) {
         const t = setTimeout(() => setConfirmDel(false), 3000);
         return () => clearTimeout(t);
     }, [confirmDel]);
-    // A plan can be ARMED as soon as it's fully drawn up (attackers + targets
-    // chosen) — no war required. It sits standing by and engages the moment a
-    // valid target exists.
+    // A plan with attackers and targets can be armed without a war. It waits and fires once
+    // a valid target exists.
     const canArm = !!active && active.attackerTypes.length > 0 && active.targetTypes.length > 0;
     // A ONE-SHOT strike still needs something to fire at right now.
     const canFire = !!solved && solved.firing > 0;
@@ -544,9 +529,8 @@ export default function BattlePlanPanel({world: w, mySlot, bp, onClose}) {
                                           </p>
                                       )
                                     : reason && <p className="m-0 text-[11px] text-dim leading-[1.4]">{reason}</p>}
-                                {/* Munitions readiness — only meaningful once a warhead-hungry
-                                    plan is firing. A shortfall warns unless Auto-build is
-                                    already topping it up. */}
+                                {/* Warns about missing warheads once the plan fires, unless
+                                    Auto-build is already making them. */}
                                 {munitions &&
                                     munitions.want > 0 &&
                                     (munitions.short > 0 ? (
