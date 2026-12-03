@@ -10,8 +10,7 @@ export function scrollToId(id) {
         openDownload();
         return;
     }
-    // Any scroll target only makes sense on the landing page — hop back to it
-    // first when we're currently on a hash-routed page.
+    // Scroll targets live on the home page, so go back there first from any other page.
     const leavingRoute = window.location.hash.startsWith("#/");
     if (leavingRoute) {
         history.replaceState(null, "", window.location.pathname + window.location.search);
@@ -21,8 +20,7 @@ export function scrollToId(id) {
         window.scrollTo({top: 0, behavior: leavingRoute ? "auto" : "smooth"});
         return;
     }
-    // When we've just left a hash route the landing page hasn't rendered yet, so
-    // the target element doesn't exist — wait a frame for React to mount it.
+    // Right after leaving another page, the home page isn't drawn yet, so wait one frame.
     const scroll = () => document.getElementById(id)?.scrollIntoView({behavior: "smooth", block: "start"});
     if (leavingRoute) {
         requestAnimationFrame(() => requestAnimationFrame(scroll));
