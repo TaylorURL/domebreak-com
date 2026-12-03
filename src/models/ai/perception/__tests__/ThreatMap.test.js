@@ -1,18 +1,12 @@
-// Threat map: per-cell inbound-fire pressure over a nation's ground. Covers
-// pressure projection (in-range platforms press, out-of-range ones don't),
-// the ballistic share (only ballistic:true platforms fill it), friendly
-// defense coverage shrinking the gap, topGaps ordering/filtering, and the
-// reduced peacetime-rival weight (THREAT.peacetimeRivalW). Deterministic —
-// buildThreatMap is a pure function of the world and its inputs.
+// Checks the threat map: only weapons in range add pressure, defenses shrink the gap, topGaps sorts
+// worst first, and peacetime rivals count less.
 import {describe, expect, it} from "vitest";
 import {UNITS, createWorld} from "../../../worlds/World.js";
 import {buildThreatMap, meanPressure, topGaps} from "../ThreatMap.js";
 import {THREAT} from "../../../../constants/ai/AITuningConstants.js";
 
-// slot 0 = my nation (US soil: a capital in Kansas plus Denver), slot 1 = the
-// hostile nation (Russia). Distances: Moscow -> Kansas ~8700 km, so a silo
-// (range 20000) ranges the whole grid while a battleship (range 8000) parked
-// far away cannot.
+// Slot 0 is the tested nation (Kansas and Denver) and slot 1 is Russia. Moscow is about 8700 km from
+// Kansas: in silo range (20000) but not a far-off battleship's (8000).
 const CAP = {lng: -98, lat: 39}; // Kansas capital
 const SECOND = {lng: -104.99, lat: 39.74}; // Denver
 const MOSCOW = {lng: 37.6, lat: 55.75};
