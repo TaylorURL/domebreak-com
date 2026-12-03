@@ -1,23 +1,6 @@
 #!/usr/bin/env bash
-# Build every distributable DomeBreak installer and collect them in one dir on
-# the Mac.
-#
-#   • macOS (.dmg)  — Apple Silicon (arm64) and Intel (x64), built locally with
-#                     electron-builder. artifactName -> DomeBreak-mac-<arch>.dmg.
-#   • Windows (.exe)— x64 and ARM64, built NATIVELY on the Windows PC over SSH
-#                     (no Wine), one electron-builder run per arch so each
-#                     yields its own installer. artifactName ->
-#                     DomeBreak-win-<arch>.exe. Electron 44 ships no 32-bit
-#                     Windows build, so there is no ia32 installer. The PC's
-#                     repo is refreshed from this source first so every
-#                     installer comes from identical code.
-#
-# Usage:  scripts/build-dist.sh [OUTPUT_DIR]
-#   OUTPUT_DIR defaults to ~/DomeBreak-dist
-#
-# Requirements: SSH access to the Windows box (host/key via GD_WIN_HOST /
-# GD_WIN_KEY), Node on both machines. The Windows repo keeps its own
-# .env/.env.local (Supabase creds); this script never touches them.
+# Usage: scripts/build-dist.sh [OUTPUT_DIR] (default ~/DomeBreak-dist). Builds the macOS dmgs here and the
+# Windows exes natively on the PC over SSH (GD_WIN_HOST, GD_WIN_REPO), from this same source.
 set -euo pipefail
 
 OUT="${1:-$HOME/DomeBreak-dist}"
@@ -28,6 +11,7 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 WIN_HOST="${GD_WIN_HOST:?set GD_WIN_HOST (e.g. user@build-box) in the environment or scripts/deploy.local.env}"
 WIN_KEY="${GD_WIN_KEY:-$HOME/.ssh/id_ed25519}"
 WIN_REPO="${GD_WIN_REPO:?set GD_WIN_REPO (the repo path on the Windows build box)}"
+# No ia32: Electron 44 ships no 32-bit Windows build.
 WIN_ARCHES=(x64 arm64)
 SSH=(ssh -i "$WIN_KEY" -o ConnectTimeout=12)
 SCP=(scp -i "$WIN_KEY" -o ConnectTimeout=12)
@@ -44,9 +28,8 @@ log "macOS installers copied to $OUT"
 
 log "Syncing current source to Windows ($WIN_HOST)"
 TAR="$(mktemp -t gddist).tgz"
-# scripts/ runs npm's postinstall (dev-brand-electron.cjs); build/ holds the
-# electron-builder resources — icons AND the afterPack signing hook, which
-# electron-builder loads on every platform (it early-returns off darwin).
+# scripts/ holds npm's postinstall, and build/ the icons and the afterPack hook that electron-builder
+# loads on every platform.
 tar czf "$TAR" src electron scripts build public/icons public/brand public/data \
     index.html package.json package-lock.json vite.config.js eslint.config.js
 "${SCP[@]}" "$TAR" "$WIN_HOST:_dist_src.tgz"
@@ -54,10 +37,8 @@ rm -f "$TAR"
 # Replace code dirs (honors deletions); keep node_modules, public/assets, .env*.
 "${SSH[@]}" "$WIN_HOST" 'powershell -NoProfile -Command "cd '"$WIN_REPO"'; Remove-Item -Recurse -Force src,electron,scripts,build,public\icons,public\brand,public\data -ErrorAction SilentlyContinue; tar -xzf $env:USERPROFILE\_dist_src.tgz; Remove-Item $env:USERPROFILE\_dist_src.tgz"'
 
-# vite build once, then package each arch separately: a single multi-arch NSIS
-# run collapses into one combined installer, and the release needs a distinct
-# download per arch. --publish never keeps electron-builder from uploading the
-# result anywhere; these installers are collected locally.
+# One NSIS run per arch: a multi-arch run makes one combined installer, and each arch needs its own
+# download.
 log "Building Windows installers (.exe) on the PC — ${WIN_ARCHES[*]}"
 WIN_BUILD="cd /d $WIN_REPO && npm install --no-audit --no-fund && npm run build"
 for a in "${WIN_ARCHES[@]}"; do
