@@ -44,11 +44,8 @@ function StatRow({k, v}) {
     );
 }
 
-// One filter in the rail. The label never moves between states: the resting
-// hairline under the strip and the active 2px accent rule sit on the same line,
-// which is what .db-tab's negative margin buys (web/src/styles/pages.css). The
-// tab has no side padding, so the first label starts on the content's left edge
-// and lines up with the headings below; the rail's gap spaces the rest.
+// One filter tab (.db-tab in pages.css). No side padding, so the first label lines up
+// with the headings below.
 function FilterTab({active, onClick, children}) {
     return (
         <button type="button" onClick={onClick} aria-pressed={active} className="db-tab py-3 text-[13px]">
@@ -145,8 +142,7 @@ export default function WikiView({onSignIn, onShowShortcuts}) {
         window.scrollTo({top: 0, behavior: "auto"});
     }, []);
 
-    // Selecting a category re-filters the list — jump back to the top so the new
-    // section reads from its header rather than wherever the last one left us.
+    // Picking a category scrolls back to the top, so the new list starts at its heading.
     function selectCategory(id) {
         setActiveCategory(id);
         window.scrollTo({top: 0, behavior: "smooth"});
