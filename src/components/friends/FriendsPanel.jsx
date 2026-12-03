@@ -1,6 +1,6 @@
 import {useEffect, useState} from "react";
 import {acceptFriend, fetchFriends, removeFriend, requestFriend} from "../../services/friends/FriendService.js";
-import {useModal} from "../../ui/hooks/useModal.js";
+import {useModal} from "../../hooks/modals/useModal.js";
 import {
     overlay,
     card,

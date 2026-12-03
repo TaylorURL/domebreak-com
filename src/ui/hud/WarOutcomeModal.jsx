@@ -8,7 +8,7 @@
 // are speed-locked), so the modal is non-blocking there. All a11y (focus trap,
 // Escape, focus restore) comes from useModal.
 import {nationName} from "../../models/worlds/World.js";
-import {useModal} from "../hooks/useModal.js";
+import {useModal} from "../../hooks/modals/useModal.js";
 import {button, overlay} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import Flag from "../../components/icons/Flag.jsx";

@@ -1,6 +1,6 @@
 import {Fragment} from "react";
 import {keyLabel, resolveKeys} from "../../utils/keybindings/KeybindingUtility.js";
-import {useModal} from "../hooks/useModal.js";
+import {useModal} from "../../hooks/modals/useModal.js";
 import {card, menuButton, menuTitle, overlay} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 
