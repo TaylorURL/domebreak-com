@@ -1,10 +1,8 @@
 import {Component} from "react";
 import {menuButton} from "../../constants/styles/VariantConstants.js";
 
-// Catches render/runtime errors in its subtree so a crash surfaces a readable
-// message (and a console error) instead of a silent black screen — notably on
-// the lobby->match handoff, where a bad snapshot would otherwise blank the view.
-// Pass onReset to offer a recovery action.
+// Shows a readable message instead of a black screen when something inside it crashes, such as a bad
+// snapshot when a match starts. Pass onReset to offer a way back.
 export default class ErrorBoundary extends Component {
     constructor(props) {
         super(props);
