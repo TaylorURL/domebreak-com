@@ -1,7 +1,7 @@
 import {useEffect, useRef, useState} from "react";
 import Icon from "../../components/icons/Icon.jsx";
 import Flag from "../../components/icons/Flag.jsx";
-import FriendsPanel from "./FriendsPanel.jsx";
+import FriendsPanel from "../../components/friends/FriendsPanel.jsx";
 import UnitIcon from "../../components/icons/UnitIcon.jsx";
 import {AVATAR_ICONS} from "../../constants/avatars/AvatarIconConstants.js";
 import {useModal} from "../hooks/useModal.js";

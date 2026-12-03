@@ -1,6 +1,6 @@
 import {useEffect, useState} from "react";
 import {acceptFriend, fetchFriends, removeFriend, requestFriend} from "../../services/friends/FriendService.js";
-import {useModal} from "../hooks/useModal.js";
+import {useModal} from "../../ui/hooks/useModal.js";
 import {
     overlay,
     card,
@@ -12,7 +12,7 @@ import {
     menuTitle,
 } from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
-import Flag from "../../components/icons/Flag.jsx";
+import Flag from "../icons/Flag.jsx";
 
 // The three join modes a party leader can set, in display order.
 const JOIN_MODES = ["open", "invite", "both"];
