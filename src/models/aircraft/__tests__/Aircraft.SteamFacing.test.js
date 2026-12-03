@@ -5,9 +5,9 @@
 // collapses to nothing as the hull arrives, and the sprite loses its heading and
 // snaps upright at every mark of a route. Deterministic — pure geometry.
 import {describe, expect, it} from "vitest";
-import {steamShip} from "../../../src/models/aircraft/Aircraft.js";
-import {UNITS} from "../../../src/constants/units/UnitConstants.js";
-import {bearing, haversine} from "../../../src/utils/geo/GeodesicUtility.js";
+import {steamShip} from "../Aircraft.js";
+import {UNITS} from "../../../constants/units/UnitConstants.js";
+import {bearing, haversine} from "../../../utils/geo/GeodesicUtility.js";
 
 // A coastal-style route: several marks, the shape setSail plots around land.
 const LEGS = [
