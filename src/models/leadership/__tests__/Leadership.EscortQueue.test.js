@@ -1,6 +1,4 @@
-// Leadership airlift dispatch: an airstrip staggers its ferry takeoffs (a queue,
-// not all-at-once) and scrambles a fighter escort with every ferry it launches.
-// Deterministic — evacTick has no RNG; we drive world time by hand.
+// Checks that an airstrip spaces out its ferry takeoffs and sends fighters with each ferry.
 import {describe, expect, it} from "vitest";
 import {evacTick} from "../Leadership.js";
 import {LEADERSHIP} from "../../../constants/game/GameConstants.js";
