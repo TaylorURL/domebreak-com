@@ -1,11 +1,5 @@
-// Machine-local data folder bridge. On Electron the preload exposes
-// window.dbLocal (IPC to a JSON-file store under the OS userData dir); in the
-// browser there is no folder, so localStorage alone carries the data.
-//
-// Callers only ever touch localStorage, synchronously. On desktop the folder is
-// read into localStorage once at boot and writes are mirrored back to it fire-
-// and-forget, which makes the folder the durable copy and localStorage the hot
-// cache; the bridge is deliberately invisible to everything that stores data.
+// Callers only use localStorage. On desktop, window.dbLocal loads a data folder into it at
+// startup and copies writes back, so the folder is the lasting copy.
 
 const bridge = typeof window !== "undefined" ? window.dbLocal : undefined;
 
