@@ -1,5 +1,5 @@
 import {describe, expect, it} from "vitest";
-import {jitter, randRange, weightedPick} from "../../../src/utils/math/RandomUtility.js";
+import {jitter, randRange, weightedPick} from "../RandomUtility.js";
 
 describe("randRange", () => {
     it("test_returns_min_at_sample_zero", () => {
