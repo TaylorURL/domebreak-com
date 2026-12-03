@@ -24,7 +24,7 @@ import {
     WS_URLS,
 } from "./constants/server/ServerConfig.js";
 import {clientAllowed} from "../src/utils/versions/VersionUtility.js";
-import {Match} from "./match/match.js";
+import {Match} from "./services/matches/MatchService.js";
 import {startMatchmaker} from "./matchmaker/matchmaker.js";
 
 const db = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {auth: {persistSession: false}});

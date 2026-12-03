@@ -12,7 +12,7 @@ const RECONNECT_DELAY_MS = 2000;
 // Rolling player-chat log retained on the client (the server keeps none).
 const CHAT_HISTORY = 100;
 // Courtesy cap on outgoing chat; the server enforces the same bound
-// (CHAT_MAX_LEN in server/match/match.js).
+// (CHAT_MAX_LEN in server/services/matches/MatchService.js).
 const CHAT_MAX_LEN = 240;
 
 // Attach a structured .details string to every error surfaced from this module

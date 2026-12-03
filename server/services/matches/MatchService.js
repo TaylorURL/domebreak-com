@@ -3,12 +3,12 @@
 // ends. Humans who drop get a reconnect grace window, then their nation goes
 // to the AI; a permanent drop is recorded as a quit.
 import {randomUUID} from "crypto";
-import {createWorld, step} from "../../src/models/worlds/World.js";
-import {buildSetup, GREAT_POWERS} from "../../src/models/games/NewGame.js";
-import {normalizeRules} from "../../src/models/games/GameRules.js";
-import {gameData} from "../services/game-data/GameDataService.js";
-import {COMMANDS} from "../services/matches/MatchCommandService.js";
-import {openingFreeze} from "./openingFreeze.js";
+import {createWorld, step} from "../../../src/models/worlds/World.js";
+import {buildSetup, GREAT_POWERS} from "../../../src/models/games/NewGame.js";
+import {normalizeRules} from "../../../src/models/games/GameRules.js";
+import {gameData} from "../game-data/GameDataService.js";
+import {COMMANDS} from "./MatchCommandService.js";
+import {openingFreeze} from "../../match/openingFreeze.js";
 import {
     ABANDON_GRACE_S,
     HARD_MAX_PLAYERS,
@@ -16,8 +16,8 @@ import {
     RECONNECT_GRACE_S,
     SNAPSHOT_MS,
     TICK_MS,
-} from "../constants/server/ServerConfig.js";
-import {indexBy} from "../../src/utils/collections/CollectionUtility.js";
+} from "../../constants/server/ServerConfig.js";
+import {indexBy} from "../../../src/utils/collections/CollectionUtility.js";
 
 // Player chat is relayed, never simulated: the sender is the authenticated
 // socket's slot, text is trimmed and capped, and a small per-slot burst limit

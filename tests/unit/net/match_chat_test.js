@@ -1,4 +1,4 @@
-// Match chat relay (server/match/match.js): a line broadcasts to every
+// Match chat relay (server/services/matches/MatchService.js): a line broadcasts to every
 // connected socket with the sender's authenticated slot and roster username,
 // input is trimmed/capped/validated server-side, and a per-slot burst limit
 // drops floods without touching other players. Fake timers make the
@@ -11,7 +11,7 @@ process.env.SUPABASE_SERVICE_ROLE_KEY ||= "test-key";
 process.env.GD_MATCH_START_PAUSE_S ||= "30";
 process.env.GD_ABANDON_GRACE_S ||= "2";
 process.env.GD_RECONNECT_GRACE_S ||= "1";
-const {Match} = await import("../../../server/match/match.js");
+const {Match} = await import("../../../server/services/matches/MatchService.js");
 
 const roster = () => [
     {userId: "u0", username: "P0", iso: "US", ready: true},
