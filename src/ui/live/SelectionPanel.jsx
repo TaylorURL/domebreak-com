@@ -11,7 +11,7 @@
 import {useMemo, useState} from "react";
 import UnitIcon from "../../components/icons/UnitIcon.jsx";
 import Icon from "../../components/icons/Icon.jsx";
-import Meter from "../common/Meter.jsx";
+import Meter from "../../components/stats/Meter.jsx";
 import {
     allowedAmmo,
     annexableBySlot,

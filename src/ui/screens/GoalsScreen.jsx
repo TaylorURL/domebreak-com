@@ -2,7 +2,7 @@ import {useMemo} from "react";
 import {evaluateObjectives} from "../../models/worlds/World.js";
 import {DrawerScreen} from "./ScreenFrame.jsx";
 import Icon from "../../components/icons/Icon.jsx";
-import Meter from "../common/Meter.jsx";
+import Meter from "../../components/stats/Meter.jsx";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {useDisclosure} from "../../hooks/disclosures/useDisclosure.js";
 
