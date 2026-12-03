@@ -10,11 +10,8 @@ export const WARHEAD_ICON = {
     thermomirv: "wh-thermo",
 };
 
-// Offensive munitions. Strikes consume a warhead of the loaded type; each has
-// its own production cost/time, damage multiplier, and (for effect) the ink and
-// weight of the plume it leaves. A round of yours flies white over grey; a round
-// fired at you is repainted red by SkyLayer, so what tells the arsenal apart in
-// flight is the silhouette and the weight of the plume, never a hue.
+// Each strike uses one warhead of the loaded type. SkyLayer paints incoming rounds red, so warheads
+// differ in flight by plume shape and weight, never by color.
 export const WARHEADS = {
     standard: {
         name: "Conventional",
@@ -91,9 +88,7 @@ export const WARHEADS = {
         trailW: 2.6,
         desc: "Road-mobile short-range ballistic missile with a heavy single warhead. Fired by the TEL.",
     },
-    // Thermonuclear MIRV — a multi-warhead strategic bus. Splits into a few thermo
-    // sub-warheads (fewer than a conventional Cluster), each leaving fallout: a
-    // multi-city capstone strike, not single-target overkill.
+    // Splits into fewer warheads than Cluster, each leaving fallout, so it hits several cities at once.
     thermomirv: {
         name: "Thermonuclear MIRV",
         short: "TMRV",
@@ -114,11 +109,8 @@ export const WARHEADS = {
         desc: "Multi-warhead thermonuclear bus that splits into three city-killers on reentry, each leaving fallout.",
     },
 };
-// Ground-zero blast: on detonation every OTHER unit within a warhead's blastKm
-// takes proximity-scaled damage — a fraction of the yield at the core, linearly
-// down to the edge. The direct target is excluded because it already absorbs the
-// full hit, and cities take no blast at all, so scoring and economy stay driven
-// by aimed strikes.
+// Blast damage hits other units within blastKm, falling off toward the edge. The target already takes the
+// full hit, and cities take no blast, so scoring still comes from aimed strikes.
 export const BLAST = {
     aoeShare: 0.6, // peak blast damage as a fraction of the warhead's full yield, at ground zero
     edgeFrac: 0.3, // fraction of that peak still dealt at the blast edge (0..1); core is 1
@@ -131,17 +123,13 @@ export const WARHEAD_ORDER = ["standard", "cluster", "thermo", "thermomirv", "hg
 // Warhead stockpile every nation starts the match with.
 export const AMMO_START = {standard: 6, cluster: 0, thermo: 0, thermomirv: 0, hgv: 0, sicbm: 0};
 
-// Which strategic warheads each launcher may load. Warhead-capable units carry an
-// explicit `ammo` allow-list; anything else falls back to the full order. The strike
-// UI, fire logic, and setWarhead command all gate on this, so a platform can never
-// load — or be shown — a payload it cannot carry.
+// The warheads a launcher may load: its `ammo` list, or the full order. The strike UI, fire logic and
+// setWarhead all check this, so no launcher shows or loads a payload it can't carry.
 export function allowedAmmo(type) {
     return UNITS[type]?.ammo || WARHEAD_ORDER;
 }
-// The warhead a freshly built platform comes loaded with. Platforms default to the
-// cheap Standard round; one whose allow-list omits Standard — the TEL, the
-// hypersonic battery, the orbital strike platform — loads its signature round
-// instead, so the default is never a payload the platform can't carry.
+// A new launcher loads Standard, or its signature round when its `ammo` list leaves Standard out
+// (the TEL, the hypersonic battery, the orbital platform).
 export function initialWarhead(type) {
     const u = UNITS[type];
     if (!u?.warheads) return "standard";
@@ -149,16 +137,12 @@ export function initialWarhead(type) {
     if (allowed.includes("standard")) return "standard";
     return u.signature && allowed.includes(u.signature) ? u.signature : allowed[0];
 }
-// Reverse map for the production arsenal: the launcher unit types that can fire a
-// given warhead, in canonical unit order. Drives each munition card's "fires from"
-// icon row.
+// The launcher types that can fire a warhead, in unit order, for each munition card's "fires from" icons.
 export function launchersForAmmo(key) {
     return Object.keys(UNITS).filter((t) => UNITS[t].warheads && allowedAmmo(t).includes(key));
 }
 
-// Radioactive fallout: certain warheads scatter long-lived contamination at ground
-// zero. The resulting cloud drifts on the prevailing wind and irradiates every city
-// and unit inside it — friend or foe alike — for damage over time until it decays.
+// Fallout clouds drift with the wind and damage every city and unit inside, friend or foe, until they decay.
 export const FALLOUT = {
     warheads: ["thermo", "thermomirv"], // warhead keys that leave a fallout cloud on impact
     radiusKm: 240, // contamination radius at ground zero
