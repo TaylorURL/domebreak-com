@@ -2,12 +2,8 @@ import {useState} from "react";
 import {menuButton} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 
-// Full-screen error dialog for the online-match handoff and mid-match connection
-// loss. Shows a short human-readable message, a preformatted technical dump, and
-// a Copy button so the player can paste the failure into a bug report instead of
-// getting silently punted to the main menu. `onRetry` is optional — when set, a
-// Retry button appears (used for the initial join failure, where the last
-// lobby/matchId is still known).
+// Error screen for a failed or dropped online connection, with the details and a Copy button for bug reports.
+// Passing onRetry adds a Retry button.
 export default function NetErrorOverlay({title, message, details, onRetry, onDismiss}) {
     const [copied, setCopied] = useState(false);
 
@@ -18,9 +14,7 @@ export default function NetErrorOverlay({title, message, details, onRetry, onDis
             setCopied(true);
             setTimeout(() => setCopied(false), 1500);
         } catch {
-            // Fallback: create a temporary textarea, select-all + execCommand.
-            // Rare — Electron/Chromium ship clipboard-api, but a stray permissions
-            // denial shouldn't leave the user unable to grab the message.
+            // If clipboard access is denied, copy through a temporary textarea instead.
             try {
                 const ta = document.createElement("textarea");
                 ta.value = clip;
