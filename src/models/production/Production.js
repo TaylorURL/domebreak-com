@@ -1,10 +1,5 @@
-// Production queue, unit/ammo/aircraft ordering, unit relocation and naval
-// sailing orders, patrol toggles, and diplomacy orders. The single in-order
-// production line (units + warheads) lives here.
-//
-// Order/command contract: every mutating order function validates first and
-// returns {ok: true, ...} on success or {error: "reason"} on refusal. Point
-// costs are charged on acceptance and refunded if delivery later fails.
+// Every order returns {ok: true, ...} or {error: "reason"}. Points are charged when an order
+// is accepted and paid back if delivery later fails.
 import {
     allowedAmmo,
     AMMO_START,
@@ -34,9 +29,8 @@ import {landRoute, seaRoute} from "../../utils/geo/SeaRouteUtility.js";
 import {haversine} from "../../utils/geo/GeodesicUtility.js";
 import {clearFollow} from "../fleets/Formation.js";
 
-// Set the war relation between two nations and stamp the war-start time on both
-// sides so diplomacy can age the conflict regardless of which nation opened it
-// (see the diplomacy layer in sim/ai/). Relation-only — events are the caller's job.
+// Both sides get the start time so the AI diplomacy code knows how long the war has run.
+// The caller adds any events.
 function setWar(w, na, nb, a, b) {
     na.relations[b] = "war";
     nb.relations[a] = "war";
@@ -44,10 +38,8 @@ function setWar(w, na, nb, a, b) {
     (nb._warStart || (nb._warStart = {}))[a] = w.time;
 }
 
-// Defensive pact: an attack on `defender` pulls its allies into the war against the
-// aggressor. One hop only (the allies' own allies are NOT chained in) so a single
-// declaration can't cascade the whole world. A nation allied to BOTH belligerents,
-// or already at war with the aggressor, stays out.
+// Only direct allies join, not allies of allies, so one war can't spread to the whole world.
+// An ally of both sides stays out.
 function callToArms(w, aggressor, defender) {
     const na = nationOf(w, aggressor),
         nd = nationOf(w, defender);
@@ -69,8 +61,7 @@ export function declareWar(w, a, b) {
         nb = nationOf(w, b);
     if (!na || !nb || a === b) return {error: "Invalid order."};
     if (na.relations[b] === "ally") return {error: "You are allied. Break the alliance first."};
-    // Opening grace is a hard ceasefire for the whole world — no nation, human
-    // or AI, may open a war until the window elapses.
+    // Nobody, human or AI, may start a war during the opening ceasefire.
     const grace = w.rules?.playerGraceSec ?? DIPLOMACY.playerGraceSec;
     if (grace > 0 && w.time < grace) return {error: "Opening grace is in effect, so no war may be declared yet."};
     setWar(w, na, nb, a, b);
@@ -80,9 +71,7 @@ export function declareWar(w, a, b) {
     return {ok: true};
 }
 
-// Form a mutual-defense pact between a and b (symmetric `ally` relation). Refused if
-// they are at war or it's a self-pact — the caller (proposeAlliance) also enforces
-// the ally cap. Territory/stability are untouched; alliance is a pure relation flag.
+// proposeAlliance checks the ally limit before calling this.
 export function formAlliance(w, a, b) {
     const na = nationOf(w, a),
         nb = nationOf(w, b);
@@ -94,10 +83,8 @@ export function formAlliance(w, a, b) {
     return {ok: true};
 }
 
-// Dissolve an alliance — both sides fall back to peace. No-op on either side that
-// isn't actually allied, so an inconsistent one-sided state can't be corrupted. Every
-// deliberate break — the player's included — lands on both diplomatic ledgers as
-// a backstab, so future proposals between the pair get harder (see ai/diplomacy).
+// Every break, even the player's, is logged as a backstab, which makes later alliances
+// between the two harder (see ai/diplomacy).
 export function breakAlliance(w, a, b) {
     const na = nationOf(w, a),
         nb = nationOf(w, b);
@@ -109,9 +96,8 @@ export function breakAlliance(w, a, b) {
     return {ok: true};
 }
 
-// Low-level relation primitive: clear the war between a and b (and its age stamps).
-// Territory, stability, events, and popups are the caller's job — every real war
-// ending routes through sim/warResolution.js `endWar`, which wraps this.
+// Only clears the war flag. Real war endings go through endWar in WarResolution.js,
+// which handles land, stability, events and popups.
 export function makePeace(w, a, b) {
     const na = nationOf(w, a),
         nb = nationOf(w, b);
@@ -126,10 +112,8 @@ export function makePeace(w, a, b) {
     return {ok: true};
 }
 
-// Attach the unified production line to a nation: units and warheads share one
-// in-order queue. Queuing pays the point cost up front; the item then spends its
-// buildTime (units) or prodTime (warheads) on the line. One item builds at a
-// time, strictly FIFO.
+// Units and warheads share one queue that builds one item at a time, in order.
+// Points are paid when an item is queued.
 export function ensureProd(n) {
     if (!n.ammo) n.ammo = {...AMMO_START};
     if (!n.prod) {
@@ -156,10 +140,7 @@ export function prodCount(n, kind, type) {
     return inCur + n.prod.queue.filter((it) => it.kind === kind && it.type === type).length;
 }
 
-// Queue a unit for the production line at a reserved spot, charging its full cost
-// on acceptance. `territoryOk` lets a caller that has already resolved the
-// buildable-land question (the map's own click test, the AI's siting pass) skip
-// the territory scan; left undefined, inTerritory is consulted here.
+// A caller that already checked the land can pass `territoryOk` to skip the territory scan.
 export function queueUnit(w, slot, type, lng, lat, territoryOk) {
     const def = UNITS[type],
         n = nationOf(w, slot);
@@ -171,9 +152,8 @@ export function queueUnit(w, slot, type, lng, lat, territoryOk) {
     if (def.requiresTech && !n.research.done.includes(def.requiresTech)) {
         return {error: `Requires ${TECHS[def.requiresTech]?.name || def.requiresTech}.`};
     }
-    // Unit-prerequisite gates: `requiresUnit` (space assets need a Space Command
-    // HQ) and `requires` (ground units need an army base) both name a unit type a
-    // live unit of, or one already on the line, satisfies.
+    // `requiresUnit` and `requires` name a unit type that must be standing or already queued,
+    // such as a Space Command HQ for satellites or an army base for ground units.
     if (def.requiresUnit && !hasReq(def.requiresUnit)) return {error: `Needs a ${UNITS[def.requiresUnit].label}.`};
     if (def.requires && !hasReq(def.requires)) return {error: `Needs a ${UNITS[def.requires].label}.`};
     // Per-nation build cap (e.g. the Leadership Bunker's maxCount: 1) — living
@@ -184,9 +164,8 @@ export function queueUnit(w, slot, type, lng, lat, territoryOk) {
         if (have >= def.maxCount)
             return {error: `Limited to ${def.maxCount} ${def.label}${def.maxCount > 1 ? "s" : ""}.`};
     }
-    // Population-scaled industrial capacity: a nation can only sustain so many
-    // industry structures for its living population. Living + queued industry count
-    // against the cap; structures already standing over it are grandfathered.
+    // Population limits how much industry a nation can have. Buildings already over the limit
+    // are kept.
     if (def.kind === "industry") {
         const cur = n.prod.current?.item;
         const queued =
@@ -198,10 +177,7 @@ export function queueUnit(w, slot, type, lng, lat, territoryOk) {
     }
     // Industry is exempt from the deficit gate — building it is how you recover.
     if (netIncomeOf(w, slot) < 0 && def.kind !== "industry") return {error: "Cannot build while in deficit."};
-    // Orbital assets are placed in orbit: any latitude the player wants, any
-    // longitude (including over foreign land or open ocean), and no MIN_SEP check
-    // — sats orbit above the surface, so a ground-unit proximity rule is
-    // meaningless for them.
+    // Satellites can go anywhere, over any land or sea, and skip the MIN_SEP spacing rule.
     if (!def.orbital) {
         const okTerr = territoryOk === undefined ? inTerritory(w, slot, lng, lat) : !!territoryOk;
         if (!okTerr) return {error: "Outside your territory."};
@@ -215,11 +191,8 @@ export function queueUnit(w, slot, type, lng, lat, territoryOk) {
     return {ok: true};
 }
 
-// The reason a unit type can't currently be built (tech-locked, missing a unit
-// prerequisite, or at its per-nation cap), or null when it's buildable. The
-// production UI greys locked units out and shows this string as the tooltip.
-// Checks the same gates queueUnit enforces, minus the placement/points/deficit
-// checks that depend on a chosen spot.
+// The tooltip text for a locked unit, or null if it can be built. Uses queueUnit's checks
+// except the ones that need a chosen spot.
 export function unitLockReason(w, slot, type) {
     const def = UNITS[type],
         n = nationOf(w, slot);
@@ -239,10 +212,8 @@ export function unitLockReason(w, slot, type) {
     return null;
 }
 
-// Load a friendly ground unit into an Amphibious Transport. The transport must
-// have spare capacity and be within lift range of the (land-domain, mobile)
-// ground unit. The embarked unit is stored in transport.cargo and pulled out of
-// the live unit list, so it stops rendering, sensing, and fighting until landed.
+// A loaded unit moves into transport.cargo and leaves the unit list, so it isn't drawn
+// and doesn't fight until it lands.
 export function embark(w, slot, transportId, groundUnitId) {
     const t = w.units.find((x) => x.id === transportId && x.slot === slot && x.hp > 0);
     if (!t) return {error: "Transport not found."};
@@ -266,10 +237,8 @@ export function embark(w, slot, transportId, groundUnitId) {
     return {ok: true, cargo: t.cargo.length};
 }
 
-// Set embarked ground units back down inside your own territory. The transport
-// must be within AMPHIB_LIFT_KM of the drop point; cargo units are placed one at
-// a time on the first spot near it that clears the separation gate, and any that
-// find no room stay embarked.
+// The transport must be within AMPHIB_LIFT_KM of the drop point. Units that find no room
+// nearby stay on board.
 export function disembark(w, slot, transportId, lng, lat) {
     const t = w.units.find((x) => x.id === transportId && x.slot === slot && x.hp > 0);
     if (!t) return {error: "Transport not found."};
@@ -298,16 +267,13 @@ export function disembark(w, slot, transportId, lng, lat) {
     return {ok: true, landed: landed.length};
 }
 
-// Relocate a standing unit to a new spot at once, for MOVE_COST_FRAC of its build
-// cost. Same placement gates as building it there, and the same `territoryOk`
-// override as queueUnit. Ships and ground units use setSail/setMarch instead when
-// the point is to travel there.
+// Moves a unit instantly for MOVE_COST_FRAC of its cost, under the same rules as building there.
+// Ships and ground units travel with setSail or setMarch instead.
 export function moveUnit(w, slot, unitId, lng, lat, territoryOk) {
     const u = w.units.find((x) => x.id === unitId && x.slot === slot);
     if (!u) return {error: "Unit not found."};
-    // Orbital assets can be re-tasked to any latitude/longitude; MIN_SEP and
-    // territory gates don't apply to something in orbit. The engine then walks
-    // the sat back into a live orbit from its new starting point.
+    // Satellites can move anywhere, skipping the spacing and territory rules, and
+    // resume orbiting from the new spot.
     const orbital = !!UNITS[u.type]?.orbital;
     if (!orbital) {
         const okTerr = territoryOk === undefined ? inTerritory(w, slot, lng, lat) : !!territoryOk;
@@ -328,9 +294,8 @@ export function setSail(w, slot, unitId, lng, lat) {
     const u = w.units.find((x) => x.id === unitId && x.slot === slot);
     if (!u) return {error: "Unit not found."};
     if (!UNITS[u.type].navalSpeed) return {error: "Not a ship."};
-    // Route around your own other ships so a sail order threads past a group rather
-    // than straight through it (a soft nudge — it still closes on them if that's the
-    // destination).
+    // Steer around the player's other ships rather than through them, unless they are
+    // the destination.
     const avoid = w.units.filter((x) => x.slot === slot && x.id !== unitId && x.hp > 0 && UNITS[x.type]?.navalSpeed);
     const route = seaRoute(u.lng, u.lat, lng, lat, {avoid});
     if (!route) return {error: "No sea route to there."};
@@ -340,10 +305,8 @@ export function setSail(w, slot, unitId, lng, lat) {
     return {ok: true};
 }
 
-// Order a ship to keep station on another of your ships — it joins that ship's
-// formation and station-keeps every tick (see sim/formation.js) until it's given a
-// manual order or told to break off. Targets must be your own ships; a follow that
-// would close a loop back onto the follower is refused.
+// The ship stays in formation (see Formation.js) until given another order.
+// A follow that would loop back to the same ship is refused.
 export function setFollow(w, slot, unitId, targetId) {
     const u = w.units.find((x) => x.id === unitId && x.slot === slot);
     if (!u) return {error: "Unit not found."};
@@ -352,7 +315,7 @@ export function setFollow(w, slot, unitId, targetId) {
     const t = w.units.find((x) => x.id === targetId && x.slot === slot);
     if (!t || t.hp <= 0) return {error: "That ship isn't there."};
     if (!UNITS[t.type].navalSpeed) return {error: "Ships can only follow other ships."};
-    // Walk the target's follow chain: if it leads back to us, the order would loop.
+    // If the target's follow chain leads back to this ship, the order would loop.
     for (let cur = t, hops = 0; cur && hops < 64; hops++) {
         if (cur.id === unitId) return {error: "That would loop the formation."};
         cur = cur.followId ? w.units.find((x) => x.id === cur.followId) : null;
@@ -405,10 +368,8 @@ export function setPatrolSize(w, slot, unitId, size) {
     return {ok: true, patrolSize: size};
 }
 
-// Set an aircraft's or airbase's engagement stance: "hostile" (auto-engage any
-// enemy in range) or "defensive" (hold fire unless attacked, then return fire).
-// Only aircraft and airbases carry a stance — every other platform fires solely on
-// an explicit Command Attack / Battle Plan order.
+// "hostile" attacks any enemy in range; "defensive" fires only when fired on. Other units
+// fire only on an attack order or battle plan.
 export function setStance(w, slot, unitId, stance) {
     const u = w.units.find((x) => x.id === unitId && x.slot === slot);
     if (!u) return {error: "Unit not found."};
@@ -450,11 +411,9 @@ export function commandAttack(w, unitId, targetId) {
     }
     const t = findTarget(w, targetId);
     if (!t) return {error: "Target is gone."};
-    // You may only strike a nation you're formally at war with. Neutrals are passive
-    // scenery — never a valid target.
+    // Only a nation at war can be attacked; neutrals never can.
     if (!atWar(w, u.slot, t.slot)) return {error: "Not at war with that nation."};
-    // Ground forces fight the ground war: units with targets:"land" may never
-    // engage naval hulls or anything that flies (cities and land assets only).
+    // Units with targets:"land" can't attack ships or anything that flies.
     if (UNITS[u.type].targets === "land" && t.kind === "unit") {
         const td = UNITS[t.ref.type];
         if (td.domain === "sea" || td.airSpeed) return {error: "Ground forces cannot engage naval or air targets."};
@@ -525,8 +484,7 @@ export function cancelProd(w, slot, index) {
 export function setWarhead(w, slot, unitId, type) {
     const u = w.units.find((x) => x.id === unitId && x.slot === slot);
     if (!u || UNITS[u.type].kind !== "offense" || !WARHEADS[type]) return {error: "Invalid order."};
-    // A launcher can only load a payload on its allow-list — a road-mobile
-    // hypersonic can't carry a thermonuclear city-killer, etc.
+    // A launcher can only load the warheads on its allow-list.
     if (!allowedAmmo(u.type).includes(type)) return {error: "This launcher can't carry that warhead."};
     u.warhead = type;
     return {ok: true};
