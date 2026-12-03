@@ -5,11 +5,11 @@
 // losing/routed war of our own, and the post-white-peace cease-fire window.
 // Deterministic — synthetic worlds, no RNG; posture/personality/readiness passed in.
 import {describe, expect, it} from "vitest";
-import {createWorld, declareWar, formAlliance} from "../../../src/models/worlds/World.js";
-import {betrayalTarget} from "../../../src/models/ai/diplomacy/Betrayal.js";
-import {ensureDiplo} from "../../../src/models/ai/diplomacy/DiplomacyLedger.js";
-import {buildFrame, capPositions} from "../../../src/models/ai/perception/Perception.js";
-import {PEACE} from "../../../src/constants/ai/AITuningConstants.js";
+import {createWorld, declareWar, formAlliance} from "../../../worlds/World.js";
+import {betrayalTarget} from "../Betrayal.js";
+import {ensureDiplo} from "../DiplomacyLedger.js";
+import {buildFrame, capPositions} from "../../perception/Perception.js";
+import {PEACE} from "../../../../constants/ai/AITuningConstants.js";
 
 // Slot 1 (US, Kansas) is the AI under test. Canada (2) is the prospective mark —
 // three cities so its surviving fraction can fall to 1/3 without elimination —
