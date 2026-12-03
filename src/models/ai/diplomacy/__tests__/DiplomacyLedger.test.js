@@ -1,8 +1,5 @@
-// Diplomatic ledger: the per-rival memory block (wars fought, damage exchanged,
-// declined and honored peaces, backstabs) plus the coarse war-damage attribution
-// pass. Covers ensureDiplo/rel shape, hp-drop attribution while at war (and its
-// absence at peace), the cadence gate, the equal split across foes, damageRatio
-// math, and the event recorders warResolution/diplomacy call into.
+// Checks the memory each nation keeps about rivals in DiplomacyLedger.js: its shape, how war damage is
+// split, damageRatio, and the record functions WarResolution.js calls.
 import {describe, expect, it} from "vitest";
 import {createWorld, declareWar} from "../../../worlds/World.js";
 import {
@@ -16,9 +13,7 @@ import {
 } from "../DiplomacyLedger.js";
 import {THINK} from "../../../../constants/ai/AITuningConstants.js";
 
-// slot 0 = player, slots 1 & 2 = AI. B(1) carries a spare city whose hp the
-// tests drop to simulate war damage. Coordinates are abstract — the ledger
-// never rasterizes territory.
+// Slot 0 is the player and slots 1 and 2 are AI. Tests lower the hp of B's spare city to fake war damage.
 function fresh() {
     const w = createWorld({
         mySlot: 0,
