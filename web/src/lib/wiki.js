@@ -3,7 +3,7 @@
 // built from these records; the numbers themselves come from the source of
 // truth in src/game/data/units.js.
 import {UNITS, UNIT_ICON} from "@game/constants/units/UnitConstants.js";
-import {WARHEADS} from "@game/game/data/warheads.js";
+import {WARHEADS} from "@game/constants/warheads/WarheadConstants.js";
 
 // Category buckets used by the wiki UI. `include` lists every unit id we
 // surface, in the order they should render inside the section. Any unit id not

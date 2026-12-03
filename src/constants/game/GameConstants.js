@@ -375,7 +375,7 @@ export const RADAR_RING_COLORS = {
 
 // Warhead registry (WARHEADS, WARHEAD_ICON, WARHEAD_ORDER, AMMO_START, BLAST,
 // MIRV_SPLIT_AT, FALLOUT, allowedAmmo, initialWarhead, launchersForAmmo).
-export * from "../../game/data/warheads.js";
+export * from "../warheads/WarheadConstants.js";
 
 // Spatial audio: the viewport is the listener. A world event's cue is placed in the
 // stereo field by where it projects on screen and faded toward the edges; anything

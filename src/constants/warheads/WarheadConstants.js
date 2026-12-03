@@ -1,4 +1,4 @@
-import {UNITS} from "../../constants/units/UnitConstants.js";
+import {UNITS} from "../units/UnitConstants.js";
 
 // Map warhead type -> public/icons SVG basename (production queue + arsenal UI).
 export const WARHEAD_ICON = {

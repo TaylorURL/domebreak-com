@@ -8,7 +8,7 @@
 // data-driven (BATTLE_PLAN / UNITS / WARHEADS).
 import {haversine} from "../geo/geo.js";
 import {BATTLE_PLAN, STRIKE, UNITS, WARHEADS, isAttacker} from "../../constants/game/GameConstants.js";
-import {initialWarhead} from "../data/warheads.js";
+import {initialWarhead} from "../../constants/warheads/WarheadConstants.js";
 import {atWar} from "./queries.js";
 import {unitLockReason} from "./production.js";
 import {cmpStr} from "../../utils/collections/CollectionUtility.js";
