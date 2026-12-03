@@ -1,10 +1,5 @@
-// Peace: evaluatePeaceOffer answers an incoming white-peace offer from the
-// ledger and the cached war state (losing/routed accepts, ahead-and-early
-// refuses, decline caps, vindictive grudges that need real damage behind them);
-// foesToSue picks which fronts to probe for an exit — never an opening war,
-// never a foe one shot from decapitation, on a patience-scaled cadence, and
-// with two-front relief when one war is going badly. Personalities are forced
-// explicitly so no assertion rides on seed luck.
+// Checks how evaluatePeaceOffer answers peace offers and which wars foesToSue tries to end. Each test
+// sets the personality itself, so no result depends on the random seed.
 import {describe, expect, it} from "vitest";
 import {createWorld, declareWar, UNITS} from "../../../worlds/World.js";
 import {DIPLOMACY} from "../../../../constants/game/GameConstants.js";
@@ -121,7 +116,7 @@ describe("evaluatePeaceOffer — answering an incoming white peace", () => {
         // The gate reads THIS war's refusal count, not the lifetime grudge.
         rel(n, 0).declinedWar = PEACE.maxDeclinesPerWar; // at the cap — still settles
         expect(evaluatePeaceOffer(w, 1, 0)).toBe(true);
-        rel(n, 0).declinedWar = PEACE.maxDeclinesPerWar + 1; // past it — they spurned us enough
+        rel(n, 0).declinedWar = PEACE.maxDeclinesPerWar + 1; // past it: refuses
         expect(evaluatePeaceOffer(w, 1, 0)).toBe(false);
         // A lifetime grudge from PAST wars alone does not refuse this one.
         rel(n, 0).declinedWar = 0;
