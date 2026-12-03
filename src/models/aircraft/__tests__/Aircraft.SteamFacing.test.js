@@ -1,9 +1,5 @@
-// The facing marker a mover carries while under way (sim/aircraft.js — steamShip).
-// The UI reads a sprite's heading from the projected hull->face vector and needs a
-// minimum screen length to get an angle out of it, so the marker has to sit a
-// CONSTANT distance ahead on the current course. Held on the waypoint instead it
-// collapses to nothing as the hull arrives, and the sprite loses its heading and
-// snaps upright at every mark of a route. Deterministic — pure geometry.
+// Checks that steamShip in Aircraft.js keeps a ship's facing marker a fixed distance ahead, so the icon
+// keeps its heading at each waypoint.
 import {describe, expect, it} from "vitest";
 import {steamShip} from "../Aircraft.js";
 import {UNITS} from "../../../constants/units/UnitConstants.js";
@@ -50,9 +46,8 @@ describe("steamShip facing marker", () => {
     it("test_points_along_the_course_being_steamed", () => {
         const u = mover("destroyer", [{lng: -40, lat: 40}]);
         steamShip(u, UNITS.destroyer, 0.5);
-        // The marker leads on the hull's actual course — the great-circle bearing
-        // to the mark it is steaming for, which on an east-west leg at latitude is
-        // several degrees off due east.
+        // The marker follows the ship's real course over the globe, which on an east-west leg is several
+        // degrees off due east.
         const toMark = bearing(u.lng, u.lat, -40, 40);
         const toFace = bearing(u.lng, u.lat, u.face.lng, u.face.lat);
         expect(Math.abs(toFace - toMark)).toBeLessThan(0.01);
