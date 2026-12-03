@@ -9,7 +9,7 @@
 import {describe, expect, it} from "vitest";
 import {UNITS, createWorld, declareWar} from "../../../src/models/worlds/World.js";
 import {buildFrame, capPositions} from "../../../src/game/sim/ai/perception/perception.js";
-import {applyFires} from "../../../src/game/sim/ai/orders/orderQueue.js";
+import {applyFires} from "../../../src/models/ai/orders/OrderQueue.js";
 
 const KANSAS = {lng: -98, lat: 39};
 const MOSCOW = {lng: 37.6, lat: 55.75};

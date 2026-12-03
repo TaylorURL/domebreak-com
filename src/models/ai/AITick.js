@@ -35,7 +35,7 @@ import {
     executeHangar,
     executePatrols,
     executeScrap,
-} from "../../game/sim/ai/orders/orderQueue.js";
+} from "./orders/OrderQueue.js";
 import {THINK} from "../../constants/ai/AITuningConstants.js";
 import {warCount} from "../diplomacy/Relations.js";
 

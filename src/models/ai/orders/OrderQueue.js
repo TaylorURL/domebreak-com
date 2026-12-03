@@ -2,11 +2,11 @@
 // commands. It consumes the pure stages' outputs (BuyPlan, fire assignments,
 // patrol policy, diplomacy actions) and speaks to the same production/command
 // APIs the human player does, bounded by the production line.
-import {allowedAmmo, HANGAR_SPEC, UNITS, WARHEADS, initialWarhead} from "../../../../constants/game/GameConstants.js";
-import {haversine} from "../../../../utils/geo/GeodesicUtility.js";
-import {rand} from "../../../../models/worlds/WorldState.js";
-import {atWar, nearestAnnexTarget, netIncomeOf} from "../../../../models/worlds/WorldQueries.js";
-import {findTarget} from "../../../../models/combat/Combat.js";
+import {allowedAmmo, HANGAR_SPEC, UNITS, WARHEADS, initialWarhead} from "../../../constants/game/GameConstants.js";
+import {haversine} from "../../../utils/geo/GeodesicUtility.js";
+import {rand} from "../../worlds/WorldState.js";
+import {atWar, nearestAnnexTarget, netIncomeOf} from "../../worlds/WorldQueries.js";
+import {findTarget} from "../../combat/Combat.js";
 import {
     breakAlliance,
     commandAttack,
@@ -19,11 +19,11 @@ import {
     setAwacsPatrol,
     setMarch,
     setPatrolSize,
-} from "../../../../models/production/Production.js";
-import {offerPeace, proposeAlliance} from "../../../../models/diplomacy/WarResolution.js";
-import {pickScrapCandidate} from "../../../../models/ai/economy/Scrap.js";
-import {ensureDiplo, recordPeaceDeclined, rel} from "../../../../models/ai/diplomacy/DiplomacyLedger.js";
-import {BUDGET, FIRES, THINK, WANTS} from "../../../../constants/ai/AITuningConstants.js";
+} from "../../production/Production.js";
+import {offerPeace, proposeAlliance} from "../../diplomacy/WarResolution.js";
+import {pickScrapCandidate} from "../economy/Scrap.js";
+import {ensureDiplo, recordPeaceDeclined, rel} from "../diplomacy/DiplomacyLedger.js";
+import {BUDGET, FIRES, THINK, WANTS} from "../../../constants/ai/AITuningConstants.js";
 
 const lineBusy = (n) => (n.prod.current ? 1 : 0) + n.prod.queue.length;
 
