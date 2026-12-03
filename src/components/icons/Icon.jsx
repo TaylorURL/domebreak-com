@@ -1,14 +1,7 @@
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 
-// DomeBreak's icon set. Every glyph is drawn on a 24-unit grid in one line
-// language — 1.5px strokes, round caps and joins, no fill — so the interface
-// carries a single authored hand instead of a stock icon font. Icons inherit
-// colour through `currentColor`: S is the hairline stroke the whole <svg>
-// carries, and F is the solid spread a transport control or a signature mark
-// needs.
-//
-// This is the UI-chrome set (categories, layers, tabs, controls). Fielded units
-// keep their filled silhouettes under /public/icons via <UnitIcon>.
+// Interface icons, drawn on a 24-unit grid with 1.5px round lines (S) or solid fill (F) in currentColor.
+// Unit icons are separate, in /public/icons through <UnitIcon>.
 
 const S = {fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round"};
 const F = {fill: "currentColor", stroke: "none"};
@@ -486,9 +479,7 @@ const BASE = {
     ),
 };
 
-// Names that share a drawing. Both spellings resolve, so a call site reading
-// the layer registry and one reading the mockup's symbol set land on the same
-// glyph.
+// Other names for the same drawing, so both spellings in use get the same icon.
 const ALIASES = {
     cities: "city",
     countries: "map",
