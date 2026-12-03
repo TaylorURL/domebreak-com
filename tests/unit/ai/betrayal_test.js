@@ -8,7 +8,7 @@ import {describe, expect, it} from "vitest";
 import {createWorld, declareWar, formAlliance} from "../../../src/models/worlds/World.js";
 import {betrayalTarget} from "../../../src/models/ai/diplomacy/Betrayal.js";
 import {ensureDiplo} from "../../../src/models/ai/diplomacy/DiplomacyLedger.js";
-import {buildFrame, capPositions} from "../../../src/game/sim/ai/perception/perception.js";
+import {buildFrame, capPositions} from "../../../src/models/ai/perception/Perception.js";
 import {PEACE} from "../../../src/constants/ai/AITuningConstants.js";
 
 // Slot 1 (US, Kansas) is the AI under test. Canada (2) is the prospective mark —

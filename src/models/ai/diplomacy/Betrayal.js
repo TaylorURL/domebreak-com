@@ -6,7 +6,7 @@
 // orders layer to carry out.
 import {DIPLOMACY} from "../../../constants/game/GameConstants.js";
 import {haversine} from "../../../utils/geo/GeodesicUtility.js";
-import {capPositions, warRangeFor} from "../../../game/sim/ai/perception/perception.js";
+import {capPositions, warRangeFor} from "../perception/Perception.js";
 import {ensureDiplo, rel} from "./DiplomacyLedger.js";
 import {BETRAYAL, PEACE, POSTURE} from "../../../constants/ai/AITuningConstants.js";
 import {warCount} from "../../diplomacy/Relations.js";

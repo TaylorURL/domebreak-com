@@ -8,7 +8,7 @@
 // Deterministic given the world seed.
 import {describe, expect, it} from "vitest";
 import {UNITS, createWorld, declareWar} from "../../../src/models/worlds/World.js";
-import {buildFrame, capPositions} from "../../../src/game/sim/ai/perception/perception.js";
+import {buildFrame, capPositions} from "../../../src/models/ai/perception/Perception.js";
 import {applyFires} from "../../../src/models/ai/orders/OrderQueue.js";
 
 const KANSAS = {lng: -98, lat: 39};

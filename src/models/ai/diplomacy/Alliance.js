@@ -11,7 +11,7 @@ import {haversine} from "../../../utils/geo/GeodesicUtility.js";
 import {nationOf} from "../../worlds/WorldState.js";
 import {ensurePersonality} from "../personality/Personality.js";
 import {ensureDiplo, rel} from "./DiplomacyLedger.js";
-import {capPositions, nationPower} from "../../../game/sim/ai/perception/perception.js";
+import {capPositions, nationPower} from "../perception/Perception.js";
 import {survivingFrac} from "../../../game/sim/ai/perception/stats.js";
 import {ALLIANCE} from "../../../constants/ai/AITuningConstants.js";
 import {allyCount, sharesEnemy} from "../../diplomacy/Relations.js";

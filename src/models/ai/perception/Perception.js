@@ -3,16 +3,16 @@
 // protecting), who is around me (profiles of foes and reachable rivals, the
 // human included), where fire can land (threat map), and the front geometry of
 // every active war. Downstream stages are pure functions of this frame.
-import {DIPLOMACY} from "../../../../constants/game/GameConstants.js";
-import {haversine} from "../../../../utils/geo/GeodesicUtility.js";
-import {atWar, industryCapOf} from "../../../../models/worlds/WorldQueries.js";
-import {isSea} from "../../../../utils/geo/SeaRouteUtility.js";
-import {leadershipPct} from "../../../../models/leadership/Leadership.js";
-import {statOf} from "./stats.js";
-import {buildProfile} from "./profiles.js";
-import {buildThreatMap, meanPressure} from "./threatMap.js";
-import {ensureDiplo, rel} from "../../../../models/ai/diplomacy/DiplomacyLedger.js";
-import {DECLARE, THREAT} from "../../../../constants/ai/AITuningConstants.js";
+import {DIPLOMACY} from "../../../constants/game/GameConstants.js";
+import {haversine} from "../../../utils/geo/GeodesicUtility.js";
+import {atWar, industryCapOf} from "../../worlds/WorldQueries.js";
+import {isSea} from "../../../utils/geo/SeaRouteUtility.js";
+import {leadershipPct} from "../../leadership/Leadership.js";
+import {statOf} from "../../../game/sim/ai/perception/stats.js";
+import {buildProfile} from "../../../game/sim/ai/perception/profiles.js";
+import {buildThreatMap, meanPressure} from "../../../game/sim/ai/perception/threatMap.js";
+import {ensureDiplo, rel} from "../diplomacy/DiplomacyLedger.js";
+import {DECLARE, THREAT} from "../../../constants/ai/AITuningConstants.js";
 
 // Capital + population weighting used to rank anchor / protect targets.
 function cityValue(c) {

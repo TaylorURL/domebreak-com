@@ -8,7 +8,7 @@ import {haversine} from "../../../utils/geo/GeodesicUtility.js";
 import {rand} from "../../worlds/WorldState.js";
 import {weightedPick} from "../../../utils/math/RandomUtility.js";
 import {clamp} from "../../../utils/math/MathUtility.js";
-import {blocPower, capPositions, warRangeFor} from "../../../game/sim/ai/perception/perception.js";
+import {blocPower, capPositions, warRangeFor} from "../perception/Perception.js";
 import {defenderCount, have} from "../doctrines/DoctrineWants.js";
 import {ensureDiplo, rel} from "./DiplomacyLedger.js";
 import {foesToSue} from "./Peace.js";

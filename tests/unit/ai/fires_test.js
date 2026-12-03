@@ -9,7 +9,7 @@
 // world and frame.
 import {describe, expect, it} from "vitest";
 import {UNITS, createWorld, declareWar} from "../../../src/models/worlds/World.js";
-import {buildFrame, capPositions} from "../../../src/game/sim/ai/perception/perception.js";
+import {buildFrame, capPositions} from "../../../src/models/ai/perception/Perception.js";
 import {buildFirePlans} from "../../../src/models/ai/fires/FirePlans.js";
 import {solveFires} from "../../../src/models/ai/fires/FireSolver.js";
 import {PEACE} from "../../../src/constants/ai/AITuningConstants.js";

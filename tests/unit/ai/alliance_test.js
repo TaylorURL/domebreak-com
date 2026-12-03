@@ -9,7 +9,7 @@ import {describe, expect, it} from "vitest";
 import {createWorld, declareWar, formAlliance} from "../../../src/models/worlds/World.js";
 import {allianceCandidates, allyToBreak, evaluateAllianceOffer} from "../../../src/models/ai/diplomacy/Alliance.js";
 import {rel} from "../../../src/models/ai/diplomacy/DiplomacyLedger.js";
-import {buildFrame, capPositions} from "../../../src/game/sim/ai/perception/perception.js";
+import {buildFrame, capPositions} from "../../../src/models/ai/perception/Perception.js";
 
 // Slot 1 (US, Kansas) is the AI under test. Canada (2) is the natural pact partner
 // ~1800 km away; Mexico (3) is the shared enemy; Russia (4) sits ~8700 km out —

@@ -18,7 +18,7 @@ import {
     wantList,
 } from "../../../src/models/ai/doctrines/DoctrineWants.js";
 import {BUDGET, THINK, WANTS} from "../../../src/constants/ai/AITuningConstants.js";
-import {buildFrame, capPositions} from "../../../src/game/sim/ai/perception/perception.js";
+import {buildFrame, capPositions} from "../../../src/models/ai/perception/Perception.js";
 import {createWorld, UNITS} from "../../../src/models/worlds/World.js";
 import {ECONOMY} from "../../../src/constants/game/GameConstants.js";
 

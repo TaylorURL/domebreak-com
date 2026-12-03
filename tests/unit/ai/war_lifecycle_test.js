@@ -8,7 +8,7 @@ import {createWorld, declareWar} from "../../../src/models/worlds/World.js";
 import {DIPLOMACY} from "../../../src/constants/game/GameConstants.js";
 import {deriveWarStates, updateTrends} from "../../../src/models/ai/diplomacy/WarLifecycle.js";
 import {ensureDiplo, rel} from "../../../src/models/ai/diplomacy/DiplomacyLedger.js";
-import {buildFrame, capPositions} from "../../../src/game/sim/ai/perception/perception.js";
+import {buildFrame, capPositions} from "../../../src/models/ai/perception/Perception.js";
 import {WAR_STATE} from "../../../src/constants/ai/AITuningConstants.js";
 
 // slot 0 = player (US), slot 1 = the AI under test (RU, five cities so its

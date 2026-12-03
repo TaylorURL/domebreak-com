@@ -6,7 +6,7 @@
 // on the pure assessment functions. Deterministic — no RNG is consumed.
 import {describe, expect, it} from "vitest";
 import {UNITS, createWorld} from "../../../src/models/worlds/World.js";
-import {buildFrame, capPositions} from "../../../src/game/sim/ai/perception/perception.js";
+import {buildFrame, capPositions} from "../../../src/models/ai/perception/Perception.js";
 import {assessPosture} from "../../../src/models/ai/assessment/PostureAssessment.js";
 import {AXES, assessFocus} from "../../../src/models/ai/assessment/FocusAssessment.js";
 import {assessWarPlans} from "../../../src/models/ai/assessment/WarPlanAssessment.js";

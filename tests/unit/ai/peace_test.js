@@ -10,7 +10,7 @@ import {createWorld, declareWar, UNITS} from "../../../src/models/worlds/World.j
 import {DIPLOMACY} from "../../../src/constants/game/GameConstants.js";
 import {evaluatePeaceOffer, foesToSue} from "../../../src/models/ai/diplomacy/Peace.js";
 import {ensureDiplo, rel} from "../../../src/models/ai/diplomacy/DiplomacyLedger.js";
-import {buildFrame, capPositions} from "../../../src/game/sim/ai/perception/perception.js";
+import {buildFrame, capPositions} from "../../../src/models/ai/perception/Perception.js";
 import {PEACE} from "../../../src/constants/ai/AITuningConstants.js";
 
 // slot 0 = player (US), slot 1 = the AI under test (RU), slot 2 = AI (CN).
