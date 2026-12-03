@@ -1,12 +1,12 @@
 import {useEffect, useMemo, useState} from "react";
-import Nav from "./Nav.jsx";
-import Footer from "./Footer.jsx";
-import GameIcon from "./GameIcon.jsx";
-import Reveal from "./Reveal.jsx";
-import {Eyebrow} from "./Primitives.jsx";
-import {CATEGORIES_WITH_UNITS, UNIT_MAX} from "../lib/wiki.js";
-import {cn} from "../lib/cn.js";
-import {chip, panel} from "../lib/variants.js";
+import Nav from "../../components/Nav.jsx";
+import Footer from "../../components/Footer.jsx";
+import GameIcon from "../../components/GameIcon.jsx";
+import Reveal from "../../components/Reveal.jsx";
+import {Eyebrow} from "../../components/Primitives.jsx";
+import {CATEGORIES_WITH_UNITS, UNIT_MAX} from "../../lib/wiki.js";
+import {cn} from "../../lib/cn.js";
+import {chip, panel} from "../../lib/variants.js";
 
 // A value's share of the largest that field reaches anywhere in the roster,
 // clamped to the track. A field the unit does not carry has no bar.

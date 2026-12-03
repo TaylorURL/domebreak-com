@@ -33,7 +33,7 @@ import {SHORTCUTS, scrollToId} from "./lib/nav.js";
 // wiki's unit tables, the installer list and the admin queue are each a page
 // most visits never open — shipping them in the same bundle makes every visit
 // pay for all four.
-const WikiPage = lazyRoute(() => import("./components/WikiPage.jsx"));
+const WikiPage = lazyRoute(() => import("./views/wiki/WikiView.jsx"));
 const DownloadPage = lazyRoute(() => import("./views/downloads/DownloadView.jsx"));
 const DownloadLocked = lazyRoute(() => import("./views/downloads/DownloadLockedView.jsx"));
 const AdminPanel = lazyRoute(() => import("./views/admin/AdminView.jsx"));
