@@ -45,9 +45,7 @@ export default function AccountMenu() {
 
     useEffect(() => {
         if (!open) return;
-        // pointerdown, not mousedown: iOS only synthesizes mouse events over
-        // elements it treats as clickable, so a tap on the page behind the menu
-        // would otherwise leave it open with no way to dismiss it.
+        // pointerdown, because on iOS a tap outside the menu may not fire mousedown.
         const onDoc = (e) => ref.current && !ref.current.contains(e.target) && setOpen(false);
         const onKey = (e) => e.key === "Escape" && setOpen(false);
         document.addEventListener("pointerdown", onDoc);
