@@ -5,7 +5,7 @@
 // rate-limit window deterministic.
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 
-// config.js reads these at import; set before importing match.js.
+// ServerConfig.js reads these at import; set before importing MatchService.js.
 process.env.SUPABASE_URL ||= "http://localhost";
 process.env.SUPABASE_SERVICE_ROLE_KEY ||= "test-key";
 process.env.GD_MATCH_START_PAUSE_S ||= "30";

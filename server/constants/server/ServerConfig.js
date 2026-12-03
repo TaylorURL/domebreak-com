@@ -50,7 +50,7 @@ export const TICK_MS = parseInt(process.env.GD_TICK_MS || "50", 10);
 // players x match count and outruns a small vCPU. Size this to the host — a well-
 // provisioned box can push GD_SNAPSHOT_MS=33 (30Hz); a 1-vCPU box belongs at 200
 // (5Hz). Sockets that can't drain the rate are skipped per sweep
-// (SNAP_MAX_BUFFERED, match.js) so overload degrades freshness instead of OOMing
+// (SNAP_MAX_BUFFERED, MatchService.js) so overload degrades freshness instead of OOMing
 // the process. The client's prediction window (PREDICT_TTL_MS, GameClientService.js) is
 // wall-clock, so no client change is needed when tuning this.
 export const SNAPSHOT_MS = parseInt(process.env.GD_SNAPSHOT_MS || "50", 10);

@@ -5,7 +5,7 @@
 // tests/unit/matchmaking/match_reap_test.js (reaper focus).
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 
-// config.js reads these at import; set before importing match.js. Short-ish windows
+// ServerConfig.js reads these at import; set before importing MatchService.js. Short-ish windows
 // keep the freeze paused through the quick tests (so no full-world stepping) while
 // staying long enough to advance past deliberately.
 process.env.SUPABASE_URL ||= "http://localhost";

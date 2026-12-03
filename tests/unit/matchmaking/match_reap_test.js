@@ -3,7 +3,7 @@
 // that never ends holding a MAX_MATCHES slot forever.
 import {describe, expect, it} from "vitest";
 
-// match.js pulls in config.js, which reads these at import time. A 1s grace keeps
+// MatchService.js pulls in ServerConfig.js, which reads these at import time. A 1s grace keeps
 // the timing waits short.
 process.env.SUPABASE_URL ||= "http://localhost";
 process.env.SUPABASE_SERVICE_ROLE_KEY ||= "test-key";
