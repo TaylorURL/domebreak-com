@@ -3,7 +3,7 @@ import Flag from "../common/Flag.jsx";
 import {GREAT_POWERS} from "../../models/games/NewGame.js";
 import {chip, input} from "../lib/variants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
-import {plural} from "../lib/format.js";
+import {plural} from "../../utils/formatting/FormatUtility.js";
 
 // Multi-select for pinning the exact nations the AI will field. Empty selection =
 // fully random (buildSetup fills the roster from the power pool). Picks here are

@@ -5,7 +5,7 @@ import {useModal} from "../hooks/useModal.js";
 import {useWindowEvent} from "../../hooks/lifecycle/useWindowEvent.js";
 import {button, card, miniButton, overlay, menuTitle, segment, segmentItem} from "../lib/variants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
-import {rangeFill} from "../lib/format.js";
+import {rangeFill} from "../../utils/formatting/FormatUtility.js";
 
 // One settings row: a label on the left, its control on the right.
 const ROW = "flex items-center justify-between gap-3.5 my-3 text-sm text-dim";

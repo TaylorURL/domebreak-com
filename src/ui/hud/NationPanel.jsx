@@ -11,7 +11,7 @@ import {
     populationTrendOf,
     vitalityOf,
 } from "../../models/worlds/World.js";
-import {fmtGdp, fmtNet, fmtPop} from "../lib/format.js";
+import {fmtGdp, fmtNet, fmtPop} from "../../utils/formatting/FormatUtility.js";
 import {DrawerScreen} from "../screens/ScreenFrame.jsx";
 import Icon from "../common/Icon.jsx";
 import Meter from "../common/Meter.jsx";

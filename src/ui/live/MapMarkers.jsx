@@ -19,7 +19,7 @@ import KillMark from "./KillMark.jsx";
 import FalloutCloud from "./FalloutCloud.jsx";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {falloutIntensity, UNIT_ICON, UNITS} from "../../models/worlds/World.js";
-import {fmtPct} from "../lib/format.js";
+import {fmtPct} from "../../utils/formatting/FormatUtility.js";
 
 // Screen-pixel lift per unit of def.orbitLift for satellites. Sized so a sat
 // reads as being clearly above the surface layer rather than sitting on the

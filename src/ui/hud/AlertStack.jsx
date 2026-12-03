@@ -5,7 +5,7 @@ import Flag from "../common/Flag.jsx";
 import Icon from "../common/Icon.jsx";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {button} from "../lib/variants.js";
-import {plural} from "../lib/format.js";
+import {plural} from "../../utils/formatting/FormatUtility.js";
 
 // How long the end-of-grace card stays up before it retires itself.
 const GRACE_END_MS = 6000;

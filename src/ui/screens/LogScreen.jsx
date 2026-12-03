@@ -2,7 +2,7 @@ import {useState} from "react";
 import {DrawerScreen} from "./ScreenFrame.jsx";
 import {EVENT_KINDS, feedRows} from "../lib/newsHeadline.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
-import {plural} from "../lib/format.js";
+import {plural} from "../../utils/formatting/FormatUtility.js";
 
 // Log — the whole event feed in the dock's drawer, newest first: a mono stamp,
 // a square marker (red for a war event, faint otherwise) and the headline.

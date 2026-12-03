@@ -1,7 +1,7 @@
 import {useState} from "react";
 import {menuButton} from "../lib/variants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
-import {fmtMonthYear, fmtPlaytimeHours, winRatePct} from "../lib/format.js";
+import {fmtMonthYear, fmtPlaytimeHours, winRatePct} from "../../utils/formatting/FormatUtility.js";
 
 // The marketing site. In the desktop app, target="_blank" is handed off to the
 // system browser by main.cjs's setWindowOpenHandler (shell.openExternal).

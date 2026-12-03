@@ -9,7 +9,7 @@ import {
     radarRangeOf,
     UNITS,
 } from "../../models/worlds/World.js";
-import {fmtKm as km} from "../lib/format.js";
+import {fmtKm as km} from "../../utils/formatting/FormatUtility.js";
 import {createElement} from "react";
 import Points from "../common/Points.jsx";
 

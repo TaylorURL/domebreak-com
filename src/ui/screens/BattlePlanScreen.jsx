@@ -20,7 +20,7 @@ import UnitIcon from "../common/UnitIcon.jsx";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {button, miniButton} from "../lib/variants.js";
 import {cmpStr, countBy} from "../../utils/collections/CollectionUtility.js";
-import {fmtKm, plural, rangeFill} from "../lib/format.js";
+import {fmtKm, plural, rangeFill} from "../../utils/formatting/FormatUtility.js";
 
 // Plan — the battle planning console in the dock's drawer. The player authors
 // attack plans by picking attacker unit TYPES → target CATEGORIES (type → type)

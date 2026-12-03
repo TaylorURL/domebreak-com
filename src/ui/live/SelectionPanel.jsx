@@ -34,7 +34,7 @@ import {
 import {CAPTURE, NEUTRAL, WARHEAD_ICON} from "../../constants/game/GameConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {clamp01} from "../../utils/math/MathUtility.js";
-import {fmtKm, fmtPct, shareOfPct} from "../lib/format.js";
+import {fmtKm, fmtPct, shareOfPct} from "../../utils/formatting/FormatUtility.js";
 
 // How far the card will look for a place name before it reports the owner
 // alone. Past this the nearest settlement says nothing useful about where a

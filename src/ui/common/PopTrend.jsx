@@ -1,4 +1,4 @@
-import {fmtPop} from "../lib/format.js";
+import {fmtPop} from "../../utils/formatting/FormatUtility.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import Icon from "./Icon.jsx";
 

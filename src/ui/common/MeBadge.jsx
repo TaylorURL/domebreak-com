@@ -7,7 +7,7 @@ import {AVATAR_ICONS} from "../../constants/avatars/AvatarIconConstants.js";
 import {useModal} from "../hooks/useModal.js";
 import {miniButton} from "../lib/variants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
-import {fmtMonthYear, fmtPlaytimeHours, winRatePct} from "../lib/format.js";
+import {fmtMonthYear, fmtPlaytimeHours, winRatePct} from "../../utils/formatting/FormatUtility.js";
 import {useDisclosure} from "../../hooks/disclosures/useDisclosure.js";
 
 // The commander's identity glyph: their chosen unit icon, or the first letter of

@@ -3,7 +3,7 @@ import {overlay, card, menuTitle, iconButton} from "../lib/variants.js";
 import Icon from "../common/Icon.jsx";
 import Standing from "./Standing.jsx";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
-import {fmtGdp, fmtPop} from "../lib/format.js";
+import {fmtGdp, fmtPop} from "../../utils/formatting/FormatUtility.js";
 import {useRoster} from "../lib/roster.js";
 import PopTrend from "../common/PopTrend.jsx";
 import {gdpOf, populationOf, populationTrendOf} from "../../models/worlds/World.js";

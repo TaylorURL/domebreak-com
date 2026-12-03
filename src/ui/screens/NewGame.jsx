@@ -3,7 +3,7 @@ import Flag from "../common/Flag.jsx";
 import {GREAT_POWERS} from "../../models/games/NewGame.js";
 import {button, card, chip, input, label, menuTitle, row} from "../lib/variants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
-import {plural} from "../lib/format.js";
+import {plural} from "../../utils/formatting/FormatUtility.js";
 
 // The "You" seat on the nation you will command: the accent's fill step, the
 // one blue that carries white ink.

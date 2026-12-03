@@ -3,7 +3,7 @@ import {AUTOSAVE, deleteSave, listSaves} from "../../services/saves/SaveService.
 import {useModal} from "../hooks/useModal.js";
 import {button, card, miniButton, overlay, menuTitle} from "../lib/variants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
-import {fmtStamp} from "../lib/format";
+import {fmtStamp} from "../../utils/formatting/FormatUtility";
 
 const CONFIRM_MS = 4000;
 

@@ -27,7 +27,7 @@ import {
     WARHEADS,
 } from "../../models/worlds/World.js";
 import {FALLOUT, INTERCEPT_CAP, WARHEAD_ICON} from "../../constants/game/GameConstants.js";
-import {fmtGdp, fmtKm, fmtNet} from "../lib/format.js";
+import {fmtGdp, fmtKm, fmtNet} from "../../utils/formatting/FormatUtility.js";
 import {prodEta, prodGroups, prodIcon, prodLabel, prodSite, prodTime, PROD_CATEGORIES} from "../lib/prod.js";
 import {hotbarKeyOf} from "../lib/hotbar.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";

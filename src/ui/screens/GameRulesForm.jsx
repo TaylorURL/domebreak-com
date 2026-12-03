@@ -1,7 +1,7 @@
 import {useMemo} from "react";
 import {DEFAULT_RULES, normalizeRules, rulesForMode} from "../../models/games/GameRules.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
-import {rangeFill} from "../lib/format.js";
+import {rangeFill} from "../../utils/formatting/FormatUtility.js";
 
 // Reusable rules editor. Renders one labelled control per rule that applies to
 // the given mode ("sp" | "mp") — range slider by default, an inline toggle for
