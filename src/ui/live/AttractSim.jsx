@@ -15,7 +15,7 @@ import {useEffect, useMemo, useRef, useState} from "react";
 import {Layer, Marker, Source} from "react-map-gl/maplibre";
 import WorldMap from "../../components/maps/WorldMap.jsx";
 import SkyLayer from "./SkyLayer.jsx";
-import Explosion from "./Explosion.jsx";
+import Explosion from "../../components/maps/Explosion.jsx";
 import KillMark from "./KillMark.jsx";
 import FalloutCloud from "./FalloutCloud.jsx";
 import UnitIcon from "../../components/icons/UnitIcon.jsx";

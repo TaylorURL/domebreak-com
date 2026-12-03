@@ -15,7 +15,7 @@ import {Layer, Marker, Source, useMap} from "react-map-gl/maplibre";
 import WorldMap from "@game/components/maps/WorldMap.jsx";
 import SkyLayer from "@game/ui/live/SkyLayer.jsx";
 import CountryLabels from "@game/components/maps/CountryLabels.jsx";
-import Explosion from "@game/ui/live/Explosion.jsx";
+import Explosion from "@game/components/maps/Explosion.jsx";
 import UnitIcon from "@game/components/icons/UnitIcon.jsx";
 import {UNIT_ICON} from "@game/constants/units/UnitConstants.js";
 import {radarRangeOf, UNITS} from "@game/models/worlds/World.js";

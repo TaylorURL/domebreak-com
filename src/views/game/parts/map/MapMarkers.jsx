@@ -14,7 +14,7 @@
 import {memo, useMemo, useRef} from "react";
 import {Marker} from "react-map-gl/maplibre";
 import UnitIcon from "../../../../components/icons/UnitIcon.jsx";
-import Explosion from "../../../../ui/live/Explosion.jsx";
+import Explosion from "../../../../components/maps/Explosion.jsx";
 import KillMark from "../../../../ui/live/KillMark.jsx";
 import FalloutCloud from "../../../../ui/live/FalloutCloud.jsx";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
