@@ -8,10 +8,10 @@
 // all sampling runs on the seeded rand(w), so a fixed seed gives fixed spots —
 // the assertions are properties, never exact coordinates.
 import {describe, expect, it} from "vitest";
-import {UNITS, createWorld, declareWar, haversine, inOwnCountry} from "../../../src/models/worlds/World.js";
-import {isSea} from "../../../src/utils/geo/SeaRouteUtility.js";
-import {buildFrame, capPositions} from "../../../src/models/ai/perception/Perception.js";
-import {makePlacer} from "../../../src/models/ai/placement/Placer.js";
+import {UNITS, createWorld, declareWar, haversine, inOwnCountry} from "../../../worlds/World.js";
+import {isSea} from "../../../../utils/geo/SeaRouteUtility.js";
+import {buildFrame, capPositions} from "../../perception/Perception.js";
+import {makePlacer} from "../Placer.js";
 
 const NYC = {lng: -74.0, lat: 40.71}; // coastal capital — the threatened high-value city
 const DENVER = {lng: -104.99, lat: 39.74}; // quiet interior second city
