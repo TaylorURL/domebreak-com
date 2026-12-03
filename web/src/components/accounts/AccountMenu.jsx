@@ -1,11 +1,11 @@
 import {useEffect, useRef, useState} from "react";
 import {AnimatePresence, motion, useReducedMotion} from "motion/react";
 import {ChevronDown, LogOut, ShieldCheck} from "lucide-react";
-import {cn} from "../lib/cn.js";
-import {useAccount} from "../context/accounts/AccountStateContext.js";
-import {panel} from "../lib/variants.js";
-import GameIcon from "./GameIcon.jsx";
-import {monthYear} from "../lib/dates.js";
+import {cn} from "../../lib/cn.js";
+import {useAccount} from "../../context/accounts/AccountStateContext.js";
+import {panel} from "../../lib/variants.js";
+import GameIcon from "../GameIcon.jsx";
+import {monthYear} from "../../lib/dates.js";
 
 function Avatar({avatar, name, size = 26}) {
     if (avatar) {
