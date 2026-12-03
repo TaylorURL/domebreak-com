@@ -14,10 +14,8 @@ export function clampSym(x, limit) {
     return x < -limit ? -limit : x > limit ? limit : x;
 }
 
-// Linearly normalize x from [lo, hi] into [0, 1], clamped at both endpoints.
-// A zero-width band degenerates to a step: 1 at or above the endpoint, else 0.
-// This is the zoom-fade / opacity-band primitive the map effects and the
-// attract sim share.
+// Scale x from [lo, hi] to [0, 1], clamped. If lo equals hi, returns 1 at or above it,
+// else 0.
 export function norm01(x, lo, hi) {
     if (hi === lo) return x >= hi ? 1 : 0;
     const t = (x - lo) / (hi - lo);
