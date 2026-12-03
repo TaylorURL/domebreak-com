@@ -7,8 +7,8 @@
 //
 // Deterministic: annexation is a pure function of positions, ownership, and dt.
 import {describe, expect, it} from "vitest";
-import {captureTick} from "../../../src/models/territory/Occupation.js";
-import {NEUTRAL} from "../../../src/constants/game/GameConstants.js";
+import {captureTick} from "../Occupation.js";
+import {NEUTRAL} from "../../../constants/game/GameConstants.js";
 
 // slot 0 = an active nation with a border city at the origin; slot 1 = a passive
 // neutral whose city sits `gapKm`-ish away. A lone infantry parked on the neutral
