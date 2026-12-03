@@ -8,7 +8,7 @@ import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {button, chip, panel} from "../../lib/variants.js";
 import {useAccount} from "../../context/accounts/AccountStateContext.js";
 import {BETA_PLATFORMS} from "../../constants/beta/BetaConstants.js";
-import {fmtDate} from "../../lib/dates.js";
+import {fmtDate} from "../../utils/formatting/DateUtility.js";
 
 const PLATFORM_LABEL = Object.fromEntries(BETA_PLATFORMS.map((p) => [p.id, p.label]));
 

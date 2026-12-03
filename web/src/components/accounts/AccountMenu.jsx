@@ -5,7 +5,7 @@ import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {useAccount} from "../../context/accounts/AccountStateContext.js";
 import {panel} from "../../lib/variants.js";
 import GameIcon from "../icons/GameIcon.jsx";
-import {monthYear} from "../../lib/dates.js";
+import {monthYear} from "../../utils/formatting/DateUtility.js";
 
 function Avatar({avatar, name, size = 26}) {
     if (avatar) {
