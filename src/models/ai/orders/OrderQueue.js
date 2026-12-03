@@ -1,7 +1,5 @@
-// Orders — the ONLY stage in the AI pipeline that issues world-changing
-// commands. It consumes the pure stages' outputs (BuyPlan, fire assignments,
-// patrol policy, diplomacy actions) and speaks to the same production/command
-// APIs the human player does, bounded by the production line.
+// The only AI stage that changes the world. It carries out the other stages' choices through the same
+// commands the human player uses.
 import {allowedAmmo, HANGAR_SPEC, UNITS, WARHEADS, initialWarhead} from "../../../constants/game/GameConstants.js";
 import {haversine} from "../../../utils/geo/GeodesicUtility.js";
 import {rand} from "../../worlds/WorldState.js";
@@ -42,10 +40,8 @@ export function executeScrap(w, frame, bias) {
     return scrapped;
 }
 
-// Queue the BuyPlan through the production line. Every order revalidates in
-// Production.js (tech, prerequisites, caps, deficit, points) — a refusal just
-// skips the item. Territory is the exception: the placer already sited the spot
-// inside controlled ground, so queueUnit is told to take it as given.
+// Queues each buy. Production.js checks every order again and a refused one is skipped; only the
+// territory check is skipped, since the placer already chose valid ground.
 export function executeBuys(w, frame, buys, place) {
     const n = frame.n;
     for (const buy of buys) {
@@ -73,9 +69,7 @@ export function executeHangar(w, frame) {
             if (lineBusy(n) >= THINK.queueMax) return;
             const desired = Math.min(spec[type] || 0, WANTS.hangarTargets[type] || 0);
             if (desired <= 0) continue;
-            // Per-base accounting (stock + airborne + on the line FOR THIS
-            // base) — a wing queued for one airstrip must not suppress
-            // another's order for the same type.
+            // Count per base, so planes queued for one airstrip don't stop another from ordering its own.
             if (hangarCount(w, n, base.id, type) >= desired) continue;
             if (n.points < (UNITS[type]?.cost || 0) + 20) continue;
             queueAircraft(w, n.slot, base.id, type);
@@ -83,9 +77,7 @@ export function executeHangar(w, frame) {
     }
 }
 
-// Bring every base to the doctrine's air posture — standing patrols up when
-// the policy calls for them AND back down when it doesn't, so a war's CAP
-// doesn't keep burning fuel forever after the peace.
+// Starts or stops each base's air patrols to match the doctrine, so patrols end when the war does.
 export function executePatrols(w, frame, policy) {
     for (const u of frame.me.units) {
         if (u.hp <= 0 || !UNITS[u.type].wing) continue;
@@ -95,11 +87,8 @@ export function executePatrols(w, frame, policy) {
     }
 }
 
-// How many OTHER at-war hostiles sit within a cluster bus's splash of the aim
-// point — the same pocket mirvSplit will fan its submunitions across. A lone
-// target returns 0 (the bus's split yield would be wasted); a dense pocket of
-// cities/forces returns high (the fan-out puts far more total damage on the
-// group than a single round on one target).
+// How many other enemy targets sit within a cluster round's spread of the aim point. A lone target
+// returns 0, where cluster would be wasted.
 function clusterPocket(w, slot, target) {
     const splash = WARHEADS.cluster?.splash || 240;
     let near = 0;
@@ -114,12 +103,8 @@ function clusterPocket(w, slot, target) {
     return near;
 }
 
-// The payload a platform should fly for a NEW fire order, given the war goal.
-// Bunker kills need a thermonuclear-class hit; a target sitting in a dense
-// pocket of hostiles favors the cluster bus (its fan-out saturates the group);
-// otherwise city strikes upgrade on the signature roll. Rolled once per order —
-// never re-rolled while the order stands, or the odds would ratchet to
-// certainty across thinks.
+// Picks the warhead for a new fire order. It is chosen once per order; choosing again every think
+// would push the odds toward certain.
 function rollWarhead(w, n, u, assignment) {
     const def = UNITS[u.type];
     if (!def.warheads) return;
@@ -138,12 +123,8 @@ function rollWarhead(w, n, u, assignment) {
             }
         }
     }
-    // Area saturation: when the aim point sits in a dense pocket of enemy targets
-    // and the platform is cleared for cluster, prefer the MIRV bus over a single
-    // round. Not for decap — a leadership kill wants massed yield on one point,
-    // not a split payload. The roll steepens with pocket density and is capped
-    // below certainty, so a marginal pocket only sometimes draws cluster and a
-    // lone target never does.
+    // Crowded targets may get a cluster round, more likely the more crowded, but never certain. Decap
+    // strikes never do: killing leaders needs all the damage on one point.
     if (assignment.goal !== "decap" && target && allowed.includes("cluster") && stocked("cluster")) {
         const near = clusterPocket(w, n.slot, target);
         if (near >= FIRES.clusterMinTargets) {
@@ -178,8 +159,7 @@ function magazineFallback(n, u) {
     }
 }
 
-// Push the solver's fire assignments onto the platforms, and stand down
-// anything still shooting at a foe we're actively suing out of the war with.
+// Gives units their fire orders and stops any unit firing at an enemy this nation is asking for peace.
 export function applyFires(w, frame, solved) {
     const n = frame.n;
     for (const u of frame.me.units) {
@@ -196,10 +176,8 @@ export function applyFires(w, frame, solved) {
         }
         magazineFallback(n, u);
         if (u.targetId) {
-            // Stand down anything shooting at a foe we're suing for peace with —
-            // and clear stale standing orders left over from an ended war (a
-            // "still engaged" flag would otherwise pin the unit forever, e.g.
-            // making it unscrappable in a deficit).
+            // Also clear orders left from ended wars; a unit still marked as fighting can never be
+            // scrapped.
             const t = findTarget(w, u.targetId);
             if (!t || !atWar(w, frame.me.slot, t.slot) || solved.holdFoes.has(t.slot)) {
                 commandAttack(w, u.id, null);
@@ -208,16 +186,8 @@ export function applyFires(w, frame, solved) {
     }
 }
 
-// Ground forces press the war: each idle ground unit marches on the nearest
-// at-war city, capture-goal fronts first. Artillery rides with the capture
-// force — it can't plant a flag, but its long tube fires on the way in and
-// covers the assault, and holding it home would idle a quarter of the ground
-// budget (WANTS.artilleryShare, more under Steamroller).
-//
-// With no war to fight, a capture-flagged unit instead expands the nation:
-// it marches on the nearest bordering NEUTRAL city to annex it (Occupation.js
-// flips it after the hold), so the AI keeps taking territory — and the room to
-// build on it — before its home country fills up, instead of standing idle.
+// Idle ground units, artillery included, march on the nearest enemy city. At peace, units that can
+// capture march on the nearest neutral city to annex it instead.
 export function executeGround(w, frame, warPlans) {
     const captureFoes = new Set();
     for (const foe in warPlans) if (warPlans[foe].goal === "capture") captureFoes.add(+foe);
@@ -248,7 +218,7 @@ export function executeGround(w, frame, warPlans) {
     }
 }
 
-// Execute the diplomacy layer's decisions, stamping the ledger as we go.
+// Carries out the diplomacy choices and records each in the ledger.
 export function executeDiplomacy(w, frame, actions) {
     const n = frame.n;
     const d = ensureDiplo(n);
