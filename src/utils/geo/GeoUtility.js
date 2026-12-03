@@ -1,7 +1,4 @@
-// Flat-earth kernel: antimeridian-safe longitude/angle unwrap, pole-safe
-// cos(lat), local-tangent km offset, and screen-space heading. Shared by the
-// sim's flight and placement kinematics, the geodesic helpers in game/geo, and
-// the map overlays that follow the units.
+// Flat-map math that stays safe at the ±180 line and near the poles.
 
 import {KM_PER_DEG} from "../../constants/game/GameConstants.js";
 
@@ -32,10 +29,7 @@ export function cosLatSafe(latDeg, floor = 0.05) {
     return Math.max(floor, Math.cos(latDeg * RAD));
 }
 
-// Offset `origin` by `(km, angRad)` in the local flight frame: math angle
-// (east = 0, counterclockwise), equirectangular scaling with a pole-clamped
-// cos(lat). The flight module re-exports this as polarFrom; AI siting, fallout
-// cloud drift, and the placement preview call it directly.
+// Moves `origin` by `km` at `angRad`, where 0 is east and angles go counterclockwise.
 export function offsetKmPolar(origin, km, angRad) {
     const cosLat = cosLatSafe(origin.lat);
     return {
@@ -45,7 +39,7 @@ export function offsetKmPolar(origin, km, angRad) {
 }
 
 // Compass-style rotation (0 = up, clockwise, degrees) for a screen-space delta.
-// Screen Y grows downward, so we negate dy to keep 0 pointing north on screen.
+// Screen Y grows downward, so dy is flipped to keep 0 pointing up.
 export function screenHeadingDeg(dx, dy) {
     if (!dx && !dy) return 0;
     return Math.atan2(dx, -dy) * DEG;
