@@ -6,7 +6,7 @@
 import {describe, expect, it} from "vitest";
 import {createWorld, declareWar} from "../../../src/models/worlds/World.js";
 import {DIPLOMACY} from "../../../src/constants/game/GameConstants.js";
-import {deriveWarStates, updateTrends} from "../../../src/game/sim/ai/diplomacy/warLifecycle.js";
+import {deriveWarStates, updateTrends} from "../../../src/models/ai/diplomacy/WarLifecycle.js";
 import {ensureDiplo, rel} from "../../../src/models/ai/diplomacy/DiplomacyLedger.js";
 import {buildFrame, capPositions} from "../../../src/game/sim/ai/perception/perception.js";
 import {WAR_STATE} from "../../../src/constants/ai/AITuningConstants.js";

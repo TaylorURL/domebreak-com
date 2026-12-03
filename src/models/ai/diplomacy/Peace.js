@@ -12,7 +12,7 @@ import {DIPLOMACY} from "../../../constants/game/GameConstants.js";
 import {nationOf} from "../../worlds/WorldState.js";
 import {ensurePersonality} from "../personality/Personality.js";
 import {damageRatio, ensureDiplo, rel} from "./DiplomacyLedger.js";
-import {nearDecapKill} from "../../../game/sim/ai/diplomacy/warLifecycle.js";
+import {nearDecapKill} from "./WarLifecycle.js";
 import {PEACE, POSTURE} from "../../../constants/ai/AITuningConstants.js";
 import {survivingFrac} from "../../../game/sim/ai/perception/stats.js";
 import {leadershipPct} from "../../leadership/Leadership.js";
