@@ -7,7 +7,7 @@
 // reduced weight. New doctrines drop in as one file plus a registry line.
 import {DOCTRINE} from "../../../constants/ai/AITuningConstants.js";
 import {expansionWants, wantList} from "./DoctrineWants.js";
-import turtle from "../../../game/sim/ai/doctrine/turtle.js";
+import turtle from "./TurtleDoctrine.js";
 import balanced from "./BalancedDoctrine.js";
 import projection from "./ProjectionDoctrine.js";
 import steamroller from "./SteamrollerDoctrine.js";

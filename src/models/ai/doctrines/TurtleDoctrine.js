@@ -2,7 +2,7 @@
 // keeping, deep radar, a minimal deterrent so wars against it stay expensive,
 // and no adventures. Scores high for small or clearly outgunned nations and for
 // the deeply paranoid.
-import {DOCTRINE, WANTS} from "../../../../constants/ai/AITuningConstants.js";
+import {DOCTRINE, WANTS} from "../../../constants/ai/AITuningConstants.js";
 import {
     ammoWants,
     commandWants,
@@ -13,7 +13,7 @@ import {
     offenseWants,
     radarWants,
     wantList,
-} from "../../../../models/ai/doctrines/DoctrineWants.js";
+} from "./DoctrineWants.js";
 
 export default {
     id: "turtle",
