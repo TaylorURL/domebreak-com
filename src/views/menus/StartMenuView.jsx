@@ -22,10 +22,8 @@ export default function StartMenuView({
     latestVersion,
     onUpdate,
 }) {
-    // Menu is a small two-level tree: the root offers the three top-level modes;
-    // Single Player and Multiplayer each open a sub-panel. Settings opens its
-    // own screen directly. Section state is local — App only supplies the mode
-    // callbacks and never sees which section is open.
+    // Single Player and Multiplayer open sub-panels. Which one is open stays here; App never
+    // needs to know.
     const [section, setSection] = useState(null); // null | "single" | "multi"
     const since = fmtMonthYear(profile?.created_at);
     const total = stats?.total_matches ?? 0;
