@@ -5,8 +5,8 @@
 // Regression coverage for orbital strike platforms, which are planned around long
 // before the first one reaches orbit.
 import {describe, expect, it} from "vitest";
-import {planAttackerTypeOptions} from "../../../src/models/worlds/World.js";
-import {TECHS} from "../../../src/constants/techs/TechConstants.js";
+import {planAttackerTypeOptions} from "../../worlds/World.js";
+import {TECHS} from "../../../constants/techs/TechConstants.js";
 
 // Nation 0 = me, with every tech done (matching createWorld's all-unlocked baseline).
 // Fixtures only carry what unitLockReason and the option scan read.
