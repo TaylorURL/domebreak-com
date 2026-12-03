@@ -1,9 +1,5 @@
-// Betrayal windows (ai/diplomacy/betrayal.js): betrayalTarget picks a staggering
-// neighbour — at war elsewhere with a surviving fraction under BETRAYAL.targetFracMax —
-// for a pressing, ready, low-loyalty nation, flagging breakFirst when the mark is an
-// ally. Every gate is exercised: posture, readiness floor, DIPLOMACY.maxWars, a
-// losing/routed war of our own, and the post-white-peace cease-fire window.
-// Deterministic — synthetic worlds, no RNG; posture/personality/readiness passed in.
+// Checks every rule in betrayalTarget (Betrayal.js) on made-up worlds with no randomness, including
+// breakFirst when the target is an ally.
 import {describe, expect, it} from "vitest";
 import {createWorld, declareWar, formAlliance} from "../../../worlds/World.js";
 import {betrayalTarget} from "../Betrayal.js";
@@ -11,11 +7,8 @@ import {ensureDiplo} from "../DiplomacyLedger.js";
 import {buildFrame, capPositions} from "../../perception/Perception.js";
 import {PEACE} from "../../../../constants/ai/AITuningConstants.js";
 
-// Slot 1 (US, Kansas) is the AI under test. Canada (2) is the prospective mark —
-// three cities so its surviving fraction can fall to 1/3 without elimination —
-// and Mexico (3) is the war Canada is losing. The human (0) idles out of reach in
-// Australia. Leadership never takes damage here, so staggering() can only trigger
-// through the at-war + surviving-fraction path.
+// Slot 1 (the US) is tested. Canada (2), the target, has three cities and is losing a war to Mexico (3).
+// Leaders take no damage here, so only lost cities make Canada look weak.
 function fresh() {
     return createWorld({
         mySlot: 0,
