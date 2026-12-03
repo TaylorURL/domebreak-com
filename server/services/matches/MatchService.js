@@ -1,7 +1,5 @@
-// One live match: builds the world from a lobby roster, ticks it, routes
-// validated commands, broadcasts snapshots, and records results when the war
-// ends. Humans who drop get a reconnect grace window, then their nation goes
-// to the AI; a permanent drop is recorded as a quit.
+// One live match: builds the world from the lobby, runs it, applies commands, sends snapshots and saves results.
+// A player who drops has a grace period to reconnect; after that the AI takes over and it counts as a quit.
 import {randomUUID} from "crypto";
 import {createWorld, step} from "../../../src/models/worlds/World.js";
 import {buildSetup, GREAT_POWERS} from "../../../src/models/games/NewGame.js";
@@ -19,40 +17,18 @@ import {
 } from "../../constants/server/ServerConfig.js";
 import {indexBy} from "../../../src/utils/collections/CollectionUtility.js";
 
-// Player chat is relayed, never simulated: the sender is the authenticated
-// socket's slot, text is trimmed and capped, and a small per-slot burst limit
-// keeps one client from flooding the match. No history is kept server-side —
-// clients hold their own rolling log. (The client input caps at the same
-// length; this is the authoritative bound.)
+// Chat is passed on, not stored: text is trimmed and capped, and a burst limit stops one player flooding it.
+// The client caps input at the same length, but this is the limit that counts.
 const CHAT_MAX_LEN = 240;
 const CHAT_BURST = 5; // messages allowed per rolling window, per slot
 const CHAT_WINDOW_MS = 5000;
 
-// Snapshot backpressure cap, per socket. A full-world snapshot is large
-// (hundreds of KB of JSON) and ships at SNAPSHOT_MS cadence; a socket that
-// can't drain that fast — a slow link, or permessage-deflate outrunning a
-// small CPU — would otherwise queue every payload in memory and OOM the
-// process within a couple of minutes of match start. Snapshots are superseded
-// by the next one anyway, so once a socket has this many bytes still queued
-// (ws bufferedAmount counts messages awaiting compression too) we skip it for
-// this sweep and let it catch up: the effective snapshot rate degrades per
-// client to whatever its pipe sustains instead of the heap growing without
-// bound. Chat, init, and the final "over" always send — small, rare, and not
-// superseded by anything.
+// A socket with this many bytes still queued skips the snapshot; otherwise a slow socket would fill memory
+// and crash the server. The next snapshot replaces it anyway. Chat, init and "over" always send.
 const SNAP_MAX_BUFFERED = 4 * 1024 * 1024;
 
-// Server-side memo caches that live on the world but mean nothing to a client:
-// the AI's per-tick nation statistics, its capital-position index, and the
-// war-resolution baseline. Every one is DERIVED — rebuilt on the server whenever
-// its stamp goes stale — and no client reads any of them, so shipping them only
-// spent bandwidth: together they were ~7% of a snapshot, resent 20 times a second
-// to every player.
-//
-// broadcastSnapshot blanks them around the serialise rather than filtering them
-// out through a JSON.stringify replacer: a replacer is invoked for every key of a
-// ~900 KB structure and cost more frame time than the bytes it saved. Assigning
-// undefined leaves the property in place (so the world's shape never changes) and
-// stringify omits it.
+// Server-only caches on the world (about 7% of a snapshot) that no client reads. broadcastSnapshot sets them
+// to undefined while it serializes, which is faster than a JSON.stringify replacer and keeps the world's shape.
 const SNAP_OMITTED = ["_aiStats", "_aiStatsAt", "_capPos", "_capPosAt", "_startOwner"];
 
 // Roster isos must be valid (city data exists) and unique — substitutions come
@@ -73,13 +49,8 @@ function resolveIsos(picks) {
 }
 
 export class Match {
-    // roster: [{userId, username, iso, isBot, ready}] — REAL PLAYERS ONLY. The
-    // match is a bounded neutral-world war exactly like singleplayer: matchRules
-    // .activeCount nations are the belligerents (the human players plus AI great
-    // powers filling any unclaimed belligerent slots), and every other country is
-    // a passive, capturable neutral. A player's slot is that nation's slot in the
-    // full world (by GDP order), NOT the roster index — so two players can be
-    // arbitrarily far apart on the map.
+    // roster: [{userId, username, iso, isBot, ready}], real players only. A player's slot is their nation's
+    // slot in the whole world (GDP order), not their roster index.
     constructor({lobbyId, roster, rules, onFinished}) {
         this.id = randomUUID();
         this.lobbyId = lobbyId;
@@ -93,10 +64,8 @@ export class Match {
         this.reported = false;
         this.reapTimer = null; // reaps the match when it goes undermanned
 
-        // Every human claims an active belligerent slot, so a roster past the
-        // sim's active-nation cap would break the bounded-match model. No normal
-        // path produces one (matchmaker and parties respect MAX_PLAYERS), so
-        // truncation only fires on a hand-crafted lobby row.
+        // Each human needs a warring slot, so the roster is cut to the cap. Only a hand-made lobby row is ever
+        // this long.
         if (roster.length > HARD_MAX_PLAYERS) roster = roster.slice(0, HARD_MAX_PLAYERS);
         // Unique, valid nation per player (bad/duplicate picks resolve to a free
         // great power), then build the full world seeded on the first player.
@@ -104,12 +73,8 @@ export class Match {
         // Rules the lobby authored (SP-only knobs like startSpeed are ignored
         // downstream — online is locked at 1x regardless).
         const matchRules = normalizeRules(rules ?? {});
-        // Same bounded neutral-world model as singleplayer: exactly
-        // matchRules.activeCount nations are the belligerents and every other
-        // country stays on the map as a passive, capturable neutral. Passing the
-        // human isos as participants guarantees each player is active; any active
-        // slots the humans don't fill are seeded with scattered great powers that
-        // run as AI — so a half-full lobby still fights a full-sized war.
+        // As in single player, activeCount nations are at war and the rest are neutral. Every human is one of
+        // them; AI great powers fill the rest, so a half-full lobby still gets a full-sized war.
         const setup = buildSetup(gameData(), isos[0], null, (Math.random() * 1e9) | 0 || 1, {
             activeCount: matchRules.activeCount,
             participantIsos: isos,
@@ -121,23 +86,18 @@ export class Match {
             (n) => n.slot,
         );
         this.players = roster.map((r, i) => ({...r, iso: isos[i], slot: slotOfIso.get(isos[i])}));
-        // Real humans in this match (matchmaking is human-only, but guard anyway).
-        // A match that began with >= 2 is PvP: it ends by walkover the moment it
-        // falls to its last connected human — nobody left to fight.
+        // A match that starts with 2 or more humans ends by walkover once only one is still connected.
         this.humanCount = this.players.filter((p) => p.userId != null && !p.isBot).length;
 
-        // Hand each player their nation; a human who never readied (force-launched)
-        // stays AI until they connect (attach flips isAi=false). Every other nation
-        // in the world stays AI.
+        // A player who never readied stays AI until they connect (attach sets isAi=false). All other nations are AI.
         const bySlot = indexBy(this.players, (p) => p.slot);
         setup.nations.forEach((n) => {
             const p = bySlot.get(n.slot);
             n.isAi = p ? p.ready === false : true;
         });
         this.world = createWorld(setup);
-        // Online speed is permanently locked to 1x: no speed/pause command exists
-        // in the whitelist (COMMANDS) and clients can't send one, so nothing ever
-        // mutates it. The match opens on a fixed pause so everyone loads in first.
+        // Online play always runs at 1x: COMMANDS has no speed or pause command. The match starts paused so
+        // everyone can load in.
         this.world.speed = 1;
         this.startPauseUntil = Date.now() + MATCH_START_PAUSE_S * 1000;
         const freeze = openingFreeze(Date.now(), this.startPauseUntil);
@@ -151,9 +111,7 @@ export class Match {
             const dt = Math.min(0.25, (now - last) / 1000);
             last = now;
             if (this.world.paused) {
-                // Opening freeze: hold the sim and count down, then release to live
-                // play. Once released, this branch never runs again (nothing can
-                // re-pause an online match).
+                // Count down the opening pause. Nothing can pause an online match again, so this runs only once.
                 const state = openingFreeze(now, this.startPauseUntil);
                 this.world.paused = state.paused;
                 this.world.startsIn = state.startsIn;
@@ -163,20 +121,12 @@ export class Match {
             if (this.world.over) this.finish();
         }, TICK_MS);
         this.snapTimer = setInterval(() => this.broadcastSnapshot(), SNAPSHOT_MS);
-        // A fresh match has no sockets yet: evaluate the reaper so a client that
-        // never dials in can't strand this slot. attach()/detach() re-evaluate it
-        // as humans come and go.
+        // Check now so a match nobody joins still gets closed; attach() and detach() check again later.
         this.reapCheck();
     }
 
-    // A match is only worth ticking while enough humans are present. It is reaped
-    // — its MAX_MATCHES capacity slot freed — once it goes undermanned past the
-    // grace window: with NO human connected it ends abandoned (every human recorded
-    // a quit, no winner); a PvP match (>= 2 humans) down to its last connected
-    // human ends by walkover (that human wins, everyone who left is a quit). Either
-    // way a headless game that never reaches a win condition can't hold a slot
-    // forever. Re-evaluated on every attach/detach; the timer only fires if the
-    // match is still undermanned when the grace elapses.
+    // Closes a match that stays short of players past the grace period, so it can't hold a slot forever.
+    // With nobody connected, everyone quit; in a PvP match down to one player, that player wins.
     reapCheck() {
         if (this.reported) return;
         const connected = this.sockets.size;
@@ -270,18 +220,15 @@ export class Match {
         }
     }
 
-    // Record a command as applied to the world so the next snapshot tells this slot's
-    // client the effect is now authoritative and it can stop replaying its prediction.
-    // Bumped for accepted AND rejected commands (a nack still resolves the prediction),
-    // and only ever advances — the transport is ordered, so seqs arrive monotonically.
+    // The next snapshot tells the client its command is applied, so it can drop its prediction. Rejected
+    // commands count too, and the number only goes up because messages arrive in order.
     recordAck(slot, seq) {
         if (seq == null) return;
         if (this.acks[slot] == null || seq > this.acks[slot]) this.acks[slot] = seq;
     }
 
-    // Relay a chat line to every connected player. Deliberately not gated on
-    // world.over — sockets linger after the war ends so the outcome screen can
-    // still talk. Floods and junk are dropped silently (nothing to nack).
+    // Chat still works after the war ends, so players can talk on the results screen. Floods and empty
+    // lines are dropped without a reply.
     chat(slot, text) {
         const p = this.players.find((x) => x.slot === slot);
         const clean = typeof text === "string" ? text.trim().slice(0, CHAT_MAX_LEN) : "";
@@ -338,10 +285,8 @@ export class Match {
         this.onFinished?.(this);
     }
 
-    // Rows for the matches table — the server is the authority on results.
-    // Bots (userId === null) never get a matches row; only humans do. A player
-    // whose nation was wiped out is a loss even if they then disconnected: being
-    // eliminated is a defeat, not a rage-quit, and outranks the quit flag.
+    // One matches row per human (bots get none). A player whose nation was wiped out is a loss, not a quit,
+    // even if they disconnected afterward.
     resultRows() {
         return this.players
             .filter((p) => p.userId != null)
