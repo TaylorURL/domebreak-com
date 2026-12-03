@@ -22,7 +22,7 @@ import BattlePlanScreen from "../screens/BattlePlanScreen.jsx";
 import GoalsScreen from "../screens/GoalsScreen.jsx";
 import LogScreen from "../screens/LogScreen.jsx";
 import {useHudLayout} from "../hooks/useHudLayout.js";
-import {HUD_PANELS} from "../../game/platform/hudLayout.js";
+import {HUD_PANELS} from "../../services/hud/HUDLayoutService.js";
 import {useBattlePlans} from "../hooks/useBattlePlans.js";
 import {useBattlePlanReconciler} from "../hooks/useBattlePlanReconciler.js";
 import Flag from "../common/Flag.jsx";

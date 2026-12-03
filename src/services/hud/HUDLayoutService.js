@@ -3,7 +3,7 @@
 // plus on-disk mirror path as settings (see localData.persistKey), so a player's
 // arrangement survives across sessions and belongs to the game install rather
 // than to any account.
-import {createPersistedStore} from "../../services/storage/PersistedStoreService.js";
+import {createPersistedStore} from "../storage/PersistedStoreService.js";
 import {clamp} from "../../lib/math.js";
 
 // The adjustable regions. Order drives the layout-menu listing. The dock and the

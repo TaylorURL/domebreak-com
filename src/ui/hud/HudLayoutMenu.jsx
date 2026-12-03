@@ -1,6 +1,6 @@
 import Icon from "../common/Icon.jsx";
 import HudTooltip from "./HudTooltip.jsx";
-import {HUD_PANELS} from "../../game/platform/hudLayout.js";
+import {HUD_PANELS} from "../../services/hud/HUDLayoutService.js";
 import {cn} from "../lib/cn.js";
 import {useDisclosure} from "../../lib/hooks/useDisclosure.js";
 

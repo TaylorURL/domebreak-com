@@ -1,5 +1,5 @@
 import {useCallback, useState} from "react";
-import {loadHudLayout, normalizePanel, saveHudLayout, DEFAULT_HUD_LAYOUT} from "../../game/platform/hudLayout.js";
+import {loadHudLayout, normalizePanel, saveHudLayout, DEFAULT_HUD_LAYOUT} from "../../services/hud/HUDLayoutService.js";
 
 // React state bridge over the machine-local HUD layout store. Holds the current
 // arrangement, and every mutation both re-renders and persists (localStorage +
