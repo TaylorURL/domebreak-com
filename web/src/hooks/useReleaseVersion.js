@@ -3,7 +3,7 @@ import {useEffect, useState} from "react";
 // Proxied to the download host's latest.json by /api/published-version
 // (vercel.json), which the release process stamps at the moment it repoints the
 // stable installer links. The game client polls the same URL to decide whether
-// to update (src/ui/hooks/useUpdateCheck.js).
+// to update (src/hooks/updates/useUpdateCheck.js).
 const VERSION_URL = "/version.json";
 
 // The request crosses to another machine, so bound it here as well as in the
