@@ -8,11 +8,11 @@
 // its loaded payload. Deterministic — both stages are pure functions of the
 // world and frame.
 import {describe, expect, it} from "vitest";
-import {UNITS, createWorld, declareWar} from "../../../src/models/worlds/World.js";
-import {buildFrame, capPositions} from "../../../src/models/ai/perception/Perception.js";
-import {buildFirePlans} from "../../../src/models/ai/fires/FirePlans.js";
-import {solveFires} from "../../../src/models/ai/fires/FireSolver.js";
-import {PEACE} from "../../../src/constants/ai/AITuningConstants.js";
+import {UNITS, createWorld, declareWar} from "../../../worlds/World.js";
+import {buildFrame, capPositions} from "../../perception/Perception.js";
+import {buildFirePlans} from "../FirePlans.js";
+import {solveFires} from "../FireSolver.js";
+import {PEACE} from "../../../../constants/ai/AITuningConstants.js";
 
 const KANSAS = {lng: -98, lat: 39};
 const MOSCOW = {lng: 37.6, lat: 55.75};
