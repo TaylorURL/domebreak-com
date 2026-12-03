@@ -47,7 +47,7 @@ import CountryInfoPopup from "../../ui/screens/CountryInfoPopup.jsx";
 import MapLayers from "../../ui/live/MapLayers.jsx";
 import MapMarkers from "../../ui/live/MapMarkers.jsx";
 import PlacementGhost from "../../ui/live/PlacementGhost.jsx";
-import HoverPopups from "../../ui/live/HoverPopups.jsx";
+import HoverPopups from "./parts/map/HoverPopups.jsx";
 import {
     armamentOf,
     isActive,

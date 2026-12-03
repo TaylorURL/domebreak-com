@@ -3,13 +3,13 @@
 // its pre-filtered hoverEnt lookup. `pos` is LiveGame's mutated cursor-position
 // ref value ({x, y}) — read fresh on every render rather than carried in hover
 // state, so cursor motion alone never re-renders the tree.
-import Flag from "../../components/icons/Flag.jsx";
-import Icon from "../../components/icons/Icon.jsx";
-import Meter from "../../components/stats/Meter.jsx";
-import UnitIcon from "../../components/icons/UnitIcon.jsx";
-import HoverReadout from "./HoverReadout.jsx";
-import {fmtGdp, fmtKm, fmtPop, standingOf} from "../../utils/formatting/FormatUtility.js";
-import {toGid3} from "../../constants/countries/ISO3Constants.js";
+import Flag from "../../../../components/icons/Flag.jsx";
+import Icon from "../../../../components/icons/Icon.jsx";
+import Meter from "../../../../components/stats/Meter.jsx";
+import UnitIcon from "../../../../components/icons/UnitIcon.jsx";
+import HoverReadout from "../../../../ui/live/HoverReadout.jsx";
+import {fmtGdp, fmtKm, fmtPop, standingOf} from "../../../../utils/formatting/FormatUtility.js";
+import {toGid3} from "../../../../constants/countries/ISO3Constants.js";
 import {
     defenseRange,
     FALLOUT,
@@ -20,7 +20,7 @@ import {
     UNIT_ICON,
     UNITS,
     vitalityOf,
-} from "../../models/worlds/World.js";
+} from "../../../../models/worlds/World.js";
 
 // Where you stand with a power, as the word and tone every other surface gives
 // it (see standingOf): red at war, ally blue allied, dim at peace, and the text
