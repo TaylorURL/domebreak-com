@@ -20,11 +20,8 @@ function CityCount({n}) {
     );
 }
 
-// Nation select: claim the ONE country you command. Rival powers (up to 8, chosen
-// on the rules step) are seeded as live AI nations elsewhere on the map, and every
-// remaining country is a passive, capturable neutral — so there is no opponent
-// roster to pick. The great powers are just quick-claim shortcuts, and search lets
-// you claim any nation.
+// The player picks only their own nation. AI rivals are set on the rules step, and every
+// other country is neutral.
 export default function NewGameView({data, onStart, onBack, settings}) {
     const [q, setQ] = useState("");
     const [iso, setIso] = useState("US");
