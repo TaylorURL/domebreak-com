@@ -1,8 +1,5 @@
-// Snapshot reconciliation (src/services/matches/GameClientService.js absorb): the client keeps ONE
-// world object for the whole match and overwrites it in place from each server
-// snapshot, so every engine ref stays valid. absorb must add the snapshot's keys,
-// drop keys the snapshot no longer has, keep the same object identity, and re-stamp
-// mySlot. Deterministic.
+// Checks that absorb copies a snapshot into the same world object, removes missing keys,
+// sets mySlot, and replays commands the server hasn't applied yet.
 import {describe, expect, it} from "vitest";
 import {absorb, reconcile, PREDICT_TTL_MS} from "../GameClientService.js";
 
@@ -77,22 +74,16 @@ describe("reconcile — client-side prediction replay", () => {
     });
 
     it("test_keeps_everything_when_ack_predates_all_pending", () => {
-        // A snapshot generated before the server processed any command (ack behind the
-        // pending seqs) must not drop them. Dropping on a stale snapshot is what makes
-        // a sold unit blink back: the prediction is discarded while the server state
-        // that would replace it has not arrived yet.
+        // An older snapshot must not drop pending commands, or a sold unit
+        // flickers back before the server catches up.
         const client = {_pending: [pending(5, "scrap", ["a"])], _reapply: () => {}};
         reconcile(client, 4, NOW);
         expect(client._pending.map((c) => c.seq)).toEqual([5]);
     });
 
     it("test_ages_out_predictions_the_server_never_confirms", () => {
-        // Against a server that never acks (or a dropped command), pending must not
-        // grow forever — an unbounded buffer stalls the whole economy. Once a
-        // prediction has gone PREDICT_TTL_MS of wall clock unconfirmed it is
-        // discarded so the authoritative snapshot wins instead of replayed economy
-        // commands bleeding points to zero. Wall clock, not a snapshot count — the
-        // window must hold whatever rate snapshots actually arrive at.
+        // An unconfirmed command expires after PREDICT_TTL_MS, so replayed buys
+        // can't drain points to zero.
         const client = {_pending: [pending(1, "buyPlace", ["bunker"])], _reapply: () => {}};
         reconcile(client, undefined, NOW + PREDICT_TTL_MS - 1);
         expect(client._pending).toHaveLength(1); // still predicting within the window
