@@ -1,9 +1,8 @@
 import {createElement} from "react";
 import {useInViewOnce} from "../../hooks/motion/useInViewOnce.js";
 
-// Scroll-reveal wrapper: fades + lifts children the first time they enter view.
-// Native-IO based (see useInViewOnce) so it always eventually shows. Reduced
-// motion is honored via a CSS override in index.css (.db-reveal → no transform).
+// Fades children in the first time they scroll into view. index.css turns off the
+// movement for reduced motion.
 export default function Reveal({children, delay = 0, y = 22, className, as = "div"}) {
     const [ref, inView] = useInViewOnce();
     const style = {
