@@ -24,7 +24,7 @@ import LogScreen from "../screens/LogScreen.jsx";
 import {useHudLayout} from "../hooks/useHudLayout.js";
 import {HUD_PANELS} from "../../services/hud/HUDLayoutService.js";
 import {useBattlePlans} from "../hooks/useBattlePlans.js";
-import {useBattlePlanReconciler} from "../hooks/useBattlePlanReconciler.js";
+import {useBattlePlanReconciler} from "../../hooks/battle-plans/useBattlePlanReconciler.js";
 import Flag from "../../components/icons/Flag.jsx";
 import {useGameSession} from "../hooks/useGameSession.js";
 import {useEventEffects} from "../hooks/useEventEffects.js";
