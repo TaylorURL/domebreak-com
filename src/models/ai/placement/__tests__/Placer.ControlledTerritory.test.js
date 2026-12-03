@@ -1,11 +1,5 @@
-// inControlledTerritory — buildable land = your political border PLUS land you
-// have CONQUERED (annexed from a neutral or captured in war), and NOTHING you
-// haven't. The last part is the regression guard: a point inside a neighbour's
-// intact country must NOT become buildable just because your border city is the
-// nearest one — the leak a Voronoi-disk gate allows. It flips to buildable only
-// once you hold a city inside that same country — i.e. after you take the province.
-//
-// Real geographies, because the gate rasterizes real countries. Deterministic.
+// Checks that a nation can build only at home or on land it captured, not in a neighbor's country just
+// because its own city is nearest. Uses real borders.
 import {describe, expect, it} from "vitest";
 import {countryGidAt, inControlledTerritory, inTerritory} from "../../../worlds/World.js";
 
@@ -52,8 +46,7 @@ describe("inControlledTerritory — the cross-border leak stays closed", () => {
 describe("inControlledTerritory — conquered land becomes buildable", () => {
     it("test_holding_a_city_inside_a_country_unlocks_the_land_around_it", () => {
         const w = borderWorld();
-        // Mexico annexes/captures a province INSIDE the USA — model it by giving
-        // slot 1 a city sitting on US soil near US_POINT.
+        // Mexico captures land inside the USA: give slot 1 a city on US soil near US_POINT.
         const annexed = {lng: -106.7, lat: 32.0};
         expect(countryGidAt(annexed.lng, annexed.lat)).toBe("USA");
         w.cities.push({slot: 1, alive: true, ...annexed});
