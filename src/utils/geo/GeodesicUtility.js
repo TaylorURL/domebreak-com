@@ -6,22 +6,8 @@ import {clamp, clampSym} from "../math/MathUtility.js";
 const R_EARTH_KM = 6371;
 const TWO_PI = 2 * Math.PI;
 
-// GeoJSON Polygon Feature for a unit's range ring of radius `km`, drawn in
-// Web-Mercator space (X and Y scale identically there) so the ring is round on
-// screen and centred on the unit at every latitude — sized to `km` on the
-// ground at the unit's latitude.
-//
-// This is the flat-view ring. On the globe use geoCircle() instead: the Mercator
-// disc, when the globe projection wraps its lng/lat onto the sphere, stretches
-// into an off-centre egg (worse the bigger the ring and the higher the latitude),
-// so globe coverage overlays would read wrong. A true geodesic cap renders
-// round on the globe but stretches on the flat map — so each projection uses the
-// ring that is round in it. Both are overlay geometry only; detection is
-// geodesic (sensorsCover measures with haversine), so accuracy is unaffected.
-// Pass innerKm > 0 to punch a concentric keep-out hole (an annulus) — e.g. a
-// THAAD battery whose interceptors can't engage inside a minimum range. The hole
-// is a second polygon ring, so fill layers leave it empty and line layers outline
-// it as an inner boundary.
+// A range ring that looks round on the flat map; use geoCircle() on the globe. It is only
+// drawn, never used for detection. innerKm > 0 cuts a hole, as for THAAD's minimum range.
 export function circle(lng, lat, km, steps = 56, innerKm = 0, maxSteps = 360) {
     const rad = Math.PI / 180,
         deg = 180 / Math.PI;
@@ -30,11 +16,8 @@ export function circle(lng, lat, km, steps = 56, innerKm = 0, maxSteps = 360) {
     const y0 = 0.5 - Math.asinh(Math.tan(lat * rad)) / TWO_PI;
     const ring = (radiusKm) => {
         const rho = radiusKm / R_EARTH_KM / (TWO_PI * cosLat); // normalized Mercator radius
-        // Vertex count scales with on-screen size so big rings stay smooth; small
-        // rings keep the caller's count. Callers that regenerate rings every
-        // frame (the radar ping, the placement ghost) pass a lower maxSteps —
-        // per-frame tessellation cost scales with vertex count and a decorative
-        // ring doesn't need 360 of them.
+        // Big rings get more points to stay smooth. Rings redrawn every frame pass a
+        // lower maxSteps to stay cheap.
         const n = clamp(Math.ceil(rho * 800), steps, maxSteps);
         const coords = [];
         for (let i = 0; i <= n; i++) {
@@ -55,17 +38,12 @@ export function circle(lng, lat, km, steps = 56, innerKm = 0, maxSteps = 360) {
 const RAD = Math.PI / 180,
     DEG = 180 / Math.PI;
 
-// Widest ring that still reads as a cap on the globe. Past roughly a hemisphere
-// a geodesic cap folds back toward the antipode and stops looking like a ring,
-// so globe callers switch to circle()'s Mercator disc above this radius and use
-// geoCircle() at or below it. In practice only strategic strike envelopes
-// (silos, SSBNs, orbital strike) are wide enough to cross the threshold.
+// Above this radius a globe ring folds over and stops looking like a ring, so the globe
+// uses circle() instead. Only long-range strike rings get this big.
 export const GEODESIC_MAX_KM = 6000;
 
-// Destination [lng,lat] (deg) a great-circle distance `km` from (lng,lat) on
-// compass bearing `brngDeg` (0 = due north, increasing clockwise). Pole-safe:
-// the spherical formulas never yield |lat| > 90 or a discontinuous jump, which
-// is why trackPoint's MIRV lane offset routes through here.
+// The point `km` away on compass bearing `brngDeg`. Safe near the poles, which is why
+// trackPoint uses it for MIRV paths.
 export function geoDest(lng, lat, km, brngDeg) {
     const la1 = lat * RAD,
         dr = km / R_EARTH_KM,
@@ -80,16 +58,8 @@ export function geoDest(lng, lat, km, brngDeg) {
     return [lo2 * DEG, la2 * DEG];
 }
 
-// True geodesic range ring — the globe-view counterpart of circle(); same Feature
-// shape and innerKm annulus. maxSteps as in circle(). Vertices sit at a constant
-// surface distance `km` from the centre, which the globe projection renders as a
-// round cap centred on the unit.
-//
-// A cap that reaches over a pole is the tricky case: its boundary sweeps through
-// every longitude and never closes on itself, so tracing it as a loop spirals
-// instead of enclosing anything. Such a cap is instead traced in longitude order
-// and closed across the top of the world at that pole, which fills the whole
-// polar cap correctly in every projection.
+// The globe version of circle(). A ring over a pole never closes as a loop, so it is
+// drawn west to east and closed across the pole instead.
 export function geoCircle(lng, lat, km, steps = 56, innerKm = 0, maxSteps = 480) {
     const latRad = lat * RAD;
     // Meridian distance from the centre to each pole; the cap reaches that pole
@@ -113,9 +83,7 @@ export function geoCircle(lng, lat, km, steps = 56, innerKm = 0, maxSteps = 480)
         return coords;
     };
 
-    // Cap reaching over `poleLat` (±90): every meridian crosses the boundary once,
-    // so sort the boundary vertices west→east and cap the polygon off across the
-    // pole so the fill covers the full polar cap.
+    // Over a pole: sort the points west to east and close the shape across the pole.
     const capRing = (radiusKm, poleLat) => {
         const n = stepCount(radiusKm);
         const pts = [];
@@ -214,12 +182,8 @@ export function haversine(aLng, aLat, bLng, bLat) {
 // One degree of latitude along a meridian, in km (2*pi*R/360).
 const KM_PER_LAT_DEG = 111.19;
 
-// Radius test with a cheap latitude reject before the trig. The meridian arc
-// |dLat| is a strict lower bound on great-circle distance everywhere on the
-// sphere (no pole or antimeridian caveats), so the reject can never discard a
-// true hit — it just spares the sin/cos/asin for the vast majority of pairs in
-// the tick's proximity scans, which compare against radii far smaller than the
-// map. Exact same verdict as haversine(...) <= km.
+// Same answer as haversine(...) <= km, but skips the slow math when the latitude gap
+// alone is already too far, which is most of the time.
 export function withinKm(aLng, aLat, bLng, bLat, km) {
     if (Math.abs(bLat - aLat) * KM_PER_LAT_DEG > km) return false;
     return haversine(aLng, aLat, bLng, bLat) <= km;
