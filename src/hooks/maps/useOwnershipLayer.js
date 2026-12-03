@@ -1,20 +1,5 @@
-// The political map's fills: the base country tint and the captured-territory
-// overlay on top of it.
-//
-// A country's fill says where you stand with it — your own land the brightest
-// grey, an ally pale blue, a power at war with you red, a neutral dim — which
-// cannot on its own show who actually *controls* land: provinces captured in
-// war would look identical to their neighbours. So this hook builds two things.
-// The GID_0 base tint, from the roster and your relations, and a GID_1 overlay
-// that recolors a province only when its controller is NOT its native nation,
-// in the controller's own standing. Peacetime territory is left untouched, so
-// the map only changes when a border actually moves.
-//
-// A city's province comes from public/assets/city-region.json (precomputed
-// point-in-polygon, see scripts/gen-city-region.mjs) — keyed by the engine's city
-// ids — so the join to the province geometry needs no province-name matching. The heavy
-// recompute runs only when an ownership checksum changes; every other tick is a
-// cheap O(cities) scan.
+// Country colors by the player's standing (GID_0), plus a province layer (GID_1) that recolors land
+// captured in war. Province lookup comes from public/assets/city-region.json.
 import {useEffect, useRef, useState} from "react";
 import {loadJsonAsset} from "../../services/assets/JSONAssetService.js";
 import {useCancellableEffect} from "../lifecycle/useCancellableEffect.js";
@@ -31,11 +16,8 @@ export function useOwnershipLayer(w) {
     const sigRef = useRef(null);
     const [fill, setFill] = useState(EMPTY);
     const [ids, setIds] = useState([]);
-    // GID_0 -> conqueror GID_0 for countries a single power has fully taken.
-    // Folded into the base tint so a wholly-annexed country renders in its
-    // conqueror's standing, seamless with that power's home land and covering
-    // provinces the city-keyed GID_1 overlay below can't reach. Empty until a
-    // whole country flips, so the common case adds nothing.
+    // Countries one power has fully taken, colored like the conqueror. This also covers provinces with
+    // no city, which the province layer can't reach.
     const [conquered, setConquered] = useState(EMPTY_CONQUERED);
     // The base country fill, as a GID_0 match expression MapLayers paints the
     // country-tint layer with.
@@ -52,13 +34,8 @@ export function useOwnershipLayer(w) {
 
     useEffect(() => {
         const me = w.nations.find((n) => n.slot === w.mySlot);
-        // Cheap change-detector: a rolling checksum over (city -> owner, alive),
-        // over each nation's alive/active/wiped state, and over your standing
-        // toward it. The expensive province grouping below runs only when a
-        // border has moved, a power has fallen, or a war or alliance has been
-        // made or broken — a nation being knocked out flips no city's slot, so a
-        // cities-only checksum would leave its conquests painted in its colours
-        // for the rest of the match.
+        // Checksum of city owners and nation states, so the slow rebuild runs only when one changes. Nation
+        // state is included because a knocked-out nation changes no city's owner.
         let sig = w.mySlot | 0;
         for (const c of w.cities) sig = (Math.imul(sig, 31) + c.slot * 2 + (c.alive ? 1 : 0)) | 0;
         for (const n of w.nations) {
@@ -70,9 +47,7 @@ export function useOwnershipLayer(w) {
         if (sig === sigRef.current) return;
         sigRef.current = sig;
 
-        // The captured-province overlay paints in the controller's standing, so
-        // a province taken by a power you are at war with reads red exactly the
-        // way that power's home land does.
+        // A captured province takes the color of whoever holds it now.
         const inks = {};
         for (const n of w.nations) {
             const gid = toGid3(n.iso);
@@ -90,9 +65,7 @@ export function useOwnershipLayer(w) {
 
         setFill(pairs.length ? ["match", ["get", "GID_1"], ...pairs, EMPTY] : EMPTY);
         setIds(lineIds);
-        // Only push a new conquered map when it actually changed — keeps the
-        // base-tint rebuild (keyed on this map's identity) from firing every
-        // ownership tick.
+        // Keep the old object when nothing changed, so the country colors don't rebuild.
         setConquered((prev) => (sameConquered(prev, conq) ? prev : conq));
         setTint(buildPoliticalTint({nations: w.nations, mySlot: w.mySlot, conquered: conq}).tint);
     }, [w, w.time]);
