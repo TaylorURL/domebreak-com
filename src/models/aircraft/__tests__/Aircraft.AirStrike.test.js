@@ -1,6 +1,5 @@
-// Offensive aircraft system: airstrip bomber sorties, air-to-air homing missiles,
-// the strike flight mission, engagement stances, and the Battle-Plan integration
-// for sortie platforms. Deterministic — no RNG; world time is driven by hand.
+// Checks bomber runs, air-to-air missiles, strike flights, stances and battle plans for airstrips.
+// No randomness; the tests set world time by hand.
 import {describe, expect, it} from "vitest";
 import {advanceHoming, nearestEnemyTarget} from "../../combat/Combat.js";
 import {launchStrikeSortie} from "../Aircraft.js";
@@ -177,11 +176,8 @@ describe("flyStrike mission", () => {
     });
 
     it("test_recovers_over_the_pole_instead_of_around_the_globe", () => {
-        // A high-latitude strip whose returning bomber is most of a hemisphere
-        // away in longitude. The great-circle route home cuts straight over the
-        // pole; a flat "shortest change in longitude" heading would instead sweep
-        // the bomber the long way around its parallel — the around-the-whole-globe
-        // glitch. So the recovery must CLIMB toward the pole, not hold its latitude.
+        // A far-north bomber with home far away in longitude must fly home over the pole, not the long
+        // way around the globe.
         const strip = {id: "strip", slot: 0, type: "airstrip", hp: 45, lng: 150, lat: 72, hangar: {bomber: 0}};
         const w = war([strip], []);
         const bomber = {
@@ -208,9 +204,8 @@ describe("flyStrike mission", () => {
     });
 
     it("test_committed_bomber_re_targets_when_a_wingmate_kills_its_target", () => {
-        // Two enemy targets side by side. A bomber inbound on the first has its
-        // target destroyed by a wing-mate while it's still en route — it must press
-        // on to the neighbouring target rather than wheeling straight home.
+        // If another plane destroys the bomber's target first, it must attack the target next to it,
+        // not fly home.
         const strip = {id: "strip", slot: 0, type: "airstrip", hp: 45, lng: 0, lat: 0, hangar: {bomber: 0}};
         const city = {id: "c", slot: 1, alive: true, hp: 100, maxHp: 100, lng: 0, lat: 5};
         const other = {id: "c2", slot: 1, alive: true, hp: 100, maxHp: 100, lng: 1, lat: 5};
@@ -237,9 +232,8 @@ describe("flyStrike mission", () => {
     });
 
     it("test_committed_bomber_turns_around_when_we_make_peace", () => {
-        // We're at war with slot 1 (the target) and slot 2. A bomber inbound on a
-        // slot-1 city — with a slot-2 city sitting right beside it — must fly home
-        // the moment we make peace with slot 1, NOT divert to the other nation.
+        // At war with slots 1 and 2. When peace with slot 1 comes, a bomber headed for a slot-1 city
+        // must fly home, not switch to the slot-2 city beside it.
         const strip = {id: "strip", slot: 0, type: "airstrip", hp: 45, lng: 0, lat: 0, hangar: {bomber: 0}};
         const city = {id: "c", slot: 1, alive: true, hp: 100, maxHp: 100, lng: 0, lat: 5};
         const neighbour = {id: "c2", slot: 2, alive: true, hp: 100, maxHp: 100, lng: 1, lat: 5};
