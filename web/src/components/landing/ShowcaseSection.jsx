@@ -4,7 +4,7 @@ import {cn} from "../../lib/cn.js";
 import Reveal from "./Reveal.jsx";
 import {Eyebrow} from "../brand/Primitives.jsx";
 import {chip} from "../../lib/variants.js";
-import {useInViewOnce} from "../../hooks/useInViewOnce.js";
+import {useInViewOnce} from "../../hooks/motion/useInViewOnce.js";
 import GameIcon from "../icons/GameIcon.jsx";
 
 // One feature showcase: framed in-game screenshot on one side, briefing copy on
