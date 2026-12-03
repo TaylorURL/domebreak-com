@@ -7,7 +7,7 @@
 // "near the front". Pure: reads the world, allocates its own output.
 import {UNITS, WARHEADS} from "../../../../constants/game/GameConstants.js";
 import {haversine} from "../../../../utils/geo/GeodesicUtility.js";
-import {defenseRange} from "../../queries.js";
+import {defenseRange} from "../../../../models/worlds/WorldQueries.js";
 import {loadedWarhead} from "../../battlePlan.js";
 import {THREAT} from "../tuning.js";
 

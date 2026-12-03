@@ -7,7 +7,7 @@
 // function of ownership only; every RNG roll stays in tick.js's seeded stream.
 import {DIPLOMACY, STABILITY} from "../../constants/game/GameConstants.js";
 import {nationOf, nextId} from "../../models/worlds/WorldState.js";
-import {atWar} from "./queries.js";
+import {atWar} from "../../models/worlds/WorldQueries.js";
 import {formAlliance, makePeace} from "./production.js";
 import {countBy} from "../../utils/collections/CollectionUtility.js";
 import {evaluatePeaceOffer} from "./ai/diplomacy/peace.js";

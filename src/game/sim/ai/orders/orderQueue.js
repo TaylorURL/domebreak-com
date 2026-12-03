@@ -5,7 +5,7 @@
 import {allowedAmmo, HANGAR_SPEC, UNITS, WARHEADS, initialWarhead} from "../../../../constants/game/GameConstants.js";
 import {haversine} from "../../../../utils/geo/GeodesicUtility.js";
 import {rand} from "../../../../models/worlds/WorldState.js";
-import {atWar, nearestAnnexTarget, netIncomeOf} from "../../queries.js";
+import {atWar, nearestAnnexTarget, netIncomeOf} from "../../../../models/worlds/WorldQueries.js";
 import {findTarget} from "../../combat.js";
 import {
     breakAlliance,

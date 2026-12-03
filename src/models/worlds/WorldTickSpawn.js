@@ -2,7 +2,7 @@
 // tickPhases.js.
 import {AIRSTRIP_RUNWAY, HANGAR_SPEC, initialWarhead, UNITS} from "../../constants/game/GameConstants.js";
 import {nextId} from "./WorldState.js";
-import {placementBlocked} from "../../game/sim/queries.js";
+import {placementBlocked} from "./WorldQueries.js";
 import {ensureHangar, polarFrom} from "../../game/sim/aircraft.js";
 
 // Delivers one finished production-line item into the world: a replacement

@@ -3,7 +3,7 @@
 import {haversine, withinKm} from "../../utils/geo/GeodesicUtility.js";
 import {countryGidAt, countryLandCells} from "../../utils/geo/CountryOwnerUtility.js";
 import {toGid3} from "../../constants/countries/ISO3Constants.js";
-import {nationOf} from "../../models/worlds/WorldState.js";
+import {nationOf} from "./WorldState.js";
 import {
     AIRBORNE_ALT,
     ECONOMY,

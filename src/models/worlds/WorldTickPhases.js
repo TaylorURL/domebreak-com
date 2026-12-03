@@ -39,7 +39,7 @@ import {
     sensorsOf,
     slotEconomyAggregates,
     vitalityOf,
-} from "../../game/sim/queries.js";
+} from "./WorldQueries.js";
 import {
     advanceHoming,
     directFire,

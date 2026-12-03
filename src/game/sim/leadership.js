@@ -9,7 +9,7 @@
 // so leadership stays a pure, deterministic (no-RNG) layer over the sim.
 import {LEADERSHIP} from "../../constants/game/GameConstants.js";
 import {nationOf, nextId} from "../../models/worlds/WorldState.js";
-import {atWar} from "./queries.js";
+import {atWar} from "../../models/worlds/WorldQueries.js";
 import {ensureHangar, launchEscort, launchFerry} from "./aircraft.js";
 import {clamp} from "../../utils/math/MathUtility.js";
 

@@ -6,7 +6,7 @@
 import {describe, expect, it} from "vitest";
 import {captureTick} from "../../../src/game/sim/occupation.js";
 import {decapitationTick} from "../../../src/game/sim/warResolution.js";
-import {atWar} from "../../../src/game/sim/queries.js";
+import {atWar} from "../../../src/models/worlds/WorldQueries.js";
 
 // Two belligerents at war. slot 0 is the player (loser), slot 1 the invader. A big dt
 // (past CAPTURE.captureSec = 22s) drives a held, uncontested capture to completion in

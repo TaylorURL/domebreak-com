@@ -4,7 +4,7 @@
 // or captured. Deterministic, no RNG, no I/O.
 import {describe, expect, it} from "vitest";
 import {stepVictory} from "../../../src/models/worlds/WorldTickPhases.js";
-import {isActive} from "../../../src/game/sim/queries.js";
+import {isActive} from "../../../src/models/worlds/WorldQueries.js";
 import {buildSetup, pickActiveIsos} from "../../../src/game/sim/newGame.js";
 import {NEUTRAL} from "../../../src/constants/game/GameConstants.js";
 

@@ -9,7 +9,7 @@
 import {haversine} from "../../utils/geo/GeodesicUtility.js";
 import {BATTLE_PLAN, STRIKE, UNITS, WARHEADS, isAttacker} from "../../constants/game/GameConstants.js";
 import {initialWarhead} from "../../constants/warheads/WarheadConstants.js";
-import {atWar} from "./queries.js";
+import {atWar} from "../../models/worlds/WorldQueries.js";
 import {unitLockReason} from "./production.js";
 import {cmpStr} from "../../utils/collections/CollectionUtility.js";
 

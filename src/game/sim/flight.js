@@ -26,7 +26,7 @@ import {cosLatSafe, offsetKmPolar, unwrapLng, wrapAnglePi} from "../../utils/geo
 import {clamp, clamp01, clampSym} from "../../utils/math/MathUtility.js";
 import {nationOf} from "../../models/worlds/WorldState.js";
 import {findTarget, idMapOf, nearestEnemyTarget} from "./combat.js";
-import {atWar} from "./queries.js";
+import {atWar} from "../../models/worlds/WorldQueries.js";
 
 // Point at radiusKm/ang from origin o, in the local flight frame: math angle
 // (east = 0, counterclockwise), equirectangular offset with cos(lat) clamped

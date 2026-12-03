@@ -174,7 +174,7 @@ export {
     placementBlocked,
     nationName,
     isActive,
-} from "../../game/sim/queries.js";
+} from "./WorldQueries.js";
 
 export {OBJECTIVES, evaluateObjectives} from "../../game/sim/objectives.js";
 

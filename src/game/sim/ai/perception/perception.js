@@ -5,7 +5,7 @@
 // every active war. Downstream stages are pure functions of this frame.
 import {DIPLOMACY} from "../../../../constants/game/GameConstants.js";
 import {haversine} from "../../../../utils/geo/GeodesicUtility.js";
-import {atWar, industryCapOf} from "../../queries.js";
+import {atWar, industryCapOf} from "../../../../models/worlds/WorldQueries.js";
 import {isSea} from "../../../../utils/geo/SeaRouteUtility.js";
 import {leadershipPct} from "../../leadership.js";
 import {statOf} from "./stats.js";

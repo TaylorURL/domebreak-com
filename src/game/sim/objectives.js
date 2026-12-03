@@ -8,7 +8,7 @@
 // constants.js, never inline here — the definitions reference it so a balance pass
 // only ever touches one file.
 import {OBJECTIVES_TUNING, UNITS} from "../../constants/game/GameConstants.js";
-import {radarLandCoverage} from "./queries.js";
+import {radarLandCoverage} from "../../models/worlds/WorldQueries.js";
 
 // Objective definitions, in the order the player should pursue them. Each objective
 // is a list of tasks; a task is either a structure count (build N of a unit type) or

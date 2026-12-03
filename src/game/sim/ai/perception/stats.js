@@ -9,7 +9,7 @@
 // The economy formulas MUST mirror queries.js (gdpOf / incomeOf / upkeepOf /
 // netIncomeOf) — tests assert the agreement.
 import {ECONOMY, UNITS} from "../../../../constants/game/GameConstants.js";
-import {vitalityOf} from "../../queries.js";
+import {vitalityOf} from "../../../../models/worlds/WorldQueries.js";
 
 export function slotStats(w) {
     if (w._aiStats && w._aiStatsAt === w.time) return w._aiStats;

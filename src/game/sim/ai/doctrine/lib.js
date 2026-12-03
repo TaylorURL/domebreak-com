@@ -6,7 +6,7 @@
 // price. Doctrines compose these builders and scale their urgencies.
 import {UNITS, WARHEADS} from "../../../../constants/game/GameConstants.js";
 import {prodCount, unitLockReason} from "../../production.js";
-import {hasAnnexTargets} from "../../queries.js";
+import {hasAnnexTargets} from "../../../../models/worlds/WorldQueries.js";
 import {WANTS} from "../tuning.js";
 import {clamp} from "../../../../utils/math/MathUtility.js";
 
