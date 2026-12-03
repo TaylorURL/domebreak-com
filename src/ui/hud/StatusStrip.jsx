@@ -23,7 +23,7 @@ import Icon from "../common/Icon.jsx";
 import PopTrend from "../common/PopTrend.jsx";
 import HudTooltip, {HudFloat} from "./HudTooltip.jsx";
 import {popoverCard, segment, segmentItem} from "../lib/variants.js";
-import {gameDate} from "../lib/gameClock.js";
+import {gameDate} from "../../utils/formatting/GameClockUtility.js";
 
 // The speed segment's label: the multiplier as the rules define it.
 const speedLabel = (s) => `${s}×`;
