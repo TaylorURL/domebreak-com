@@ -1,14 +1,8 @@
-// A renderer with no GPU behind it names itself: Chrome's SwiftShader, Mesa's
-// llvmpipe, a platform's software fallback. Any of them rasterises WebGL on
-// the same thread the page is laid out on.
+// Names of software renderers, which draw WebGL without a GPU and slow the whole page.
 const SOFTWARE_RENDERER = /swiftshader|llvmpipe|softpipe|software|basic render/i;
 
 /**
- * Whether this browser draws WebGL in software.
- *
- * A vector map that a GPU renders for nothing costs, on such a machine, more
- * per frame than the page paints in the same time, so what asks this leaves
- * the map out rather than draw it.
+ * Whether this browser draws WebGL without a GPU, where the map would be too slow.
  *
  * @returns {boolean}
  */
