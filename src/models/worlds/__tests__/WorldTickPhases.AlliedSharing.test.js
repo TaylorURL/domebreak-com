@@ -1,13 +1,10 @@
-// Allies share their radar picture and their air defense: a nation sees what any
-// ally's sensors cover, and an ally's batteries intercept ordnance inbound on it.
-// Covers alliedSlots / sharedSensorsOf / unitVisibleTo and the stepCombat shared-
-// defense gate. Deterministic — fixed equatorial geometry, seeded PRNG, no I/O.
+// Checks that allies see what each other's radars see and shoot down missiles aimed
+// at each other.
 import {describe, expect, it} from "vitest";
 import {alliedSlots, haversine, sharedSensorsOf, sharedSubSensorsOf, sensorsOf, unitVisibleTo} from "../World.js";
 import {stepCombat} from "../WorldTickPhases.js";
 
-// Three powers: 0 (me), 1 (my ally), 2 (the enemy). Relations are supplied per
-// test so the same roster can model an alliance, a lapsed pact, or plain peace.
+// Slot 0 is the player, 1 its ally and 2 the enemy. Each test sets the relations.
 function world(rel0 = {1: "ally", 2: "war"}, rel1 = {0: "ally"}, units = []) {
     return {
         time: 0,
@@ -46,14 +43,14 @@ describe("alliedSlots", () => {
 });
 
 describe("shared radar picture", () => {
-    // My ally holds an early-warning radar (1500 km) over the enemy; I have none.
+    // The ally has a 1500 km radar over the enemy; slot 0 has none.
     const allyRadar = {id: "r", slot: 1, type: "radar", lng: 0, lat: 0, hp: 40};
     const enemyUnit = {id: "e", slot: 2, type: "battery", lng: 2, lat: 0, hp: 100}; // ~222 km from the radar
 
     it("test_shared_sensors_include_ally_bubbles", () => {
         const w = world({1: "ally", 2: "war"}, {0: "ally"}, [allyRadar, enemyUnit]);
-        expect(sensorsOf(w, 0)).toHaveLength(0); // I emit nothing myself
-        expect(sharedSensorsOf(w, 0)).toHaveLength(1); // but I borrow the ally's array
+        expect(sensorsOf(w, 0)).toHaveLength(0); // no radar of its own
+        expect(sharedSensorsOf(w, 0)).toHaveLength(1); // but it gets the ally's
     });
 
     it("test_enemy_revealed_by_ally_radar", () => {
@@ -65,8 +62,7 @@ describe("shared radar picture", () => {
     });
 
     it("test_enemy_hidden_without_the_pact", () => {
-        // Same geometry, but the alliance has lapsed — no shared radar, so my own
-        // (empty) picture leaves the enemy in the fog.
+        // With no alliance there is no shared radar, so the enemy stays hidden.
         const w = world({1: "peace", 2: "war"}, {0: "peace"}, [allyRadar, enemyUnit]);
         const seen = sharedSensorsOf(w, 0),
             sub = sharedSubSensorsOf(w, 0);
@@ -75,10 +71,8 @@ describe("shared radar picture", () => {
 });
 
 describe("shared air defense", () => {
-    // One inbound ballistic missile (enemy slot 2) diving on my ALLY's city
-    // (slot 1). Only I (slot 0) field a battery, co-located at the missile's
-    // mid-flight point. With the pact my battery must engage; without it, it
-    // stands down — the missile is a third party's problem.
+    // An enemy missile dives on the ally's city, and only slot 0 has a battery under it.
+    // With the alliance it must fire; without it, it must not.
     function engage(rel0, rel1) {
         const dist = haversine(30, 0, 0, 0);
         const p = {
