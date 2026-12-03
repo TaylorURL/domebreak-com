@@ -1,8 +1,5 @@
-// Builds a match setup from the bundled state-level city data. Player is slot 0.
-// Every full-world match is bounded: `activeCount` nations participate (the
-// player(s) plus scattered great powers, capped at NEUTRAL.maxActive) and every
-// other country stays on the map as a passive, capturable NEUTRAL. Only a curated
-// `aiIsos` cast (the menu attract sim's handful of great powers) runs all-active.
+// The player is slot 0. Only `activeCount` nations fight; the rest stay neutral.
+// A hand-picked `aiIsos` list, used by the menu background game, has every nation fight.
 import {GDP_FALLBACK_T, GDP_T, NEUTRAL, REAL_POP} from "../../constants/game/GameConstants.js";
 import {haversine} from "../../utils/geo/GeodesicUtility.js";
 import {clamp} from "../../utils/math/MathUtility.js";
@@ -11,11 +8,8 @@ import {normalizeRules} from "./GameRules.js";
 
 let _data = null;
 
-// Fetches (once) and caches the bundled city/country datasets from /data, plus the
-// city -> GID_1 province map. `cityRegion` is what stamps each city's `region` (its
-// admin-1 id) below: the SAME partition the map recolors by (useOwnershipLayer),
-// so capture flips a whole renderable province and the map can't disagree with who
-// actually owns the land. A failed region fetch degrades to state-string grouping.
+// `cityRegion` uses the same provinces the map colors by, so the map always matches who owns
+// the land. If it fails to load, cities are grouped by state name instead.
 export async function loadGameData() {
     if (_data) return _data;
     const [cities, countries, cityRegion] = await Promise.all([
@@ -29,9 +23,8 @@ export async function loadGameData() {
     return _data;
 }
 
-// Quick-pick shortcut list, in display order: the nations offered as one-click
-// choices both for the country the player claims and for pinning AI belligerents.
-// Anything outside it is reachable through free search on those screens.
+// One-click choices, in display order, for the player's country and for picking AI enemies.
+// Other countries are found by search.
 export const GREAT_POWERS = [
     "US",
     "RU",
@@ -51,12 +44,8 @@ export const GREAT_POWERS = [
     "AU",
 ];
 
-// The 30 most powerful nations AI belligerents are drawn from when filling the
-// active-nation slots players don't claim. A per-match seed randomly samples this
-// pool (see pickActiveIsos) so each game fields a different cast instead of the
-// same great powers every time. Every ISO here has GDP_T / REAL_POP entries in
-// GameConstants.js so a randomly-picked opponent is economically sized like a real
-// power, not a fallback minnow.
+// AI enemies are drawn at random from these, so each game has a different cast.
+// Each one needs GDP_T and REAL_POP entries in GameConstants.js.
 const POWER_POOL = [
     "US",
     "CN",
@@ -90,9 +79,8 @@ const POWER_POOL = [
     "NG",
 ];
 
-// Small self-contained mulberry32 PRNG (the same stream the sim's worldState.rand
-// uses) so active-nation selection is randomized yet fully reproducible: a given
-// match seed always yields the same cast, which keeps saves and replays stable.
+// The same random generator as WorldState.js, so one seed always gives the same nations
+// and saves and replays stay the same.
 function seededRng(seed) {
     let a = seed >>> 0 || 1;
     return () => {
@@ -113,8 +101,7 @@ function shuffled(arr, rng) {
     return out;
 }
 
-// Capital coordinates for an ISO (its flagged capital, else its first city) — used
-// to space active nations apart when seeding a match.
+// Used to space the fighting nations apart. Falls back to the first city.
 function capitalOf(data, iso) {
     const arr = data.cities[iso];
     if (!arr?.length) return null;
@@ -122,17 +109,8 @@ function capitalOf(data, iso) {
     return {lng: cap.lng, lat: cap.lat};
 }
 
-// Choose the active nations for a match: start from the participants (the human
-// player, plus any other humans), then fill up to `count` from `pool` with a
-// RANDOM-but-scattered cast. `seed` seeds a local PRNG that shuffles the pool, so
-// the same participants + pool + count + seed always yield the same roster (saves
-// and replays stay reproducible) while different seeds field different opponents.
-//
-// Fill order: walk the shuffled pool and take the first candidate whose capital is
-// at least NEUTRAL.scatterMinKm from every already-chosen capital — the shuffle
-// picks WHO, the spacing gate keeps the map spread. If no remaining candidate
-// clears the gate but slots are still open, fall back to the farthest-available
-// nation so the roster always reaches `count`. Exported for tests.
+// Adds random nations from `pool` whose capitals are at least NEUTRAL.scatterMinKm from the rest.
+// If none fits, it takes the farthest one, so the list always reaches `count`.
 export function pickActiveIsos(data, participants, pool, count, seed = 1) {
     const active = participants.filter((iso) => data.cities[iso]?.length);
     const caps = active.map((iso) => capitalOf(data, iso)).filter(Boolean);
@@ -178,14 +156,8 @@ export function pickActiveIsos(data, participants, pool, count, seed = 1) {
     return active;
 }
 
-// The player claims one country; every other country in the roster becomes an AI
-// nation, active or neutral. When `aiIsos` is null/undefined the roster is the
-// WHOLE WORLD — every ISO in the dataset with cities, ordered by GDP (descending)
-// then ISO so slot→nation is deterministic for a given dataset (required for
-// saves, replays, and the seeded diplomacy). An explicit `aiIsos` array instead
-// selects a curated cast (the menu attract sim uses this for a cheap handful of
-// great powers); in that path an unselected country simply doesn't exist as a
-// nation.
+// With no `aiIsos`, every country is in, sorted by GDP then ISO so slots stay the same for
+// saves and replays. With `aiIsos`, only those countries exist.
 export function buildSetup(data, playerIso, aiIsos, seed, opts = {}) {
     let chosen;
     if (aiIsos == null) {
@@ -197,22 +169,15 @@ export function buildSetup(data, playerIso, aiIsos, seed, opts = {}) {
         const others = aiIsos.filter((i) => i !== playerIso && data.cities[i]?.length);
         chosen = [playerIso, ...others].filter((iso) => data.cities[iso]?.length);
     }
-    // Active set: the participating nations (human + AI). Every full-world roster
-    // (aiIsos == null) is a bounded neutral-world match: start from the
-    // participants and scatter-fill from the seed pool up to `activeCount`
-    // (defaulted and clamped to the NEUTRAL bounds); every other country in
-    // `chosen` stays on the map as a passive NEUTRAL. There is deliberately no
-    // all-active full-world path — ~222 simultaneously warring nations is far past
-    // what the sim and renderer are sized for. A curated `aiIsos` cast (attract
-    // sim) is already small, so it stays fully active.
+    // In a whole-world game only `activeCount` nations fight, since about 222 at once is
+    // too many to run. A short `aiIsos` list is small enough for all of them to fight.
     let activeSet = null;
     if (aiIsos == null) {
         const participants = (opts.participantIsos?.length ? opts.participantIsos : [playerIso]).filter(
             (iso) => data.cities[iso]?.length,
         );
-        // Player-pinned AI nations: forced into the active roster exactly like human
-        // participants (always seeded, never random-filled away). Drop anything
-        // invalid, the player's own nation, or a human participant, and de-dupe.
+        // AI nations the player picked always fight. Drops bad codes, human players
+        // and repeats.
         const pins = [
             ...new Set(
                 (opts.aiPicks || [])
@@ -220,11 +185,9 @@ export function buildSetup(data, playerIso, aiIsos, seed, opts = {}) {
                     .filter((iso) => data.cities[iso]?.length && !participants.includes(iso)),
             ),
         ];
-        // Pins bypass the random fill but must respect the hard sim cap: trim so the
-        // forced roster never exceeds maxActive.
+        // Picked nations still can't go past NEUTRAL.maxActive.
         const forced = [...participants, ...pins].slice(0, NEUTRAL.maxActive);
-        // Fill up to the requested activeCount, but never below the forced roster —
-        // pinning more nations than activeCount simply widens the war (to maxActive).
+        // Picking more nations than activeCount makes the war bigger, up to maxActive.
         const count = clamp(
             Math.max(opts.activeCount || NEUTRAL.defaultActive, forced.length),
             NEUTRAL.minActive,
@@ -257,10 +220,8 @@ export function buildSetup(data, playerIso, aiIsos, seed, opts = {}) {
                 slot,
                 name: c.n,
                 state: c.s,
-                // Admin-1 province (GID_1) this city sits in — the unit capture
-                // flips as one and the map recolors as one, so ownership can't split
-                // between the sim and the map. Null when unmapped (grouping falls back
-                // to the state string for those cities).
+                // The province is captured and colored as one piece. Null when unknown;
+                // those cities are grouped by state name.
                 region: cityRegion?.[id] ?? null,
                 cap: c.cap,
                 pop,
@@ -270,18 +231,10 @@ export function buildSetup(data, playerIso, aiIsos, seed, opts = {}) {
             });
         });
     });
-    // Belligerents (the named, prominently-labelled nations) = the active set; in an
-    // all-active match that's everyone.
     const belligerents = activeSet ? chosen.filter((iso) => activeSet.has(iso)) : chosen;
-    // Author's rules ride along on the setup so createWorld can stamp them onto
-    // world.rules — normalized here so any downstream reader sees a valid shape.
     const rules = normalizeRules(opts.rules);
-    // Balanced start: level the economic playing field across ACTIVE participants
-    // (neutrals stay real-world sized — they're scenery, not opponents). Every
-    // active nation is given the average of the active roster's GDP, and each of
-    // its cities is scaled so its total population matches the active-average pop.
-    // Preserves the per-city share within a nation (capital > minor city) but
-    // erases inter-nation head starts.
+    // A balanced start gives every fighting nation the average GDP and population.
+    // Neutrals keep their real sizes.
     if (rules.balanced) applyBalanced(nations, cities);
     return {mySlot: 0, seed: seed || 1, nations, cities, belligerents, rules};
 }
