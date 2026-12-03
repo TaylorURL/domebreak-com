@@ -6,7 +6,7 @@
 // owns a requestAnimationFrame loop that advances the bearing in local state and
 // rebuilds only the sweep geometry each frame. Honors reduced-motion — the
 // graticules stay, the sweep stands down — and pauses while the tab is hidden,
-// matching the ocean shimmer (map/lib/water.js).
+// matching the ocean shimmer (services/maps/WaterAnimationService.js).
 import {useEffect, useMemo, useRef, useState} from "react";
 import {Layer, Source, useMap} from "react-map-gl/maplibre";
 import {circle, geoCircle, GEODESIC_MAX_KM} from "../../game/geo/geo.js";

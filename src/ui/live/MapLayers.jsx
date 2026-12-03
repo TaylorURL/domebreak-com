@@ -66,7 +66,7 @@ export default function MapLayers({
     return (
         <>
             {/* The base political fill. `country-tint` is the style's own wash
-                layer (see map/WorldMap.jsx); this repaints it with the standing
+                layer (see components/maps/WorldMap.jsx); this repaints it with the standing
                 expression useOwnershipLayer derives, so a country's colour says
                 where you stand with it. Hidden with the rest of the country
                 layer by dropping its opacity rather than by unmounting, so the
