@@ -27,7 +27,7 @@ const TILES_BASE = "https://pc9hvrpdxxi66b3t.public.blob.vercel-storage.com";
 const MIN_HOLD_MS = 1400;
 const FALLBACK_MS = 9000;
 
-const HeroDefenseScene = lazy(() => import("./HeroDefenseScene.jsx"));
+const HeroDefenseScene = lazy(() => import("./landing/HeroDefenseScene.jsx"));
 
 const LARGEST_PAINT = "largest-contentful-paint";
 

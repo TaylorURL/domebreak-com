@@ -20,7 +20,7 @@ import UnitIcon from "@game/components/icons/UnitIcon.jsx";
 import {UNIT_ICON} from "@game/constants/units/UnitConstants.js";
 import {radarRangeOf, UNITS} from "@game/models/worlds/World.js";
 import {geoCircle, interpGC} from "@game/utils/geo/GeodesicUtility.js";
-import {frameBox} from "../lib/heroFrame.js";
+import {frameBox} from "../../lib/heroFrame.js";
 
 // One loop of the scene, in scene-seconds. Every scripted launch, intercept and
 // impact finishes before this, then the clock wraps and the wave repeats.
