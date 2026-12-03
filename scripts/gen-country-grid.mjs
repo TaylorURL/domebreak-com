@@ -1,11 +1,5 @@
-// Rasterizes the political country polygons from public/assets/regions-seed.geojson
-// (keyed by their gid0 / ISO3 code) into a 0.25-degree world ownership grid and
-// emits src/constants/geo/CountryGridConstants.js. Each cell holds a 1-byte index into a GIDS
-// table (0 = no country / ocean). The grid is the sim's ground truth for "which
-// nation politically owns this point" — the same border the human player is
-// bound to — so the AI can be gated on its own country instead of a Voronoi disk.
-//
-//   node scripts/gen-country-grid.mjs
+// Writes src/constants/geo/CountryGridConstants.js: which country owns each 0.25-degree cell, from
+// regions-seed.geojson. The sim and the AI both read it, so the AI keeps to the player's borders.
 import {readFileSync, writeFileSync} from "node:fs";
 import {dirname, join} from "node:path";
 import {fileURLToPath} from "node:url";
@@ -17,9 +11,7 @@ const W = 1440,
 
 const geo = JSON.parse(readFileSync(join(root, "public/assets/regions-seed.geojson"), "utf8"));
 
-// Group every region's rings under its country code. A Polygon is [ring, ...];
-// a MultiPolygon is [[ring, ...], ...]. Even-odd fill per country handles both
-// outer boundaries and holes, exactly as gen-sea-grid does for islands.
+// Even-odd fill per country handles outer borders and holes, as gen-sea-grid does for islands.
 const ringsByGid = new Map();
 for (const f of geo.features) {
     const gid = f.properties.gid0;
@@ -36,9 +28,7 @@ if (gids.length > 255) throw new Error(`${gids.length} countries — exceeds 1-b
 const gidIndex = new Map(gids.map((g, i) => [g, i + 1]));
 console.log(`countries: ${gids.length}, regions: ${geo.features.length}`);
 
-// Even-odd scanline fill, one country at a time, writing its index into every
-// covered cell. Later countries overwrite earlier ones on shared border cells,
-// so a border resolves to within one ~27 km cell.
+// Later countries overwrite earlier ones on shared border cells, so a border lands within one ~27 km cell.
 const owner = new Uint8Array(W * H);
 for (const gid of gids) {
     const idx = gidIndex.get(gid);
@@ -74,9 +64,8 @@ for (const gid of gids) {
 const covered = owner.reduce((a, b) => a + (b ? 1 : 0), 0);
 console.log(`land fraction after rasterize: ${((covered / (W * H)) * 100).toFixed(1)}%`);
 
-// Run-length encode: country ownership is long constant runs along each row, so
-// RLE shrinks the ~1 MB raw grid by ~10x. Each run is 3 bytes: value, count-lo,
-// count-hi (16-bit count, runs over 65535 split). Decoded once at module load.
+// Run-length encoding makes the grid about 10x smaller. Each run is 3 bytes: value, count-lo, count-hi;
+// runs over 65535 are split.
 const runs = [];
 for (let i = 0; i < W * H;) {
     const v = owner[i];
