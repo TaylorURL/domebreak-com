@@ -2,7 +2,7 @@
 // players than the cap.
 import {describe, expect, it} from "vitest";
 
-// server/constants/server/ServerConfig.js validates SUPABASE_* at import; stub before importing.
+// server/constants/servers/ServerConfig.js validates SUPABASE_* at import; stub before importing.
 process.env.SUPABASE_URL ||= "http://localhost";
 process.env.SUPABASE_SERVICE_ROLE_KEY ||= "test-key";
 const {buildGroup} = await import("../MatchmakerService.js");

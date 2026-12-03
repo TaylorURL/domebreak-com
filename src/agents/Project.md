@@ -20,7 +20,7 @@ npm run electron:build:win   # Windows installer
 Single-player needs no setup. For accounts and multiplayer, copy `.env.example` to `.env` and set
 `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. The match server is its own package: `cd server`,
 `npm install`, `npm start`. It needs `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`; the `GD_*`
-settings override the defaults in `server/constants/server/ServerConfig.js`.
+settings override the defaults in `server/constants/servers/ServerConfig.js`.
 
 ## Where things live
 

@@ -6,7 +6,7 @@ import {
     MAX_PLAYERS,
     MIN_PLAYERS,
     QUEUE_STALE_MS,
-} from "../../constants/server/ServerConfig.js";
+} from "../../constants/servers/ServerConfig.js";
 
 // Keeps only rows whose owner checked in within staleMs, so nobody is matched with a player who went offline.
 // A missing or unreadable last_seen counts as offline.

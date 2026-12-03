@@ -12,7 +12,7 @@ import {
     SERVICE_ROLE_KEY,
     SUPABASE_URL,
     WS_URLS,
-} from "./constants/server/ServerConfig.js";
+} from "./constants/servers/ServerConfig.js";
 import {clientAllowed} from "../src/utils/versions/VersionUtility.js";
 import {Match} from "./services/matches/MatchService.js";
 import {startMatchmaker} from "./services/matchmaking/MatchmakerService.js";

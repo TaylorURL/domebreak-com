@@ -14,7 +14,7 @@ import {
     RECONNECT_GRACE_S,
     SNAPSHOT_MS,
     TICK_MS,
-} from "../../constants/server/ServerConfig.js";
+} from "../../constants/servers/ServerConfig.js";
 import {indexBy} from "../../../src/utils/collections/CollectionUtility.js";
 
 // Chat is passed on, not stored: text is trimmed and capped, and a burst limit stops one player flooding it.
