@@ -1,10 +1,5 @@
-// Country dossier — a full-modal deep-dive for a single power, opened from
-// any flag click (Tab scoreboard, WarBar) or a right-click on the hovered
-// country plaque. Shares its shell with Production / Diplomacy (PanelFrame,
-// Esc-to-close, focus trap) so it reads as another top-bar screen even
-// though it's context-triggered. Presentation only — every war / peace /
-// alliance action goes through the same api entry points DiplomacyPanel
-// uses.
+// One country's details, opened from a flag or a right-click. War, peace and alliance
+// buttons call the same api as DiplomacyPanel.
 import PanelFrame from "../drawer/PanelFrame.jsx";
 import Standing from "./Standing.jsx";
 import Flag from "../../../../components/icons/Flag.jsx";
@@ -69,12 +64,8 @@ export default function CountryInfoPopup({world, api, mySlot, online, targetSlot
     const graceSec = world.rules?.playerGraceSec ?? DIPLOMACY.playerGraceSec;
     const graceActive = graceSec > 0 && (world.time ?? 0) < graceSec;
 
-    // One title row says who this is: the flag, the name, the seat and the
-    // standing, in the frame's own header, so the body below opens on the
-    // figures. The flag-icons mark is drawn 4:3 at the size of its font, so the
-    // font size on its holder is what sets it (an unlayered rule in that sheet
-    // outranks a width utility); the holder is a flex box so the mark sits on no
-    // text baseline and the hairline hugs it.
+    // flag-icons sizes the flag from the font size and overrides width classes, so the
+    // wrapper's font size sets it. Flex keeps it off the text baseline.
     const title = (
         <span className="flex items-center gap-[10px]">
             <span className="flex flex-none text-[18px]">
