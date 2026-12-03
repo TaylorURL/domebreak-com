@@ -1,7 +1,5 @@
-// Per-slot world aggregates (ai/perception/stats.js). slotStats mirrors the
-// canonical economy queries in one pass — these tests pin the agreement so the
-// formulas can't silently drift apart, plus the per-step cache key and the
-// zeroed default for empty slots.
+// Checks that PerceptionStats.js matches the economy math in WorldQueries.js, refreshes each step, and
+// returns zeros for an empty slot.
 import {describe, expect, it} from "vitest";
 import {createWorld, gdpOf, incomeOf, netIncomeOf, UNITS, upkeepOf} from "../../../worlds/World.js";
 import {slotStats, statOf, survivingFrac} from "../PerceptionStats.js";
