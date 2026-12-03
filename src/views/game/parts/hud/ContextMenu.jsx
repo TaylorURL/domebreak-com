@@ -16,9 +16,8 @@ export default function ContextMenu({x, y, title, items, onClose}) {
         enabledButtons()[0]?.focus();
     }, [x, y, title, items]);
 
-    // Roving focus: Up/Down cycle between enabled items, Enter/Space activate the
-    // focused one (native button click covers Enter/Space, so we only handle the
-    // arrows here), Escape or Tab dismiss. Preserves the existing onClose contract.
+    // Up/Down move between items and Escape or Tab close. Buttons already handle Enter and
+    // Space.
     const onKeyDown = (e) => {
         if (e.key === "Escape" || e.key === "Tab") {
             e.preventDefault();
@@ -44,9 +43,7 @@ export default function ContextMenu({x, y, title, items, onClose}) {
                     onClose();
                 }}
             />
-            {/* The lift that separates the menu from the map is cast by this
-                wrapper rather than the panel, so a drop-shadow reads the child's
-                alpha and follows its outline. */}
+            {/* The shadow is on this wrapper so drop-shadow follows the panel's outline. */}
             <div
                 className="db-hud-lift fixed z-41"
                 style={{
