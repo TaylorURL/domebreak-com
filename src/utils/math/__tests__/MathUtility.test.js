@@ -1,5 +1,5 @@
 import {describe, expect, it} from "vitest";
-import {clamp, clamp01, clampSym, norm01} from "../../../src/utils/math/MathUtility.js";
+import {clamp, clamp01, clampSym, norm01} from "../MathUtility.js";
 
 describe("clamp", () => {
     it("test_returns_value_inside_range", () => {
