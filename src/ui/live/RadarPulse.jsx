@@ -10,7 +10,7 @@
 import {useEffect, useMemo, useRef, useState} from "react";
 import {Layer, Source, useMap} from "react-map-gl/maplibre";
 import {circle, geoCircle, GEODESIC_MAX_KM} from "../../game/geo/geo.js";
-import {prefersReducedMotion} from "../../lib/raf.js";
+import {prefersReducedMotion} from "../../services/animation/AnimationFrameService.js";
 import {loadSettings} from "../../services/settings/SettingsService.js";
 
 const PERIOD_MS = 4000; // one full revolution

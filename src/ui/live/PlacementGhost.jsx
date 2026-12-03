@@ -15,7 +15,7 @@ import {forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState} f
 import {Layer, Marker, Source} from "react-map-gl/maplibre";
 import {COAST_KM, radarRangeOf, UNITS} from "../../game/engine.js";
 import {circle, geoCircle, GEODESIC_MAX_KM} from "../../game/geo/geo.js";
-import {prefersReducedMotion} from "../../lib/raf.js";
+import {prefersReducedMotion} from "../../services/animation/AnimationFrameService.js";
 import {loadSettings} from "../../services/settings/SettingsService.js";
 
 // Every ghost update regenerates the ring polygon and pushes it through the
