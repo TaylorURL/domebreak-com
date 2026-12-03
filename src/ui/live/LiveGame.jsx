@@ -34,7 +34,7 @@ import {usePanControls} from "../../hooks/maps/usePanControls.js";
 import {useUnitStats} from "../../hooks/games/useUnitStats.js";
 import {useUnitHeading} from "../../hooks/maps/useUnitHeading.js";
 import {usePlacementChecks} from "../../hooks/games/usePlacementChecks.js";
-import {useContextMenus} from "../hooks/useContextMenus.js";
+import {useContextMenus} from "../../hooks/menus/useContextMenus.js";
 import {useMapBoot} from "../../hooks/maps/useMapBoot.js";
 import {useMapVisualEffects} from "../../hooks/maps/useMapVisualEffects.js";
 import {button, miniButton, overlay, card, sub} from "../../constants/styles/VariantConstants.js";
