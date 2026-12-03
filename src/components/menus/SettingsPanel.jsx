@@ -23,15 +23,12 @@ export default function SettingsPanel({settings, onChange, onClose}) {
     const keys = resolveKeys(settings.keys);
     // Which action (if any) is currently listening for its next keypress.
     const [capturing, setCapturing] = useState(null);
-    // Focus-trap + Escape-to-close + focus restoration on the card. The keybinding
-    // capture listener below runs on the capturing phase and stops propagation, so
-    // while capturing, Escape cancels the capture before it can bubble to this
-    // modal's (bubble-phase) close handler — capture-cancel keeps priority.
+    // While a key is being set, the listener below catches Escape first, so Escape cancels that instead of
+    // closing the panel.
     const cardRef = useModal(onClose);
 
-    // While capturing, the next keypress rebinds the action. Escape cancels the
-    // capture; a key already bound to another action is swapped, so no two
-    // actions ever collide on the same key.
+    // The next key pressed becomes the action's key, and Escape cancels. If another action had that key,
+    // the two swap, so no key is used twice.
     const captureKey = useCallback(
         (e) => {
             e.preventDefault();
@@ -60,19 +57,8 @@ export default function SettingsPanel({settings, onChange, onClose}) {
     const sfxPct = Math.round((settings.sfxVol ?? 0.8) * 100);
 
     return (
-        // pointer-events-auto re-enables the backdrop (overlay() is click-through by
-        // default for the non-blocking in-game popups) so this menu modal behaves
-        // conventionally: a click anywhere outside the card — the dimmable rest of
-        // the screen, including the menu rail behind it — closes the panel. The card
-        // stops propagation, so clicks inside it never bubble to this handler. Escape
-        // is handled separately by useModal.
-        //
-        // The card is a column: the title and the Done row hold their place and
-        // only the settings between them scroll, so the way out is always on
-        // screen however tall the key list grows. The body runs out to the card's
-        // edges, so its scrollbar sits against the card's border rather than
-        // inside the padding. Its height leaves 64px above and below, so in a
-        // match the card always clears the 52px status strip.
+        // pointer-events-auto makes a click outside the card close the panel (overlays let clicks through
+        // by default). Only the middle scrolls, so Done stays on screen; 64px margins clear the 52px status bar.
         <div className={cn(overlay({placement: "center"}), "pointer-events-auto")} onClick={onClose}>
             <div
                 className={cn(card(), "db-settings flex flex-col max-h-[min(88vh,calc(100vh-128px))]")}
