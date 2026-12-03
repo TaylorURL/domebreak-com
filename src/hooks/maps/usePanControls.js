@@ -1,13 +1,5 @@
-// Camera pan: pan the flat map / rotate the globe while a pan key is held
-// (bindings configurable in Settings; defaults W / A / S / D). Driven by short
-// constant-velocity ease SEGMENTS chained back-to-back at PAN_PX_PER_SEC.
-// A per-frame panBy({duration:0}) would fire a full movestart/move/moveend
-// cycle every frame, re-settling the vector map's tiles + labels ~60x/sec —
-// visible stutter under a held key. One giant ease avoids that but crawls (a
-// far target clamps at the poles and distorts velocity). Short segments keep
-// `move` flowing (overlays + unit markers track the camera) at a true,
-// constant px/s, while `moveend` (the heavy part) runs ~once/sec, like a
-// mouse drag.
+// Moves the camera while a pan key is held, as a chain of short eases. Panning every frame would reload
+// tiles 60 times a second and stutter; short eases do that heavy work about once a second.
 import {useEffect} from "react";
 import {isTyping, keyToken} from "../../utils/keybindings/KeybindingUtility.js";
 import {PAN_LAT_LIMIT, PAN_PX_PER_SEC} from "../../constants/game/GameConstants.js";
@@ -38,17 +30,8 @@ export function usePanControls({globe, overlayOpen, K, mapRef}) {
                 ny = dy / len;
             const distPx = (PAN_PX_PER_SEC * SEG_MS) / 1000;
             if (globe) {
-                // On the globe, pan by shifting the CENTER in lng/lat rather than a
-                // pixel panBy (a horizontal screen line is not a line of latitude on a
-                // sphere, so panBy drifts toward the poles on A/D). The W/S scale is a
-                // tiny vertical reference sampled toward the equator — down-screen
-                // never crosses the pole, so it stays well-defined at high latitude.
-                // The A/D scale is analytic: at the view center the projection is
-                // locally isotropic, so degPerPxLng = degPerPxLat / cos(lat), and
-                // meridians converging poleward make a screen step span more longitude.
-                // Sampling a pixel to the RIGHT instead would flip sign and explode
-                // near the on-screen pole (it lands across the pole on the opposite
-                // meridian) — the source of the polar A/D inversion and stutter.
+                // On the globe, move the center in degrees, since panBy drifts toward the poles. Left and
+                // right use degPerPxLat / cos(lat); measuring a pixel sideways flips near a pole.
                 const c = m.getCenter();
                 const pc = m.project(c);
                 const ref = 10;
@@ -58,11 +41,8 @@ export function usePanControls({globe, overlayOpen, K, mapRef}) {
                 const lat = clampSym(c.lat - ny * distPx * degPerPxLat, PAN_LAT_LIMIT);
                 m.easeTo({center: [c.lng + nx * distPx * degPerPxLng, lat], duration: SEG_MS, easing: (t) => t});
             } else {
-                // Flat mercator: a raw panBy has no latitude limit, so W/S can drive
-                // the center past the data edge (MERC_LAT) into the polar stretch —
-                // the stutter/lag. Reproduce panBy's target center by hand
-                // (panBy([dx,dy]) lands at unproject(project(center)+[dx,dy])) so we
-                // can clamp latitude to PAN_LAT_LIMIT, matching the globe branch.
+                // On the flat map, work out panBy's target by hand so latitude can be clamped to
+                // PAN_LAT_LIMIT; past the map's edge it stutters.
                 const c = m.getCenter();
                 const pc = m.project(c);
                 const dest = m.unproject([pc.x + nx * distPx, pc.y + ny * distPx]);
@@ -111,8 +91,7 @@ export function usePanControls({globe, overlayOpen, K, mapRef}) {
             window.removeEventListener("keyup", up);
             window.removeEventListener("blur", clear);
             if (timer) clearTimeout(timer);
-            // The map initializes async, so it's read lazily (a setup-time snapshot
-            // could be null); the current instance is what we want to stop.
+            // The map loads later, so read the ref now rather than at setup, when it could be null.
             // eslint-disable-next-line react-hooks/exhaustive-deps
             mapRef.current?.stop();
         };
