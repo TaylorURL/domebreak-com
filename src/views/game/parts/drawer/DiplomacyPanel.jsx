@@ -5,16 +5,16 @@
 // Presentation only — declareWar / offerPeace / proposeAlliance / breakAlliance
 // go through the api.
 import {useState} from "react";
-import {DrawerScreen} from "../../views/game/parts/drawer/PanelFrame.jsx";
-import Standing from "../../views/game/parts/overlays/Standing.jsx";
-import Flag from "../../components/icons/Flag.jsx";
-import Icon from "../../components/icons/Icon.jsx";
-import {colorForSlot, DIPLOMACY} from "../../constants/game/GameConstants.js";
-import {miniButton, input} from "../../constants/styles/VariantConstants.js";
-import {cn} from "../../utils/styles/ClassNameUtility.js";
-import {fmtGdp, plural} from "../../utils/formatting/FormatUtility.js";
-import {useRoster} from "../../hooks/rosters/useRoster.js";
-import {gdpOf} from "../../models/worlds/World.js";
+import {DrawerScreen} from "./PanelFrame.jsx";
+import Standing from "../overlays/Standing.jsx";
+import Flag from "../../../../components/icons/Flag.jsx";
+import Icon from "../../../../components/icons/Icon.jsx";
+import {colorForSlot, DIPLOMACY} from "../../../../constants/game/GameConstants.js";
+import {miniButton, input} from "../../../../constants/styles/VariantConstants.js";
+import {cn} from "../../../../utils/styles/ClassNameUtility.js";
+import {fmtGdp, plural} from "../../../../utils/formatting/FormatUtility.js";
+import {useRoster} from "../../../../hooks/rosters/useRoster.js";
+import {gdpOf} from "../../../../models/worlds/World.js";
 
 // One figure in the strip under the header.
 function Readout({label, value, tone}) {
