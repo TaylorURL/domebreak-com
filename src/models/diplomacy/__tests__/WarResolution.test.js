@@ -13,9 +13,9 @@ import {
     respondAlliance,
     respondPeace,
     stabilityBreakdown,
-} from "../../../src/models/worlds/World.js";
-import {step} from "../../../src/models/worlds/WorldTick.js";
-import {DIPLOMACY, STABILITY} from "../../../src/constants/game/GameConstants.js";
+} from "../../worlds/World.js";
+import {step} from "../../worlds/WorldTick.js";
+import {DIPLOMACY, STABILITY} from "../../../constants/game/GameConstants.js";
 
 // slot 0 = player, slots 1 & 2 = AI. B(1) has three cities so it can drop below the
 // surrender threshold (1/3) without being eliminated.
