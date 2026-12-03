@@ -1,11 +1,8 @@
 import {colorForSlot} from "../../../../constants/game/GameConstants.js";
 import HUDTooltip from "./HUDTooltip.jsx";
 
-// The player's bookmarked map points, listed under the objective tracker in the
-// right-hand column. Clicking a row flies the camera there. Positioned by the
-// column it sits in, so it never places itself. A name too long for the column
-// is cut short, and only then does its row open a tooltip with the whole name,
-// out to the left over the map rather than over the next pin.
+// The player's saved map points. A name that gets cut off shows in full in a tooltip to
+// the left, over the map instead of the next pin.
 export default function PinnedBar({pins, onGo, onRemove}) {
     if (!pins.length) return null;
     return (
