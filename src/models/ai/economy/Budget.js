@@ -1,9 +1,5 @@
-// Forward budget: turn the doctrine's merged wants into an ordered BuyPlan that
-// respects the treasury, per-item reserves, and a net-income floor — so the AI
-// spends toward a composition across ticks instead of impulse-buying every
-// think. Must-have items (urgency >= BLOCK_URGENCY: bootstrap industry, a naked
-// wartime capital) hold the treasury until they are affordable, so nothing
-// cheaper can drain the points they are saving toward.
+// Turns wants into an ordered buy list that fits the points, reserves and minimum income. A must-have
+// (urgency >= BLOCK_URGENCY) stops cheaper buys until it can be paid for.
 import {ECONOMY, UNITS, WARHEADS} from "../../../constants/game/GameConstants.js";
 import {BLOCK_URGENCY} from "../doctrines/DoctrineWants.js";
 import {BUDGET, THINK} from "../../../constants/ai/AITuningConstants.js";
@@ -17,10 +13,8 @@ const isIndustry = (it) => it.kind === "unit" && UNITS[it.type]?.kind === "indus
 // wants arrive urgency-sorted from mergedWants. Returns {buys, needScrap}.
 export function buildBuyPlan(frame, wants) {
     const deficit = frame.me.net < 0;
-    // Scrap on a real structural deficit — or on ANY deficit once the treasury
-    // is too empty to build industry out of it. A nation at net -0.3 with zero
-    // points would otherwise idle bankrupt forever: no scrap trigger, and never
-    // enough points for the factory that fixes the income.
+    // Scrap on a large deficit, or on any deficit when too broke to build a factory; otherwise a broke
+    // nation stays stuck.
     const needScrap = frame.me.net < BUDGET.scrapMinNet || (deficit && frame.me.points < BUDGET.brokePoints);
     let points = frame.me.points;
     let net = frame.me.net;
@@ -38,9 +32,7 @@ export function buildBuyPlan(frame, wants) {
             if (item.urgency >= BLOCK_URGENCY) break;
             continue;
         }
-        // Never buy a non-industry unit into structural deficit: the projected
-        // net after this purchase must stay above the floor (and above the
-        // item's own minNet ask, e.g. silos).
+        // Income after this buy must stay above the floor and the item's own minNet.
         const projNet = net - itemUpkeep(item);
         if (!isIndustry(item)) {
             if (projNet < BUDGET.minNet) continue;
