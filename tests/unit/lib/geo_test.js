@@ -1,5 +1,11 @@
 import {describe, expect, it} from "vitest";
-import {cosLatSafe, offsetKmPolar, screenHeadingDeg, unwrapLng, wrapAnglePi} from "../../../src/utils/geo/GeoUtility.js";
+import {
+    cosLatSafe,
+    offsetKmPolar,
+    screenHeadingDeg,
+    unwrapLng,
+    wrapAnglePi,
+} from "../../../src/utils/geo/GeoUtility.js";
 
 describe("unwrapLng", () => {
     it("test_returns_input_when_within_range", () => {

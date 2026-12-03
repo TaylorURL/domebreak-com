@@ -5,7 +5,12 @@
 // prompt and must only fire when the published version is strictly newer.
 // Deterministic.
 import {describe, expect, it} from "vitest";
-import {clientAllowed, compareVersions, isUpdateAvailable, parseVersion} from "../../../src/utils/versions/VersionUtility.js";
+import {
+    clientAllowed,
+    compareVersions,
+    isUpdateAvailable,
+    parseVersion,
+} from "../../../src/utils/versions/VersionUtility.js";
 
 describe("parseVersion", () => {
     it("test_parses_dotted_numeric_versions", () => {

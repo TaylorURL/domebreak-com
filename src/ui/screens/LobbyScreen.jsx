@@ -2,7 +2,14 @@ import {useEffect, useMemo, useRef, useState} from "react";
 import Flag from "../common/Flag.jsx";
 import Icon from "../common/Icon.jsx";
 import WorldMap from "../../components/maps/WorldMap.jsx";
-import {fetchLobby, leaveLobby, setLobbyIso, setLobbyRules, setReady, watchLobby} from "../../services/lobbies/LobbyService.js";
+import {
+    fetchLobby,
+    leaveLobby,
+    setLobbyIso,
+    setLobbyRules,
+    setReady,
+    watchLobby,
+} from "../../services/lobbies/LobbyService.js";
 import {SLOT_COLOR} from "../../game/data/constants.js";
 import {fromGid3, toGid3} from "../../game/data/iso3.js";
 import {DEFAULT_RULES, normalizeRules} from "../../game/sim/gameRules.js";
