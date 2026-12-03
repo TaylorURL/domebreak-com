@@ -1,10 +1,5 @@
-// Per-relationship memory. Every nation carries n.diplo — a plain-JSON block that
-// serializes with the world — holding a ledger per rival (wars fought, damage
-// exchanged, peace offers refused/honored, backstabs) plus the transient war
-// bookkeeping (sue timestamps, cease-fires, cached lifecycle states). What is
-// recorded here is what makes the AI hold a grudge: war declarations weigh it,
-// peace evaluation reads it, and alliance proposals and betrayals both turn on
-// the backstab count.
+// What each nation remembers about every other (n.diplo, saved with the world): wars, damage, peace
+// offers and backstabs. This memory is what lets the AI hold a grudge.
 import {statOf} from "../perception/PerceptionStats.js";
 import {THINK} from "../../../constants/ai/AITuningConstants.js";
 
@@ -19,13 +14,13 @@ export function rel(n, slot) {
     let r = d.ledger[slot];
     if (!r)
         r = d.ledger[slot] = {
-            wars: 0, // times we've fought them
-            dealt: 0, // cumulative damage we've inflicted on them (points of value)
-            taken: 0, // cumulative damage they've inflicted on us
-            declined: 0, // peace offers of ours they refused — lifetime, feeds the grudge
-            declinedWar: 0, // same, but reset at each war's end — gates the peace cadence
-            honored: 0, // good-faith peaces they accepted or offered
-            backstabs: 0, // pacts broken between us (either direction)
+            wars: 0, // wars fought against this rival
+            dealt: 0, // total damage done to the rival (points of value)
+            taken: 0, // total damage taken from the rival
+            declined: 0, // this nation's peace offers the rival refused, ever; feeds the grudge
+            declinedWar: 0, // same, but reset at each war's end; sets how often to offer peace
+            honored: 0, // fair peaces the rival accepted or offered
+            backstabs: 0, // alliances broken between the two, either way
             lastPeaceAt: -1e9,
             lastAllyAt: -1e9,
             lastWarAt: -1e9,
@@ -34,14 +29,8 @@ export function rel(n, slot) {
     return r;
 }
 
-// War-damage attribution pass. Runs on a coarse cadence for EVERY active nation
-// (human included, so AI ledgers about the player fill in): diff each nation's
-// standing value (statOf(..).value — city hp weighted by importance plus the
-// hp-weighted build cost of its force, from the shared one-pass aggregates)
-// since the last pass and, while at war, split the loss equally across its
-// current foes — credited as `taken` on the victim's ledger and `dealt` on
-// each foe's. Attribution by exact shooter would need combat hooks; the equal
-// split keeps the ledger self-contained and deterministic.
+// For every nation, the human included, the value lost since the last pass is split evenly across its
+// enemies. Tracking each shot's shooter would need hooks in combat.
 export function trackWarDamage(w) {
     const t = w._aiLossAt ?? -1e9;
     if (w.time - t < THINK.lossTrackSec) return;
@@ -67,16 +56,13 @@ export function trackWarDamage(w) {
     }
 }
 
-// Damage ratio for n's war against foe: taken over dealt, > 1 means we're
-// bleeding more than we're inflicting. Clamped to a sane floor denominator.
+// Damage taken over damage dealt in n's war with foe; above 1 means n is losing more than it deals.
 export function damageRatio(n, foe) {
     const r = rel(n, foe);
     return r.taken / Math.max(1, r.dealt);
 }
 
-// A war between a and b just ended. winner === null is a white peace (good
-// faith honored both ways); a decisive end still stamps the timeline so
-// readiness and cease-fire logic can read it.
+// Records the end of a war. winner === null is a draw, counted as good faith on both sides.
 export function recordWarEnd(w, a, b, winner) {
     const na = w.nations.find((x) => x.slot === a),
         nb = w.nations.find((x) => x.slot === b);
@@ -118,9 +104,7 @@ export function recordAllianceFormed(w, a, b) {
     if (nb) rel(nb, a).lastAllyAt = w.time;
 }
 
-// A pact between a and b was dissolved on purpose — both sides remember it as a
-// backstab, so future proposals between them (and the breaker's other suitors,
-// via the perception layer) get harder.
+// An alliance broken on purpose counts as a backstab on both sides, so future alliances get harder.
 export function recordAllianceBroken(w, a, b) {
     const na = w.nations.find((x) => x.slot === a),
         nb = w.nations.find((x) => x.slot === b);
