@@ -11,7 +11,7 @@ import {useAccount} from "../../context/accounts/AccountStateContext.js";
 import {Wordmark} from "../Primitives.jsx";
 import GameIcon from "../GameIcon.jsx";
 import NavMenuItem from "./NavMenuItem.jsx";
-import PlayCta from "../PlayCta.jsx";
+import PlayCta from "../landing/PlayCTA.jsx";
 
 // Mobile navigation: a hamburger that opens a full-height drawer with the same
 // grouped menus as the desktop dropdowns, the play CTA, and account actions.

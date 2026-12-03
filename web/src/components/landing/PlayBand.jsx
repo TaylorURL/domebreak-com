@@ -1,7 +1,7 @@
 import {Check} from "lucide-react";
 import Reveal from "./Reveal.jsx";
 import GameIcon from "../GameIcon.jsx";
-import PlayCta from "../PlayCta.jsx";
+import PlayCta from "./PlayCTA.jsx";
 import {Eyebrow} from "../Primitives.jsx";
 import {button, panel} from "../../lib/variants.js";
 import {cn} from "../../lib/cn.js";

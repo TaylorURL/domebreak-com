@@ -9,7 +9,7 @@ import GameIcon from "../GameIcon.jsx";
 import AccountMenu from "../accounts/AccountMenu.jsx";
 import NavDropdown from "./NavDropdown.jsx";
 import MobileNav from "./MobileNav.jsx";
-import {PlayNavLink} from "../PlayCta.jsx";
+import {PlayNavLink} from "../landing/PlayCTA.jsx";
 
 export default function Nav({onSignIn}) {
     const {loading, signedIn} = useAccount();

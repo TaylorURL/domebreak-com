@@ -2,7 +2,7 @@ import {useRef} from "react";
 import {motion, useReducedMotion, useScroll, useTransform} from "motion/react";
 import {ChevronDown} from "lucide-react";
 import HeroMap from "./HeroMap.jsx";
-import PlayCta from "../PlayCta.jsx";
+import PlayCta from "./PlayCTA.jsx";
 import {Eyebrow, Wordmark} from "../Primitives.jsx";
 import {button, ctaRow} from "../../lib/variants.js";
 import {scrollToId} from "../../lib/nav.js";

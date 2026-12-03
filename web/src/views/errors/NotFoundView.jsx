@@ -4,7 +4,7 @@ import Nav from "../../components/layout/Nav.jsx";
 import Footer from "../../components/layout/Footer.jsx";
 import Reveal from "../../components/landing/Reveal.jsx";
 import {Eyebrow} from "../../components/Primitives.jsx";
-import PlayCta from "../../components/PlayCta.jsx";
+import PlayCta from "../../components/landing/PlayCTA.jsx";
 import {cn} from "../../lib/cn.js";
 import {button, ctaRow} from "../../lib/variants.js";
 
