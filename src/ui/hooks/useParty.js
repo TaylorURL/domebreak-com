@@ -18,7 +18,7 @@ import {
     watchParty,
 } from "../../services/parties/PartyService.js";
 import {currentUserId} from "../../services/supabase/DatabaseService.js";
-import {useCancellableEffect} from "../../lib/hooks/useCancellableEffect.js";
+import {useCancellableEffect} from "../../hooks/lifecycle/useCancellableEffect.js";
 
 export function useParty(enabled) {
     const [state, setState] = useState({party: null, members: []});

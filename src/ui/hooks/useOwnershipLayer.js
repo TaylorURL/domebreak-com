@@ -17,7 +17,7 @@
 // cheap O(cities) scan.
 import {useEffect, useRef, useState} from "react";
 import {loadJsonAsset} from "../../services/assets/JSONAssetService.js";
-import {useCancellableEffect} from "../../lib/hooks/useCancellableEffect.js";
+import {useCancellableEffect} from "../../hooks/lifecycle/useCancellableEffect.js";
 import {toGid3} from "../../game/data/iso3.js";
 import {buildPoliticalTint, conquestOverlay, NEUTRAL_TINT, standingInk} from "../lib/politicalTint.js";
 
