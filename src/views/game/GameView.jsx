@@ -1,7 +1,7 @@
 import {useCallback, useEffect, useMemo, useRef, useState} from "react";
 import WorldMap from "../../components/maps/WorldMap.jsx";
 import StatusStrip from "../../ui/hud/StatusStrip.jsx";
-import Dock from "../../ui/hud/Dock.jsx";
+import Dock from "./parts/hud/Dock.jsx";
 import Drawer from "../../ui/hud/Drawer.jsx";
 import AlertStack from "./parts/hud/AlertStack.jsx";
 import CommandDeck from "./parts/hud/CommandDeck.jsx";

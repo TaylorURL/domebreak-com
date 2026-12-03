@@ -1,6 +1,6 @@
-import Icon from "../../components/icons/Icon.jsx";
-import {keyLabel, resolveKeys} from "../../utils/keybindings/KeybindingUtility.js";
-import {cn} from "../../utils/styles/ClassNameUtility.js";
+import Icon from "../../../../components/icons/Icon.jsx";
+import {keyLabel, resolveKeys} from "../../../../utils/keybindings/KeybindingUtility.js";
+import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 
 // The dock, top to bottom. `id` is both the drawer it opens and the rebindable
 // action that opens it (see KEY_ACTIONS), so the key badge and the hotkey are the
