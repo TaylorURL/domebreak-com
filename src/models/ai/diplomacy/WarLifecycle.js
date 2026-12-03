@@ -1,25 +1,11 @@
-// War lifecycle: each active war carries a per-side state, re-derived every
-// think from observable facts — strength trend, city loss rate, the damage
-// ledger, leadership, and the surrender floor. No RNG, just readable
-// thresholds. The state picks the war plan's goal and drives the whole peace
-// cadence — and through that the fires layer, which holds fire against any foe
-// the peace layer has an offer outstanding with.
-//
-//   opening    — inside the first minWarSec: too early to sue
-//   prosecute  — the plan is working: press
-//   stall      — neither side gaining: look for an exit
-//   losing     — strength/cities eroding: start suing for peace
-//   routed     — near the surrender floor or leadership broken: peace at any cost
-//   collapsed  — below the floor: warResolution's auto-surrender takes it
+// Each war's state for one side, worked out each think without randomness: opening, prosecute, stall,
+// losing, routed or collapsed. The state sets the war goal and when to ask for peace.
 import {DIPLOMACY} from "../../../constants/game/GameConstants.js";
 import {ensureDiplo, damageRatio} from "./DiplomacyLedger.js";
 import {WAR_STATE, POSTURE} from "../../../constants/ai/AITuningConstants.js";
 
-// Per-think bookkeeping the state derivation reads: an EMA of the nation's
-// strength delta and a windowed city-loss rate. The loss rate is measured over
-// a fixed window (not per-think) so a single unlucky city loss between two
-// thinks a few seconds apart reads as its true sustained rate, not a 10x
-// spike that would flip a winning war to "losing". Stored on n.diplo.
+// Tracks the strength trend and the rate of city losses. The loss rate uses a fixed time window, so one
+// lost city between two quick thinks doesn't flip a winning war to "losing".
 export function updateTrends(frame) {
     const d = frame.diplo;
     if (d.power != null) {
@@ -37,14 +23,8 @@ export function updateTrends(frame) {
     }
 }
 
-// The current state of every war this nation is fighting, keyed by foe slot, and
-// cached onto n.diplo.warState for the layers that run without a frame.
-//
-// The tests are ordered worst-first and the first match wins, so how badly the
-// whole nation is doing outranks anything about the individual front: a nation
-// near the surrender floor reads "routed" on every one of its wars, including
-// ones it is winning. Only once survival is not in question do front age and the
-// per-foe damage ratio decide between opening, stall, and prosecute.
+// The state of each war, also saved to n.diplo.warState. Checks run worst first, so a nation near
+// surrender reads "routed" in every war, even ones it is winning.
 export function deriveWarStates(frame) {
     const d = ensureDiplo(frame.n);
     const states = {};
