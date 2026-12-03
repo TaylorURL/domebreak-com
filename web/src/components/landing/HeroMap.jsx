@@ -1,6 +1,6 @@
 import {lazy, Suspense, useEffect, useState} from "react";
 import {useReducedMotion} from "motion/react";
-import {canAffordScene} from "../../lib/sceneBudget.js";
+import {canAffordScene} from "../../utils/landing/SceneBudgetUtility.js";
 
 // Animated hero background: a pre-made, looping "defense of the United States"
 // scene on the game's real flat command map (see HeroDefenseScene). Incoming
