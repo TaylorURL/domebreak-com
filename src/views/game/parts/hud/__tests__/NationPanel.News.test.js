@@ -5,9 +5,9 @@
 import {describe, expect, it} from "vitest";
 import React from "react";
 import {renderToStaticMarkup} from "react-dom/server";
-import {createWorld} from "../../../src/models/worlds/World.js";
-import NationPanel from "../../../src/views/game/parts/hud/NationPanel.jsx";
-import {headline, unitPhrase} from "../../../src/utils/news/NewsHeadlineUtility.js";
+import {createWorld} from "../../../../../models/worlds/World.js";
+import NationPanel from "../NationPanel.jsx";
+import {headline, unitPhrase} from "../../../../../utils/news/NewsHeadlineUtility.js";
 
 // A two-nation world; slot 0 is the player with four cities spanning every
 // status band, plus two factories so industry count is non-zero.
