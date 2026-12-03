@@ -1,8 +1,5 @@
-// Per-war goals. Each active war gets a plan: WHAT we're trying to do to this
-// foe (attrition, decapitation, counter-value city strikes, or ground capture)
-// and which target categories that implies for the fires solver. Goals flip on
-// lifecycle state changes — a war that turns against us drops the decap dream
-// and grinds the foe's launchers instead.
+// Gives each war a goal and the target types it means for the fires solver. A war turning bad switches
+// the goal to hitting the enemy's launchers.
 import {CAPTURE} from "../../../constants/game/GameConstants.js";
 import {POSTURE} from "../../../constants/ai/AITuningConstants.js";
 
@@ -37,11 +34,8 @@ export function assessWarPlans(frame, posture, personality) {
         } else if (posture.mode === "blitz" || (personality.aggression > 0.6 && p && p.defense.count <= 2)) {
             goal = "cityStrike"; // soft air defense invites counter-value
         }
-        // Escalation. Attrition upgrades to counter-value once the counterforce
-        // fight is effectively won: the foe's strike arm is down to a couple of
-        // platforms and we are not the side under pressure. Without this a war
-        // that has already been decided keeps grinding shooters that no longer
-        // exist rather than driving to an outcome.
+        // Once the enemy has only a few launchers left and this nation isn't losing, move on to cities,
+        // so a decided war still ends.
         if (goal === "attritional" && p && state !== "losing" && state !== "routed") {
             const wonCounterforce = p.arsenal.strike <= 2 && (state === "prosecute" || state === "stall");
             if (wonCounterforce) goal = "cityStrike";
