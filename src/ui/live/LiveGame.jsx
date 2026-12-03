@@ -21,7 +21,7 @@ import {HOTBAR} from "../../constants/hotbar/HotbarConstants.js";
 import BattlePlanScreen from "../screens/BattlePlanScreen.jsx";
 import GoalsScreen from "../screens/GoalsScreen.jsx";
 import LogScreen from "../screens/LogScreen.jsx";
-import {useHudLayout} from "../hooks/useHudLayout.js";
+import {useHudLayout} from "../../hooks/hud/useHUDLayout.js";
 import {HUD_PANELS} from "../../services/hud/HUDLayoutService.js";
 import {useBattlePlans} from "../../hooks/battle-plans/useBattlePlans.js";
 import {useBattlePlanReconciler} from "../../hooks/battle-plans/useBattlePlanReconciler.js";
