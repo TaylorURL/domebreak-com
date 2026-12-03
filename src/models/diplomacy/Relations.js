@@ -1,9 +1,5 @@
-// Readings over a nation's `relations` map — the three the sim and the AI both
-// take. They are counted rather than cached because relations change under peace
-// deals, alliances and betrayals within a single tick, so a stored tally would go
-// stale between the change and the next think. Pure, and deliberately importing
-// nothing: stability, war resolution and every diplomacy module reads from here,
-// and a leaf module cannot close a cycle back onto any of them.
+// Counted, not cached, because relations can change several times in one tick.
+// Imports nothing so the diplomacy modules that read it can't form an import cycle.
 
 // Wars a nation is currently fighting.
 export function warCount(n) {
