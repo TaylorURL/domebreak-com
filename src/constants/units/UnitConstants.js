@@ -771,7 +771,7 @@ export const UNITS = {
         upkeep: 3,
     },
 };
-// Map unit type -> public/icons SVG basename (rendered by ui/common/UnitIcon).
+// Map unit type -> public/icons SVG basename (rendered by components/icons/UnitIcon).
 export const UNIT_ICON = {
     silo: "silo",
     launcher: "hypersonic",

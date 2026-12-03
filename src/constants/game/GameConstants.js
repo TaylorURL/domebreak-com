@@ -380,7 +380,7 @@ export * from "../warheads/WarheadConstants.js";
 // Spatial audio: the viewport is the listener. A world event's cue is placed in the
 // stereo field by where it projects on screen and faded toward the edges; anything
 // outside the view (plus a small margin) is silent — combat you can't see doesn't
-// reach you. See spatialize() in ui/hooks/useEventEffects.js.
+// reach you. See spatialize() in hooks/games/useEventEffects.js.
 export const AUDIO_SPATIAL = {
     edgeMargin: 0.08, // fraction of the viewport past each edge still audible before the hard cut to silence
     edgeGain: 0.55, // on-screen loudness at the far corner (0..1); dead-centre is 1.0
