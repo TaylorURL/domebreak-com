@@ -1,6 +1,4 @@
-// Ground-zero blast (units take proximity-scaled damage around an impact) and the
-// per-launcher warhead allow-list (which platform may load which payload, and the
-// reverse map that drives the production UI). Deterministic, no RNG, no I/O.
+// Checks blast damage around an impact and which warheads each launcher may load.
 import {describe, expect, it} from "vitest";
 import {allowedAmmo, launchersForAmmo, setWarhead} from "../../worlds/World.js";
 import {resolveHit} from "../Combat.js";
