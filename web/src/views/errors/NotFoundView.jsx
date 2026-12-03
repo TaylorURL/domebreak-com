@@ -1,12 +1,12 @@
 import {useEffect, useState} from "react";
 import {ArrowLeft} from "lucide-react";
-import Nav from "./Nav.jsx";
-import Footer from "./Footer.jsx";
-import Reveal from "./Reveal.jsx";
-import {Eyebrow} from "./Primitives.jsx";
-import PlayCta from "./PlayCta.jsx";
-import {cn} from "../lib/cn.js";
-import {button, ctaRow} from "../lib/variants.js";
+import Nav from "../../components/Nav.jsx";
+import Footer from "../../components/Footer.jsx";
+import Reveal from "../../components/Reveal.jsx";
+import {Eyebrow} from "../../components/Primitives.jsx";
+import PlayCta from "../../components/PlayCta.jsx";
+import {cn} from "../../lib/cn.js";
+import {button, ctaRow} from "../../lib/variants.js";
 
 // Anything under a hash this site does not route. Without it an unknown route
 // rendered the landing page under the landing page's title and canonical, so a

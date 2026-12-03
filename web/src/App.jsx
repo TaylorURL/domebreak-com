@@ -40,7 +40,7 @@ const AdminPanel = lazyRoute(() => import("./views/admin/AdminView.jsx"));
 const PrivacyPage = lazyRoute(() => import("./views/legal/PrivacyView.jsx"));
 const TermsPage = lazyRoute(() => import("./views/legal/TermsView.jsx"));
 const ContactPage = lazyRoute(() => import("./views/contact/ContactView.jsx"));
-const NotFoundPage = lazyRoute(() => import("./components/NotFoundPage.jsx"));
+const NotFoundPage = lazyRoute(() => import("./views/errors/NotFoundView.jsx"));
 
 function Landing({onSignIn, onShowShortcuts}) {
     return (
