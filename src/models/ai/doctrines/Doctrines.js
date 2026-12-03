@@ -9,7 +9,7 @@ import {DOCTRINE} from "../../../constants/ai/AITuningConstants.js";
 import {expansionWants, wantList} from "./DoctrineWants.js";
 import turtle from "../../../game/sim/ai/doctrine/turtle.js";
 import balanced from "./BalancedDoctrine.js";
-import projection from "../../../game/sim/ai/doctrine/projection.js";
+import projection from "./ProjectionDoctrine.js";
 import steamroller from "../../../game/sim/ai/doctrine/steamroller.js";
 import firstStrike from "./FirstStrikeDoctrine.js";
 import space from "../../../game/sim/ai/doctrine/space.js";
