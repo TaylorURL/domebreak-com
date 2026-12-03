@@ -4,14 +4,8 @@ import {HUD_PANELS} from "../../../../services/hud/HUDLayoutService.js";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 import {useDisclosure} from "../../../../hooks/disclosures/useDisclosure.js";
 
-// The HUD hub, docked in the bottom-right corner beside the layer row. It's the
-// reliable way back for anything the player has hidden or dragged astray: toggle
-// each panel's visibility and reset the whole layout, reachable even when every
-// adjustable panel is hidden. Complements the per-panel drag toolbars.
-//
-// `panels` defaults to the full set; the caller narrows it (e.g. dropping the
-// online-only Comms panel in solo play) so the menu only lists panels that
-// actually render.
+// Shows hidden panels and resets the layout, even when every panel is hidden. `panels`
+// lists only the panels on screen, such as no chat in solo play.
 const ROW =
     "flex items-center justify-between gap-2 w-full px-2 py-[7px] border border-transparent text-left text-[12px] text-dim transition-[background,color,border-color] duration-[var(--dur-fast)] ease-out-db hover:bg-accent-soft hover:border-line-2 hover:text-text focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--accent)]";
 
@@ -62,8 +56,8 @@ export default function HUDLayoutMenu({layout, onToggle, onResetAll, panels = HU
                     </div>
                 </div>
             )}
-            {/* The tooltip stands down while the menu is open: both rise from
-                this button, and the menu is the one being read. */}
+            {/* The tooltip stays shut while the menu is open, since both come from this
+                button. */}
             <HUDTooltip label="Customize HUD Layout" disabled={open}>
                 <button
                     type="button"
