@@ -4,7 +4,7 @@
 // geometry, forced hit probabilities, no RNG dependence for the dwell mechanics.
 import {describe, expect, it} from "vitest";
 import {haversine} from "../../../src/models/worlds/World.js";
-import {stepCombat, stepInterceptors} from "../../../src/game/sim/tickPhases.js";
+import {stepCombat, stepInterceptors} from "../../../src/models/worlds/WorldTickPhases.js";
 import {LASER_DWELL_SEC} from "../../../src/constants/game/GameConstants.js";
 
 function engage(defenderType) {

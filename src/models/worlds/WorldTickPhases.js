@@ -22,7 +22,7 @@ import {
     isAttacker,
 } from "../../constants/game/GameConstants.js";
 import {haversine, withinKm} from "../../utils/geo/GeodesicUtility.js";
-import {nationOf, nextId, rand} from "../../models/worlds/WorldState.js";
+import {nationOf, nextId, rand} from "./WorldState.js";
 import {clamp, clamp01} from "../../utils/math/MathUtility.js";
 import {offsetKmPolar, unwrapLng} from "../../utils/geo/GeoUtility.js";
 import {
@@ -39,7 +39,7 @@ import {
     sensorsOf,
     slotEconomyAggregates,
     vitalityOf,
-} from "./queries.js";
+} from "../../game/sim/queries.js";
 import {
     advanceHoming,
     directFire,
@@ -54,12 +54,12 @@ import {
     resolveHit,
     targetIndexOf,
     trackPoint,
-} from "./combat.js";
-import {flyAircraft, launchStrikeSortie, runAirbase, steamShip} from "./aircraft.js";
-import {stepFormations} from "./formation.js";
-import {ensureProd} from "./production.js";
-import {reconcileLeadership, updateCommand} from "./leadership.js";
-import {spawnQueuedUnit} from "./tickSpawn.js";
+} from "../../game/sim/combat.js";
+import {flyAircraft, launchStrikeSortie, runAirbase, steamShip} from "../../game/sim/aircraft.js";
+import {stepFormations} from "../../game/sim/formation.js";
+import {ensureProd} from "../../game/sim/production.js";
+import {reconcileLeadership, updateCommand} from "../../game/sim/leadership.js";
+import {spawnQueuedUnit} from "../../game/sim/tickSpawn.js";
 
 // Per-slot prosperity multiplier for population growth: the nation's effective
 // GDP (surviving economy × baseline GDP + built industry — gdpOf's formula) over

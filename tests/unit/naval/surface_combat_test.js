@@ -4,7 +4,7 @@
 // missile the same hull may also carry. Deterministic — the contact scan and the
 // damage are pure functions of position, war state, and cooldown.
 import {describe, expect, it} from "vitest";
-import {stepMovement} from "../../../src/game/sim/tickPhases.js";
+import {stepMovement} from "../../../src/models/worlds/WorldTickPhases.js";
 import {nearestNavalContact} from "../../../src/game/sim/combat.js";
 import {UNITS} from "../../../src/constants/units/UnitConstants.js";
 

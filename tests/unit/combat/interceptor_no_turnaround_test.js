@@ -3,7 +3,7 @@
 // equatorial geometry, seeded PRNG, no I/O.
 import {describe, expect, it} from "vitest";
 import {haversine, trackPoint} from "../../../src/models/worlds/World.js";
-import {stepInterceptors} from "../../../src/game/sim/tickPhases.js";
+import {stepInterceptors} from "../../../src/models/worlds/WorldTickPhases.js";
 
 // Advance an eastbound equatorial target the way stepCombat would, then hand the
 // world to the interceptor guidance phase. Returns the per-tick range readings.

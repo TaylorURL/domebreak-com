@@ -4,7 +4,7 @@
 // preserves and restores a standing Command Attack order. Deterministic — ground
 // direct fire and the contact scan are pure functions of positions and war state.
 import {describe, expect, it} from "vitest";
-import {stepMovement} from "../../../src/game/sim/tickPhases.js";
+import {stepMovement} from "../../../src/models/worlds/WorldTickPhases.js";
 import {UNITS} from "../../../src/constants/units/UnitConstants.js";
 
 // Two nations at war. Nation 0's infantry marches east toward `dest`; nation 1's

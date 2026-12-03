@@ -18,7 +18,7 @@ import {
     stepMovement,
     stepSensors,
     stepVictory,
-} from "../../game/sim/tickPhases.js";
+} from "./WorldTickPhases.js";
 
 export {growCities, healCities, populationTrendOf};
 

@@ -11,7 +11,7 @@ import {
     sensorsOf,
     unitVisibleTo,
 } from "../../../src/models/worlds/World.js";
-import {stepCombat} from "../../../src/game/sim/tickPhases.js";
+import {stepCombat} from "../../../src/models/worlds/WorldTickPhases.js";
 
 // Three powers: 0 (me), 1 (my ally), 2 (the enemy). Relations are supplied per
 // test so the same roster can model an alliance, a lapsed pact, or plain peace.
