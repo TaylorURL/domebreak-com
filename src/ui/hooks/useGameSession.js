@@ -4,7 +4,7 @@
 // call is applied optimistically AND sent to the server. LiveGame stays
 // completely mode-blind.
 import {useEffect, useMemo} from "react";
-import {useEngine} from "./useEngine.js";
+import {useEngine} from "../../hooks/games/useEngine.js";
 
 // api methods that are purely local session controls — never sent online.
 // dismissWarPopup only clears a client-side UI queue (the war-outcome modal), so

@@ -10,7 +10,7 @@ import {createWorld} from "../../../src/models/worlds/World.js";
 // Every command the online client can actually send: its api, minus ONLY the
 // LOCAL_ONLY UI controls (setSpeed/pause/play/dismissWarPopup). Everything else in
 // useEngine — diplomacy included — is optimistically applied AND dispatched to the
-// server, so each needs a handler here. Keep in sync with src/ui/hooks/useEngine.js:
+// server, so each needs a handler here. Keep in sync with src/hooks/games/useEngine.js:
 // a client api that isn't listed (or a whitelist entry that's missing) is the bug
 // this guards.
 const CLIENT_COMMANDS = [

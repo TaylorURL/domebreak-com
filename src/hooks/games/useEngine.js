@@ -1,5 +1,5 @@
 import {useEffect, useMemo, useReducer, useRef} from "react";
-import {useLatestRef} from "../../hooks/lifecycle/useLatestRef.js";
+import {useLatestRef} from "../lifecycle/useLatestRef.js";
 import {
     cancelProd,
     commandAttack,
