@@ -6,7 +6,7 @@ import {
     quickMatch,
     watchQueue,
 } from "../../services/lobbies/LobbyService.js";
-import {button, row, menuScreen, menuBg, menuInner, menuTitle} from "../lib/variants.js";
+import {button, row, menuScreen, menuBg, menuInner, menuTitle} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 
 const SEARCH_TIMEOUT_S = 120;

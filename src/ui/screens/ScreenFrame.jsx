@@ -9,7 +9,7 @@
 // ScreenFrame is the modal shell the country dossier floats in: a scrim over
 // the map, the panel centred inside it, Esc to close.
 import {useModal} from "../hooks/useModal.js";
-import {iconButton} from "../lib/variants.js";
+import {iconButton} from "../../constants/styles/VariantConstants.js";
 import Icon from "../common/Icon.jsx";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 

@@ -3,7 +3,15 @@ import {GAME_SPEEDS} from "../../constants/game/GameConstants.js";
 import {DEFAULT_KEYS, KEY_ACTIONS, keyLabel, keyToken, resolveKeys} from "../../utils/keybindings/KeybindingUtility.js";
 import {useModal} from "../hooks/useModal.js";
 import {useWindowEvent} from "../../hooks/lifecycle/useWindowEvent.js";
-import {button, card, miniButton, overlay, menuTitle, segment, segmentItem} from "../lib/variants.js";
+import {
+    button,
+    card,
+    miniButton,
+    overlay,
+    menuTitle,
+    segment,
+    segmentItem,
+} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {rangeFill} from "../../utils/formatting/FormatUtility.js";
 

@@ -22,7 +22,7 @@ import Flag from "../common/Flag.jsx";
 import Icon from "../common/Icon.jsx";
 import PopTrend from "../common/PopTrend.jsx";
 import HudTooltip, {HudFloat} from "./HudTooltip.jsx";
-import {popoverCard, segment, segmentItem} from "../lib/variants.js";
+import {popoverCard, segment, segmentItem} from "../../constants/styles/VariantConstants.js";
 import {gameDate} from "../../utils/formatting/GameClockUtility.js";
 
 // The speed segment's label: the multiplier as the rules define it.

@@ -37,7 +37,7 @@ import {usePlacementChecks} from "../hooks/usePlacementChecks.js";
 import {useContextMenus} from "../hooks/useContextMenus.js";
 import {useMapBoot} from "../hooks/useMapBoot.js";
 import {useMapVisualEffects} from "../hooks/useMapVisualEffects.js";
-import {button, miniButton, overlay, card, sub} from "../lib/variants.js";
+import {button, miniButton, overlay, card, sub} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import ProductionScreen from "../screens/ProductionScreen.jsx";
 import DiplomacyScreen from "../screens/DiplomacyScreen.jsx";

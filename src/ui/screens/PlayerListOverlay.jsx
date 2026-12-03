@@ -1,5 +1,5 @@
 import Flag from "../common/Flag.jsx";
-import {overlay, card, menuTitle, iconButton} from "../lib/variants.js";
+import {overlay, card, menuTitle, iconButton} from "../../constants/styles/VariantConstants.js";
 import Icon from "../common/Icon.jsx";
 import Standing from "./Standing.jsx";
 import {cn} from "../../utils/styles/ClassNameUtility.js";

@@ -10,7 +10,7 @@ import Standing from "./Standing.jsx";
 import Flag from "../common/Flag.jsx";
 import Icon from "../common/Icon.jsx";
 import {colorForSlot, DIPLOMACY} from "../../constants/game/GameConstants.js";
-import {miniButton, input} from "../lib/variants.js";
+import {miniButton, input} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {fmtGdp, plural} from "../../utils/formatting/FormatUtility.js";
 import {useRoster} from "../../hooks/rosters/useRoster.js";

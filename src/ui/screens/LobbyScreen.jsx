@@ -14,7 +14,7 @@ import {SLOT_COLOR} from "../../constants/game/GameConstants.js";
 import {fromGid3, toGid3} from "../../constants/countries/ISO3Constants.js";
 import {DEFAULT_RULES, normalizeRules} from "../../models/games/GameRules.js";
 import GameRulesForm from "./GameRulesForm.jsx";
-import {menuScreen, menuBg, menuInner, menuTitle, menuButton} from "../lib/variants.js";
+import {menuScreen, menuBg, menuInner, menuTitle, menuButton} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 
 // War-room lobby: a live globe you claim your nation on. The roster (real

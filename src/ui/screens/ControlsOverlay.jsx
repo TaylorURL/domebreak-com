@@ -1,6 +1,6 @@
 import {keyLabel, resolveKeys} from "../../utils/keybindings/KeybindingUtility.js";
 import {useModal} from "../hooks/useModal.js";
-import {button, card, iconButton, overlay, menuTitle} from "../lib/variants.js";
+import {button, card, iconButton, overlay, menuTitle} from "../../constants/styles/VariantConstants.js";
 import Icon from "../common/Icon.jsx";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 

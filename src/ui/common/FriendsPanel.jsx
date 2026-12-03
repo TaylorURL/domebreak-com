@@ -1,7 +1,16 @@
 import {useEffect, useState} from "react";
 import {acceptFriend, fetchFriends, removeFriend, requestFriend} from "../../services/friends/FriendService.js";
 import {useModal} from "../hooks/useModal.js";
-import {overlay, card, button, miniButton, badge, input as inputCls, label, menuTitle} from "../lib/variants.js";
+import {
+    overlay,
+    card,
+    button,
+    miniButton,
+    badge,
+    input as inputCls,
+    label,
+    menuTitle,
+} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import Flag from "./Flag.jsx";
 

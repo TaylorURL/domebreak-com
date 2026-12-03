@@ -1,5 +1,5 @@
 import {Component} from "react";
-import {menuButton} from "../lib/variants.js";
+import {menuButton} from "../../constants/styles/VariantConstants.js";
 
 // Catches render/runtime errors in its subtree so a crash surfaces a readable
 // message (and a console error) instead of a silent black screen — notably on

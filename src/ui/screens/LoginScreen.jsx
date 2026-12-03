@@ -1,6 +1,6 @@
 import {useState} from "react";
 import {signIn, signUp} from "../../services/accounts/AccountService.js";
-import {button, input, label, segment, segmentItem} from "../lib/variants.js";
+import {button, input, label, segment, segmentItem} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 
 // Full-screen auth gate. Shares the exact command-rail shell as StartMenu and

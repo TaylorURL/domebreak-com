@@ -4,7 +4,7 @@ import {DIPLOMACY} from "../../constants/game/GameConstants.js";
 import Flag from "../common/Flag.jsx";
 import Icon from "../common/Icon.jsx";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
-import {button} from "../lib/variants.js";
+import {button} from "../../constants/styles/VariantConstants.js";
 import {plural} from "../../utils/formatting/FormatUtility.js";
 
 // How long the end-of-grace card stays up before it retires itself.

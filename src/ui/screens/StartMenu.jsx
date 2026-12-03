@@ -1,5 +1,5 @@
 import {useState} from "react";
-import {menuButton} from "../lib/variants.js";
+import {menuButton} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {fmtMonthYear, fmtPlaytimeHours, winRatePct} from "../../utils/formatting/FormatUtility.js";
 

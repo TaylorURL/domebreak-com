@@ -9,7 +9,7 @@
 // Escape, focus restore) comes from useModal.
 import {nationName} from "../../models/worlds/World.js";
 import {useModal} from "../hooks/useModal.js";
-import {button, overlay} from "../lib/variants.js";
+import {button, overlay} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import Flag from "../common/Flag.jsx";
 

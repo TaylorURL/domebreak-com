@@ -1,7 +1,7 @@
 import {Fragment} from "react";
 import {keyLabel, resolveKeys} from "../../utils/keybindings/KeybindingUtility.js";
 import {useModal} from "../hooks/useModal.js";
-import {card, menuButton, menuTitle, overlay} from "../lib/variants.js";
+import {card, menuButton, menuTitle, overlay} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 
 export default function PauseMenu({onResume, onSave, onLoad, onSettings, onQuit, over, keys}) {

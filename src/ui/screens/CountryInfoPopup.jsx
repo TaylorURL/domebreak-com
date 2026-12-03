@@ -9,7 +9,7 @@ import ScreenFrame from "./ScreenFrame.jsx";
 import Standing from "./Standing.jsx";
 import Flag from "../common/Flag.jsx";
 import {DIPLOMACY} from "../../constants/game/GameConstants.js";
-import {miniButton} from "../lib/variants.js";
+import {miniButton} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {fmtGdp, fmtPop} from "../../utils/formatting/FormatUtility.js";
 import {useRoster} from "../../hooks/rosters/useRoster.js";

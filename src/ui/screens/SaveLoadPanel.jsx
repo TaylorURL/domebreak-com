@@ -1,7 +1,7 @@
 import {useEffect, useRef, useState} from "react";
 import {AUTOSAVE, deleteSave, listSaves} from "../../services/saves/SaveService.js";
 import {useModal} from "../hooks/useModal.js";
-import {button, card, miniButton, overlay, menuTitle} from "../lib/variants.js";
+import {button, card, miniButton, overlay, menuTitle} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {fmtStamp} from "../../utils/formatting/FormatUtility";
 

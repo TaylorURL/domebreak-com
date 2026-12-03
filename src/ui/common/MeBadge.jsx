@@ -5,7 +5,7 @@ import FriendsPanel from "./FriendsPanel.jsx";
 import UnitIcon from "./UnitIcon.jsx";
 import {AVATAR_ICONS} from "../../constants/avatars/AvatarIconConstants.js";
 import {useModal} from "../hooks/useModal.js";
-import {miniButton} from "../lib/variants.js";
+import {miniButton} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {fmtMonthYear, fmtPlaytimeHours, winRatePct} from "../../utils/formatting/FormatUtility.js";
 import {useDisclosure} from "../../hooks/disclosures/useDisclosure.js";

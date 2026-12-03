@@ -1,7 +1,7 @@
 import {useMemo, useState} from "react";
 import Flag from "../common/Flag.jsx";
 import {GREAT_POWERS} from "../../models/games/NewGame.js";
-import {chip, input} from "../lib/variants.js";
+import {chip, input} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {plural} from "../../utils/formatting/FormatUtility.js";
 

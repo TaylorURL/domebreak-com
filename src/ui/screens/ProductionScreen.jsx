@@ -39,7 +39,7 @@ import {
 } from "../../utils/production/ProductionLabelUtility.js";
 import {hotbarKeyOf} from "../../constants/hotbar/HotbarConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
-import {miniButton} from "../lib/variants.js";
+import {miniButton} from "../../constants/styles/VariantConstants.js";
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const TABS = [...PROD_CATEGORIES.map((id) => ({id, label: id})), {id: "Munitions", label: "Munitions"}];
