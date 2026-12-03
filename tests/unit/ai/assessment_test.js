@@ -9,7 +9,7 @@ import {UNITS, createWorld} from "../../../src/models/worlds/World.js";
 import {buildFrame, capPositions} from "../../../src/game/sim/ai/perception/perception.js";
 import {assessPosture} from "../../../src/models/ai/assessment/PostureAssessment.js";
 import {AXES, assessFocus} from "../../../src/models/ai/assessment/FocusAssessment.js";
-import {assessWarPlans} from "../../../src/game/sim/ai/assessment/warPlan.js";
+import {assessWarPlans} from "../../../src/models/ai/assessment/WarPlanAssessment.js";
 import {TRAITS} from "../../../src/models/ai/personality/Personality.js";
 
 // Real ISO codes on real soil: the frame rasterizes borders and probes sea
