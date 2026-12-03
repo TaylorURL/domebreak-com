@@ -1,14 +1,9 @@
-// One hook, both modes. Solo: the plain local engine. Online: the SAME local
-// engine loop runs as client-side prediction over the net client's world
-// (snapshots overwrite it in place, the server always wins), and every api
-// call is applied optimistically AND sent to the server. GameView stays
-// completely mode-blind.
+// Solo runs the local engine. Online runs the same engine as prediction under server snapshots and sends
+// every api call too, so GameView never needs to know which mode it is in.
 import {useEffect, useMemo} from "react";
 import {useEngine} from "./useEngine.js";
 
-// api methods that are purely local session controls — never sent online.
-// dismissWarPopup only clears a client-side UI queue (the war-outcome modal), so
-// it stays local; the rest mutate game state and go to the authoritative server.
+// Api calls that only change this screen, so they are never sent to the server.
 const LOCAL_ONLY = new Set(["setSpeed", "pause", "play", "dismissWarPopup"]);
 
 export function useGameSession(world, client) {
@@ -23,10 +18,8 @@ export function useGameSession(world, client) {
         };
     }, [client, force]);
 
-    // Replay still-in-flight commands over each fresh snapshot: the net client hands
-    // us back its pending buffer and we re-apply each one through the RAW local engine
-    // (never the net wrapper below — no re-send), so an optimistic action holds until
-    // the server's snapshot actually reflects it instead of blinking back for a frame.
+    // Re-apply unconfirmed commands to each snapshot through the raw engine (no re-send), so an action
+    // doesn't flicker back until the server confirms it.
     useEffect(() => {
         if (!client) return;
         client._reapply = () => {
