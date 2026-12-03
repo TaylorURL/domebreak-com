@@ -3,28 +3,12 @@ import {cva} from "class-variance-authority";
 // imports, so it is globally present; no per-module CSS import here.
 
 /**
- * DomeBreak's shared primitive vocabulary: each export is a `cva()` call that
- * renders one primitive class as Tailwind utilities + the `@theme` tokens in
- * index.css.
- *
- * The design is black and white with one blue. A control is a rectangle with
- * a hairline. TaylorURL blue is the accent, so the one emphatic control on a
- * screen is a blue fill with white text and everything beside it is a
- * transparent box with a `--line-2` border. A disabled primary drops its fill
- * so it can never be mistaken for the live one. Red belongs to a destructive
- * action and nothing else.
- *
- * All class strings are static/literal (no runtime concatenation) so Tailwind's
- * JIT scanner can see every utility that renders.
- *
- * Usage: call the variant and pass the result to className (through cn() to
- * merge caller overrides): `<button className={button({variant: "primary"})}>`.
+ * Shared styles, each a `cva()` call: black and white, one blue button per screen, red only for delete.
+ * Class names are written out in full so Tailwind can find them. Use: `className={button({variant: "primary"})}`.
  */
 
 /**
- * The button. `not-disabled:` rather than `enabled:` on the hover states so an
- * anchor styled as a button gets them too; `:enabled` matches only elements
- * that can carry the disabled attribute.
+ * The button. Hover uses `not-disabled:`, not `enabled:`, so links styled as buttons get it too.
  */
 export const button = cva(
     "inline-flex items-center justify-center gap-2 min-h-8 px-[14px] py-[6px] rounded-none border text-[12.5px] font-semibold leading-[1.4] whitespace-nowrap transition-[border-color,background-color,color] duration-[var(--dur-fast)] ease-out-db disabled:opacity-50 disabled:cursor-not-allowed",
@@ -62,22 +46,14 @@ export const iconButton = cva(
 );
 
 /*
- * Shared shell for hover-readout popups: the map's city/country/unit readouts
- * and the strip's stat breakdowns. Callers add their own positioning (fixed vs
- * absolute) and sizing through cn().
- *
- * Carries the literal `db-hud-panel` class, the one panel style: black glass,
- * one hairline, square corners. The entrance needs the positioning context
- * `relative` gives it.
+ * The box for hover popups on the map and the status bar. Callers add position and size with cn().
  */
 export const popoverCard = cva(
     "db-hud-panel relative pointer-events-none motion-safe:animate-[dbPop_110ms_var(--ease-out)]",
 );
 
 /**
- * The same button family at the size a menu screen sets it in. The `section`
- * variant is a static heading (no button semantics), kept here for call-site
- * convenience since it always appears alongside menu buttons.
+ * Buttons at menu size. `section` is a plain heading, kept here because it always sits with menu buttons.
  */
 export const menuButton = cva(
     "block text-center rounded-none border px-[18px] py-[12px] text-[13px] font-semibold leading-[1.4] transition-[border-color,background-color,color] duration-[var(--dur-fast)] ease-out-db disabled:opacity-50 disabled:cursor-not-allowed",
@@ -98,9 +74,7 @@ export const menuButton = cva(
 );
 
 /**
- * The segmented control: one hairline box holding a row of choices, divided by
- * hairlines, with the chosen one filled blue. `segment` is the box and
- * `segmentItem` is a choice inside it.
+ * A row of choices in one box, the chosen one blue. `segment` is the box; `segmentItem` is each choice.
  */
 export const segment = cva("inline-flex border border-line-2 rounded-none");
 
@@ -129,11 +103,7 @@ export const chip = cva("inline-flex items-center gap-1.5 rounded-none border px
 });
 
 /**
- * The modal surface: the heavier `--panel-2` glass a dialog needs over a live
- * globe, one hairline, square corners, no shadow.
- *
- * Carries the literal `db-card` class for the glass in styles/menus.css.
- * `relative` is the positioning context its header and body rules read.
+ * A dialog box. The `db-card` class gets its glass look from styles/menus.css.
  */
 export const card = cva(
     "db-card relative pointer-events-auto text-text border border-line rounded-none p-[26px] w-[min(560px,94vw)] motion-safe:animate-[dbPop_180ms_var(--ease-out)]",
@@ -150,23 +120,8 @@ export const card = cva(
     },
 );
 
-// fixed (not absolute) so a modal always anchors to the viewport, never to a
-// positioned ancestor — FriendsPanel opens from MeBadge, whose root is
-// `fixed top-[42px] right-4`, and an absolute overlay would be trapped in that
-// corner box. All overlay() consumers are full-screen modals, so this is right.
-//
-// z-40 puts every modal above all screen chrome — the menu rail (StartMenuView
-// z-10), the account badge (MeBadge z-20), the in-game HUD bars (z-5/z-6) and
-// adjustable panels (z-30) — and below the boot curtain (z-60). Matters on the
-// main menu, where StartMenuView's full-screen z-10 catcher would otherwise render
-// on top and swallow the card's wheel/click events. The backdrop is
-// pointer-events-none, so it steals no events except over the card, which
-// re-enables them.
-//
-// In the desktop build the window is dragged by whatever the page marks as a
-// drag region, and the status strip is one. Electron reads those regions from
-// the DOM, not from what is painted on top, so the overlay marks itself no-drag
-// or a card reaching up over the strip would have a dead band across its top.
+// `fixed` so a dialog opened inside MeBadge still covers the whole screen; z-40 puts it above menus, badge
+// and HUD (z-30 and below). no-drag stops the status bar's drag area from blocking clicks on the dialog.
 export const overlay = cva(
     "fixed inset-0 z-40 flex pointer-events-none [-webkit-app-region:no-drag] before:content-[''] before:absolute before:inset-0 before:-z-1 before:bg-[rgba(0,0,0,0.66)] before:pointer-events-none",
     {
@@ -202,9 +157,7 @@ export const label = cva("block text-[11px] font-medium text-faint mb-[7px]");
 export const sub = cva("text-dim m-0 mb-5 text-sm leading-[1.5]");
 
 /**
- * A row of controls under a field. The `.db-row .db-input { flex: 1 }`
- * descendant rule (the "input + button" row) can't be expressed by cva; add
- * `flex-1` directly to whichever child should stretch instead.
+ * A row of controls under a field. Add `flex-1` to the child that should stretch.
  */
 export const row = cva("flex gap-[10px] mt-4");
 
@@ -244,10 +197,7 @@ export const menuInner = cva(
 );
 
 /**
- * Menu heading — the title at the head of a card or a menu screen. Two sizes
- * off the type scale: `sm` is the modal heading, the default is the screen
- * heading a page-level title uses. Carries the literal `db-menu-title` class as
- * the handle a heading is found by.
+ * The title of a menu screen, or of a dialog with `sm`. Code finds headings by the `db-menu-title` class.
  */
 export const menuTitle = cva("db-menu-title m-0 font-semibold text-text tracking-[-0.01em]", {
     variants: {
