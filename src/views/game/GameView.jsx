@@ -6,7 +6,7 @@ import Drawer from "./parts/hud/Drawer.jsx";
 import AlertStack from "./parts/hud/AlertStack.jsx";
 import CommandDeck from "./parts/hud/CommandDeck.jsx";
 import LayerToggles from "../../ui/hud/LayerToggles.jsx";
-import EventLog from "../../ui/hud/EventLog.jsx";
+import EventLog from "./parts/hud/EventLog.jsx";
 import ObjectiveTracker from "../../ui/hud/ObjectiveTracker.jsx";
 import NationPanel from "../../ui/hud/NationPanel.jsx";
 import WarOutcomeModal from "../../ui/hud/WarOutcomeModal.jsx";
