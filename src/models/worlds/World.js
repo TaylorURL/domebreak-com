@@ -176,7 +176,7 @@ export {
     isActive,
 } from "./WorldQueries.js";
 
-export {OBJECTIVES, evaluateObjectives} from "../../game/sim/objectives.js";
+export {OBJECTIVES, evaluateObjectives} from "../objectives/Objectives.js";
 
 export {
     declareWar,

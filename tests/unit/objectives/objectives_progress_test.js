@@ -5,7 +5,7 @@
 // no I/O, no time dependence.
 import {describe, expect, it} from "vitest";
 import {evaluateObjectives, radarLandCoverage} from "../../../src/models/worlds/World.js";
-import {OBJECTIVES} from "../../../src/game/sim/objectives.js";
+import {OBJECTIVES} from "../../../src/models/objectives/Objectives.js";
 import {OBJECTIVES_TUNING, UNITS} from "../../../src/constants/game/GameConstants.js";
 import {toGid3} from "../../../src/constants/countries/ISO3Constants.js";
 import {countryLandCells} from "../../../src/utils/geo/CountryOwnerUtility.js";
