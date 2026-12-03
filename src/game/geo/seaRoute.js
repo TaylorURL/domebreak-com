@@ -4,7 +4,7 @@
 // the search: seaRoute walks navigable-water cells (naval), landRoute walks the
 // complement (ground forces) — so ships path around land and armies path around
 // oceans with the same machinery.
-import {SEA_B64, SEA_H, SEA_W} from "./seaGrid.js";
+import {SEA_B64, SEA_H, SEA_W} from "../../constants/geo/SeaGridConstants.js";
 import {clamp} from "../../utils/math/MathUtility.js";
 
 const STEP = 360 / SEA_W;
