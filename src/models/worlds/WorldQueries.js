@@ -18,10 +18,8 @@ import {
 } from "../../constants/game/GameConstants.js";
 import {clamp, clamp01} from "../../utils/math/MathUtility.js";
 
-// Fallout cloud intensity (0..1) for a given age in sim seconds: ramps up over
-// riseSec, holds at peak through fadeFrac of its life, then decays linearly to 0
-// at lifeSec. Pure — the tick uses it for damage, the map uses it for opacity, so
-// the danger footprint and the visible haze always agree.
+// The tick uses this for damage and the map for how dark the cloud looks, so what
+// players see always matches the danger.
 export function falloutIntensity(age) {
     if (age <= 0 || age >= FALLOUT.lifeSec) return 0;
     if (age < FALLOUT.riseSec) return age / FALLOUT.riseSec;
@@ -37,11 +35,8 @@ export function falloutProximity(distKm, radiusKm) {
     return 1 - (1 - FALLOUT.edgeFalloff) * (distKm / radiusKm);
 }
 
-// The fallout situation at a point: the worst current dose (0..1, intensity ×
-// proximity) across every cloud covering it, and the longest time any of those
-// clouds still has to live. `dose × FALLOUT.dmgPerSec` is the hp/s being lost
-// there; `remain > 0` means the point sits under at least one active cloud. Used
-// by the UI to flag contaminated cities and time the hazard.
+// The worst dose and the longest time left among the clouds over a point.
+// `dose × FALLOUT.dmgPerSec` is the health lost per second there.
 export function falloutDoseAt(w, lng, lat) {
     let dose = 0,
         remain = 0;
@@ -63,37 +58,28 @@ export function atWar(w, a, b) {
     return !!(n && n.relations[b] === "war");
 }
 
-// Whether a slot is an active (participating) nation. Nations flagged inactive are
-// passive NEUTRALS — pure scenery: they never build, never wage war, and cannot be
-// targeted or captured. A nation with no `active` flag (all-active matches) is active.
+// Inactive nations are neutral: they never build or fight and can't be attacked.
+// A nation with no `active` flag counts as active.
 export function isActive(w, slot) {
     const n = nationOf(w, slot);
     return !n ? false : n.active !== false;
 }
 
-// Display name for a slot, with a stable fallback for unnamed/AI nations. The
-// public spelling of the internal nationOf lookup — the UI reads this instead of
-// re-implementing `w.nations.find(...)?.name || …` at each call site.
+// Display name for a slot, with a fallback for unnamed nations.
 export function nationName(w, slot) {
     return nationOf(w, slot)?.name || `Nation ${slot}`;
 }
 
-// True while a nation still carries an undecayed Defeat from a lost war — the
-// sim's record of a surrender (warResolution stamps defeatPenalties on every
-// loser, whether it capitulated below the surrender threshold, was decapitated,
-// or was beaten outright). Uses the same decay window as stability's "Recent
-// defeat" penalty, so the "shaken for a year" the Defeat popup describes is also
-// the period the nation counts as surrendered.
+// True while a lost war's defeat penalty hasn't faded yet. Uses the same window as the
+// stability penalty, so it matches the "shaken for a year" the Defeat popup promises.
 export function hasSurrendered(w, n) {
     const defeats = n?.defeatPenalties;
     if (!defeats?.length) return false;
     return defeats.some((p) => w.time - p.t0 < STABILITY.defeatSec);
 }
 
-// A city's vitality (0..1): the share of its people, economy, and output still
-// standing, driven by current health. A dead city contributes nothing; a city at
-// full hp contributes in full. Every downstream economic / demographic quantity a
-// city feeds into is scaled by this.
+// How much of a city still works, from 0 (dead) to 1 (full health). Its people and
+// economy are scaled by this everywhere.
 export function vitalityOf(c) {
     if (!c || !c.alive) return 0;
     const max = c.maxHp || 1;
@@ -119,11 +105,8 @@ export function gdpOf(w, slot) {
     return n.gdp * econ + add;
 }
 
-// Income formula over pre-summed city/unit figures: econVit is the nation's
-// surviving economy share (Σ econ × vitality), cityVit its surviving city count
-// weighted by vitality, indOut its flat industry output. Single source for the
-// formula — the per-slot readers below and the tick's batched aggregate both
-// route through here so they can never diverge.
+// The one income formula, used by both the per-nation readers below and the tick,
+// so they always agree.
 function incomeFrom(n, econVit, cityVit, indOut) {
     if (n.gdp > 0)
         return (
@@ -136,11 +119,8 @@ function upkeepFrom(n, upkeepSum) {
     return n?.isAi ? upkeepSum * ECONOMY.aiUpkeepMult : upkeepSum;
 }
 
-// Income is driven by the nation's real GDP weight and the share of its economy
-// still standing — each state contributes its economy % of the country. Losing
-// your richest states hits income the hardest. Built industry adds flat output
-// on top, so a small nation can manufacture its way up. Deliberately lean:
-// points are scarce and production is the bottleneck.
+// Losing the richest states hurts income most. Industry adds a flat amount, so a small
+// nation can build its way up. Points are meant to be scarce.
 export function incomeOf(w, slot) {
     const n = nationOf(w, slot);
     if (!n) return 0;
@@ -166,11 +146,8 @@ export function netIncomeOf(w, slot) {
     return incomeOf(w, slot) - upkeepOf(w, slot);
 }
 
-// Every per-slot figure the per-tick economy/stability passes need, summed in ONE
-// walk over cities and one over units. The naive path — netIncomeOf / populationOf
-// per nation — re-scans the whole world per nation, which at full-world scale
-// (~222 nations x ~2565 cities) is a million-plus iterations per tick before a
-// single shot is fired. Slots absent from the map simply have no cities/units.
+// One pass over cities and units for every nation's numbers. Doing it per nation took
+// over a million steps per tick.
 export function slotEconomyAggregates(w) {
     const agg = new Map();
     const of = (slot) => {
@@ -219,9 +196,7 @@ export function industryCountOf(w, slot) {
     return n;
 }
 
-// Industry structures currently on the production line — queued or under
-// construction — for slot. These consume industrial capacity the same as
-// standing structures (see queueUnit) so the UI can show a truthful count.
+// Queued industry counts against the limit just like built industry (see queueUnit).
 export function industryPendingOf(w, slot) {
     const n = nationOf(w, slot);
     if (!n?.prod) return 0;
@@ -241,20 +216,15 @@ export function industryCapOf(w, slot) {
     return clamp(INDUSTRY.base + Math.floor(pop / INDUSTRY.popPer), INDUSTRY.base, INDUSTRY.max);
 }
 
-// A point belongs to `slot` only if the NEAREST living city of ANY nation is one
-// of slot's own AND lies within TERRITORY_RADIUS. This makes territories mutually
-// exclusive (a Voronoi partition clipped to the radius) so neighbouring nations'
-// 550 km disks never overlap — neither an AI nor the player can site a unit in a
-// spot that sits closer to a rival's city than to its own.
+// A point belongs to `slot` if the nearest living city is slot's and within TERRITORY_RADIUS.
+// So nobody can build closer to a rival's city than to their own.
 export function inTerritory(w, slot, lng, lat) {
     let nearestSlot = -1,
         nearest = Infinity;
     for (const c of w.cities) {
         if (!c.alive) continue;
-        // Meridian-arc reject: a city further away in latitude alone than the
-        // best-so-far can't be the nearest — skips the trig for almost the whole
-        // roster once any nearby city is seen. This runs per placement-probe
-        // mousemove (and in AI siting loops), so the full-city scan must be cheap.
+        // A city farther away in latitude alone can't be nearest, so skip the slow math.
+        // This runs on every mouse move while placing, so it must be fast.
         if (Math.abs(c.lat - lat) * 111.19 >= nearest) continue;
         const d = haversine(c.lng, c.lat, lng, lat);
         if (d < nearest) {
@@ -265,26 +235,15 @@ export function inTerritory(w, slot, lng, lat) {
     return nearestSlot === slot && nearest <= TERRITORY_RADIUS;
 }
 
-// True when a land point sits inside slot's own POLITICAL border — the same
-// national outline the human player is bound to when placing (GameView gates the
-// player on the GID_0 country polygon under the cursor). Reads the rasterized
-// country grid, so the AI can be held to its real borders instead of the Voronoi
-// `inTerritory` disk, which spills across frontiers into neighbours' land. Ocean
-// points return null → false here (naval placement uses inTerritory instead).
+// Holds the AI to its real border, the same one the player places within, since
+// `inTerritory` spills into neighbors' land. False at sea.
 export function inOwnCountry(w, slot, lng, lat) {
     const gid = toGid3(nationOf(w, slot)?.iso);
     return gid != null && countryGidAt(lng, lat) === gid;
 }
 
-// Land a nation may build on: its own political border (inOwnCountry) OR ground
-// it has CONQUERED — a point whose nearest living city is one of slot's own,
-// within TERRITORY_RADIUS, AND sitting in the same political country as that
-// city. The last clause is what stops the Voronoi disk from spilling across an
-// intact frontier: a point inside a neighbour's country is buildable only once
-// slot actually holds a city inside that same country (annexed or war-captured),
-// never merely because slot's border city happens to be the nearest one. So
-// taking neutral or enemy provinces genuinely grows where you can build, without
-// reopening the cross-border placement leak inOwnCountry closed.
+// A nation can build in its own country, or in another country where it holds the nearest
+// city. Taking provinces grows where it can build without leaking across borders.
 export function inControlledTerritory(w, slot, lng, lat) {
     if (inOwnCountry(w, slot, lng, lat)) return true;
     const gid = countryGidAt(lng, lat);
@@ -304,10 +263,7 @@ export function inControlledTerritory(w, slot, lng, lat) {
     return countryGidAt(nearest.lng, nearest.lat) === gid;
 }
 
-// Slots held by passive NEUTRAL nations (active === false), as a Set — the cities
-// an active nation may ANNEX (peaceful conquest, no war; active nations' cities
-// are only taken through war). Built once so the per-city capture/annex sweeps
-// test membership in O(1) instead of an O(nations) nationOf lookup each.
+// A Set, so the per-city capture checks don't search every nation each time.
 export function neutralSlotSet(w) {
     const s = new Set();
     for (const n of w.nations) if (n.active === false) s.add(n.slot);
@@ -342,10 +298,7 @@ export function annexableBySlot(w, slot, c, maxKm = NEUTRAL.annexBorderKm) {
     return isNeutralCity(w, c) && bordersTerritory(w, slot, c.lng, c.lat, maxKm);
 }
 
-// The nearest neutral city slot could annex (bordering its own territory) to the
-// point (lng, lat), or null. Used by the AI to pick an expansion objective and by
-// the capture HUD. Gathers slot's cities and the neutral slots once, then walks
-// neutral cities with the cheap adjacency test.
+// The nearest neutral city slot could annex, or null. Used by the AI and the capture HUD.
 export function nearestAnnexTarget(w, slot, lng, lat, maxKm = NEUTRAL.annexBorderKm) {
     const neutral = neutralSlotSet(w);
     if (!neutral.size) return null;
@@ -392,9 +345,8 @@ export function airborne(u) {
     return !u.baseId || (u.alt || 0) > AIRBORNE_ALT;
 }
 
-// True when any of the nation's fire-control-grade radars covers unit d —
-// warnOnly OTH arrays and parked aircraft don't count. Gates the
-// RADAR_RANGE_MULT engagement-range bonus in defenseRange().
+// warnOnly radars and parked aircraft don't count. Decides the RADAR_RANGE_MULT bonus
+// in defenseRange().
 export function radarLinked(w, d) {
     return w.units.some((r) => {
         if (r.slot !== d.slot || r.hp <= 0) return false;
@@ -406,11 +358,8 @@ export function radarLinked(w, d) {
     });
 }
 
-// Everything a nation senses with: dedicated radars/ships/aircraft cover their
-// radar radius; defense units watch their own engagement bubble with organic
-// fire-control radar — they can still shoot what nothing warned them about,
-// they just get no lead time. Fog of war and missile detection both read from
-// this list.
+// Defense units also see their own firing range, so they can shoot without a warning,
+// just with no head start. Fog of war and missile detection read this list.
 export function sensorsOf(w, slot) {
     const list = [];
     for (const r of w.units) {
@@ -450,10 +399,7 @@ export function sensorsCover(sensors, lng, lat) {
     return sensors.some((s) => haversine(s.lng, s.lat, lng, lat) <= s.km);
 }
 
-// Slots allied to `slot` — the symmetric "ally" relation, restricted to living,
-// active nations. A coalition pools its radar and air defense, so this is the
-// set a nation shares its sensor picture with (sharedSensorsOf) and helps shield
-// (stepCombat). Self, peace, and war relations are excluded.
+// Living, active allies. Allies share radar (sharedSensorsOf) and air defense (stepCombat).
 export function alliedSlots(w, slot) {
     if (!w.nations) return [];
     const n = nationOf(w, slot);
@@ -467,10 +413,8 @@ export function alliedSlots(w, slot) {
     return out;
 }
 
-// A nation's shared radar picture: its own sensors plus every living ally's.
-// Allies share radar data, so fog of war and missile early-warning read the
-// coalition's combined coverage rather than one nation's emitters. sensorsOf
-// returns a fresh list, so the ally bubbles are appended in place.
+// A nation's own sensors plus every living ally's. sensorsOf returns a new list,
+// so adding to it is safe.
 export function sharedSensorsOf(w, slot) {
     const list = sensorsOf(w, slot);
     for (const a of alliedSlots(w, slot)) list.push(...sensorsOf(w, a));
@@ -491,14 +435,8 @@ export function sharedSensedBy(w, slot, lng, lat) {
     return sensorsCover(sharedSensorsOf(w, slot), lng, lat);
 }
 
-// Fraction (0..1) of the nation's own land area sitting under its radar picture.
-// Uses exactly the emitters the radar overlay draws — every unit whose
-// radarRangeOf() is non-zero (dedicated radars, OTH arrays, ships, carriers, and
-// airborne AWACS) — so this figure always agrees with the coverage rings the
-// player can toggle on the map. Land area is the country grid's cos(lat)-weighted
-// cells for the nation's GID_0, making the result a true surface-area share. 0
-// when the nation has no mapped land or no live emitters. Not cheap on large
-// countries — callers memoize on a coarse cadence.
+// Uses the same radars the map overlay draws, so it matches the rings the player sees.
+// Slow on big countries, so callers cache it.
 export function radarLandCoverage(w, slot) {
     const n = nationOf(w, slot);
     const {cells, area} = countryLandCells(toGid3(n?.iso));
@@ -523,11 +461,8 @@ export function radarLandCoverage(w, slot) {
     return covered / area;
 }
 
-// Fog-of-war visibility of a single enemy (or friendly) unit to a viewer nation.
-// Own units are always visible. Submarines (submarine:true hulls) are stealthy —
-// ordinary radar and satellites don't reveal them; they show only when an ASW
-// sensor (subSensorsOf) covers them. Everything else uses the normal radar net.
-// The live UI reads this to build its visible-units set.
+// Submarines show only under sonar (subSensorsOf); everything else shows under radar.
+// A nation always sees its own units.
 export function unitVisibleTo(w, viewerSlot, u, sensors, subSensors) {
     if (u.slot === viewerSlot) return true;
     if (UNITS[u.type]?.submarine) {
@@ -542,9 +477,7 @@ export function defenseRange(w, d) {
     return base * (radarLinked(w, d) ? RADAR_RANGE_MULT : 1);
 }
 
-// Inner keep-out radius (km): targets closer than this can't be engaged. It's a
-// flat kinematic floor of the battery — a radar link pushes the outer edge out,
-// but never shrinks this inner gap. 0 for units without one.
+// Targets closer than this can't be hit. Radar never shrinks it. 0 when a unit has none.
 export function defenseMinRange(_w, d) {
     return UNITS[d.type].minRange || 0;
 }
