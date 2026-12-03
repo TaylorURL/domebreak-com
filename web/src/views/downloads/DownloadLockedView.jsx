@@ -1,7 +1,7 @@
 import {useEffect} from "react";
 import {UserPlus, Loader2, LogIn} from "lucide-react";
 import Nav from "../../components/Nav.jsx";
-import Footer from "../../components/Footer.jsx";
+import Footer from "../../components/layout/Footer.jsx";
 import Reveal from "../../components/Reveal.jsx";
 import {Eyebrow} from "../../components/Primitives.jsx";
 import {cn} from "../../lib/cn.js";

@@ -1,11 +1,11 @@
 import {Keyboard} from "lucide-react";
-import {scrollToId} from "../lib/nav.js";
-import {NAV_MENUS} from "../lib/navMenus.js";
-import {Wordmark} from "./Primitives.jsx";
-import GameIcon from "./GameIcon.jsx";
-import ScrollVelocity from "./reactbits/ScrollVelocity.jsx";
-import useReleaseVersion from "../hooks/useReleaseVersion.js";
-import {chip} from "../lib/variants.js";
+import {scrollToId} from "../../lib/nav.js";
+import {NAV_MENUS} from "../../lib/navMenus.js";
+import {Wordmark} from "../Primitives.jsx";
+import GameIcon from "../GameIcon.jsx";
+import ScrollVelocity from "../reactbits/ScrollVelocity.jsx";
+import useReleaseVersion from "../../hooks/useReleaseVersion.js";
+import {chip} from "../../lib/variants.js";
 
 const ICON_STRIP = ["dome", "radar", "interceptor", "thaad", "silo", "reconsat", "carrier", "factory"];
 
