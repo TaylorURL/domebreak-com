@@ -1,20 +1,14 @@
-// Shared low-level world helpers used across the sim modules: nation lookup,
-// the deterministic PRNG, and monotonic id allocation. Never exported from the
-// public engine facade — internal plumbing only.
+// Internal helpers for the game modules. World.js doesn't re-export them.
 
-// Slots are assigned 0..N-1 in array order at setup, so nations[slot] is almost
-// always the nation — an O(1) hit that matters with the whole world on the roster
-// (~222 nations) and this called deep inside the tick's hot loops. Falls back to a
-// linear scan for any world whose ordering doesn't hold.
+// nations[slot] is almost always the right nation, which keeps this fast in the tick's loops.
+// Searches the list when it isn't.
 export const nationOf = (w, slot) => {
     const direct = w.nations[slot];
     if (direct && direct.slot === slot) return direct;
     return w.nations.find((n) => n.slot === slot);
 };
 
-// Next value in the world's mulberry32 stream, 0..1. The state lives on the world
-// as `_r` and advances on every call, so two worlds only stay in step while they
-// draw the same values in the same order.
+// The next random number, 0 to 1. Its state is saved on the world as `_r`.
 export function rand(world) {
     let a = world._r | 0;
     a = (a + 0x6d2b79f5) | 0;
@@ -24,10 +18,8 @@ export function rand(world) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 }
 
-// Allocate the next id with prefix `p` ("u" units, "p" projectiles, "e" events,
-// "so" sorties, and so on) off one counter shared by every kind. The counter is
-// monotonic per world and serializes with it, so an id is never reused even after
-// the thing it named is gone.
+// One counter for every kind of id, saved with the world, so an id is never reused.
+// `p` is the prefix, like "u" for units or "e" for events.
 export function nextId(world, p) {
     world._id = (world._id || 0) + 1;
     return p + world._id;
