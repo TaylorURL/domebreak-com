@@ -1,4 +1,4 @@
-import {headline} from "../lib/newsHeadline.js";
+import {headline} from "../../utils/news/NewsHeadlineUtility.js";
 import {gameTime} from "../../utils/formatting/GameClockUtility.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 
