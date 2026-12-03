@@ -6,10 +6,10 @@
 // needed), backstab memory, and DIPLOMACY.allyRangeKm. allyToBreak lets only the
 // near-disloyal walk out on a strength flip. Deterministic — synthetic worlds, no RNG.
 import {describe, expect, it} from "vitest";
-import {createWorld, declareWar, formAlliance} from "../../../src/models/worlds/World.js";
-import {allianceCandidates, allyToBreak, evaluateAllianceOffer} from "../../../src/models/ai/diplomacy/Alliance.js";
-import {rel} from "../../../src/models/ai/diplomacy/DiplomacyLedger.js";
-import {buildFrame, capPositions} from "../../../src/models/ai/perception/Perception.js";
+import {createWorld, declareWar, formAlliance} from "../../../worlds/World.js";
+import {allianceCandidates, allyToBreak, evaluateAllianceOffer} from "../Alliance.js";
+import {rel} from "../DiplomacyLedger.js";
+import {buildFrame, capPositions} from "../../perception/Perception.js";
 
 // Slot 1 (US, Kansas) is the AI under test. Canada (2) is the natural pact partner
 // ~1800 km away; Mexico (3) is the shared enemy; Russia (4) sits ~8700 km out —
