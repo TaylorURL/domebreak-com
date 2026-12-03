@@ -1,11 +1,5 @@
-// DomeBreak account writes. The client NEVER touches profiles/matches
-// directly — it calls here with a user JWT; we derive the user id from the
-// verified token and write with the service role. Actions:
-//   {action: "touch"}                      -> stamp last_login
-//   {action: "heartbeat"}                  -> stamp last_seen (presence)
-//   {action: "report_match", match: {...}} -> insert one match row
-//   {action: "set_avatar", avatar: "tank"} -> store the profile picture (a unit
-//     icon slug) in auth user_metadata; "" clears it back to the initial glyph
+// The client never writes profiles or matches itself. The user id always comes from the
+// checked token, never from the request body.
 import {createClient} from "npm:@supabase/supabase-js@2";
 
 // A cosmetic profile picture is a short unit-icon slug. The picker only ever
