@@ -16,7 +16,7 @@
    where it was placed. */
 @source "../../src/ui/live/CountryLabels.jsx";
 @source "../../src/ui/live/SkyLayer.jsx";
-@source "../../src/ui/common/UnitIcon.jsx";
+@source "../../src/components/icons/UnitIcon.jsx";
 
 /* DomeBreak landing page — shares the in-game design language: black ground,
    white text, hairline borders and square corners, Inter for words and

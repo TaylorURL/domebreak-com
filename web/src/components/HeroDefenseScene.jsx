@@ -16,7 +16,7 @@ import WorldMap from "@game/components/maps/WorldMap.jsx";
 import SkyLayer from "@game/ui/live/SkyLayer.jsx";
 import CountryLabels from "@game/ui/live/CountryLabels.jsx";
 import Explosion from "@game/ui/live/Explosion.jsx";
-import UnitIcon from "@game/ui/common/UnitIcon.jsx";
+import UnitIcon from "@game/components/icons/UnitIcon.jsx";
 import {UNIT_ICON} from "@game/constants/units/UnitConstants.js";
 import {radarRangeOf, UNITS} from "@game/models/worlds/World.js";
 import {geoCircle, interpGC} from "@game/utils/geo/GeodesicUtility.js";

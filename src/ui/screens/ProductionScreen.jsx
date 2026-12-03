@@ -5,7 +5,7 @@
 // Presentation only — every mutation goes through the engine api.
 import {useState} from "react";
 import {DrawerScreen, DrawerTabs} from "./ScreenFrame.jsx";
-import UnitIcon from "../common/UnitIcon.jsx";
+import UnitIcon from "../../components/icons/UnitIcon.jsx";
 import Icon from "../../components/icons/Icon.jsx";
 import Points from "../common/Points.jsx";
 import Meter from "../common/Meter.jsx";

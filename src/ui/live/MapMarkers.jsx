@@ -13,7 +13,7 @@
 // React re-reconciling its portal DOM subtree.
 import {memo, useMemo, useRef} from "react";
 import {Marker} from "react-map-gl/maplibre";
-import UnitIcon from "../common/UnitIcon.jsx";
+import UnitIcon from "../../components/icons/UnitIcon.jsx";
 import Explosion from "./Explosion.jsx";
 import KillMark from "./KillMark.jsx";
 import FalloutCloud from "./FalloutCloud.jsx";
