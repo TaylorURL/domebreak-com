@@ -6,7 +6,7 @@
 import {DIPLOMACY} from "../../../../constants/game/GameConstants.js";
 import {haversine} from "../../../../utils/geo/GeodesicUtility.js";
 import {atWar, industryCapOf} from "../../queries.js";
-import {isSea} from "../../../geo/seaRoute.js";
+import {isSea} from "../../../../utils/geo/SeaRouteUtility.js";
 import {leadershipPct} from "../../leadership.js";
 import {statOf} from "./stats.js";
 import {buildProfile} from "./profiles.js";

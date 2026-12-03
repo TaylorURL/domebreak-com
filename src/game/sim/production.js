@@ -23,7 +23,7 @@ import {atWar, inTerritory, industryCapOf, industryCountOf, netIncomeOf, placeme
 import {recordAllianceBroken} from "./ai/diplomacy/ledger.js";
 import {findTarget, idMapInvalidate} from "./combat.js";
 import {ensureHangar, hangarCapOf} from "./aircraft.js";
-import {landRoute, seaRoute} from "../geo/seaRoute.js";
+import {landRoute, seaRoute} from "../../utils/geo/SeaRouteUtility.js";
 import {haversine} from "../../utils/geo/GeodesicUtility.js";
 import {clearFollow} from "./formation.js";
 

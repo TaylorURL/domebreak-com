@@ -4,7 +4,7 @@
 // makes them safe: unreachable pairs answer null, reachable ones still route, and
 // nothing leaks between calls now that the buffers are shared.
 import {describe, expect, it} from "vitest";
-import {landRoute, seaRoute} from "../../../src/game/geo/seaRoute.js";
+import {landRoute, seaRoute} from "../../../src/utils/geo/SeaRouteUtility.js";
 
 // Endpoints picked on obvious terrain so the assertions do not depend on the
 // exact coastline the mask encodes.

@@ -9,7 +9,7 @@ import {COAST_KM, UNITS} from "../../../../constants/game/GameConstants.js";
 import {haversine} from "../../../../utils/geo/GeodesicUtility.js";
 import {rand} from "../../worldState.js";
 import {defenseRange, inControlledTerritory, inTerritory, placementBlocked, radarRangeOf} from "../../queries.js";
-import {isSea} from "../../../geo/seaRoute.js";
+import {isSea} from "../../../../utils/geo/SeaRouteUtility.js";
 import {cosLatSafe, offsetKmPolar} from "../../../../utils/geo/GeoUtility.js";
 import {jitter, randRange} from "../../../../utils/math/RandomUtility.js";
 import {PLACE} from "../tuning.js";

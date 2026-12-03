@@ -11,7 +11,7 @@
 // route cache. All of it serializes into snapshots and saves for free.
 import {FORMATION, UNITS} from "../../constants/game/GameConstants.js";
 import {bearing, geoDest, haversine} from "../../utils/geo/GeodesicUtility.js";
-import {isSea, seaRoute} from "../geo/seaRoute.js";
+import {isSea, seaRoute} from "../../utils/geo/SeaRouteUtility.js";
 
 // Which screen bucket a hull rides in — the shape of a real task-group disposition.
 export function stationRoleOf(type) {
