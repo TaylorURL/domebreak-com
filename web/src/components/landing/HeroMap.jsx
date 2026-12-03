@@ -2,27 +2,8 @@ import {lazy, Suspense, useEffect, useState} from "react";
 import {useReducedMotion} from "motion/react";
 import {canAffordScene} from "../../utils/landing/SceneBudgetUtility.js";
 
-// Animated hero background: a pre-made, looping "defense of the United States"
-// scene on the game's real flat command map (see HeroDefenseScene). Incoming
-// ICBMs arc in and US batteries intercept them, over and over — art-directed
-// scenery, not the live simulation.
-//
-// Reveal + performance:
-//  - Nothing shows at first; the hero layout animates in while the map chunk
-//    (MapLibre + the game's render layers) loads in the background, deferred
-//    until the page has painted and gone idle.
-//  - The scene eases in only once MapLibre has painted its first tiles (or a
-//    fallback timer fires), so the layout animation plays first and the hero is
-//    never a blank flash.
-//  - PERF: HeroDefenseScene stands its loop + MapLibre repaints fully down
-//    whenever it scrolls off screen or the tab is hidden.
-//  - Reduced motion renders the same scene held still (no missiles, no drift) —
-//    a static tactical map of the homeland and its defenses.
-//  - A machine that cannot afford the scene never mounts it at all: no GPU, too
-//    little memory, too few cores, a metered or slow connection, or a window too
-//    narrow to see the thing in (SceneBudgetUtility.js). Every tile such a machine drew
-//    would come out of the thread the page needs for everything else, and a
-//    held-still map costs that once per tile too.
+// The map loads after the page is idle and fades in once its first tiles draw. Slow
+// devices skip it entirely (SceneBudgetUtility.js), since drawing it would slow the page.
 const TILES_BASE = "https://pc9hvrpdxxi66b3t.public.blob.vercel-storage.com";
 const MIN_HOLD_MS = 1400;
 const FALLBACK_MS = 9000;
@@ -31,19 +12,12 @@ const HeroDefenseScene = lazy(() => import("./HeroDefenseScene.jsx"));
 
 const LARGEST_PAINT = "largest-contentful-paint";
 
-// The scene waits on two things rather than one. The load event says the page's
-// own resources are in; the largest contentful paint says the browser has
-// settled what the visitor came to look at. On load alone this put a megabyte of
-// tiles and a live WebGL context in front of that paint, on the machines that
-// can least spare the thread. A browser with no such paint to report (Safari has
-// none) waits on load the way this always did, and a tab still in the background
-// reports no paint at all — which is exactly when nothing should be starting.
+// Waits for page load and the largest paint, so the map doesn't slow the main content.
+// Safari has no largest-paint event, so it waits for load only.
 function whenSceneCanStart(cb) {
     if (typeof window === "undefined") return () => {};
     let done = false;
-    // Whichever of the two the browser gave us, so cancelling reaches it. A
-    // cleanup that only drops the listeners leaves an already-scheduled callback
-    // to fire into a component that is gone.
+    // Kept so cleanup can cancel a callback that is already scheduled, not just the listeners.
     let idle = null;
     let timer = null;
     let observer = null;
@@ -101,9 +75,8 @@ export default function HeroMap() {
         };
     }, []);
 
-    // Off-origin CDN for the heavy vector tiles (WorldMap reads this at style
-    // build). Set before the scene mounts. Defer the mount until the page has
-    // painted and gone idle, and then only where the machine can carry it.
+    // The tile CDN WorldMap uses, set before the scene mounts. Mounts only once the page is
+    // idle, and only on devices that can handle it.
     useEffect(() => {
         if (typeof window !== "undefined") window.__DB_TILES_BASE__ = TILES_BASE;
         const cancel = whenSceneCanStart(() => {
