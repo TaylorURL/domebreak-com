@@ -1,8 +1,5 @@
-// War lifecycle: deriveWarStates turns observable facts (war age, surviving-city
-// fraction, leadership, the damage ledger, strength/city trends) into a per-foe
-// state — opening/prosecute/stall/losing/routed/collapsed — and drops entries for
-// wars that ended; updateTrends keeps the per-think power/cities baseline and the
-// city-loss rate those derivations read. Deterministic — no RNG consumed.
+// Checks that deriveWarStates gives each war the right state and drops ended wars, and that updateTrends
+// tracks power and the city-loss rate. No randomness is used.
 import {describe, expect, it} from "vitest";
 import {createWorld, declareWar} from "../../../worlds/World.js";
 import {DIPLOMACY} from "../../../../constants/game/GameConstants.js";
@@ -11,9 +8,8 @@ import {ensureDiplo, rel} from "../DiplomacyLedger.js";
 import {buildFrame, capPositions} from "../../perception/Perception.js";
 import {WAR_STATE} from "../../../../constants/ai/AITuningConstants.js";
 
-// slot 0 = player (US), slot 1 = the AI under test (RU, five cities so its
-// surviving fraction can land between the surrender floor and the rout margin),
-// slot 2 = a second AI (CN). Real ISO codes on real soil.
+// Slot 0 is the player (US), slot 1 the tested AI (RU, five cities so its losses can be fine-tuned),
+// slot 2 a second AI (CN).
 function fresh() {
     return createWorld({
         mySlot: 0,
@@ -193,7 +189,7 @@ describe("updateTrends — per-think power/cities bookkeeping", () => {
         const frame = frameFor(w, 1);
         updateTrends(frame); // seeds d.power
         const d = frame.diplo;
-        d.power = frame.me.power + 40; // pretend we were 40 stronger last think
+        d.power = frame.me.power + 40; // pretend the nation was 40 stronger last think
         updateTrends(frame);
         expect(d.trend).toBeCloseTo(WAR_STATE.trendAlpha * -40, 6);
         d.power = frame.me.power + 40; // a second identical drop compounds the EMA
