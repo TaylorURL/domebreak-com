@@ -1,19 +1,10 @@
-// Strategic objectives — the guided, ordered goals the player works through, shown
-// in the in-game Objectives menu. This module is the single source of truth for what
-// the objectives ARE and whether they're met; the UI (ui/hud/ObjectivesPanel) only
-// renders what evaluateObjectives returns. Read-only over world state — objectives
-// observe the sim, they never mutate it.
-//
-// All tuning (counts, coverage thresholds) lives in OBJECTIVES_TUNING in data/
-// GameConstants.js, never inline here — the definitions reference it so a balance pass
-// only ever touches one file.
+// The player's goals and whether each is met. GoalsPanel.jsx only shows what this returns,
+// and the numbers live in OBJECTIVES_TUNING. Never changes the world.
 import {OBJECTIVES_TUNING, UNITS} from "../../constants/game/GameConstants.js";
 import {radarLandCoverage} from "../worlds/WorldQueries.js";
 
-// Objective definitions, in the order the player should pursue them. Each objective
-// is a list of tasks; a task is either a structure count (build N of a unit type) or
-// a coverage goal (reach a fraction of land under radar). Kept declarative so adding
-// a future objective is a data edit, not new logic.
+// In the order the player should do them. A task is either "build N of a type" or
+// "get this share of land under radar".
 export const OBJECTIVES = [
     {
         id: "command-and-air",
@@ -75,12 +66,8 @@ function builtCount(w, slot, type) {
     return n;
 }
 
-// Resolve one task against the world into display state: current value, target,
-// a 0..1 progress ratio, a completion flag, and a preformatted "2 / 3" progress
-// string (capped at the target, so overbuilding reads as complete rather than
-// counting past it) the panel can show verbatim. `coverage` is passed in (already
-// computed once by the caller) so the expensive land-coverage scan runs at most
-// once per evaluation rather than per task.
+// The "2 / 3" text stops at the target, so building extra still reads as done.
+// `coverage` is passed in so the slow land scan runs once, not once per task.
 function evalTask(task, w, slot, coverage) {
     if (task.kind === "coverage") {
         const have = coverage;
@@ -106,11 +93,8 @@ function evalTask(task, w, slot, coverage) {
     };
 }
 
-// Evaluate every objective for a nation against the current world. Returns an array
-// of {id, title, blurb, done, tasks:[...]} the panel renders directly. An objective
-// is done when all its tasks are done. The land-coverage scan is run at most once
-// here and shared across any coverage tasks; still, callers should memoize this on a
-// coarse cadence (e.g. once per game-second) rather than every frame.
+// Still slow enough that callers should cache it, say once per game-second,
+// rather than run it every frame.
 export function evaluateObjectives(w, slot) {
     if (!w || slot == null) return [];
     const needsCoverage = OBJECTIVES.some((o) => o.tasks.some((t) => t.kind === "coverage"));
