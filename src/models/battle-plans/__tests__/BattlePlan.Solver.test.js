@@ -1,13 +1,10 @@
-// Battle Planning solver — the pure fire-allocation logic behind player-authored
-// attack plans, driven by attacker unit TYPES → target CATEGORIES (no map picking).
-// Covers the engagement-range clamp, the no-overkill stacking rule, fair spread across
-// enemy nations, the target-category filter, and at-war/alive eligibility.
-// Deterministic, no RNG, no I/O — fixtures carry only the fields the solver touches.
+// Checks the plan solver: range limits, no extra attackers on a covered target, spreading fire across
+// enemies, category filters, and only live enemies at war.
 import {describe, expect, it} from "vitest";
 import {solvePlan, planTargets, targetCategoryOf} from "../../worlds/World.js";
 import {BATTLE_PLAN} from "../../../constants/game/GameConstants.js";
 
-// slot 0 = me, at war with 1 and 2, neutral toward 3. nations[slot] ordering matches
+// Slot 0 is the player, at war with 1 and 2, neutral toward 3. nations[slot] ordering matches
 // slot so nationOf hits directly; each nation carries the mults + ammo the solver reads.
 function world(over = {}) {
     return {
@@ -24,7 +21,7 @@ function world(over = {}) {
     };
 }
 
-// silo: my platform (slot 0), hardware range 20000 km, damage 55, default warhead
+// silo: the player's unit (slot 0), hardware range 20000 km, damage 55, default warhead
 // standard (dmgMult 1) → 55 dmg/shot, so a 100-hp city needs two silos (no-overkill).
 const silo = (id, lng, lat, over = {}) => ({id, slot: 0, type: "silo", hp: 60, lng, lat, ...over});
 // launcher: hardware range 8000 km — probes the hardware-range ceiling.
@@ -154,7 +151,7 @@ describe("battle-plan solver — target-nation scope", () => {
     const twoEnemies = () => world({units: [silo("s1", 0, 0)], cities: [city("cA", 1, 0, 1), city("cB", 2, 0, 1)]});
 
     it("test_solver_nation_scope_empty_targets_all_at_war_nations", () => {
-        // An empty scope selects every nation you're at war with.
+        // An empty scope selects every nation at war with the player.
         const t = planTargets(twoEnemies(), plan({targetNations: []}), 0);
         expect(new Set(t.map((x) => x.slot))).toEqual(new Set([1, 2]));
     });
@@ -175,8 +172,7 @@ describe("battle-plan solver — target-nation scope", () => {
     });
 
     it("test_solver_nation_scope_at_peace_power_yields_no_targets", () => {
-        // Scoping to nation 3 (neutral — never at war) can't manufacture a target: the
-        // at-war gate still governs, so nothing fires even though a city of 3 exists.
+        // Nation 3 is never at war, so picking it fires at nothing even though it has a city.
         const w = world({units: [silo("s1", 0, 0)], cities: [city("cN", 3, 0, 1)]});
         const r = solvePlan(w, plan({targetNations: [3]}), 0);
         expect(r.targetsLive).toBe(0);
