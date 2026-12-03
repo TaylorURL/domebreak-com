@@ -1,6 +1,5 @@
-// The signed-in player's current party: discovers it, keeps the roster/settings
-// live, and exposes actions. `party` is null when not in one. Actions resolve to
-// the fresh state (or {error}); membership-changing ones re-discover.
+// The signed-in player's party (null when not in one), kept live. Actions return the new state or
+// {error}, and joining or leaving looks the party up again.
 import {useCallback, useEffect, useRef, useState} from "react";
 import {
     createParty,
@@ -66,7 +65,7 @@ export function useParty(enabled) {
         [refresh],
     );
 
-    // Discover my membership on enable / auth change.
+    // Look up the player's party when enabled or when sign-in changes.
     useCancellableEffect(
         (t) => {
             if (!enabled) {
