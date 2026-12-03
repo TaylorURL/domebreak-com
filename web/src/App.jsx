@@ -9,7 +9,7 @@ import StatBand from "./components/StatBand.jsx";
 import FeatureGrid from "./components/FeatureGrid.jsx";
 import CtaBand from "./components/CtaBand.jsx";
 import Footer from "./components/Footer.jsx";
-import AuthModal from "./components/AuthModal.jsx";
+import AuthModal from "./components/accounts/AuthModal.jsx";
 import ShortcutsOverlay from "./components/ShortcutsOverlay.jsx";
 import {AccountProvider} from "./context/accounts/AccountContext.jsx";
 import {useAccount} from "./context/accounts/AccountStateContext.js";

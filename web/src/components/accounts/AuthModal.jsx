@@ -1,11 +1,11 @@
 import {useEffect, useRef, useState} from "react";
 import {AnimatePresence, motion, useReducedMotion} from "motion/react";
 import {X, Loader2} from "lucide-react";
-import {cn} from "../lib/cn.js";
-import {button, input, label as labelCva, panel} from "../lib/variants.js";
-import {AUTH_RULES} from "../lib/authRules.js";
-import {useAccount} from "../context/accounts/AccountStateContext.js";
-import GameIcon from "./GameIcon.jsx";
+import {cn} from "../../lib/cn.js";
+import {button, input, label as labelCva, panel} from "../../lib/variants.js";
+import {AUTH_RULES} from "../../lib/authRules.js";
+import {useAccount} from "../../context/accounts/AccountStateContext.js";
+import GameIcon from "../GameIcon.jsx";
 
 // Sign in / sign up with a DomeBreak game account. Email + password (username on
 // sign-up), same as the in-game login. Uses the shared account context.
