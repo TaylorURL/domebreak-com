@@ -8,11 +8,8 @@ contextBridge.exposeInMainWorld("dbLocal", {
     dir: () => ipcRenderer.invoke("db:dir"),
 });
 
-// The shell's own facts, for the page where it meets the window chrome: the
-// status strip reads the platform to leave the macOS traffic lights or the
-// Windows caption buttons a clear gutter, and whether the window is in full
-// screen, where those controls are hidden and the gutter closes up.
-// onFullScreen returns its unsubscribe. A browser has no dbShell at all.
+// The platform and full-screen state let the status strip leave the window controls a gutter.
+// onFullScreen returns its unsubscribe; a browser has no dbShell.
 contextBridge.exposeInMainWorld("dbShell", {
     platform: process.platform,
     isFullScreen: () => ipcRenderer.invoke("shell:fullscreen"),
@@ -23,10 +20,8 @@ contextBridge.exposeInMainWorld("dbShell", {
     },
 });
 
-// Bridge to the in-app auto-updater (electron/updater.cjs). start() resolves
-// once the install has been handed off (the app is about to relaunch) and
-// rejects with the failure reason; onProgress streams the phase/percent
-// events the UpdateOverlay renders, returning its unsubscribe.
+// Bridge to electron/updater.cjs. start() resolves once the install is handed off and rejects with
+// the reason; onProgress returns its unsubscribe.
 contextBridge.exposeInMainWorld("dbUpdater", {
     start: (targetVersion) => ipcRenderer.invoke("update:start", targetVersion),
     onProgress: (cb) => {
