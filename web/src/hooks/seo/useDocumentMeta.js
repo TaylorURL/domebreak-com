@@ -1,11 +1,8 @@
 import {useEffect} from "react";
 import {ROUTES, abs, breadcrumbLd} from "../../constants/seo/SEOConstants.js";
 
-// The head this hook writes has to be the head index.html already declares, not
-// a second copy of it. Appending is how a document ends up with two canonicals
-// and two descriptions, and a crawler reading the first one gets the home
-// page's metadata on every route. So each tag is looked up by what it is, and
-// only created when the document does not already carry it.
+// Updates the tags index.html already has instead of adding new ones, since duplicate tags
+// would show search engines the home page's details.
 function upsert(selector, make, attrs) {
     let el = document.head.querySelector(selector);
     if (!el) {
@@ -24,9 +21,7 @@ function setMeta(key, attr, content) {
 // the document, so it is tagged and replaced wholesale on every route change.
 const CRUMB = "data-breadcrumb";
 
-// Apply one route's head: title, description, canonical, the Open Graph and
-// Twitter card set, its indexing policy, and a breadcrumb island when the route
-// sits below the home page.
+// Sets one page's title, description, share tags and indexing, plus breadcrumbs below home.
 export default function useDocumentMeta(routeKey) {
     useEffect(() => {
         const route = ROUTES[routeKey] || ROUTES.home;
