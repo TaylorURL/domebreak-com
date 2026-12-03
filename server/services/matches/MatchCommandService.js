@@ -1,7 +1,5 @@
-// Whitelisted client commands. Every entry receives (world, senderSlot, args)
-// and forwards to the engine with the SENDER'S slot — a client can never act
-// for another nation. commandAttack has no slot parameter in the engine, so
-// ownership is enforced here.
+// The only commands a client may send. Each runs with the sender's own slot, so nobody can act for another
+// nation. The engine's commandAttack takes no slot, so ownership is checked here.
 import {
     breakAlliance,
     cancelProd,
@@ -64,9 +62,8 @@ export const COMMANDS = {
     embark: (w, slot, [transportId, groundUnitId]) => embark(w, slot, str(transportId, 64), str(groundUnitId, 64)),
     disembark: (w, slot, [transportId, lng, lat]) => disembark(w, slot, str(transportId, 64), num(lng), num(lat)),
     march: (w, slot, [uid, lng, lat]) => setMarch(w, slot, str(uid, 64), num(lng), num(lat)),
-    // Order the leadership airlift into the nation's Leadership Bunker, or the
-    // reverse ferry back out to its cities. Both only queue the evacuation; the
-    // sim flies it.
+    // Fly the leadership into the Leadership Bunker, or back out to the cities. Both only queue the flight;
+    // the sim flies it.
     shelterLeadership: (w, slot) => shelterLeadership(w, slot),
     releaseLeadership: (w, slot) => releaseLeadership(w, slot),
 };
