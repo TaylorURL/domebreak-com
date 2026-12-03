@@ -1,35 +1,13 @@
-// Quick-match + lobby writes. The client never inserts/updates matchmaking_queue,
-// lobbies, or lobby_members directly; identity always derives from the verified
-// JWT. Match formation is entirely server-owned: the game server's matchmaker
-// (server/services/matchmaking/MatchmakerService.js) groups waiting queue rows, forms lobbies, and
-// auto-launches by flipping status to 'starting', which the game server's claim
-// path picks up. This function only enrolls/cancels queue entries and lets a
-// seated member adjust their own seat before launch.
-//
-//   {action:"quick_match", iso?}   enroll as a 'waiting' queue row (idempotent;
-//                                  a no-op success if already 'waiting' — does
-//                                  not reset enqueued_at, preserving FIFO order)
-//   {action:"cancel"}              delete the caller's 'waiting' row only (no-op
-//                                  if none, or if already 'matched' — use "leave"
-//                                  on the formed lobby in that case)
-//   {action:"heartbeat_queue"}     refresh the caller's 'waiting' row last_seen so
-//                                  it isn't swept as an offline ghost (FIFO kept)
-//   {action:"set_iso", iso}        caller's own lobby_members.iso
-//   {action:"ready", ready}        caller's own lobby_members.ready
-//   {action:"set_rules", rules}    shared match rules for this lobby (any seated
-//                                  member may write; last write wins)
-//   {action:"leave"}               remove caller from any open/starting lobby
+// MatchmakerService.js on the game server forms and starts lobbies. This function only
+// joins or leaves the queue and changes the caller's own seat.
 import {createClient} from "npm:@supabase/supabase-js@2";
 
 const URL = Deno.env.get("SUPABASE_URL")!;
 const ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
-// A 'waiting' row whose owner hasn't heartbeated (last_seen) within this window is
-// abandoned — the player quit without cancelling. The sweep deletes them so the
-// matchmaker never seats a ghost. Kept a touch longer than the matchmaker's own
-// in-memory QUEUE_STALE_MS (20s) gate so the deletion is table hygiene, not the
-// primary liveness check.
+// A waiting row with no heartbeat for this long is deleted. It is longer than the
+// matchmaker's 20s QUEUE_STALE_MS, which is the main check.
 const QUEUE_EXPIRE_MS = 30_000;
 
 const CORS = {
@@ -50,16 +28,12 @@ async function sweep(db: ReturnType<typeof createClient>) {
     await db.from("lobbies").update({status: "open"}).eq("status", "starting").lt("updated_at", cutoff);
     const stale = new Date(Date.now() - 2 * 3600_000).toISOString();
     await db.from("lobbies").update({status: "closed"}).eq("status", "open").lt("updated_at", stale);
-    // Purge abandoned matchmaking rows: a 'waiting' row that stopped heartbeating
-    // is an offline player who never cancelled. Removing it keeps the queue honest
-    // so the matchmaker only ever groups players who are actually here.
+    // Removes queue rows from players who left without cancelling.
     const qExpire = new Date(Date.now() - QUEUE_EXPIRE_MS).toISOString();
     await db.from("matchmaking_queue").delete().eq("status", "waiting").lt("last_seen", qExpire);
 }
 
-// Pull the caller out of any open/starting lobby they're seated in (quick-
-// match lobbies are server-formed and host-less, but this also tolerates a
-// legacy hosted row if one still exists).
+// Removes the caller from any open or starting lobby. Old lobbies with a host still work.
 async function leaveAll(db: ReturnType<typeof createClient>, userId: string) {
     const {data: mine} = await db
         .from("lobby_members")
@@ -112,11 +86,8 @@ Deno.serve(async (req) => {
     };
 
     if (body.action === "quick_match") {
-        // Idempotent enroll: leave any stale lobby seat first so the caller
-        // is never double-booked, then upsert a 'waiting' row. If a 'waiting'
-        // row already exists this is a no-op success — enqueued_at is left
-        // untouched so the caller keeps their FIFO place in the matchmaker's
-        // grouping window.
+        // Leaves any old lobby first, then joins the queue. Joining twice is fine and keeps
+        // the caller's place in line.
         await leaveAll(db, user.id);
         const iso =
             typeof body.iso === "string" && /^[A-Za-z]{2,3}$/.test(body.iso.trim())
@@ -146,9 +117,7 @@ Deno.serve(async (req) => {
     }
 
     if (body.action === "heartbeat_queue") {
-        // Liveness ping from the Searching screen: prove the caller is still here
-        // so their 'waiting' row isn't swept as an offline ghost. enqueued_at is
-        // untouched, so FIFO order is preserved.
+        // Keeps the caller's queue row from being removed, without losing their place.
         await db
             .from("matchmaking_queue")
             .update({last_seen: new Date().toISOString()})
@@ -188,9 +157,8 @@ Deno.serve(async (req) => {
     }
 
     if (body.action === "set_rules") {
-        // Any seated member may propose a change; last write wins. The client
-        // renormalizes rules to defaults, so we accept the payload as-is and
-        // let the server's match code re-normalize before touching the sim.
+        // Any member can change the rules; the last change wins. The rules are saved as sent,
+        // and the game server checks them before use.
         if (typeof body.rules !== "object" || body.rules === null) return json({error: "bad rules"}, 400);
         const {error} = await db.from("lobbies").update({rules: body.rules}).eq("id", lobby.id);
         if (error) return json({error: error.message}, 500);
