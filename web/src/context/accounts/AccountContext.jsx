@@ -1,27 +1,14 @@
 import {createContext, useCallback, useEffect, useRef, useState} from "react";
 
-// Shared DomeBreak game-account state. The account module (which pulls in
-// supabase-js, ~215 KB) is loaded LAZILY, and only by a visit that has an
-// account to resolve.
-//
-// supabase-js persists its session under this key (see AccountService.js). A visitor
-// with no entry there has never signed in on this browser, so there is no
-// session for the module to report and nothing for it to refresh — loading it
-// would spend a fifth of a megabyte of parse and execute to be told "signed
-// out", which is what the nav already shows. Such a visit resolves signed-out
-// from the key alone and the module never loads until something actually needs
-// it: a sign-in, a sign-up, or the admin beta list.
+// The account module (supabase-js, about 215 KB) loads only when needed. With no saved
+// session under this key, the visitor is signed out and the module isn't loaded.
 const SESSION_KEY = "domebreak.auth";
 
-// Whether this browser holds a stored session. Storage that refuses to be read
-// (private mode, storage disabled) answers yes, so the module still loads and
-// the account resolves the way it always did — the fast path is an
-// optimisation for a visit known to have nothing to fetch, never a guess.
+// Whether a session is saved. Returns true if storage can't be read, so the module loads
+// as a safe default.
 function hasStoredSession() {
-    // The build-time prerender has no storage and nobody behind it, so it
-    // renders the signed-out nav rather than the pending one — the state a first
-    // visit settles in anyway, and the only one a document shared by every
-    // visitor could honestly claim.
+    // The prerender has no storage, so it shows the signed-out nav, which is right for
+    // every first visit.
     if (typeof window === "undefined") return false;
     try {
         return window.localStorage.getItem(SESSION_KEY) !== null;
@@ -36,9 +23,7 @@ export function AccountProvider({children}) {
     const [session, setSession] = useState(null);
     const [profile, setProfile] = useState(null);
     const [stats, setStats] = useState(null);
-    // A visit with no stored session is not waiting on anything, so it is not
-    // loading — the nav renders its signed-out state on the first paint rather
-    // than passing through a pending one it will never leave.
+    // With no saved session there's nothing to wait for, so the nav shows signed out at once.
     const [loading, setLoading] = useState(hasStoredSession);
 
     // Cache the dynamic import so every caller shares one module instance.
@@ -47,10 +32,8 @@ export function AccountProvider({children}) {
     const aliveRef = useRef(true);
     const offRef = useRef(null);
 
-    // Load the account module and, the first time, subscribe to auth changes and
-    // read the current session. Everything that touches the account goes through
-    // here, so the subscription is always in place before a sign-in can fire it —
-    // whether the module was loaded on load or on the click that needed it.
+    // Loads the module and, the first time, listens for auth changes. All account actions go
+    // through here, so the listener is ready before any sign-in.
     const ensureLive = useCallback(() => {
         livingRef.current ||= (async () => {
             const a = (modRef.current ||= await import("../../services/accounts/AccountService.js"));
@@ -67,18 +50,15 @@ export function AccountProvider({children}) {
                 setStats(st);
             };
             try {
-                // The first read of the session is the one every gated view waits
-                // on, so it is taken from the auth server rather than from local
-                // storage: a stale or edited token in storage would otherwise
-                // render the signed-in shell before any request refused it.
+                // The first check asks the auth server, not local storage, so an old or edited
+                // token can't show the signed-in view.
                 const s = await a.getUser();
                 if (!aliveRef.current) return a;
                 setSession(s);
                 await hydrate(s);
                 if (s) a.touch();
-                // onAuthStateChange hands back the stored session; only its user
-                // is kept, so this state holds the same shape whichever path set
-                // it. A sign-out arrives here as null and clears it.
+                // Keeps only the user, so the state has the same shape either way. Sign-out
+                // sends null.
                 offRef.current = a.onAuth(async (ns) => {
                     if (!aliveRef.current) return;
                     const user = ns?.user ?? null;
@@ -86,9 +66,8 @@ export function AccountProvider({children}) {
                     await hydrate(user);
                 });
             } catch {
-                // A misconfigured or unreachable account backend must not leave the
-                // app stuck "loading" forever — fail closed to a signed-out state so
-                // gated views (e.g. Download) render their signed-out path.
+                // If the account server fails, treat the visitor as signed out instead of loading
+                // forever.
                 if (aliveRef.current) setSession(null);
             } finally {
                 if (aliveRef.current) setLoading(false);
@@ -109,9 +88,7 @@ export function AccountProvider({children}) {
                     ? window.requestIdleCallback(() => ensureLive(), {timeout: 2500})
                     : setTimeout(() => ensureLive(), 400);
         }
-        // A sign-in in another tab writes the key this decided on. Pick it up so
-        // the two tabs still agree, the same way the auth subscription did when
-        // it was always running.
+        // Notices a sign-in from another tab, so both tabs agree.
         const onStorage = (e) => {
             if (e.key === SESSION_KEY && e.newValue) ensureLive();
         };
