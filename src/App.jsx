@@ -17,7 +17,7 @@ import {DEFAULT_RULES, normalizeRules} from "./game/sim/gameRules.js";
 import {loadSettings, saveSettings} from "./game/platform/settings.js";
 import {resolveKeys} from "./game/platform/keybindings.js";
 import {applyAudioSettings, initAudio} from "./game/platform/audio.js";
-import {AUTOSAVE, hasContinue, listSaves, loadGame, saveGame} from "./game/platform/saves.js";
+import {AUTOSAVE, hasContinue, listSaves, loadGame, saveGame} from "./services/saves/SaveService.js";
 import {
     fetchAvatar,
     fetchProfile,
