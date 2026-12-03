@@ -1,9 +1,5 @@
-// Rasterizes the depth-0 ocean polygons from public/assets/bathymetry.geojson
-// into a 0.25-degree packed water bitmask, carves the straits and canals that
-// are too narrow to survive rasterization, flood-checks that every major sea
-// stays connected to the world ocean, and emits src/constants/geo/SeaGridConstants.js.
-//
-//   node scripts/gen-sea-grid.mjs
+// Writes src/constants/geo/SeaGridConstants.js: a 0.25-degree water mask from bathymetry.geojson, with narrow
+// straits carved back open and a check that every major sea reaches the world ocean.
 import {readFileSync, writeFileSync} from "node:fs";
 import {dirname, join} from "node:path";
 import {fileURLToPath} from "node:url";
@@ -54,9 +50,8 @@ for (let r = 0; r < H; r++) {
 }
 console.log(`water fraction after rasterize: ${((water.reduce((a, b) => a + b, 0) / (W * H)) * 100).toFixed(1)}%`);
 
-// Channels narrower than a cell vanish when rasterized; carve them back open.
-// Each entry is a polyline through the strait, traced with a one-cell-radius
-// brush.
+// Straits narrower than a cell vanish when rasterized, so each is carved back open along a polyline
+// with a one-cell brush.
 const STRAITS = [
     [
         "Gibraltar",
