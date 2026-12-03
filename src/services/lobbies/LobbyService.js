@@ -1,12 +1,5 @@
-// Lobby/matchmaking surface: reads + Realtime under RLS, writes through
-// db-lobby. The lobby row is also how a started match hands the client its
-// game server (server_url is a comma-separated WS URL list, best-first).
-//
-// Quick-match is the only route in: pressing Play enrolls the caller in
-// `matchmaking_queue` and the match server does the rest — grouping live
-// waiters, seating the lobby, and auto-launching it. Lobbies are therefore
-// server-formed and human-only; a client can only adjust its own seat (iso,
-// ready) and the shared rules.
+// Play joins `matchmaking_queue` and the server builds and starts the lobby. A client can
+// change only its own seat and the shared rules. server_url lists game servers, best first.
 import {supabase} from "../supabase/SupabaseService.js";
 import {createEdgeInvoker, currentUserId, readRow, watchRows} from "../supabase/DatabaseService.js";
 
@@ -32,9 +25,8 @@ export function fetchMyQueue() {
     return readRow("matchmaking_queue");
 }
 
-// Realtime on the caller's own queue row, plus a heartbeat refetch fallback
-// so a missed/late Realtime event can't strand the Searching screen. Returns
-// an unsubscribe fn.
+// Also refetches on a timer so a missed update can't leave the Searching screen stuck.
+// Returns an unsubscribe function.
 export function watchQueue(cb) {
     let stopped = false;
     let unwatch = null;
@@ -53,10 +45,8 @@ export function watchQueue(cb) {
     };
 }
 
-// Full room state for one lobby: the row plus its members in slot order. The
-// row's `rules` JSONB is the shared match config every member reads and writes
-// via set_rules; it is null until someone sets it, and the server normalizes
-// that to defaults.
+// The lobby row and its members in slot order. `rules` is null until someone sets it,
+// and the server treats null as the defaults.
 export async function fetchLobby(lobbyId) {
     const [lobby, {data: members}] = await Promise.all([
         readRow("lobbies", {eq: ["id", lobbyId]}),
