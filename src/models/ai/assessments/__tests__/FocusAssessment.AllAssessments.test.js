@@ -6,7 +6,7 @@ import {buildFrame, capPositions} from "../../perception/Perception.js";
 import {assessPosture} from "../PostureAssessment.js";
 import {AXES, assessFocus} from "../FocusAssessment.js";
 import {assessWarPlans} from "../WarPlanAssessment.js";
-import {TRAITS} from "../../personality/Personality.js";
+import {TRAITS} from "../../personalities/Personality.js";
 
 // Real ISO codes on real soil: the frame rasterizes borders and probes sea
 // access, so cities must sit in their nation's actual country.

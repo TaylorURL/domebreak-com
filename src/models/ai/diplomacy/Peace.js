@@ -2,7 +2,7 @@
 // evaluatePeaceOffer, so this file must never import WarResolution.js.
 import {DIPLOMACY} from "../../../constants/games/GameConstants.js";
 import {nationOf} from "../../worlds/WorldState.js";
-import {ensurePersonality} from "../personality/Personality.js";
+import {ensurePersonality} from "../personalities/Personality.js";
 import {damageRatio, ensureDiplo, rel} from "./DiplomacyLedger.js";
 import {nearDecapKill} from "./WarLifecycle.js";
 import {PEACE, POSTURE} from "../../../constants/ai/AITuningConstants.js";

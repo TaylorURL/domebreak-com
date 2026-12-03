@@ -5,7 +5,7 @@ import {haversine} from "../../utils/geo/GeodesicUtility.js";
 import {rand} from "../worlds/WorldState.js";
 import {ensureProd} from "../production/Production.js";
 import {randRange} from "../../utils/math/RandomUtility.js";
-import {ensurePersonality} from "./personality/Personality.js";
+import {ensurePersonality} from "./personalities/Personality.js";
 import {buildFrame, capPositions} from "./perception/Perception.js";
 import {assessPosture} from "./assessments/PostureAssessment.js";
 import {assessFocus} from "./assessments/FocusAssessment.js";

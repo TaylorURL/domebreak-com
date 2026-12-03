@@ -3,7 +3,7 @@
 import {DIPLOMACY} from "../../../constants/games/GameConstants.js";
 import {haversine} from "../../../utils/geo/GeodesicUtility.js";
 import {nationOf} from "../../worlds/WorldState.js";
-import {ensurePersonality} from "../personality/Personality.js";
+import {ensurePersonality} from "../personalities/Personality.js";
 import {ensureDiplo, rel} from "./DiplomacyLedger.js";
 import {capPositions, nationPower} from "../perception/Perception.js";
 import {survivingFrac} from "../perception/PerceptionStats.js";

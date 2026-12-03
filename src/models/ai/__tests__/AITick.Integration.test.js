@@ -3,7 +3,7 @@
 import {describe, expect, it} from "vitest";
 import {UNITS, atWar, createWorld, declareWar, initialWarhead} from "../../worlds/World.js";
 import {step} from "../../worlds/WorldTick.js";
-import {TRAITS} from "../personality/Personality.js";
+import {TRAITS} from "../personalities/Personality.js";
 import {PERSONALITY} from "../../../constants/ai/AITuningConstants.js";
 
 // Real countries and cities, because AI placement reads real borders. Moscow and Beijing are about
