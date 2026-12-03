@@ -5,25 +5,21 @@ import {unwrapLng} from "../../utils/geo/GeoUtility.js";
 import {safeMap} from "../../utils/maps/SafeMapUtility.js";
 
 export function useMapBoot({w, mySlot, mapRef, setMapReady, setBooting}) {
-    // Failsafe: never let the loading veil stick, even if the map's onLoad never
-    // fires (a WebGL/style hiccup on the lobby->match handoff would otherwise leave
-    // a permanent black screen). handleMap also lifts it on the map's first idle;
-    // whichever fires first wins. Mount-scoped so it's independent of the map.
+    // Backup timer that lifts the loading screen even if the map never loads, so a WebGL error can't leave
+    // the screen black. handleMap lifts it sooner when the map settles.
     useEffect(() => {
         const t = setTimeout(() => setBooting(false), START_CAM.bootMs);
         return () => clearTimeout(t);
     }, [setBooting]);
 
-    // Open the game already looking at home: center on the player's capital at a
-    // zoom that fits most of their nation. The frame is the geographic span of
-    // my cities around the capital, padded and clamped so a city-state still
-    // keeps regional context. fitBounds handles the projection math (flat/globe).
+    // Start the camera on the player's capital, zoomed to fit their cities. Padding keeps a small
+    // nation from filling the screen.
     const frameOnCapital = (m) => {
         const mine = w.cities.filter((c) => c.slot === mySlot && c.alive);
         if (!mine.length) return;
         const cap = mine.find((c) => c.cap) || mine[0];
-        // Widest deviation of any of my cities from the capital, wrapping longitude
-        // across the antimeridian so a nation split by ±180 still frames sanely.
+        // Farthest city from the capital, with longitude wrapped so a nation split by the 180th meridian
+        // still frames right.
         let dLat = 0.05,
             dLng = 0.05;
         for (const c of mine) {
@@ -49,12 +45,8 @@ export function useMapBoot({w, mySlot, mapRef, setMapReady, setBooting}) {
     const handleMap = (m) => {
         mapRef.current = m;
         setMapReady((x) => x + 1);
-        // Force the canvas to match its container. MapLibre can initialize at its
-        // 400x300 fallback when the container's size isn't resolved on the exact
-        // frame the map is created (a layout race on the screen->match handoff);
-        // without this the globe renders tiny in the corner and the rest of the
-        // view is black. Re-fit now, next frame, and shortly after to cover any
-        // late layout (the lobby map does the same via its own resize()).
+        // MapLibre can start at 400x300 if the page layout isn't ready yet, leaving a tiny globe. Resize now,
+        // next frame and a bit later to catch late layout.
         const fit = () => safeMap(m, (mm) => mm.resize());
         fit();
         requestAnimationFrame(fit);
