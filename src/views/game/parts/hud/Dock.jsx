@@ -2,9 +2,8 @@ import Icon from "../../../../components/icons/Icon.jsx";
 import {keyLabel, resolveKeys} from "../../../../utils/keybindings/KeybindingUtility.js";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 
-// The dock, top to bottom. `id` is both the drawer it opens and the rebindable
-// action that opens it (see KEY_ACTIONS), so the key badge and the hotkey are the
-// same lookup.
+// `id` names both the drawer and its key action in KEY_ACTIONS, so the badge and hotkey
+// always match.
 const DOCK_ITEMS = [
     {id: "production", label: "Build", icon: "factory"},
     {id: "battle", label: "Plan", icon: "target"},
@@ -19,12 +18,8 @@ const ITEM =
 const BADGE =
     "absolute right-1 top-1 inline-grid place-items-center min-w-[14px] h-[14px] px-[3px] border border-line-2 font-mono text-[9px] leading-none text-faint";
 
-// The left dock: the whole command surface in six items, plus the pause menu at
-// the foot. Whichever item is active carries the wash and the blue inset rule
-// on its leading edge, and its drawer is the one open beside it. Every item
-// already shows its name and its key, so none carries a tooltip. The rail
-// stands on the solid surface, like the drawer it opens, so the map never shows
-// through either.
+// Items show their name and key, so they need no tooltip. The background is solid so the
+// map never shows through.
 export default function Dock({panel, keys, onPanel, onPause}) {
     const K = resolveKeys(keys);
     return (
