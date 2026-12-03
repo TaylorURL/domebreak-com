@@ -11,7 +11,7 @@ import turtle from "../../../game/sim/ai/doctrine/turtle.js";
 import balanced from "./BalancedDoctrine.js";
 import projection from "../../../game/sim/ai/doctrine/projection.js";
 import steamroller from "../../../game/sim/ai/doctrine/steamroller.js";
-import firstStrike from "../../../game/sim/ai/doctrine/firstStrike.js";
+import firstStrike from "./FirstStrikeDoctrine.js";
 import space from "../../../game/sim/ai/doctrine/space.js";
 
 const DOCTRINES = [turtle, balanced, projection, steamroller, firstStrike, space];
