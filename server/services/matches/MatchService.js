@@ -8,7 +8,7 @@ import {buildSetup, GREAT_POWERS} from "../../../src/models/games/NewGame.js";
 import {normalizeRules} from "../../../src/models/games/GameRules.js";
 import {gameData} from "../game-data/GameDataService.js";
 import {COMMANDS} from "./MatchCommandService.js";
-import {openingFreeze} from "../../match/openingFreeze.js";
+import {openingFreeze} from "../../utils/matches/OpeningFreezeUtility.js";
 import {
     ABANDON_GRACE_S,
     HARD_MAX_PLAYERS,
