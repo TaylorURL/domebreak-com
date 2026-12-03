@@ -1,10 +1,10 @@
 import {useEffect, useRef, useState} from "react";
-import Icon from "../../components/icons/Icon.jsx";
-import {cn} from "../../utils/styles/ClassNameUtility.js";
-import {colorForSlot} from "../../constants/game/GameConstants.js";
-import {isTyping} from "../../utils/keybindings/KeybindingUtility.js";
-import {useWindowEvent} from "../../hooks/lifecycle/useWindowEvent.js";
-import {fmtClock} from "../../utils/formatting/FormatUtility";
+import Icon from "../../../../components/icons/Icon.jsx";
+import {cn} from "../../../../utils/styles/ClassNameUtility.js";
+import {colorForSlot} from "../../../../constants/game/GameConstants.js";
+import {isTyping} from "../../../../utils/keybindings/KeybindingUtility.js";
+import {useWindowEvent} from "../../../../hooks/lifecycle/useWindowEvent.js";
+import {fmtClock} from "../../../../utils/formatting/FormatUtility";
 
 // Matches the server's authoritative cap (Match.chat) so the input can never
 // compose more than the relay will accept.

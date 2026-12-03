@@ -1,4 +1,4 @@
-// Render smoke for the multiplayer chat box (src/ui/hud/ChatBox.jsx): a static
+// Render smoke for the multiplayer chat box (src/views/game/parts/hud/ChatBox.jsx): a static
 // render seeds its list from the net client's rolling log, labels the local
 // player's lines "You" instead of their username, shows other players by their
 // roster name, and falls back to the empty state + input prompt when nothing
@@ -8,7 +8,7 @@
 import {describe, expect, it} from "vitest";
 import React from "react";
 import {renderToStaticMarkup} from "react-dom/server";
-import ChatBox from "../../../src/ui/hud/ChatBox.jsx";
+import ChatBox from "../../../src/views/game/parts/hud/ChatBox.jsx";
 
 const netWith = (chat) => ({chat, sendChat() {}, _onChat: null});
 

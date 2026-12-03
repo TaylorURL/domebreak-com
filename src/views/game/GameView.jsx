@@ -10,7 +10,7 @@ import EventLog from "../../ui/hud/EventLog.jsx";
 import ObjectiveTracker from "../../ui/hud/ObjectiveTracker.jsx";
 import NationPanel from "../../ui/hud/NationPanel.jsx";
 import WarOutcomeModal from "../../ui/hud/WarOutcomeModal.jsx";
-import ChatBox from "../../ui/hud/ChatBox.jsx";
+import ChatBox from "./parts/hud/ChatBox.jsx";
 import SkyLayer from "../../ui/live/SkyLayer.jsx";
 import CountryLabels from "../../ui/live/CountryLabels.jsx";
 import ContextMenu from "../../ui/hud/ContextMenu.jsx";
