@@ -1,23 +1,10 @@
-/*!
- * DomeBreak board. PMTiles tiles under a MapLibre renderer, with globe + flat
- * projection. Accepts children for overlays.
- *
- * Rendering stack (bottom -> top): deep-sea base, real Natural-Earth relief
- * (faded in only when zoomed in), depth-graded ocean from Natural-Earth
- * bathymetry (+ animated coastal shimmer / drifting isobaths), then the
- * political fills/borders which thin out on zoom-in so the real terrain reads.
- *
- * The board is black and white: a black ground, land in greys, borders as
- * hairlines. The political wash that says who owns what is painted on top of
- * the country-tint layer by whoever is driving the map.
- */
+/*! The game map (MapLibre with PMTiles, globe or flat), in black and white. Layers from bottom to top:
+ * black base, terrain (only when zoomed in), ocean by depth, then country fills and borders. */
 import {useCallback, useEffect, useMemo, useRef} from "react";
 import maplibregl from "maplibre-gl";
 import {Protocol} from "pmtiles";
-// Under its own name rather than as `Map`. A default import called `Map` binds
-// that name for the whole module, so `new Map()` anywhere in this file builds a
-// React component instead of a map and throws on the way - and at module scope
-// that takes the whole chunk down before the board ever mounts.
+// Not imported as `Map`: that name would hide the built-in Map, so `new Map()` in this file would throw
+// and break the whole map.
 import MapGL from "react-map-gl/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
 import {startWater} from "../../services/maps/WaterAnimationService.js";
@@ -26,9 +13,7 @@ import {WORLD_ZOOM} from "../../constants/game/GameConstants.js";
 
 let pmtilesRegistered = false;
 
-// Resolves once the page is being drawn again, or immediately if it already is.
-// The abort signal releases the wait too, so a read the renderer has given up on
-// never outlives the tile it was for.
+// Resolves once the page is visible again (or right away if it is), or when the tile request is cancelled.
 function whenDrawn(signal) {
     if (typeof document === "undefined" || document.visibilityState !== "hidden") return Promise.resolve();
     return new Promise((resolve) => {
@@ -45,9 +30,8 @@ function whenDrawn(signal) {
     });
 }
 
-// The archive a tile URL is read out of, keyed exactly the way the pmtiles
-// client keys its own reader map, so dropping a key here drops the reader that
-// client would otherwise reuse.
+// Which tile file a URL reads from, keyed the same way pmtiles keys its readers, so the key can remove
+// the right reader.
 const TILE_URL = /pmtiles:\/\/(.+)\/(\d+)\/(\d+)\/(\d+)/;
 
 function archiveKey(url) {
@@ -64,29 +48,16 @@ function generationOf(key) {
     return key ? (archiveGenerations.get(key) ?? 0) : 0;
 }
 
-// Throws the reader for an archive away so the next read builds a fresh one.
-//
-// This is what makes the retry below mean anything. The reader holds the
-// archive's header and directories in a promise cache that is written before the
-// promise settles and is never cleared when it rejects, so one failed read
-// leaves a rejected promise under that archive's key for the life of the page.
-// Every later read then returns that same rejection with no request going out:
-// the map never recovers on its own, and a retry against the same reader
-// re-raises the first error rather than fetching anything. Replacing the reader
-// is the only way to ask for the bytes again.
+// Drops a file's reader so the next read makes a new one. A pmtiles reader keeps a failed read cached forever,
+// so without this a retry would just repeat the same error without fetching.
 function resetArchive(protocol, key, generation) {
     if (!key || generationOf(key) !== generation) return;
     archiveGenerations.set(key, generation + 1);
     protocol.tiles.delete(key);
 }
 
-// A tile that failed to read is asked for once more before it counts as failed.
-// The archives are ranged reads of a gzipped file, and WebKit drops a response
-// already in flight when the page is hidden or navigated away from: the short
-// body lands on the decompressor rather than on the network layer, so it
-// surfaces as corrupt data rather than as a request that was cut off. The same
-// bytes read again once the page is being drawn are whole, and a second failure
-// is a real one and travels on untouched.
+// A failed tile is read once more once the page is visible. WebKit cuts off downloads while the page is
+// hidden, which shows up as corrupt data; a second failure is real and is passed on.
 function readTile(protocol, tile, params, controller) {
     const signal = controller?.signal;
     const key = archiveKey(params?.url);
@@ -109,9 +80,8 @@ function ensurePmtiles() {
 }
 
 function tilesUrl(name) {
-    // The vector tiles are large; the marketing site (a separate app) hosts them
-    // off-origin and sets window.__DB_TILES_BASE__ to their base URL. In the game
-    // this is unset, so tiles resolve from the app origin.
+    // The website hosts the large tile files elsewhere and sets window.__DB_TILES_BASE__; the game leaves it
+    // unset and loads them from its own origin.
     const override = typeof window !== "undefined" ? window.__DB_TILES_BASE__ : null;
     const base = override || (typeof window !== "undefined" ? `${window.location.origin}/assets` : "/assets");
     return `pmtiles://${base}/${name}.pmtiles`;
@@ -126,9 +96,7 @@ function assetUrl(name) {
 // this, so its corners line up with the mercator vector tiles.
 const MERC_LAT = 85.05112878;
 
-// Ocean color by Natural-Earth depth band (0 = continental shelf, 6 = abyss).
-// Bands nest and stack, so drawing shallow->deep yields the depth gradient.
-// Neutral greys — black abyss up to a dark-grey continental shelf.
+// Ocean grey by depth band, from dark grey at the shelf (0) to black in the deepest water (6).
 const OCEAN_DEPTH_COLOR = [
     "match",
     ["get", "depth"],
@@ -174,17 +142,13 @@ const COUNTRY_LINE_WIDTH = ["interpolate", ["linear"], ["zoom"], 2, 0.6, 6, 1.2]
 function buildStyle(globe) {
     return {
         version: 8,
-        // Bake the projection into the style so the very first painted frame is
-        // already a globe (or flat). Without this, MapLibre renders one flat
-        // mercator frame before onLoad's setProjection kicks in — the "flat
-        // flashes before the globe" ugliness on the attract screen.
+        // Set here so the first frame is already a globe; otherwise one flat frame flashes before onLoad
+        // switches it.
         projection: {type: globe ? "globe" : "mercator"},
         sources: {
             relief: {
                 type: "image",
-                // WebP at the same 4096 square as the JPEG it replaced, and 55% of
-                // the bytes. The landing page serves this from its own origin on
-                // first paint, where the JPEG was the largest thing on the page.
+                // WebP is 55% the size of the old JPEG, which was the largest file on the landing page.
                 url: assetUrl("relief.webp"),
                 coordinates: [
                     [-180, MERC_LAT],
@@ -253,10 +217,8 @@ function buildStyle(globe) {
                 "source-layer": "countries",
                 paint: {"fill-color": COUNTRY_FILL_COLOR, "fill-opacity": COUNTRY_FILL_OPACITY},
             },
-            // The political wash over the grey land. The colour that says where a
-            // country stands is painted here at runtime (MapLayers in a match, the
-            // scene itself on the menu and the landing page); it fades out as you
-            // zoom in and the real relief takes over.
+            // Country colors, set while running by whoever drives the map. They fade out as the map zooms in
+            // and the terrain shows.
             {
                 id: "country-tint",
                 type: "fill",
@@ -295,9 +257,7 @@ export default function WorldMap({
 }) {
     const mapRef = useRef(null);
     const stopWater = useRef(null);
-    // Seed the style's projection from the initial globe value so first paint is
-    // correct. Runtime flat/globe toggles still go through setProjection below,
-    // so the style itself is only built once (no source/layer churn on toggle).
+    // The style is built once with the starting projection; later switches go through setProjection.
     const initialGlobe = useRef(globe).current;
     const mapStyle = useMemo(() => buildStyle(initialGlobe), [initialGlobe]);
     ensurePmtiles();
@@ -336,9 +296,7 @@ export default function WorldMap({
             onLoad={(e) => {
                 try {
                     e.target.boxZoom.disable();
-                    // Kill MapLibre's built-in keyboard nav: it zooms on +/- and pans on
-                    // the arrows, which collides with the game's own bindings (+/- = game
-                    // speed, WASD = pan, Z/X = zoom). The game owns every key.
+                    // MapLibre's own keys (+/- and arrows) clash with the game's key bindings, so they are off.
                     e.target.keyboard.disable();
                 } catch {
                     /* older gl */
