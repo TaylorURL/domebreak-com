@@ -5,7 +5,7 @@
 // (predict=false, used solo and by the server) advances everything. Deterministic.
 import {describe, expect, it} from "vitest";
 import {createWorld} from "../../../src/models/worlds/World.js";
-import {step} from "../../../src/game/sim/tick.js";
+import {step} from "../../../src/models/worlds/WorldTick.js";
 import {WARHEADS} from "../../../src/constants/game/GameConstants.js";
 
 const ammoType = Object.keys(WARHEADS).find((t) => WARHEADS[t].prodTime > 0);

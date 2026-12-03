@@ -36,7 +36,7 @@ export const ABANDON_GRACE_S = parseInt(process.env.GD_ABANDON_GRACE_S || "120",
 // Most live matches this server will host at once; lobbies beyond it stay
 // 'starting' and get re-swept until a slot frees.
 export const MAX_MATCHES = parseInt(process.env.GD_MAX_MATCHES || "3", 10);
-// Simulation step cadence. The sim is dt-scaled (src/game/sim/tick.js), so this
+// Simulation step cadence. The sim is dt-scaled (src/models/worlds/WorldTick.js), so this
 // only sets granularity, not game speed — halving it just makes each step's dt
 // smaller for the same real-time economy/combat rate. 50ms = 20Hz.
 export const TICK_MS = parseInt(process.env.GD_TICK_MS || "50", 10);

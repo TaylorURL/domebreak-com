@@ -228,7 +228,7 @@ export {
     writeBattlePlans,
 } from "../../game/sim/battlePlan.js";
 
-export {step, growCities, healCities, populationTrendOf} from "../../game/sim/tick.js";
+export {step, growCities, healCities, populationTrendOf} from "./WorldTick.js";
 
 export {updateStability, stabilityStatus, stabilityBreakdown, stabilityTarget} from "../../game/sim/stability.js";
 

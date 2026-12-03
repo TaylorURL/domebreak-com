@@ -7,7 +7,7 @@
 // live fire assignments + projectiles once two AIs are at war.
 import {describe, expect, it} from "vitest";
 import {UNITS, atWar, createWorld, declareWar, initialWarhead} from "../../../src/models/worlds/World.js";
-import {step} from "../../../src/game/sim/tick.js";
+import {step} from "../../../src/models/worlds/WorldTick.js";
 import {TRAITS} from "../../../src/game/sim/ai/personality.js";
 import {PERSONALITY} from "../../../src/game/sim/ai/tuning.js";
 

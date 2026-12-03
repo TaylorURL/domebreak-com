@@ -14,7 +14,7 @@ import {
     respondPeace,
     stabilityBreakdown,
 } from "../../../src/models/worlds/World.js";
-import {step} from "../../../src/game/sim/tick.js";
+import {step} from "../../../src/models/worlds/WorldTick.js";
 import {DIPLOMACY, STABILITY} from "../../../src/constants/game/GameConstants.js";
 
 // slot 0 = player, slots 1 & 2 = AI. B(1) has three cities so it can drop below the

@@ -1,11 +1,11 @@
 // The tick engine's single entry point: step() advances the whole simulation.
 // The tick phases live in ./tickPhases.js and the opponent AI (including its
 // diplomacy) lives in ./ai/ — step() below is a thin orchestrator over both.
-import {evacTick} from "./leadership.js";
-import {updateStability} from "./stability.js";
-import {captureTick} from "./occupation.js";
-import {aiTick} from "./ai/index.js";
-import {decapitationTick, warTick} from "./warResolution.js";
+import {evacTick} from "../../game/sim/leadership.js";
+import {updateStability} from "../../game/sim/stability.js";
+import {captureTick} from "../../game/sim/occupation.js";
+import {aiTick} from "../../game/sim/ai/index.js";
+import {decapitationTick, warTick} from "../../game/sim/warResolution.js";
 import {
     growCities,
     healCities,
@@ -18,7 +18,7 @@ import {
     stepMovement,
     stepSensors,
     stepVictory,
-} from "./tickPhases.js";
+} from "../../game/sim/tickPhases.js";
 
 export {growCities, healCities, populationTrendOf};
 
