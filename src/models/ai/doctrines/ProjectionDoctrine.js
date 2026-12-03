@@ -1,6 +1,5 @@
-// Projection: naval power projection, open only to coastal nations with the
-// sailor gene. Builds the fleet first, keeps the homeland shield adequate
-// rather than deep, and fights its wars from the water.
+// Navy first, for coastal nations that like ships. Home defense is kept just adequate, and wars are
+// fought from the sea.
 import {DOCTRINE, WANTS} from "../../../constants/ai/AITuningConstants.js";
 import {
     ammoWants,
