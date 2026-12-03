@@ -1,5 +1,5 @@
 import {useCallback, useEffect, useRef, useState} from "react";
-import {AccountCtx} from "../../lib/accountStore.js";
+import {AccountCtx} from "./AccountStateContext.js";
 
 // Shared DomeBreak game-account state. The account module (which pulls in
 // supabase-js, ~215 KB) is loaded LAZILY, and only by a visit that has an

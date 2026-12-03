@@ -6,7 +6,7 @@ import Reveal from "../../components/Reveal.jsx";
 import {Eyebrow} from "../../components/Primitives.jsx";
 import {cn} from "../../lib/cn.js";
 import {button, chip, panel} from "../../lib/variants.js";
-import {useAccount} from "../../lib/accountStore.js";
+import {useAccount} from "../../context/accounts/AccountStateContext.js";
 import {BETA_PLATFORMS} from "../../lib/beta.js";
 import {fmtDate} from "../../lib/dates.js";
 
