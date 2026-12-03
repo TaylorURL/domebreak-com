@@ -1,5 +1,5 @@
-import LegalShell from "./LegalShell.jsx";
-import {UPDATED, CONTACT} from "../lib/legal.js";
+import LegalShell from "../../components/LegalShell.jsx";
+import {UPDATED, CONTACT} from "../../lib/legal.js";
 
 export default function PrivacyPage(props) {
     return (
