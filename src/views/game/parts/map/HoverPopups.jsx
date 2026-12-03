@@ -1,8 +1,5 @@
-// The two on-map hover readouts — the zoomed-out whole-country tooltip and the
-// zoomed-in city/unit tooltip — fed by GameView's hover probe (onMove) and
-// its pre-filtered hoverEnt lookup. `pos` is GameView's mutated cursor-position
-// ref value ({x, y}) — read fresh on every render rather than carried in hover
-// state, so cursor motion alone never re-renders the tree.
+// `pos` is the cursor position from a ref, read on each render. Keeping it out of state
+// means moving the mouse doesn't re-render the map.
 import Flag from "../../../../components/icons/Flag.jsx";
 import Icon from "../../../../components/icons/Icon.jsx";
 import Meter from "../../../../components/stats/Meter.jsx";
@@ -22,9 +19,7 @@ import {
     vitalityOf,
 } from "../../../../models/worlds/World.js";
 
-// Where you stand with a power, as the word and tone every other surface gives
-// it (see standingOf): red at war, ally blue allied, dim at peace, and the text
-// colour for your own.
+// The player's relation to a power, in the same words and colors as everywhere else.
 function standing(slot, mySlot, relation) {
     const s = standingOf(slot === mySlot ? "self" : relation(slot));
     return [s.label, s.tone];
@@ -54,9 +49,8 @@ export default function HoverPopups({
                     const nation = w.nations.find((n) => toGid3(n.iso) === hover.gid);
                     const name = gl?.name || hover.gid;
                     const iso = gl?.iso || nation?.iso;
-                    // Neutral: a country outside w.nations, or an inactive (non-participating)
-                    // nation. Both are pure scenery — swap the details readout for a plaque.
-                    // A nation wiped out in war is inactive too, but gets the defeated plaque.
+                    // Neutral and inactive countries get a simple name card. A nation knocked
+                    // out of the war gets the defeated card instead.
                     const neutral = !nation || nation.active === false;
                     if (neutral) {
                         return (
@@ -150,9 +144,8 @@ export default function HoverPopups({
                             ["HP", `${Math.max(0, Math.round(hoverEnt.hp))}/${hoverEnt.maxHp}`],
                             ["Standing", word, tone],
                         ];
-                        // Radioactive contamination: only shown when the city sits under an
-                        // active fallout cloud. Reports the live loss rate and roughly how
-                        // long the hazard lingers — a live danger, so it reads red.
+                        // Shown in red only while fallout covers the city, with the loss rate and
+                        // about how long it lasts.
                         const fo = falloutDoseAt(w, hoverEnt.lng, hoverEnt.lat);
                         if (fo.remain > 0)
                             rows.push([
@@ -183,10 +176,8 @@ export default function HoverPopups({
     );
 }
 
-// The map hover plaque for a neutral (non-participating) country, or a nation wiped
-// out in war (`wiped`). The shared HoverReadout shell and placement with the stat
-// grid left out — a neutral is scenery, so there's nothing to report beyond the
-// name and its status.
+// The card for a neutral or knocked-out (`wiped`) country: just the name and status, with
+// no stats.
 function NeutralReadout({x, y, header, wiped}) {
     return (
         <HoverReadout
