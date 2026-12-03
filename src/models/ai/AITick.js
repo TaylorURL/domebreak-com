@@ -16,7 +16,7 @@ import {ensureProd} from "../production/Production.js";
 import {randRange} from "../../utils/math/RandomUtility.js";
 import {ensurePersonality} from "./personality/Personality.js";
 import {buildFrame, capPositions} from "../../game/sim/ai/perception/perception.js";
-import {assessPosture} from "../../game/sim/ai/assessment/posture.js";
+import {assessPosture} from "./assessment/PostureAssessment.js";
 import {assessFocus} from "./assessment/FocusAssessment.js";
 import {assessWarPlans} from "../../game/sim/ai/assessment/warPlan.js";
 import {mergedWants, patrolPolicy, scrapBias, selectDoctrines} from "../../game/sim/ai/doctrine/doctrines.js";

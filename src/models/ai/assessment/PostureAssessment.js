@@ -8,7 +8,7 @@
 //   press   — advantage worth spending: build offense, prosecute wars
 //   blitz   — decisive superiority: go for territory and cities
 //   decap   — a foe's leadership is exposed and we can reach it: kill the head
-import {POSTURE} from "../../../../constants/ai/AITuningConstants.js";
+import {POSTURE} from "../../../constants/ai/AITuningConstants.js";
 
 // Strategic launch platforms that make a decapitation credible.
 const STRIKE_TYPES = ["silo", "sub-ssbn", "orbitalstrike", "hypersonicbty", "launcher"];
