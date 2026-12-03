@@ -1,19 +1,5 @@
-// DomeBreak closed-beta applications. Two request shapes:
-//
-//   POST {action:"apply", email, platform, reason?, source?, company?}  (public)
-//     -> validate and insert one row with the service role. `company` is a
-//        honeypot; real users never fill it. Re-applying the same email is
-//        reported back as {already:true} rather than erroring.
-//
-//   POST {action:"list"}  (admin only)
-//     -> requires a signed-in account whose profiles.is_admin is true; returns
-//        every application, newest first.
-//
-// The `beta_applications` table is deny-all under RLS — only this function
-// (service role) touches it.
-// Both shapes still send a valid JWT in Authorization (the anon key for the
-// public apply, the user's access token for the admin list), so the platform's
-// default JWT verification is satisfied without --no-verify-jwt.
+// Only this function can touch beta_applications, which RLS locks to everyone else. Both
+// actions send a valid JWT, so --no-verify-jwt isn't needed.
 import {createClient} from "npm:@supabase/supabase-js@2";
 
 const URL = Deno.env.get("SUPABASE_URL")!;
