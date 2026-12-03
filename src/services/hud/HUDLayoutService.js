@@ -17,7 +17,7 @@ export const HUD_PANELS = [
     {id: "layers", label: "Layer Toggles"},
     // Online-only: the match chat. Present in the layout store for everyone so a
     // saved arrangement is stable, but the layout menu only lists it in multiplayer
-    // (see HudLayoutMenu's `panels` prop) since it doesn't render in solo play.
+    // (see HUDLayoutMenu's `panels` prop) since it doesn't render in solo play.
     {id: "comms", label: "Comms", online: true},
 ];
 

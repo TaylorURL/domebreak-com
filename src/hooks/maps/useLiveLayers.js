@@ -1,4 +1,4 @@
-// Memoized map-layer FeatureCollection builders for LiveGame's <Source> layers. The only
+// Memoized map-layer FeatureCollection builders for GameView's <Source> layers. The only
 // state kept here is the checksum caches that let a memo hand back its previous
 // collection by reference; everything else derives GeoJSON from engine state (w) and the
 // handful of UI toggles/inputs the map layers care about.
@@ -98,7 +98,7 @@ export function useLiveLayers({w, mySlot, backdrop, layers, selUnit, teamColor, 
     }, [w.cities, w.time, mySlot]);
 
     // Cities in neutral (inactive) countries are otherwise pure scenery — no ruin,
-    // no health halo, and non-interactable in LiveGame's onCityClick / openCityMenu;
+    // no health halo, and non-interactable in GameView's onCityClick / openCityMenu;
     // only the bordering-neutral capture targets above earn a dot here (tagged with
     // the `neutral` flag), so the map, the hit tests, and the game rules stay aligned.
     //
@@ -345,7 +345,7 @@ export function useLiveLayers({w, mySlot, backdrop, layers, selUnit, teamColor, 
             }
         }
         // The being-placed / relocating unit's ghost ring is drawn by PlacementGhost
-        // (its own source), so cursor motion never re-renders LiveGame — only the
+        // (its own source), so cursor motion never re-renders GameView — only the
         // selected unit's standing ring lives here.
         return {type: "FeatureCollection", features: f};
     }, [w.units, w.time, selUnit, mySlot, globe]);

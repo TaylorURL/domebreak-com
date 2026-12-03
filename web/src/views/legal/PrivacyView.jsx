@@ -1,7 +1,7 @@
 import LegalShell from "../../components/layout/LegalShell.jsx";
 import {UPDATED, CONTACT} from "../../constants/legal/LegalConstants.js";
 
-export default function PrivacyPage(props) {
+export default function PrivacyView(props) {
     return (
         <LegalShell
             {...props}

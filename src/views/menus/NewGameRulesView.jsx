@@ -2,16 +2,16 @@ import {useState} from "react";
 import Flag from "../../components/icons/Flag.jsx";
 import Icon from "../../components/icons/Icon.jsx";
 import GameRulesForm from "../../components/rules/GameRulesForm.jsx";
-import AiNationPicker from "./parts/AINationPicker.jsx";
+import AINationPicker from "./parts/AINationPicker.jsx";
 import {DEFAULT_RULES, normalizeRules} from "../../models/games/GameRules.js";
 import {button, card, chip, menuTitle, row} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 
-// SP step 2: after the commander picks their nation on NewGame, this screen
+// SP step 2: after the commander picks their nation on NewGameView, this screen
 // lets them customize the war before it launches. Rules live in local state
 // here, seeded from the last-chosen set (passed in as `initialRules`), and are
 // handed back to App on Start War.
-export default function NewGameRules({data, iso, initialRules, onStart, onBack}) {
+export default function NewGameRulesView({data, iso, initialRules, onStart, onBack}) {
     const [rules, setRules] = useState(() => normalizeRules(initialRules ?? DEFAULT_RULES));
     const [aiOpen, setAiOpen] = useState(false);
     const nation = data?.countries?.find((c) => c.iso === iso);
@@ -73,7 +73,7 @@ export default function NewGameRules({data, iso, initialRules, onStart, onBack})
                                 Pin the nations you want to fight. Pinned nations always join the war; any remaining
                                 Active Nations slots are filled at random. Leave empty for a fully random cast.
                             </p>
-                            <AiNationPicker data={data} selected={aiPicks} excludeIso={iso} onChange={setAiPicks} />
+                            <AINationPicker data={data} selected={aiPicks} excludeIso={iso} onChange={setAiPicks} />
                         </div>
                     )}
                 </div>

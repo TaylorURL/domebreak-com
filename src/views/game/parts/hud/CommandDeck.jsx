@@ -1,7 +1,7 @@
 import {UNIT_ICON, unitLabel, unitLockReason, WARHEAD_ORDER, WARHEADS} from "../../../../models/worlds/World.js";
 import {WARHEAD_ICON} from "../../../../constants/game/GameConstants.js";
 import UnitIcon from "../../../../components/icons/UnitIcon.jsx";
-import HudTooltip from "./HUDTooltip.jsx";
+import HUDTooltip from "./HUDTooltip.jsx";
 import {prodLabel, prodTime} from "../../../../utils/production/ProductionLabelUtility.js";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 import {HOTBAR} from "../../../../constants/hotbar/HotbarConstants.js";
@@ -14,7 +14,7 @@ import {unitPhrase} from "../../../../utils/news/NewsHeadlineUtility.js";
 function Round({type, count}) {
     const wh = WARHEADS[type];
     return (
-        <HudTooltip label={wh.name} detail={`${count} in the stockpile`}>
+        <HUDTooltip label={wh.name} detail={`${count} in the stockpile`}>
             <div
                 className={cn(
                     "flex flex-col items-center justify-center gap-[3px] w-[54px] max-[1439px]:w-[44px] h-[72px]",
@@ -34,7 +34,7 @@ function Round({type, count}) {
                 </b>
                 <small className="text-[10px] leading-none text-faint max-[1439px]:hidden">{wh.short}</small>
             </div>
-        </HudTooltip>
+        </HUDTooltip>
     );
 }
 
@@ -74,7 +74,7 @@ export default function CommandDeck({world, mySlot, myNation, placing, onPlace})
                     const building = cur?.item.kind === "unit" && cur.item.type === s.type;
                     const label = unitLabel(s.type);
                     return (
-                        <HudTooltip key={s.type} label={label} hint={i + 1} detail={lock}>
+                        <HUDTooltip key={s.type} label={label} hint={i + 1} detail={lock}>
                             <button
                                 type="button"
                                 className={cn(
@@ -112,7 +112,7 @@ export default function CommandDeck({world, mySlot, myNation, placing, onPlace})
                                     </i>
                                 )}
                             </button>
-                        </HudTooltip>
+                        </HUDTooltip>
                     );
                 })}
             </div>

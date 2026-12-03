@@ -1,11 +1,11 @@
 // Country dossier — a full-modal deep-dive for a single power, opened from
 // any flag click (Tab scoreboard, WarBar) or a right-click on the hovered
-// country plaque. Shares its shell with Production / Diplomacy (ScreenFrame,
+// country plaque. Shares its shell with Production / Diplomacy (PanelFrame,
 // Esc-to-close, focus trap) so it reads as another top-bar screen even
 // though it's context-triggered. Presentation only — every war / peace /
-// alliance action goes through the same api entry points DiplomacyScreen
+// alliance action goes through the same api entry points DiplomacyPanel
 // uses.
-import ScreenFrame from "../drawer/PanelFrame.jsx";
+import PanelFrame from "../drawer/PanelFrame.jsx";
 import Standing from "./Standing.jsx";
 import Flag from "../../../../components/icons/Flag.jsx";
 import {DIPLOMACY} from "../../../../constants/game/GameConstants.js";
@@ -23,9 +23,9 @@ export default function CountryInfoPopup({world, api, mySlot, online, targetSlot
 
     if (!n) {
         return (
-            <ScreenFrame title="Unknown Power" onClose={onClose}>
+            <PanelFrame title="Unknown Power" onClose={onClose}>
                 <p className="text-[12.5px] text-dim">This power is no longer in the roster.</p>
-            </ScreenFrame>
+            </PanelFrame>
         );
     }
 
@@ -99,7 +99,7 @@ export default function CountryInfoPopup({world, api, mySlot, online, targetSlot
     );
 
     return (
-        <ScreenFrame title={title} caption={caption} onClose={onClose}>
+        <PanelFrame title={title} caption={caption} onClose={onClose}>
             <div className="flex flex-col gap-5">
                 <div className="grid grid-cols-2 gap-[10px]">
                     <StatCell label="Cities" value={eliminated || neutral ? "—" : cities} />
@@ -166,7 +166,7 @@ export default function CountryInfoPopup({world, api, mySlot, online, targetSlot
                     )}
                 </div>
             </div>
-        </ScreenFrame>
+        </PanelFrame>
     );
 }
 

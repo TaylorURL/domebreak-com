@@ -11,7 +11,7 @@ import {plural} from "../../../../utils/formatting/FormatUtility.js";
 //
 // The sim keeps a rolling window of events, so this list is as long as the
 // world's own memory rather than the whole match.
-export default function LogScreen({world, mySlot, onFocus, onClose}) {
+export default function LogPanel({world, mySlot, onFocus, onClose}) {
     const [kind, setKind] = useState("all");
     const rows = feedRows(world, mySlot);
     const shown = kind === "all" ? rows : rows.filter((r) => r.kind === kind);

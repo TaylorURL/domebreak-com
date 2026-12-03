@@ -124,7 +124,7 @@ function UnitCard({unit, categoryLabel}) {
     );
 }
 
-export default function WikiPage({onSignIn, onShowShortcuts}) {
+export default function WikiView({onSignIn, onShowShortcuts}) {
     // "all" | one of CATEGORIES[].id. Kept in local state, synced to the URL
     // hash so a wiki link like #/wiki/naval lands on the right section.
     const [activeCategory, setActiveCategory] = useState(() => {

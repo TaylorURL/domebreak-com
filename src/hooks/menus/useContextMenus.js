@@ -62,7 +62,7 @@ export function useContextMenus({
         if (!c) return;
         const mine = c.slot === mySlot;
         // Neutral (inactive) nations are scenery — no war, alliance, or targeting.
-        // Mirrors the guard in LiveGame's onCityClick; Pin still works so the map
+        // Mirrors the guard in GameView's onCityClick; Pin still works so the map
         // pin bar can hold a neutral landmark.
         if (!mine && !isActive(w, c.slot)) {
             setMenu({

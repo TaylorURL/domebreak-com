@@ -8,7 +8,7 @@ import {button} from "../../constants/styles/VariantConstants.js";
 // the shared control vocabulary: a blue fill with white ink. One component so
 // every headline CTA reads the same, and so there is only ever one of them in a
 // view.
-export default function PlayCta({className, size = "lg", onClick}) {
+export default function PlayCTA({className, size = "lg", onClick}) {
     return (
         <button
             type="button"

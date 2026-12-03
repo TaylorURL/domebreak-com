@@ -1,9 +1,9 @@
 // The placement/relocation ghost ring that tracks the cursor while you're siting
-// a new unit or relocating one. Isolated from LiveGame on purpose: the cursor
+// a new unit or relocating one. Isolated from GameView on purpose: the cursor
 // position lives in THIS component's own state, so a mousemove updates only this
-// tiny GeoJSON source instead of re-rendering LiveGame and its unit-marker
+// tiny GeoJSON source instead of re-rendering GameView and its unit-marker
 // fan-out (MapMarkers) on every pixel — that full-tree rebuild per pixel reads
-// as placement lag. LiveGame drives it imperatively through the ref: update() on
+// as placement lag. GameView drives it imperatively through the ref: update() on
 // each (rAF-coalesced) mousemove, clear() when placement ends.
 //
 // The ring is a dashed white boundary turning slowly on its own axis, with a
@@ -85,7 +85,7 @@ function spinRing(feature, lat, km, turn) {
 }
 
 const PlacementGhost = forwardRef(function PlacementGhost({placing, moving, w, globe}, ref) {
-    // { lng, lat, valid } | null — the live cursor probe pushed in from LiveGame.
+    // { lng, lat, valid } | null — the live cursor probe pushed in from GameView.
     const [cur, setCur] = useState(null);
     const throttleRef = useRef({last: 0, timer: 0, pending: null});
 

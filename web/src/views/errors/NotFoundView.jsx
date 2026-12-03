@@ -4,14 +4,14 @@ import Nav from "../../components/layout/Nav.jsx";
 import Footer from "../../components/layout/Footer.jsx";
 import Reveal from "../../components/landing/Reveal.jsx";
 import {Eyebrow} from "../../components/brand/Primitives.jsx";
-import PlayCta from "../../components/landing/PlayCTA.jsx";
+import PlayCTA from "../../components/landing/PlayCTA.jsx";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {button, ctaRow} from "../../constants/styles/VariantConstants.js";
 
 // Anything under a hash this site does not route. Without it an unknown route
 // rendered the landing page under the landing page's title and canonical, so a
 // mistyped or retired link looked like the home page rather than a dead one.
-export default function NotFoundPage({onSignIn, onShowShortcuts}) {
+export default function NotFoundView({onSignIn, onShowShortcuts}) {
     // The address that missed, read on mount rather than at module scope so the
     // component stays safe to import from the prerender.
     const [asked] = useState(() => (typeof window === "undefined" ? "" : window.location.hash));
@@ -47,7 +47,7 @@ export default function NotFoundPage({onSignIn, onShowShortcuts}) {
                             </p>
 
                             <div className={cn(ctaRow(), "mt-9")}>
-                                <PlayCta />
+                                <PlayCTA />
                                 <a href="#/" className={cn(button({variant: "default", size: "lg"}), "gap-2")}>
                                     <ArrowLeft size={15} />
                                     Back to the Home Page

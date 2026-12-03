@@ -266,7 +266,7 @@ export function inTerritory(w, slot, lng, lat) {
 }
 
 // True when a land point sits inside slot's own POLITICAL border — the same
-// national outline the human player is bound to when placing (LiveGame gates the
+// national outline the human player is bound to when placing (GameView gates the
 // player on the GID_0 country polygon under the cursor). Reads the rasterized
 // country grid, so the AI can be held to its real borders instead of the Voronoi
 // `inTerritory` disk, which spills across frontiers into neighbours' land. Ocean

@@ -1,4 +1,4 @@
-// The stacked global keydown effects LiveGame owns: Escape's cascade of "close whatever's
+// The stacked global keydown effects GameView owns: Escape's cascade of "close whatever's
 // open" handling, the dock hotkeys that toggle each command drawer, the controls-reference
 // toggle, the hotbar placement keys, game-speed hotkeys, and keyboard zoom. Camera pan
 // (WASD) is its own hook (usePanControls); it has enough private state (held-key set,

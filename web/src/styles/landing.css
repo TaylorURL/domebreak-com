@@ -3,7 +3,7 @@
    through the components it shares with the game, plus the alternating band
    the sections below sit on. Everything here is read by the sections down the
    home page — Nav, Hero, Manifesto, PlayBand, ShowcaseSection, StatBand,
-   FeatureGrid, CtaBand and Footer — and by the auth modal and mobile drawer
+   FeatureGrid, CTABand and Footer — and by the auth modal and mobile drawer
    that open over them.
 
    Imported by web/src/styles/index.css, which owns the tokens, the shared chrome

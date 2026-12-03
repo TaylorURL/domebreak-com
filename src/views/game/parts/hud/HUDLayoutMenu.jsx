@@ -1,5 +1,5 @@
 import Icon from "../../../../components/icons/Icon.jsx";
-import HudTooltip from "./HUDTooltip.jsx";
+import HUDTooltip from "./HUDTooltip.jsx";
 import {HUD_PANELS} from "../../../../services/hud/HUDLayoutService.js";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 import {useDisclosure} from "../../../../hooks/disclosures/useDisclosure.js";
@@ -15,7 +15,7 @@ import {useDisclosure} from "../../../../hooks/disclosures/useDisclosure.js";
 const ROW =
     "flex items-center justify-between gap-2 w-full px-2 py-[7px] border border-transparent text-left text-[12px] text-dim transition-[background,color,border-color] duration-[var(--dur-fast)] ease-out-db hover:bg-accent-soft hover:border-line-2 hover:text-text focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--accent)]";
 
-export default function HudLayoutMenu({layout, onToggle, onResetAll, panels = HUD_PANELS}) {
+export default function HUDLayoutMenu({layout, onToggle, onResetAll, panels = HUD_PANELS}) {
     const {open, toggle} = useDisclosure(false);
     const hiddenCount = panels.filter((p) => layout[p.id]?.hidden).length;
 
@@ -64,7 +64,7 @@ export default function HudLayoutMenu({layout, onToggle, onResetAll, panels = HU
             )}
             {/* The tooltip stands down while the menu is open: both rise from
                 this button, and the menu is the one being read. */}
-            <HudTooltip label="Customize HUD Layout" disabled={open}>
+            <HUDTooltip label="Customize HUD Layout" disabled={open}>
                 <button
                     type="button"
                     className={cn(
@@ -86,7 +86,7 @@ export default function HudLayoutMenu({layout, onToggle, onResetAll, panels = HU
                         </span>
                     )}
                 </button>
-            </HudTooltip>
+            </HUDTooltip>
         </div>
     );
 }

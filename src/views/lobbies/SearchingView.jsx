@@ -17,7 +17,7 @@ const HEARTBEAT_QUEUE_MS = 5000; // liveness ping cadence while searching (serve
 // (mount + Retry) so App only needs to switch screens; purely observes the
 // caller's own matchmaking_queue row via Realtime (+ a poll fallback) for the
 // status:'matched' transition.
-export default function SearchingScreen({onMatched, onCancel, reduceMotion, preQueued}) {
+export default function SearchingView({onMatched, onCancel, reduceMotion, preQueued}) {
     const [elapsedS, setElapsedS] = useState(0);
     const [timedOut, setTimedOut] = useState(false);
     const [err, setErr] = useState(null);

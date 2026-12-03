@@ -11,7 +11,7 @@ import {useAccount} from "../../hooks/accounts/useAccount.js";
 import {Wordmark} from "../brand/Primitives.jsx";
 import GameIcon from "../icons/GameIcon.jsx";
 import NavMenuItem from "./NavMenuItem.jsx";
-import PlayCta from "../landing/PlayCTA.jsx";
+import PlayCTA from "../landing/PlayCTA.jsx";
 
 // Mobile navigation: a hamburger that opens a full-height drawer with the same
 // grouped menus as the desktop dropdowns, the play CTA, and account actions.
@@ -113,7 +113,7 @@ export default function MobileNav({onSignIn}) {
                         </div>
 
                         <div className="border-t border-hair p-4">
-                            <PlayCta
+                            <PlayCTA
                                 className="w-full"
                                 size="md"
                                 onClick={() => {

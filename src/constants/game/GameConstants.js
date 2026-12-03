@@ -57,7 +57,7 @@ export const START_CAM = {
 // Interactive world-map zoom limits (MapLibre zoom levels; lower = further out).
 // The floor is per-surface: gameplay clamps hard to keep the player in-theatre,
 // while attract/lobby keep a permissive floor so their pulled-back framing still
-// renders. LiveGame passes `min`; other surfaces use WorldMap's `menuMin` default.
+// renders. GameView passes `min`; other surfaces use WorldMap's `menuMin` default.
 export const WORLD_ZOOM = {
     min: 3.54, // gameplay zoom-out floor
     menuMin: 1.1, // permissive floor for attract/lobby so their wide framing isn't clamped

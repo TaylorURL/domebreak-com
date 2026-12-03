@@ -1,5 +1,5 @@
 import Icon from "../../../../components/icons/Icon.jsx";
-import HudTooltip from "./HUDTooltip.jsx";
+import HUDTooltip from "./HUDTooltip.jsx";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 
 // Every overlay the map can wear, in the order the row reads. The label is the
@@ -28,7 +28,7 @@ export default function LayerToggles({layers, onToggle, globe, onGlobe}) {
             aria-label="Map layers"
         >
             {LAYERS.map((l) => (
-                <HudTooltip key={l.id} label={l.label}>
+                <HUDTooltip key={l.id} label={l.label}>
                     <button
                         type="button"
                         className={cn(BTN, layers[l.id] && ON)}
@@ -38,12 +38,12 @@ export default function LayerToggles({layers, onToggle, globe, onGlobe}) {
                     >
                         <Icon name={l.icon} size={18} />
                     </button>
-                </HudTooltip>
+                </HUDTooltip>
             ))}
             {onGlobe && (
                 <>
                     <span className="w-px h-6 mx-1 bg-line" aria-hidden="true" />
-                    <HudTooltip label="Globe View">
+                    <HUDTooltip label="Globe View">
                         <button
                             type="button"
                             className={cn(BTN, globe && ON)}
@@ -53,7 +53,7 @@ export default function LayerToggles({layers, onToggle, globe, onGlobe}) {
                         >
                             <Icon name="globe" size={18} />
                         </button>
-                    </HudTooltip>
+                    </HUDTooltip>
                 </>
             )}
         </div>

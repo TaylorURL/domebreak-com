@@ -1,6 +1,6 @@
 // The two on-map hover readouts — the zoomed-out whole-country tooltip and the
-// zoomed-in city/unit tooltip — fed by LiveGame's hover probe (onMove) and
-// its pre-filtered hoverEnt lookup. `pos` is LiveGame's mutated cursor-position
+// zoomed-in city/unit tooltip — fed by GameView's hover probe (onMove) and
+// its pre-filtered hoverEnt lookup. `pos` is GameView's mutated cursor-position
 // ref value ({x, y}) — read fresh on every render rather than carried in hover
 // state, so cursor motion alone never re-renders the tree.
 import Flag from "../../../../components/icons/Flag.jsx";

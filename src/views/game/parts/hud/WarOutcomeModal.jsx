@@ -76,10 +76,10 @@ function content(kind, foe) {
 }
 
 // `pop` overrides the queue: online matches have no per-player warPopups (the
-// server can't address one seat), so LiveGame synthesizes the front alliance
+// server can't address one seat), so GameView synthesizes the front alliance
 // offer from the broadcast pendingAlliance queue and passes it in directly.
 // `onDismiss` overrides the Continue/Escape action for informational popups —
-// war-declaration alerts (see LiveGame's useWarAlerts) live in UI state, not the
+// war-declaration alerts (see GameView's useWarAlerts) live in UI state, not the
 // engine warPopups queue, so they clear themselves rather than via dismissWarPopup.
 export default function WarOutcomeModal({world, api, pop: popOverride, onDismiss}) {
     const pop = popOverride ?? world.warPopups?.[0];
@@ -94,7 +94,7 @@ export default function WarOutcomeModal({world, api, pop: popOverride, onDismiss
         else dismiss();
     };
     const ref = useModal(onClose);
-    // Pause/resume side-effect lives in the parent (LiveGame) so hooks here stay
+    // Pause/resume side-effect lives in the parent (GameView) so hooks here stay
     // unconditional even when `pop` is briefly undefined between renders.
     if (!pop) return null;
 

@@ -47,7 +47,7 @@ function GateCard({icon, eyebrow, title, body, action}) {
 // Read-only closed-beta review panel at #/admin. Visible only to a signed-in
 // account whose profile carries is_admin (enforced again server-side by the
 // db-beta function). Everyone else gets a gated card.
-export default function AdminPanel({onSignIn, onShowShortcuts}) {
+export default function AdminView({onSignIn, onShowShortcuts}) {
     const {loading, signedIn, isAdmin, listBeta} = useAccount();
     // The panel is only ever mounted for a visit that will fetch, so it opens on
     // its own spinner rather than on an idle state no reader is shown.

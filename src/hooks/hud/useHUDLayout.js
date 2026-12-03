@@ -5,7 +5,7 @@ import {loadHudLayout, normalizePanel, saveHudLayout, DEFAULT_HUD_LAYOUT} from "
 // arrangement, and every mutation both re-renders and persists (localStorage +
 // on-disk mirror) so nothing is lost between sessions. Presentation-only — this
 // never touches game/world state, only how the chrome is drawn.
-export function useHudLayout() {
+export function useHUDLayout() {
     // Lazy init so the disk-hydrated localStorage is read exactly once on mount.
     const [layout, setLayout] = useState(loadHudLayout);
 

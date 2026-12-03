@@ -3,14 +3,14 @@ import {signIn, signUp} from "../../services/accounts/AccountService.js";
 import {button, input, label, segment, segmentItem} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 
-// Full-screen auth gate. Shares the exact command-rail shell as StartMenu and
-// LobbyScreen — a slim left console over the live attract globe (rendered behind
+// Full-screen auth gate. Shares the exact command-rail shell as StartMenuView and
+// LobbyView — a slim left console over the live attract globe (rendered behind
 // this screen by App) — so signing in visually morphs the login rail straight
 // into the main menu rail with the DOMEBREAK title never moving. No navigation
 // here: App's onAuth subscription takes over once the session updates, so this
 // component only ever talks to the account API and reports its own busy/error
 // state.
-export default function LoginScreen() {
+export default function LoginView() {
     const [mode, setMode] = useState("signin"); // "signin" | "signup"
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -60,7 +60,7 @@ export default function LoginScreen() {
     };
 
     return (
-        // Command rail: identical structural shell to StartMenu so the live
+        // Command rail: identical structural shell to StartMenuView so the live
         // attract globe owns the center of the screen, uncovered.
         <div className="absolute inset-0 z-10 block overflow-hidden p-0">
             <div className="absolute inset-0 -z-1 bg-[radial-gradient(ellipse_120%_100%_at_66%_46%,transparent_46%,rgba(0,0,0,0.5)_82%,rgba(0,0,0,0.8)_100%)]" />

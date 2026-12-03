@@ -36,7 +36,7 @@ function Holding({n, one, many}) {
     );
 }
 
-export default function DiplomacyScreen({world, api, mySlot, online, players, onClose}) {
+export default function DiplomacyPanel({world, api, mySlot, online, players, onClose}) {
     const [q, setQ] = useState("");
     const {isHuman} = useRoster(players);
     const me = world.nations.find((n) => n.slot === mySlot);

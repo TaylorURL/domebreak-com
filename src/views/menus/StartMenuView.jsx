@@ -7,7 +7,7 @@ import {fmtMonthYear, fmtPlaytimeHours, winRatePct} from "../../utils/formatting
 // system browser by main.cjs's setWindowOpenHandler (shell.openExternal).
 const WEBSITE_URL = "https://domebreak.com";
 
-export default function StartMenu({
+export default function StartMenuView({
     onNew,
     onContinue,
     onLoad,

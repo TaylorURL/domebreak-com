@@ -6,7 +6,7 @@
 // focus trap — because the map stays live beside it and the dock is what
 // navigates between screens.
 //
-// ScreenFrame is the modal shell the country dossier floats in: a scrim over
+// PanelFrame is the modal shell the country dossier floats in: a scrim over
 // the map, the panel centred inside it, Esc to close.
 import {useModal} from "../../../../hooks/modals/useModal.js";
 import {iconButton} from "../../../../constants/styles/VariantConstants.js";
@@ -67,7 +67,7 @@ export function DrawerScreen({title, caption, onClose, tabs, children, foot, lab
     );
 }
 
-export default function ScreenFrame({title, caption, subtitle, onClose, children, foot, wide}) {
+export default function PanelFrame({title, caption, subtitle, onClose, children, foot, wide}) {
     const ref = useModal(onClose);
 
     return (

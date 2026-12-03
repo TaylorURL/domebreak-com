@@ -8,9 +8,9 @@ import {plural} from "../../../utils/formatting/FormatUtility.js";
 // Multi-select for pinning the exact nations the AI will field. Empty selection =
 // fully random (buildSetup fills the roster from the power pool). Picks here are
 // forced-active AI belligerents; the map's other countries stay passive neutrals.
-// Modeled on NewGame's great-power quick-pick + free-search pattern. `excludeIso`
+// Modeled on NewGameView's great-power quick-pick + free-search pattern. `excludeIso`
 // is the commander's own nation, which can never be pinned as an opponent.
-export default function AiNationPicker({data, selected, excludeIso, onChange}) {
+export default function AINationPicker({data, selected, excludeIso, onChange}) {
     const [q, setQ] = useState("");
     const picked = useMemo(() => new Set(selected), [selected]);
     const nameOf = (iso) => data?.countries?.find((c) => c.iso === iso)?.name || iso;
@@ -119,7 +119,7 @@ export default function AiNationPicker({data, selected, excludeIso, onChange}) {
                             <span className="flex-1 text-sm whitespace-nowrap overflow-hidden text-ellipsis">
                                 {c.name}
                             </span>
-                            {/* The city count in words, as NewGame's list sets it. */}
+                            {/* The city count in words, as NewGameView's list sets it. */}
                             <span className="flex-none text-xs text-faint whitespace-nowrap">
                                 <span className="font-mono text-dim">{c.count}</span>{" "}
                                 {plural(c.count, "city", "cities")}

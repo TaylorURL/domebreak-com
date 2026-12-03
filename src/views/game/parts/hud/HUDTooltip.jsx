@@ -99,7 +99,7 @@ export function HudFloat({anchor, side = "top", align = "center", className, chi
 // second line in the faint ink. `truncatedOnly` is for a control whose label is
 // on screen already: the tooltip opens only while that label is cut short.
 // `disabled` keeps it shut, as while the control's own menu is open.
-export default function HudTooltip({
+export default function HUDTooltip({
     label,
     hint,
     detail,

@@ -1,5 +1,5 @@
 import {colorForSlot} from "../../../../constants/game/GameConstants.js";
-import HudTooltip from "./HUDTooltip.jsx";
+import HUDTooltip from "./HUDTooltip.jsx";
 
 // The player's bookmarked map points, listed under the objective tracker in the
 // right-hand column. Clicking a row flies the camera there. Positioned by the
@@ -14,7 +14,7 @@ export default function PinnedBar({pins, onGo, onRemove}) {
             <div className="px-[8px] py-[6px]">
                 {pins.map((p) => (
                     <div key={p.key} className="flex items-center gap-1">
-                        <HudTooltip label={p.label} side="left" truncatedOnly>
+                        <HUDTooltip label={p.label} side="left" truncatedOnly>
                             <button
                                 className="flex-1 flex items-center gap-[7px] bg-transparent border border-transparent text-text text-left text-xs px-[5px] py-1 whitespace-nowrap overflow-hidden text-ellipsis transition-[background,color,border-color] duration-[var(--dur-fast)] ease-out-db hover:bg-accent-soft hover:border-line-2 focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--accent)]"
                                 onClick={() => onGo(p)}
@@ -27,7 +27,7 @@ export default function PinnedBar({pins, onGo, onRemove}) {
                                 />
                                 {p.label}
                             </button>
-                        </HudTooltip>
+                        </HUDTooltip>
                         <button
                             className="bg-transparent border-none text-faint text-sm px-1 py-0 transition-colors duration-[var(--dur-fast)] hover:text-danger"
                             onClick={() => onRemove(p.key)}

@@ -16,12 +16,12 @@ import CountryLabels from "../../components/maps/CountryLabels.jsx";
 import ContextMenu from "./parts/hud/ContextMenu.jsx";
 import PinnedBar from "./parts/hud/PinnedBar.jsx";
 import AdjustablePanel from "./parts/hud/AdjustablePanel.jsx";
-import HudLayoutMenu from "./parts/hud/HUDLayoutMenu.jsx";
+import HUDLayoutMenu from "./parts/hud/HUDLayoutMenu.jsx";
 import {HOTBAR} from "../../constants/hotbar/HotbarConstants.js";
-import BattlePlanScreen from "./parts/drawer/BattlePlanPanel.jsx";
-import GoalsScreen from "./parts/drawer/GoalsPanel.jsx";
-import LogScreen from "./parts/drawer/LogPanel.jsx";
-import {useHudLayout} from "../../hooks/hud/useHUDLayout.js";
+import BattlePlanPanel from "./parts/drawer/BattlePlanPanel.jsx";
+import GoalsPanel from "./parts/drawer/GoalsPanel.jsx";
+import LogPanel from "./parts/drawer/LogPanel.jsx";
+import {useHUDLayout} from "../../hooks/hud/useHUDLayout.js";
 import {HUD_PANELS} from "../../services/hud/HUDLayoutService.js";
 import {useBattlePlans} from "../../hooks/battle-plans/useBattlePlans.js";
 import {useBattlePlanReconciler} from "../../hooks/battle-plans/useBattlePlanReconciler.js";
@@ -39,8 +39,8 @@ import {useMapBoot} from "../../hooks/maps/useMapBoot.js";
 import {useMapVisualEffects} from "../../hooks/maps/useMapVisualEffects.js";
 import {button, miniButton, overlay, card, sub} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
-import ProductionScreen from "./parts/drawer/ProductionPanel.jsx";
-import DiplomacyScreen from "./parts/drawer/DiplomacyPanel.jsx";
+import ProductionPanel from "./parts/drawer/ProductionPanel.jsx";
+import DiplomacyPanel from "./parts/drawer/DiplomacyPanel.jsx";
 import ControlsOverlay from "./parts/overlays/ControlsOverlay.jsx";
 import PlayerListOverlay from "./parts/overlays/PlayerListOverlay.jsx";
 import CountryInfoPopup from "./parts/overlays/CountryInfoPopup.jsx";
@@ -101,7 +101,7 @@ const DEFAULT_LAYERS = {
     backdrop: true,
 };
 
-export default function LiveGame({
+export default function GameView({
     world,
     net,
     globe,
@@ -124,7 +124,7 @@ export default function LiveGame({
     const mapRef = useRef(null);
     // The cursor-following placement ring owns its own position state inside
     // PlacementGhost; we drive it imperatively so a mousemove updates only that
-    // one source, never LiveGame's marker fan-out (see PlacementGhost / onMove).
+    // one source, never GameView's marker fan-out (see PlacementGhost / onMove).
     const ghostRef = useRef(null);
     // rAF-coalescing for onMove: MapLibre fires mousemove per raw event (well over
     // one per frame). We stash the latest event and process at most once per frame.
@@ -150,7 +150,7 @@ export default function LiveGame({
     const [disembarkId, setDisembarkId] = useState(null);
     // Hover CONTENT (what the cursor is over) lives in state; the cursor's x/y
     // lives in this mutated ref. Splitting them means moving the mouse across a
-    // country (every drag-pan does) never re-renders the whole LiveGame tree
+    // country (every drag-pan does) never re-renders the whole GameView tree
     // per pointer frame — the readout repositions from the ref on the ~30fps sim
     // renders it gets for free.
     const [hover, setHover] = useState(null);
@@ -197,9 +197,9 @@ export default function LiveGame({
     }, [eliminated]);
 
     // Player-adjustable HUD layout — per-panel drag/resize/opacity/hide, persisted
-    // machine-local (see useHudLayout / HUDLayoutService.js). Presentation only; never
+    // machine-local (see useHUDLayout / HUDLayoutService.js). Presentation only; never
     // touches world state.
-    const {layout: hud, update: setHud, resetPanel: resetHudPanel, resetAll: resetHudAll} = useHudLayout();
+    const {layout: hud, update: setHud, resetPanel: resetHudPanel, resetAll: resetHudAll} = useHUDLayout();
 
     // Battle Planning: the player's authored attack plans (intent) plus the reconciler
     // that turns armed/executed plans into real orders through the sanctioned engine
@@ -478,7 +478,7 @@ export default function LiveGame({
 
     // The actual per-move work: a country hit-test, the placement-validity probe
     // (which pushes the ghost ring's position straight into PlacementGhost, off
-    // LiveGame's render path), and the zoom-aware hover readout. Run at most once
+    // GameView's render path), and the zoom-aware hover readout. Run at most once
     // per frame via the rAF gate below.
     const processMove = (e) => {
         const m = mapRef.current;
@@ -877,7 +877,7 @@ export default function LiveGame({
             {!hudHidden && panel && (
                 <Drawer label={DRAWER_LABEL[panel]}>
                     {panel === "production" && (
-                        <ProductionScreen
+                        <ProductionPanel
                             world={w}
                             api={api}
                             mySlot={mySlot}
@@ -891,10 +891,10 @@ export default function LiveGame({
                         />
                     )}
                     {panel === "battle" && (
-                        <BattlePlanScreen world={w} mySlot={mySlot} bp={bp} onClose={() => setPanel(null)} />
+                        <BattlePlanPanel world={w} mySlot={mySlot} bp={bp} onClose={() => setPanel(null)} />
                     )}
                     {panel === "diplomacy" && (
-                        <DiplomacyScreen
+                        <DiplomacyPanel
                             world={w}
                             api={api}
                             mySlot={mySlot}
@@ -913,10 +913,10 @@ export default function LiveGame({
                         />
                     )}
                     {panel === "goals" && (
-                        <GoalsScreen world={w} api={api} mySlot={mySlot} flash={flash} onClose={() => setPanel(null)} />
+                        <GoalsPanel world={w} api={api} mySlot={mySlot} flash={flash} onClose={() => setPanel(null)} />
                     )}
                     {panel === "log" && (
-                        <LogScreen world={w} mySlot={mySlot} onFocus={goPin} onClose={() => setPanel(null)} />
+                        <LogPanel world={w} mySlot={mySlot} onFocus={goPin} onClose={() => setPanel(null)} />
                     )}
                 </Drawer>
             )}
@@ -1065,7 +1065,7 @@ export default function LiveGame({
                 >
                     <LayerToggles layers={layers} onToggle={toggleLayer} globe={globe} onGlobe={onToggleGlobe} />
                 </AdjustablePanel>
-                <HudLayoutMenu
+                <HUDLayoutMenu
                     layout={hud}
                     onToggle={setHud}
                     onResetAll={resetHudAll}

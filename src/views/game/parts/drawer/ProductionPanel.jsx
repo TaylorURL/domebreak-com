@@ -56,7 +56,7 @@ function Readout({label, value, tone}) {
     );
 }
 
-export default function ProductionScreen({world, api, mySlot, placing, setPlacing, onClose}) {
+export default function ProductionPanel({world, api, mySlot, placing, setPlacing, onClose}) {
     const me = world.nations.find((n) => n.slot === mySlot);
     const points = me?.points ?? 0;
     const income = incomeOf(world, mySlot),

@@ -11,7 +11,7 @@ const LOGO_MS = 2600;
 const CREDIT_MS = 2300;
 const REDUCED_MS = 1300;
 
-export default function SplashSequence({reduceMotion, onDone}) {
+export default function SplashView({reduceMotion, onDone}) {
     const [step, setStep] = useState(0); // 0 = logo card, 1 = credit card
     const done = useRef(false);
     const finish = useCallback(() => {

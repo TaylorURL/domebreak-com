@@ -1,9 +1,9 @@
 // All of the on-map Markers for the live match: the selected-city ring, the
 // floating capture-progress badges, unit icons (with heading rotation/fade),
 // fallout clouds, and impact explosions. Pure presentational fan-out over
-// state/derived data computed in LiveGame.
+// state/derived data computed in GameView.
 //
-// Perf: LiveGame re-renders this tree at ~30fps. The library <Marker> is
+// Perf: GameView re-renders this tree at ~30fps. The library <Marker> is
 // React.memo'd with guarded setters, but that memo only holds if every prop —
 // including the children ELEMENT — keeps its identity across renders. Each
 // marker kind is therefore its own memo component taking primitive/stable
@@ -121,7 +121,7 @@ const UnitMarker = memo(function UnitMarker({
         return (
             <div
                 className={cn(
-                    // db-unit: the map contextmenu handler's guard (LiveGame onCtx)
+                    // db-unit: the map contextmenu handler's guard (GameView onCtx)
                     // targets it so a unit right-click deterministically runs the
                     // UNIT menu instead of racing the map handler for a city
                     // underneath — without it the outcome hangs on event ordering.
@@ -254,7 +254,7 @@ export default function MapMarkers({
             },
             // Moving over a unit takes the hover back only while nothing holds it.
             // That is how a readout the camera cleared as it started to move (see
-            // LiveGame) returns on the next nudge of the pointer, without ever
+            // GameView) returns on the next nudge of the pointer, without ever
             // taking the hover from the country or city readout the map probe put
             // there.
             move: (id, e) => {

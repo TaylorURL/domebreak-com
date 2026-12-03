@@ -21,7 +21,7 @@ import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 import Flag from "../../../../components/icons/Flag.jsx";
 import Icon from "../../../../components/icons/Icon.jsx";
 import PopTrend from "../../../../components/stats/PopTrend.jsx";
-import HudTooltip, {HudFloat} from "./HUDTooltip.jsx";
+import HUDTooltip, {HudFloat} from "./HUDTooltip.jsx";
 import {popoverCard, segment, segmentItem} from "../../../../constants/styles/VariantConstants.js";
 import {gameDate} from "../../../../utils/formatting/GameClockUtility.js";
 
@@ -254,7 +254,7 @@ export default function StatusStrip({world, api, myNation, mySlot, keys, online,
                         role="group"
                         aria-label="Game speed"
                     >
-                        <HudTooltip label="Pause" hint={keyLabel(K.pause)} side="bottom">
+                        <HUDTooltip label="Pause" hint={keyLabel(K.pause)} side="bottom">
                             <button
                                 type="button"
                                 className={cn(segmentItem({on: world.paused}), "min-w-[36px]")}
@@ -264,7 +264,7 @@ export default function StatusStrip({world, api, myNation, mySlot, keys, online,
                             >
                                 <Icon name="pause" size={13} />
                             </button>
-                        </HudTooltip>
+                        </HUDTooltip>
                         {GAME_SPEEDS.map((s) => (
                             <button
                                 type="button"

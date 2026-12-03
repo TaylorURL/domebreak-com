@@ -787,7 +787,7 @@ export function stepVictory(w) {
     }
     // A nation with no living city is eliminated — flip it once here so both the
     // tally below and every client snapshot see it as out of the war. A player
-    // learns of their OWN elimination from this flag (LiveGame's spectate flow).
+    // learns of their OWN elimination from this flag (GameView's spectate flow).
     for (const n of w.nations) if (n.alive && !slotsAlive.has(n.slot)) n.alive = false;
 
     // Victory: last ACTIVE nation standing, or a commanding share of surviving world

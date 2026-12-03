@@ -74,7 +74,7 @@ function Section({title, action, children}) {
     );
 }
 
-export default function BattlePlanScreen({world: w, mySlot, bp, onClose}) {
+export default function BattlePlanPanel({world: w, mySlot, bp, onClose}) {
     const {plans, active, activeId, setActiveId} = bp;
 
     // My live offensive platforms, tallied by type — the ×N figure per option.

@@ -44,7 +44,7 @@ function makePlan(index) {
 
 export function useBattlePlans(world) {
     // Seed from the world once per session (a new match or a loaded save mounts a fresh
-    // LiveGame, so lazy init reads that world's persisted plans exactly once).
+    // GameView, so lazy init reads that world's persisted plans exactly once).
     const [plans, setPlans] = useState(() => {
         const restored = readBattlePlans(world);
         seedSeq(restored.plans);

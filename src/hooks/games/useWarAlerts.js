@@ -1,6 +1,6 @@
 // Player-facing "war declared on you" alerts, derived from fresh world.events.
 // A nation opening war against the local player — or an ally's war that drags the
-// player in via call-to-arms — raises a modal notice (WarOutcomeModal). LiveGame
+// player in via call-to-arms — raises a modal notice (WarOutcomeModal). GameView
 // pauses the sim while it's up in single-player and leaves it non-blocking online
 // (see the pause effect there). Wars the player starts themselves, and distant
 // AI-vs-AI wars, never raise one.

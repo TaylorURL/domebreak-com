@@ -141,7 +141,7 @@ function PlatformCard({platform, version, mine}) {
     );
 }
 
-export default function DownloadPage({onSignIn, onShowShortcuts}) {
+export default function DownloadView({onSignIn, onShowShortcuts}) {
     const version = useReleaseVersion();
     const mine = useVisitorPlatform();
 

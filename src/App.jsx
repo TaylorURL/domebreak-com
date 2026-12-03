@@ -1,15 +1,15 @@
 import {useCallback, useEffect, useMemo, useRef, useState} from "react";
 import {clamp} from "./utils/math/MathUtility.js";
-import StartMenu from "./views/menus/StartMenuView.jsx";
-import NewGame from "./views/menus/NewGameView.jsx";
-import NewGameRules from "./views/menus/NewGameRulesView.jsx";
-import LiveGame from "./views/game/GameView.jsx";
+import StartMenuView from "./views/menus/StartMenuView.jsx";
+import NewGameView from "./views/menus/NewGameView.jsx";
+import NewGameRulesView from "./views/menus/NewGameRulesView.jsx";
+import GameView from "./views/game/GameView.jsx";
 import ErrorBoundary from "./components/app-shell/ErrorBoundary.jsx";
 import PauseMenu from "./components/menus/PauseMenu.jsx";
 import SettingsPanel from "./components/menus/SettingsPanel.jsx";
 import SaveLoadPanel from "./components/menus/SaveLoadPanel.jsx";
-import LoginScreen from "./views/accounts/LoginView.jsx";
-import SplashSequence from "./views/menus/SplashView.jsx";
+import LoginView from "./views/accounts/LoginView.jsx";
+import SplashView from "./views/menus/SplashView.jsx";
 import AttractSim from "./components/menus/AttractSim.jsx";
 import {createWorld} from "./models/worlds/World.js";
 import {buildSetup, loadGameData} from "./models/games/NewGame.js";
@@ -33,8 +33,8 @@ import {connectMatch} from "./services/matches/GameClientService.js";
 import {supabase} from "./services/supabase/SupabaseService.js";
 import MeBadge from "./components/profiles/MeBadge.jsx";
 import TitleBarDrag from "./components/app-shell/TitleBarDrag.jsx";
-import SearchingScreen from "./views/lobbies/SearchingView.jsx";
-import LobbyScreen from "./views/lobbies/LobbyView.jsx";
+import SearchingView from "./views/lobbies/SearchingView.jsx";
+import LobbyView from "./views/lobbies/LobbyView.jsx";
 import NetErrorOverlay from "./components/connections/NetErrorOverlay.jsx";
 import UpdateOverlay from "./components/updates/UpdateOverlay.jsx";
 import {usePresence} from "./hooks/presence/usePresence.js";
@@ -60,7 +60,7 @@ export default function App() {
     const [data, setData] = useState(null);
     const [profile, setProfile] = useState({name: "Commander", iso: "US"});
     const [splashDone, setSplashDone] = useState(false);
-    // Nation chosen on NewGame, carried into the rules step. Cleared when the
+    // Nation chosen on NewGameView, carried into the rules step. Cleared when the
     // rules step is exited (back or Start War).
     const [newGameIso, setNewGameIso] = useState(null);
     // Last-authored SP rules — seeded from settings, remembered across the
@@ -140,7 +140,7 @@ export default function App() {
     }, [reduceMotion]);
     // Resolved control bindings (saved overrides filled in with defaults). Memoized
     // by settings.keys so it stays referentially stable across game-tick re-renders,
-    // and LiveGame's key listeners only re-subscribe when a binding actually changes.
+    // and GameView's key listeners only re-subscribe when a binding actually changes.
     const keys = useMemo(() => resolveKeys(settings.keys), [settings.keys]);
 
     // Account/auth surface — named distinctly from `profile` above (the
@@ -559,7 +559,7 @@ export default function App() {
     const attract = attractOn ? (
         <AttractSim data={data} framed={authStatus === "signedIn" && screen === "menu"} />
     ) : null;
-    const splash = !splashDone && <SplashSequence reduceMotion={reduceMotion} onDone={() => setSplashDone(true)} />;
+    const splash = !splashDone && <SplashView reduceMotion={reduceMotion} onDone={() => setSplashDone(true)} />;
 
     // Auth gates every screen below. Loading shows a minimal splash; signed-out
     // renders the login gate in place of everything else.
@@ -581,7 +581,7 @@ export default function App() {
             <div className="relative z-[1] flex flex-col h-full">
                 <TitleBarDrag />
                 {attract}
-                <LoginScreen />
+                <LoginView />
                 {splash}
             </div>
         );
@@ -606,7 +606,7 @@ export default function App() {
                 />
             )}
             {screen === "menu" && (
-                <StartMenu
+                <StartMenuView
                     canContinue={hasContinue()}
                     onNew={() => setScreen("newgame")}
                     onContinue={onContinue}
@@ -626,7 +626,7 @@ export default function App() {
                 />
             )}
             {screen === "newgame" && (
-                <NewGame
+                <NewGameView
                     data={data}
                     settings={settings}
                     onStart={(iso) => {
@@ -637,7 +637,7 @@ export default function App() {
                 />
             )}
             {screen === "newgame-rules" && newGameIso && (
-                <NewGameRules
+                <NewGameRulesView
                     data={data}
                     iso={newGameIso}
                     initialRules={spRules}
@@ -652,7 +652,7 @@ export default function App() {
                 />
             )}
             {screen === "searching" && (
-                <SearchingScreen
+                <SearchingView
                     reduceMotion={reduceMotion}
                     preQueued={partySearch}
                     onMatched={(id) => {
@@ -673,7 +673,7 @@ export default function App() {
                         setScreen("menu");
                     }}
                 >
-                    <LobbyScreen
+                    <LobbyView
                         lobbyId={lobbyId}
                         me={accountProfile}
                         connecting={netStatus === "connecting"}
@@ -688,7 +688,7 @@ export default function App() {
             )}
             {screen === "playing" && world && (
                 <ErrorBoundary onReset={quitToMenu}>
-                    <LiveGame
+                    <GameView
                         key={session}
                         world={world}
                         net={netClient}

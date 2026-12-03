@@ -153,7 +153,7 @@ function AttractWorld({data, onOver, framed, onReady}) {
         return () => clearInterval(t);
     }, [w]);
 
-    // Omniscient explosion feed — same event contract LiveGame consumes, no
+    // Omniscient explosion feed — same event contract GameView consumes, no
     // per-slot visibility filter and no sound.
     useEffect(() => {
         const fresh = [];
@@ -298,7 +298,7 @@ function AttractWorld({data, onOver, framed, onReady}) {
     };
 
     // Cities as standing-colored dots that scar into craters as they die — the
-    // same three-layer treatment (ruin / damage halo / live dot) LiveGame uses.
+    // same three-layer treatment (ruin / damage halo / live dot) GameView uses.
     const cityFC = useMemo(
         () => ({
             type: "FeatureCollection",

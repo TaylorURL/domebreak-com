@@ -2,7 +2,7 @@ import {useRef} from "react";
 import {motion, useReducedMotion, useScroll, useTransform} from "motion/react";
 import {ChevronDown} from "lucide-react";
 import HeroMap from "./HeroMap.jsx";
-import PlayCta from "./PlayCTA.jsx";
+import PlayCTA from "./PlayCTA.jsx";
 import {Eyebrow, Wordmark} from "../brand/Primitives.jsx";
 import {button, ctaRow} from "../../constants/styles/VariantConstants.js";
 import {scrollToId} from "../../utils/navigation/NavigationUtility.js";
@@ -96,7 +96,7 @@ export default function Hero({onSignIn}) {
 
                     <motion.div {...fadeUp(reduce, 0.24)} className="mt-8">
                         <div className={ctaRow()}>
-                            <PlayCta />
+                            <PlayCTA />
                             <button
                                 onClick={() => onSignIn("signup")}
                                 className={button({variant: "default", size: "lg"})}

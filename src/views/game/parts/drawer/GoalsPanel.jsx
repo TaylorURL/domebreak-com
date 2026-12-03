@@ -22,7 +22,7 @@ const MAX_ACTIVE = 3;
 // memoized on the whole-second game clock rather than every animation frame — a
 // checkmark can lag reaching a goal by at most one game-second, imperceptible
 // here.
-export default function GoalsScreen({world, mySlot, onClose}) {
+export default function GoalsPanel({world, mySlot, onClose}) {
     const second = Math.floor(world.time);
     const objectives = useMemo(
         () => evaluateObjectives(world, mySlot),

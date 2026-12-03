@@ -1,7 +1,7 @@
 import {Check} from "lucide-react";
 import Reveal from "./Reveal.jsx";
 import GameIcon from "../icons/GameIcon.jsx";
-import PlayCta from "./PlayCTA.jsx";
+import PlayCTA from "./PlayCTA.jsx";
 import {Eyebrow} from "../brand/Primitives.jsx";
 import {button, panel} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
@@ -77,7 +77,7 @@ export default function PlayBand({onSignIn}) {
                         </p>
 
                         <div className="mt-7 flex flex-col gap-3">
-                            <PlayCta className="w-full" />
+                            <PlayCTA className="w-full" />
                             <button
                                 type="button"
                                 onClick={() => onSignIn?.("signup")}

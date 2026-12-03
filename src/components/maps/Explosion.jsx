@@ -4,7 +4,7 @@
 // falls away through grey; kinds differ only in scale and in the shock ring's
 // accent (set in CSS). Pure transform/opacity animation so many can play at once
 // without jank. Lifetime stays under the 850ms unmount timeout in
-// LiveGame/AttractSim.
+// GameView/AttractSim.
 
 // Eight sparks on an even fan (golden-angle offset) with per-spark distance and
 // size variance, precomputed so the spread is lively but stable per mount. They

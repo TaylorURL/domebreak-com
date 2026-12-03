@@ -42,7 +42,7 @@ function centroid(data, iso) {
     return [lng / arr.length, lat / arr.length];
 }
 
-export default function LobbyScreen({lobbyId, me, connecting, onLaunch, onLeft, data}) {
+export default function LobbyView({lobbyId, me, connecting, onLaunch, onLeft, data}) {
     // undefined = initial fetch still in flight, null = fetched and gone/closed,
     // object = loaded. Treating the initial `undefined` as "gone" would fire
     // onLeft() on mount — before fetchLobby() resolves — and bounce the player
@@ -172,7 +172,7 @@ export default function LobbyScreen({lobbyId, me, connecting, onLaunch, onLeft, 
         // getLayer/setPaintProperty on a map whose style is still loading OR being
         // torn down (the lobby -> match handoff) throws inside MapLibre
         // ("Cannot read properties of undefined (reading 'getLayer')") — and since
-        // LobbyScreen isn't inside an error boundary, that uncaught throw blanks the
+        // LobbyView isn't inside an error boundary, that uncaught throw blanks the
         // whole app. Guard on isStyleLoaded AND wrap so it can never escape.
         if (!m || !m.isStyleLoaded?.()) return;
         try {

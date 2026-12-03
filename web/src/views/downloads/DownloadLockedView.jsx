@@ -12,7 +12,7 @@ import {button, panel} from "../../constants/styles/VariantConstants.js";
 // creating one. `checking` renders a quiet standby while the lazy account
 // session resolves so we never flash "locked" at a visitor who is actually
 // signed in.
-export default function DownloadLocked({onSignIn, onShowShortcuts, checking = false}) {
+export default function DownloadLockedView({onSignIn, onShowShortcuts, checking = false}) {
     useEffect(() => {
         window.scrollTo({top: 0, behavior: "auto"});
     }, []);

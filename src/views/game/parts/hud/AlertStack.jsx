@@ -253,7 +253,7 @@ export default function AlertStack({world, api, mySlot, onOpenPanel, onOpenCount
     }
 
     if (!cards.length || !me) return null;
-    // LiveGame owns the lane this sits in — a column over the map, clear of the
+    // GameView owns the lane this sits in — a column over the map, clear of the
     // dock, the drawer and the objective tracker — so the stack only sizes itself.
     return (
         <div className="flex flex-col gap-2 w-[560px] max-w-full" aria-label="Alerts">

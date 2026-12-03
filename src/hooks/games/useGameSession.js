@@ -1,7 +1,7 @@
 // One hook, both modes. Solo: the plain local engine. Online: the SAME local
 // engine loop runs as client-side prediction over the net client's world
 // (snapshots overwrite it in place, the server always wins), and every api
-// call is applied optimistically AND sent to the server. LiveGame stays
+// call is applied optimistically AND sent to the server. GameView stays
 // completely mode-blind.
 import {useEffect, useMemo} from "react";
 import {useEngine} from "./useEngine.js";

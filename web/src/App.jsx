@@ -7,7 +7,7 @@ import PlayBand from "./components/landing/PlayBand.jsx";
 import ShowcaseSection from "./components/landing/ShowcaseSection.jsx";
 import StatBand from "./components/landing/StatBand.jsx";
 import FeatureGrid from "./components/landing/FeatureGrid.jsx";
-import CtaBand from "./components/landing/CTABand.jsx";
+import CTABand from "./components/landing/CTABand.jsx";
 import Footer from "./components/layout/Footer.jsx";
 import AuthModal from "./components/accounts/AuthModal.jsx";
 import ShortcutsOverlay from "./components/layout/ShortcutsOverlay.jsx";
@@ -33,14 +33,14 @@ import {SHORTCUTS, scrollToId} from "./utils/navigation/NavigationUtility.js";
 // wiki's unit tables, the installer list and the admin queue are each a page
 // most visits never open — shipping them in the same bundle makes every visit
 // pay for all four.
-const WikiPage = lazyRoute(() => import("./views/wiki/WikiView.jsx"));
-const DownloadPage = lazyRoute(() => import("./views/downloads/DownloadView.jsx"));
-const DownloadLocked = lazyRoute(() => import("./views/downloads/DownloadLockedView.jsx"));
-const AdminPanel = lazyRoute(() => import("./views/admin/AdminView.jsx"));
-const PrivacyPage = lazyRoute(() => import("./views/legal/PrivacyView.jsx"));
-const TermsPage = lazyRoute(() => import("./views/legal/TermsView.jsx"));
-const ContactPage = lazyRoute(() => import("./views/contact/ContactView.jsx"));
-const NotFoundPage = lazyRoute(() => import("./views/errors/NotFoundView.jsx"));
+const WikiView = lazyRoute(() => import("./views/wiki/WikiView.jsx"));
+const DownloadView = lazyRoute(() => import("./views/downloads/DownloadView.jsx"));
+const DownloadLockedView = lazyRoute(() => import("./views/downloads/DownloadLockedView.jsx"));
+const AdminView = lazyRoute(() => import("./views/admin/AdminView.jsx"));
+const PrivacyView = lazyRoute(() => import("./views/legal/PrivacyView.jsx"));
+const TermsView = lazyRoute(() => import("./views/legal/TermsView.jsx"));
+const ContactView = lazyRoute(() => import("./views/contact/ContactView.jsx"));
+const NotFoundView = lazyRoute(() => import("./views/errors/NotFoundView.jsx"));
 
 function Landing({onSignIn, onShowShortcuts}) {
     return (
@@ -132,7 +132,7 @@ function Landing({onSignIn, onShowShortcuts}) {
                     <FeatureGrid />
                 </div>
 
-                <CtaBand onSignIn={onSignIn} />
+                <CTABand onSignIn={onSignIn} />
             </main>
             <Footer onShowShortcuts={onShowShortcuts} />
         </div>
@@ -190,19 +190,23 @@ function Shell() {
                 page down with it. */}
             <RouteErrorBoundary resetKey={route}>
                 <Suspense fallback={<div className="min-h-dvh bg-bg" />}>
-                    {route === "wiki" && <WikiPage onSignIn={openSignIn} onShowShortcuts={openShortcuts} />}
-                    {route === "admin" && <AdminPanel onSignIn={openSignIn} onShowShortcuts={openShortcuts} />}
+                    {route === "wiki" && <WikiView onSignIn={openSignIn} onShowShortcuts={openShortcuts} />}
+                    {route === "admin" && <AdminView onSignIn={openSignIn} onShowShortcuts={openShortcuts} />}
                     {route === "download" &&
                         (signedIn ? (
-                            <DownloadPage onSignIn={openSignIn} onShowShortcuts={openShortcuts} />
+                            <DownloadView onSignIn={openSignIn} onShowShortcuts={openShortcuts} />
                         ) : (
-                            <DownloadLocked onSignIn={openSignIn} onShowShortcuts={openShortcuts} checking={loading} />
+                            <DownloadLockedView
+                                onSignIn={openSignIn}
+                                onShowShortcuts={openShortcuts}
+                                checking={loading}
+                            />
                         ))}
-                    {route === "privacy" && <PrivacyPage onSignIn={openSignIn} onShowShortcuts={openShortcuts} />}
-                    {route === "terms" && <TermsPage onSignIn={openSignIn} onShowShortcuts={openShortcuts} />}
-                    {route === "contact" && <ContactPage onSignIn={openSignIn} onShowShortcuts={openShortcuts} />}
+                    {route === "privacy" && <PrivacyView onSignIn={openSignIn} onShowShortcuts={openShortcuts} />}
+                    {route === "terms" && <TermsView onSignIn={openSignIn} onShowShortcuts={openShortcuts} />}
+                    {route === "contact" && <ContactView onSignIn={openSignIn} onShowShortcuts={openShortcuts} />}
                     {route === "home" && <Landing onSignIn={openSignIn} onShowShortcuts={openShortcuts} />}
-                    {route === "notFound" && <NotFoundPage onSignIn={openSignIn} onShowShortcuts={openShortcuts} />}
+                    {route === "notFound" && <NotFoundView onSignIn={openSignIn} onShowShortcuts={openShortcuts} />}
                 </Suspense>
             </RouteErrorBoundary>
 

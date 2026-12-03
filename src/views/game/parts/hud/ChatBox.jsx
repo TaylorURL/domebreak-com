@@ -20,7 +20,7 @@ const hhmm = (ts) => fmtClock(ts);
 // keeps the corner clear; messages arriving collapsed show an unread badge.
 //
 // Placement/size/opacity/hide come from the shared AdjustablePanel wrapper in
-// LiveGame (the `comms` HUD panel), so this renders relative content only and
+// GameView (the `comms` HUD panel), so this renders relative content only and
 // never positions itself.
 export default function ChatBox({net, mySlot, overlayOpen}) {
     const [open, setOpen] = useState(true);

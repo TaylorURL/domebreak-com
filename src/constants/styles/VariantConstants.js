@@ -155,10 +155,10 @@ export const card = cva(
 // `fixed top-[42px] right-4`, and an absolute overlay would be trapped in that
 // corner box. All overlay() consumers are full-screen modals, so this is right.
 //
-// z-40 puts every modal above all screen chrome — the menu rail (StartMenu
+// z-40 puts every modal above all screen chrome — the menu rail (StartMenuView
 // z-10), the account badge (MeBadge z-20), the in-game HUD bars (z-5/z-6) and
 // adjustable panels (z-30) — and below the boot curtain (z-60). Matters on the
-// main menu, where StartMenu's full-screen z-10 catcher would otherwise render
+// main menu, where StartMenuView's full-screen z-10 catcher would otherwise render
 // on top and swallow the card's wheel/click events. The backdrop is
 // pointer-events-none, so it steals no events except over the card, which
 // re-enables them.

@@ -1,7 +1,7 @@
 import {useRef} from "react";
 import {motion, useReducedMotion, useScroll, useTransform} from "motion/react";
 import Reveal from "./Reveal.jsx";
-import PlayCta from "./PlayCTA.jsx";
+import PlayCTA from "./PlayCTA.jsx";
 import {Eyebrow} from "../brand/Primitives.jsx";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {button, ctaRow} from "../../constants/styles/VariantConstants.js";
@@ -10,7 +10,7 @@ const ctaBg = "/shots/population-heat.webp";
 
 // Closing call to action — a full-bleed console behind a heavy scrim, with the
 // free play and download CTA front and center.
-export default function CtaBand({onSignIn}) {
+export default function CTABand({onSignIn}) {
     const ref = useRef(null);
     const reduce = useReducedMotion();
     const {scrollYProgress} = useScroll({target: ref, offset: ["start end", "end start"]});
@@ -52,7 +52,7 @@ export default function CtaBand({onSignIn}) {
 
                     <Reveal delay={0.15}>
                         <div className={cn(ctaRow({align: "center"}), "mt-10")}>
-                            <PlayCta />
+                            <PlayCTA />
                             <button
                                 onClick={() => onSignIn?.("signup")}
                                 className={button({variant: "default", size: "lg"})}

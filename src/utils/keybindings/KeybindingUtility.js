@@ -2,7 +2,7 @@
 // (KeyboardEvent.code), so bindings are keyboard-layout stable and unaffected by
 // Shift or locale.
 //
-// KEY_ACTIONS is the whole rebindable surface: LiveGame resolves the player's
+// KEY_ACTIONS is the whole rebindable surface: GameView resolves the player's
 // saved bindings through resolveKeys and the Settings panel edits them, so an
 // action listed here is never matched against a literal key code elsewhere.
 // A handful of controls sit deliberately outside that surface and are matched
