@@ -13,20 +13,8 @@ import GameIcon from "../icons/GameIcon.jsx";
 import NavMenuItem from "./NavMenuItem.jsx";
 import PlayCTA from "../landing/PlayCTA.jsx";
 
-// Mobile navigation: a hamburger that opens a full-height drawer with the same
-// grouped menus as the desktop dropdowns, the play CTA, and account actions.
-// The CTA at the foot is the drawer's one call to action; the Play Free row in
-// the menus is the way to the band, not a second button. Shown only below the
-// md breakpoint.
-//
-// The drawer is portalled into <body> rather than left where it is declared. It
-// is positioned against the viewport, but the nav header it sits in takes a
-// backdrop-filter as soon as the page scrolls, and a filtered ancestor becomes
-// the containing block for its fixed descendants — which crops the drawer to
-// the header's own 4rem-tall strip and leaves nothing to navigate with.
-// The drawer is portalled out of the header, so the toggle and the panel are not
-// in the same subtree; aria-controls is what ties them back together for anything
-// reading the page as a tree rather than as pixels.
+// The drawer renders on <body>, because the header's backdrop-filter would crop it to the
+// header's height. aria-controls links the button to it for screen readers.
 const DRAWER_ID = "site-menu-drawer";
 
 export default function MobileNav({onSignIn}) {
@@ -47,10 +35,8 @@ export default function MobileNav({onSignIn}) {
         };
     }, [open]);
 
-    // At md and up the drawer gives way to the desktop nav, so a viewport that
-    // crosses that line while it is open — a phone turned to landscape — has to
-    // close it. Left open, the drawer would go off screen with the body scroll
-    // lock still on, holding the page still with nothing left to release it.
+    // Closes the drawer when the screen gets wide enough for the desktop nav, or the page
+    // would stay scroll-locked.
     useEffect(() => {
         if (!open) return;
         const mq = window.matchMedia("(min-width: 48rem)");
@@ -81,10 +67,8 @@ export default function MobileNav({onSignIn}) {
                         animate={reduce ? {opacity: 1} : {transform: "translateX(0%)"}}
                         exit={reduce ? {opacity: 0} : {transform: "translateX(100%)"}}
                         transition={{duration: 0.28, ease: [0.32, 0.72, 0, 1]}}
-                        // Height comes from the visible viewport rather than the layout one: a
-                        // phone's retracting toolbar makes 100vh taller than what is on screen,
-                        // and the rows at the bottom of the menu end up behind it. Overscroll is
-                        // contained so a flick past either end scrolls the menu, not the page.
+                        // Uses the visible height, since 100vh hides rows behind a phone's toolbar.
+                        // Overscroll stays in the menu instead of scrolling the page.
                         className="db-scroll absolute right-0 top-0 flex h-[100dvh] max-h-[100dvh] w-[min(360px,88vw)] flex-col overflow-y-auto overscroll-contain border-l border-line bg-panel-solid"
                     >
                         <div className="flex h-16 items-center justify-between border-b border-line px-5">
@@ -185,9 +169,8 @@ export default function MobileNav({onSignIn}) {
                 <Menu size={17} />
             </button>
 
-            {/* The drawer hangs off the body so no ancestor's stacking or overflow
-                can clip it. The prerender has no body to hang it on, and a closed
-                drawer puts nothing there in any case. */}
+            {/* Skipped in the prerender, which has no body, and a closed drawer renders
+                nothing anyway. */}
             {typeof document !== "undefined" && createPortal(drawer, document.body)}
         </div>
     );
