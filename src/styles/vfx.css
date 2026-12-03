@@ -388,7 +388,6 @@
         will-change: transform, opacity;
     }
 
-    /* white-hot detonation flash */
     .db-boom-flash {
         background: radial-gradient(circle, #fff 0%, rgba(255, 255, 255, 0.9) 34%, rgba(214, 214, 214, 0) 66%);
         animation: dbBoomFlash 0.06s ease-out forwards;
@@ -444,7 +443,6 @@
         animation: dbBoomFireC 0.17s ease-out 0.09s forwards;
     }
 
-    /* persistent white-hot core */
     .db-boom-core {
         background: radial-gradient(circle, #fff 0%, #e6e6e6 40%, rgba(170, 170, 170, 0) 72%);
         animation: dbBoomCore 0.22s ease-out 0.04s forwards;
@@ -551,7 +549,6 @@
         animation: dbKillFlash 0.3s ease-out forwards;
     }
 
-    /* crosshair ring snapping outward */
     .db-kill-ring {
         inset: 0;
         border-radius: 50%;
