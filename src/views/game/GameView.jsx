@@ -122,12 +122,11 @@ export default function GameView({
     const myNation = w.nations.find((n) => n.slot === mySlot);
     const myGid = useMemo(() => toGid3(myNation?.iso), [myNation?.iso]);
     const mapRef = useRef(null);
-    // The cursor-following placement ring owns its own position state inside
-    // PlacementGhost; we drive it imperatively so a mousemove updates only that
-    // one source, never GameView's marker fan-out (see PlacementGhost / onMove).
+    // PlacementGhost keeps its own position, set directly, so a mouse move never
+    // re-renders GameView.
     const ghostRef = useRef(null);
-    // rAF-coalescing for onMove: MapLibre fires mousemove per raw event (well over
-    // one per frame). We stash the latest event and process at most once per frame.
+    // MapLibre fires mousemove more than once a frame, so only the latest event is kept
+    // and handled once per frame.
     const moveRAF = useRef(0);
     const lastMoveEvt = useRef(null);
 
@@ -148,11 +147,8 @@ export default function GameView({
     const [explosions, setExplosions] = useState([]);
     // Amphibious landing: the transport id whose cargo the next map click lands.
     const [disembarkId, setDisembarkId] = useState(null);
-    // Hover CONTENT (what the cursor is over) lives in state; the cursor's x/y
-    // lives in this mutated ref. Splitting them means moving the mouse across a
-    // country (every drag-pan does) never re-renders the whole GameView tree
-    // per pointer frame — the readout repositions from the ref on the ~30fps sim
-    // renders it gets for free.
+    // What the cursor is over is state, but its x/y is a ref, so moving the mouse doesn't
+    // re-render GameView. The readout picks up the new position on the next sim render.
     const [hover, setHover] = useState(null);
     const hoverPosRef = useRef({x: 0, y: 0});
     const [pins, setPins] = useState([]);
@@ -160,26 +156,20 @@ export default function GameView({
     const [helpOpen, setHelpOpen] = useState(false);
     // In-game scoreboard (Tab): every active power, their commander, and stats.
     const [playerListOpen, setPlayerListOpen] = useState(false);
-    // Country dossier popup — the slot whose CountryInfoPopup is showing, or null.
-    // Opened by clicking a flag (scoreboard, WarBar) or right-clicking a hovered
-    // country plaque.
+    // The slot whose CountryInfoPopup is open, or null. A flag click or a right-click on a
+    // country opens it.
     const [countryPopupSlot, setCountryPopupSlot] = useState(null);
     const [err, setErr] = useState(null);
-    // Loading veil: covers the map from mount until the style + tiles finish
-    // (map "idle"), so the player only sees the world once it's fully drawn and
-    // already framed on their capital. Failsafe timer lifts it regardless — see
-    // useMapBoot (same mount-scoped effect, same fitBounds/idle-reveal race).
+    // Hides the map until it is fully drawn and centered on the capital. useMapBoot also
+    // lifts it on a timer in case loading never finishes.
     const [booting, setBooting] = useState(true);
     // Once eliminated, the player may choose to stay and watch the war play out.
     // Spectating drops every command surface but keeps the map, chat, and scoreboard.
     const [spectating, setSpectating] = useState(false);
     const handleMap = useMapBoot({w, mySlot, mapRef, setMapReady, setBooting});
 
-    // The local player's OWN elimination in an online match: their nation lost its
-    // last city (server flips nation.alive — see sim/tickPhases.stepVictory) while
-    // the war rages on for everyone else. Solo defeat is terminal (w.over) and never
-    // reaches this. `hudHidden` collapses the whole command HUD both when the local
-    // player is out (eliminated) and when the match itself has ended (w.over).
+    // Online, the player can lose every city while others play on (stepVictory in
+    // WorldTickPhases.js). `hudHidden` hides the HUD then, and when the match ends.
     const eliminated = !!net && !w.over && !!myNation && myNation.alive === false;
     const hudHidden = w.over || eliminated;
 
@@ -196,15 +186,12 @@ export default function GameView({
         setAttackMode(false);
     }, [eliminated]);
 
-    // Player-adjustable HUD layout — per-panel drag/resize/opacity/hide, persisted
-    // machine-local (see useHUDLayout / HUDLayoutService.js). Presentation only; never
-    // touches world state.
+    // Panel positions, sizes and visibility, saved on this machine only. It never changes
+    // the game itself.
     const {layout: hud, update: setHud, resetPanel: resetHudPanel, resetAll: resetHudAll} = useHUDLayout();
 
-    // Battle Planning: the player's authored attack plans (intent) plus the reconciler
-    // that turns armed/executed plans into real orders through the sanctioned engine
-    // commands. Plans are seeded from — and mirrored back onto — the world so they
-    // persist across save/load and can be drafted in peacetime. See its GDD/ADR.
+    // Attack plans and the code that turns them into real orders. Plans are copied to the
+    // world so they survive save and load and can be drafted in peacetime.
     const bp = useBattlePlans(w);
     useBattlePlanReconciler({
         world: w,
@@ -215,11 +202,8 @@ export default function GameView({
             flash(n ? `Strike launched: ${n} on the way.` : "No units in range to fire.", n ? "info" : undefined),
     });
 
-    // These helpers are threaded into memoized consumers (the MapMarkers children
-    // and useLiveLayers' checksum-gated FeatureCollections), so they're wrapped in
-    // useCallback to keep a stable identity. The world and nation objects they
-    // close over are mutated in place by the engine (their identities never
-    // change), so every call still reads the live relations/names at call time.
+    // useCallback keeps these stable for memoized children. The world is changed in place,
+    // so each call still reads current relations and names.
     const relation = useCallback(
         (slot) => {
             const r = myNation?.relations[slot];
@@ -240,11 +224,8 @@ export default function GameView({
                     : "#8a8a8a",
         [mySlot, relation],
     );
-    // Your leadership airlift stands apart from the rest of your white forces by
-    // brightness rather than hue: a transport ferry reads blue while it carries
-    // leaders and dim grey when it flies empty (outbound to a pickup or back
-    // home), so a glance tells you which planes move command. Its fighter
-    // escorts sit one step below white.
+    // A transport is blue while it carries leaders and dim grey when empty, so the player
+    // can see which planes move command. Its escorts are one step below white.
     const unitColor = useCallback(
         (u) => {
             if (u.slot !== mySlot) return teamColor(u.slot);
@@ -267,9 +248,8 @@ export default function GameView({
         setTimeout(() => setErr(null), 1800);
     };
     const toggleLayer = (id) => setLayers((L) => ({...L, [id]: !L[id]}));
-    // Arming a placement, from the deck's hotbar, its 1-8 keys, or the Build
-    // drawer's tiles: one path, one lock check, and the same clearing of any
-    // other order in flight. Picking the armed unit again disarms it.
+    // The hotbar, its 1-8 keys and the Build drawer all start a placement here. Picking the
+    // same unit again cancels it.
     const armPlacing = (type) => {
         if (!type) return;
         if (placing === type) return setPlacing(null);
@@ -279,11 +259,8 @@ export default function GameView({
         setMoving(null);
         setSelUnit(null);
     };
-    // Placing or relocating a radar-emitting unit: force the radar layer on so
-    // the ghost's coverage ring (and the pulse over it) is visible while you
-    // aim, then restore whatever the layer was before placement started. The
-    // saved value is captured only on the OFF→ON transition and cleared on
-    // ON→OFF, so a manual toggle mid-placement doesn't clobber the restore.
+    // Turns the radar layer on while a radar unit is placed or moved, then sets it back.
+    // The old value is saved only when placement starts, so a toggle midway can't undo it.
     const savedRadarRef = useRef(null);
     useEffect(() => {
         const type = placing || (moving && w.units.find((u) => u.id === moving)?.type);
@@ -296,8 +273,7 @@ export default function GameView({
             savedRadarRef.current = null;
             setLayers((L) => (L.radar === prev ? L : {...L, radar: prev}));
         }
-        // w.units read is intentionally not a dep — we only need to resolve the
-        // moving unit's type at each transition, not re-fire every sim tick.
+        // w.units is left out of the deps so this doesn't run on every sim tick.
     }, [placing, moving]); // eslint-disable-line react-hooks/exhaustive-deps
     // Placement/terrain validity checks — see usePlacementChecks.
     const {onLand, isSea, nearWater, placeError} = usePlacementChecks({mapRef, w, mySlot, myGid});
@@ -328,20 +304,15 @@ export default function GameView({
     // useEventEffects.
     useEventEffects({w, mySlot, mapRef, setErr, setExplosions, onGameEnd});
 
-    // A war-outcome popup pauses the sim in single-player while the player reads it,
-    // then resumes on dismiss — unless they were already paused (manual pause is
-    // preserved). Online matches are speed-locked and never pause: the modal is
-    // non-blocking there. Keyed on whether the queue is non-empty.
+    // In single-player, a war popup pauses the game until closed, unless it was already
+    // paused. Online matches never pause.
     const hasWarPopup = (w.warPopups?.length ?? 0) > 0;
-    // A war declared on the player (or a call-to-arms that drags them in) raises the
-    // same modal as a heads-up — see useWarAlerts. It counts toward the auto-pause
-    // below, so single-player freezes on a declaration and online just notifies.
+    // A war declared on the player shows the same popup (useWarAlerts) and also pauses
+    // single-player.
     const {alerts: warAlerts, dismiss: dismissWarAlert} = useWarAlerts({w, mySlot});
     const warAlert = warAlerts[0];
-    // Online alliance offers ride the broadcast pendingAlliance queue rather than
-    // the per-player warPopups modal queue (the server can't address one seat). Each
-    // client surfaces the front proposal aimed at its own slot as an Accept/Decline
-    // prompt; answering it clears the offer for everyone via respondAlliance.
+    // Online alliance offers go to everyone in pendingAlliance, since the server can't
+    // message one player. Each client shows only the offer meant for it.
     const allyOffer = net ? w.pendingAlliance?.find((o) => o.to === mySlot) : null;
     const allyOfferPop = allyOffer
         ? {id: `ally-offer-${allyOffer.from}`, kind: "ally-offer", foe: allyOffer.from}
@@ -397,14 +368,8 @@ export default function GameView({
     // Camera pan (WASD) — see usePanControls.
     usePanControls({globe, overlayOpen, K, mapRef});
 
-    // Countries layer visibility, per-country border/tint recolor, the
-    // unit-fade-with-zoom CSS var, and the GID_0 -> label lookup — see
-    // useMapVisualEffects.
-    // Two GID_0 sets driving the political tint (see useMapVisualEffects): active
-    // powers wear their flag color; nations wiped out in war (surrendered or
-    // decapitated) drop to a darker wipeout grey-green; every other country is neutral
-    // scenery. Recomputed whenever a nation's active/wiped state flips — a routed
-    // belligerent is neutralized mid-match, so the sets shift during play.
+    // Active and knocked-out nations for the map tint in useMapVisualEffects. These change
+    // during play, so they are rebuilt when a nation's state flips.
     const nationSig = w.nations.reduce((s, n) => `${s}${n.active === false ? 0 : 1}${n.wipedOut ? 1 : 0}`, "");
     const {activeGids, wipedGids} = useMemo(() => {
         const active = new Set(),
@@ -418,9 +383,8 @@ export default function GameView({
         return {activeGids: active, wipedGids: wiped};
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [nationSig]);
-    // Territory recolor for conquered / broken-away provinces (see useOwnershipLayer).
-    // `ownership.conquered` (whole countries a power has fully taken) feeds the base
-    // political tint below so annexed land renders seamlessly with its conqueror's home.
+    // Colors taken provinces. Fully taken countries go into the base tint so they match the
+    // conqueror's own land.
     const ownership = useOwnershipLayer(w);
     const {countryByGid} = useMapVisualEffects({
         mapRef,
@@ -432,20 +396,14 @@ export default function GameView({
         conquered: ownership.conquered,
     });
 
-    // Live strike preview for the Battle Planning console: the active plan's
-    // attacker→target arcs, target markers, and attacker origins, derived from the SAME
-    // solve the reconciler fires so the drawn lines match the real orders. Only computed
-    // while the Battle Planning panel is open on a plan — otherwise undefined, so the
-    // overlay hands the map its stable empty collections and costs nothing per tick.
-    // Keyed on w.time (the mutated-in-place tick counter) so it refreshes as units move.
+    // Strike lines for the open plan, from the same math as the real orders so they match.
+    // Built only while the planning panel is open, and refreshed each tick via w.time.
     const battlePreview = useMemo(
         () => (panel === "battle" && bp.active ? planPreview(w, bp.active, mySlot) : undefined),
         [panel, bp.active, w, w.time, mySlot], // eslint-disable-line react-hooks/exhaustive-deps
     );
 
-    // Memoized map-layer FeatureCollections (backdrop/live cities, fog-of-war
-    // visibility, radar/defense/pop overlays, selection+placement rings, and
-    // the command/sail line traces) — see useLiveLayers.
+    // Memoized map layer data; see useLiveLayers.
     const {
         backdropFC,
         liveFC,
@@ -476,10 +434,8 @@ export default function GameView({
     // Diplomacy map filter: recolor every nation by your standing (see useDiplomacyLayer).
     const diplomacy = useDiplomacyLayer(w, mySlot);
 
-    // The actual per-move work: a country hit-test, the placement-validity probe
-    // (which pushes the ghost ring's position straight into PlacementGhost, off
-    // GameView's render path), and the zoom-aware hover readout. Run at most once
-    // per frame via the rAF gate below.
+    // The work for one mouse move: placement check, ghost position and hover readout. Runs
+    // at most once per frame.
     const processMove = (e) => {
         const m = mapRef.current;
         if (!m) return;
@@ -490,9 +446,7 @@ export default function GameView({
             const orbital = !!UNITS[activeType]?.orbital;
             let valid;
             if (orbital) {
-                // Orbital assets orbit above every surface — the cursor is always a
-                // valid orbit slot regardless of land/water/foreign territory, and
-                // the MIN_SEP proximity check is meaningless for a sat.
+                // Satellites can go anywhere, and the spacing check doesn't apply to them.
                 valid = true;
             } else {
                 const onLandHere = feats.length > 0,
@@ -513,13 +467,8 @@ export default function GameView({
             ghostRef.current?.update(e.lngLat.lng, e.lngLat.lat, valid);
         }
         if (gid !== hoveredGid) setHoveredGid(gid);
-        // Localized hover probe: zoomed out → whole-country readout; zoomed in → the
-        // city under the cursor. (Units carry their own hover via their markers.)
-        // Every setHover below preserves identity when the CONTENT is unchanged, so
-        // sweeping the cursor across one country costs zero re-renders. While a
-        // placement or a relocation owns the cursor nothing is probed, and the
-        // hover is let go, so the card from before it cannot come back stale once
-        // the order lands.
+        // Zoomed out shows the country, zoomed in the city. setHover keeps the same object
+        // when nothing changed, and placing or moving a unit turns hover off.
         if (!placing && !moving) {
             hoverPosRef.current.x = e.originalEvent.clientX;
             hoverPosRef.current.y = e.originalEvent.clientY;
@@ -551,12 +500,8 @@ export default function GameView({
         },
         [],
     );
-    // The readout describes what is under a still pointer on the map, so it goes
-    // the moment that stops being true: the pointer leaves the map for the HUD, or
-    // the camera starts moving the world out from under it (a wheel zoom, a key
-    // pan, a fly-to). A move still waiting on the frame gate is dropped with it,
-    // or it would bring the stale card straight back. The next pointer move over
-    // the map probes afresh.
+    // Clears the readout when the pointer leaves the map or the camera moves. A queued move
+    // is dropped too, or it would bring the old card back.
     useEffect(() => {
         const m = mapRef.current;
         if (!m) return;
@@ -638,12 +583,8 @@ export default function GameView({
         setAttackMode(false);
         setMenu(null);
     };
-    // One-shot city hit-test for click/context handlers. Doing this here instead
-    // of via the Map's interactiveLayerIds matters: interactive layers make the
-    // react-map-gl proxy run a queryRenderedFeatures hover test on EVERY raw
-    // pointer event (un-coalesced — above frame rate on 120Hz inputs), stacked on
-    // top of processMove's own rAF-gated queries, for the entire drag of every
-    // camera pan. Clicks are rare; pointer moves are not.
+    // Finds the clicked city here, not with interactiveLayerIds, which would run a hit test
+    // on every pointer move during a pan.
     const cityFeatAt = (e) => mapRef.current?.queryRenderedFeatures?.(e.point, {layers: CITY_LAYERS})?.[0];
     const onCityClick = (id) => {
         const c = w.cities.find((x) => x.id === id);
@@ -724,7 +665,7 @@ export default function GameView({
             return;
         }
         // Command Attack target pick: the armed unit engages the clicked enemy.
-        // Clicking one of my own units is not a target, so it falls through.
+        // The player's own unit is not a target, so the click falls through.
         if (attackMode && selUnit) {
             if (u.slot === mySlot) return;
             const r = api.commandAttack(selUnit, u.id);
@@ -738,13 +679,8 @@ export default function GameView({
     const selectedUnit = w.units.find((u) => u.id === selUnit);
     const movingUnit = w.units.find((u) => u.id === moving);
     const selectedCity = w.cities.find((c) => c.id === selCity);
-    // The readout is the map describing what is under the pointer, so it only
-    // speaks while the map is what the player is looking at. A dossier,
-    // scoreboard, controls reference, context menu, menu or modal silences it
-    // rather than having a card drawn over or under it, as does a placement or
-    // relocation, which stops the probe; and the unit the selection card already
-    // describes is not described a second time. An open drawer leaves the map
-    // beside it live, so the readout keeps working there.
+    // The readout hides when a popup, menu or placement is up, and for the selected unit.
+    // An open drawer doesn't hide it, since the map beside it still works.
     const warModal = !w.over && ((!net && hasWarPopup) || (net && !!allyOfferPop) || !!warAlert);
     const hoverMuted =
         !!placing ||
@@ -834,11 +770,8 @@ export default function GameView({
             />
             <CountryLabels map={mapRef.current} labels={labels} />
 
-            {/* 1 Status strip: who you are, the clock and speed, the national
-                figures, the two vitals. One line, full width, above everything.
-                On the desktop it is also what the window is dragged by, so
-                while it is hidden or moved down clear of the title bar band,
-                the plain band stands in for it. */}
+            {/* 1 Status strip. On desktop it is also the window's drag handle, so the plain
+                band stands in when it is hidden or moved. */}
             {DESKTOP && (hud.strip.hidden || hud.strip.dy >= 34) && <TitleBarDrag />}
             <AdjustablePanel
                 panel={hud.strip}
@@ -921,10 +854,8 @@ export default function GameView({
                 </Drawer>
             )}
 
-            {/* 2 The lane over the map: the alert stack, whatever targeting
-                prompt is live, and the last rejection. It starts at the dock's
-                edge, steps right when a drawer is open, and stops short of the
-                objective tracker, so nothing in it can land on anything else. */}
+            {/* 2 Alerts, targeting prompt and last rejection. The lane moves right when a drawer
+                opens and stops before the objective tracker, so nothing overlaps. */}
             <div
                 className={cn(
                     "absolute top-[66px] right-[372px] z-7 flex flex-col items-center gap-2 pointer-events-none",
@@ -1048,10 +979,8 @@ export default function GameView({
                 <EventLog world={w} mySlot={mySlot} />
             </AdjustablePanel>
 
-            {/* 7 Layer row and the HUD hub beside it. The hub sits outside every
-                adjustable panel, so it is still there when they are all hidden.
-                Both step up above the deck once the window is too narrow to hold
-                the deck and the row on one band. */}
+            {/* 7 Layer row and HUD hub. The hub is outside the movable panels so it stays when
+                they are hidden; both move above the deck on narrow windows. */}
             <div className="absolute right-4 bottom-4 z-6 flex items-end gap-2 max-[1919px]:bottom-[128px]">
                 <AdjustablePanel
                     panel={hud.layers}
@@ -1109,9 +1038,8 @@ export default function GameView({
                 teamColor={teamColor}
             />
 
-            {/* Player chat — online matches only. Stays up after the war ends so the
-                outcome screen can still talk. Movable via the shared HUD layout
-                system, docked above the layer row by default. */}
+            {/* Online chat. It stays after the war ends so players can still talk on the
+                outcome screen. */}
             {net && (
                 <AdjustablePanel
                     panel={hud.comms}
@@ -1132,9 +1060,8 @@ export default function GameView({
             {!w.over && warAlert && !((!net && hasWarPopup) || (net && allyOfferPop)) && (
                 <WarOutcomeModal world={w} api={api} pop={warAlert} onDismiss={() => dismissWarAlert(warAlert.id)} />
             )}
-            {/* You were knocked out but the war rages on: a blocking notice with the
-                choice to keep watching (spectate) or leave to the menu. Dismissing it
-                (Spectate) drops into the HUD-less spectator view below. */}
+            {/* Knocked out while the war goes on: choose to spectate without the HUD or
+                leave to the menu. */}
             {eliminated && !spectating && (
                 <div
                     className={overlay({placement: "center"})}
@@ -1193,7 +1120,7 @@ export default function GameView({
                     </div>
                 </div>
             )}
-            {/* Rendered after the outcome modal so a Tab-hold still surfaces the scoreboard when the match has ended. */}
+            {/* After the outcome modal, so holding Tab still shows the scoreboard at match end. */}
             {playerListOpen && (
                 <PlayerListOverlay
                     world={w}
@@ -1223,9 +1150,8 @@ export default function GameView({
                 aria-hidden={!booting}
             >
                 <div className="text-center motion-safe:animate-[dbRowIn_500ms_var(--ease-out)_both]">
-                    {/* flag-icons draws its mark 4:3 at the size of its font, and
-                        its own width rule outranks a utility, so the holder's
-                        font size is what sets it. */}
+                    {/* flag-icons sizes the flag from the font size and overrides width
+                        classes, so the wrapper's font size sets it. */}
                     {myNation?.iso && (
                         <span className="flex justify-center text-[40px]">
                             <Flag iso={myNation.iso} />
