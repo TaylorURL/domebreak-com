@@ -1,8 +1,5 @@
-// Online prediction tick: step(w, dt, predict=true) smooths motion between server
-// snapshots but must NOT advance the discrete, server-authoritative economy —
-// otherwise the client keeps completing then reverting production against the next
-// snapshot (the online production-queue stutter/stall bug). The full tick
-// (predict=false, used solo and by the server) advances everything. Deterministic.
+// Checks that a predict tick moves things but leaves production alone, which once made
+// the online build queue stutter. A full tick still runs everything.
 import {describe, expect, it} from "vitest";
 import {createWorld} from "../World.js";
 import {step} from "../WorldTick.js";
