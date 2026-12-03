@@ -1,7 +1,5 @@
-// Dates the site renders. Everything is stamped in the studio's zone rather than
-// the reader's, so a build date or an application timestamp reads the same
-// wherever it is opened and two pages can never disagree about what day it was.
-// The site is a separate bundle from the game and carries its own copy.
+// Dates use the studio's time zone, not the reader's, so they look the same everywhere.
+// The site has its own copy, separate from the game.
 const STUDIO_ZONE = "America/Chicago";
 
 // "Sep 15, 2026, 4:07 PM" — for a timestamp where the hour matters.
