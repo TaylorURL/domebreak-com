@@ -105,15 +105,11 @@
     --sans: "Inter", "Inter Fallback", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --mono: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, "SF Mono", Menlo, monospace;
 
-    /* Ink for the procedural chrome below: text selection, the vignette and
-       rail fades, and the scrollbars. */
+    /* Ink for the procedural chrome below: text selection, the vignette and the scrollbars. */
     --ink-white: #ffffff;
     --ink-black: #000000;
     --select-bg: rgba(255, 255, 255, 0.16);
     --vignette-edge: rgba(0, 0, 0, 0.85);
-    --rail-fade-near: rgba(0, 0, 0, 0.92);
-    --rail-fade-mid: rgba(0, 0, 0, 0.72);
-    --rail-fade-far: rgba(0, 0, 0, 0);
     --scrollbar-track: rgba(255, 255, 255, 0.035);
     --scrollbar-thumb: #3d3d3d;
     --scrollbar-thumb-hover: #565656;
@@ -238,9 +234,6 @@
     --btn-bg-2: #1c1c1c;
     --select-bg: rgba(255, 255, 255, 0.18);
     --vignette-edge: rgba(0, 0, 0, 0.7);
-    --rail-fade-near: rgba(20, 20, 20, 0.92);
-    --rail-fade-mid: rgba(20, 20, 20, 0.72);
-    --rail-fade-far: rgba(20, 20, 20, 0);
     --scrollbar-track: rgba(255, 255, 255, 0.05);
     --scrollbar-thumb: #4d4d4d;
     --scrollbar-thumb-hover: #666666;
@@ -357,16 +350,6 @@ body {
     .db-scroll {
         scrollbar-width: thin;
         scrollbar-color: var(--scrollbar-thumb) transparent;
-    }
-
-    /* Left-to-right fade backdrop behind the hero command rail. */
-    .db-rail-fade {
-        background: linear-gradient(
-            90deg,
-            var(--rail-fade-near) 0%,
-            var(--rail-fade-mid) 42%,
-            var(--rail-fade-far) 100%
-        );
     }
 }
 
