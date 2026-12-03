@@ -1,10 +1,5 @@
-// Siting primitives: the sampling machinery placement is built on. Every land
-// candidate must sit inside territory the nation CONTROLS (inControlledTerritory
-// — its own political border plus any land it has annexed or captured), the same
-// rule the human player is bound to; it must pass the placement-separation gate,
-// and it spreads from live same-role units. Sea candidates have no country
-// polygon under them, so naval siting falls back to the Voronoi inTerritory test.
-// All sampling uses the seeded rand(w) so placement is reproducible.
+// Finds build spots using seeded rand(w). Land spots must be on land the nation controls, the human's
+// rule too; sea has no country shape, so naval spots use inTerritory.
 import {COAST_KM, UNITS} from "../../../constants/game/GameConstants.js";
 import {haversine} from "../../../utils/geo/GeodesicUtility.js";
 import {rand} from "../../worlds/WorldState.js";
@@ -56,10 +51,8 @@ export function radarCovered(myUnits, lng, lat) {
     return false;
 }
 
-// Sample a valid build spot around an anchor — biased toward `toward` (a
-// {lng, lat}, e.g. the front for sensors/forward offense) or directly away from
-// it (industry, command), and spread from same-role units. Falls back to any
-// valid in-country spot; null when nothing fits (the caller skips the build).
+// A valid spot near an anchor, leaning toward or away from `toward` and apart from similar units. Falls
+// back to any valid spot, or null when nothing fits.
 export function spotAround(w, slot, anchor, toward, role, away, myUnits) {
     const cosLat = cosLatSafe(anchor.lat, 0.2);
     let brng = null;
@@ -111,9 +104,8 @@ function nearSea(lng, lat) {
     return false;
 }
 
-// Land spot for a coastal structure: inside controlled territory, spread from the
-// nation's other industry, and with open sea within COAST_KM. Null when no anchor
-// offers one, and the caller skips the build.
+// A land spot for a coastal building, apart from other industry and within COAST_KM of open sea.
+// Null when none fits.
 export function coastalLandSpot(w, slot, cities, myUnits) {
     // Bounded anchor walk — every candidate pays a world-wide separation check.
     for (const anchor of cities.slice(0, 8)) {
