@@ -4,7 +4,7 @@
 // offense points at the priority war axis, industry hides in the quietest
 // ground, command maximizes distance from enemy reach, sensors fan out the
 // radar picture toward the inbound bearings.
-import {UNITS} from "../../../data/constants.js";
+import {UNITS} from "../../../../constants/game/GameConstants.js";
 import {haversine} from "../../../geo/geo.js";
 import {topGaps} from "../perception/threatMap.js";
 import {PLACE} from "../tuning.js";

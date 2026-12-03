@@ -20,7 +20,7 @@ import {
     TRAIL_DT,
     TRAIL_LEN,
     UNITS,
-} from "../data/constants.js";
+} from "../../constants/game/GameConstants.js";
 import {haversine} from "../geo/geo.js";
 import {cosLatSafe, offsetKmPolar, unwrapLng, wrapAnglePi} from "../../utils/geo/GeoUtility.js";
 import {clamp, clamp01, clampSym} from "../../utils/math/MathUtility.js";

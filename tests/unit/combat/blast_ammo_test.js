@@ -4,7 +4,7 @@
 import {describe, expect, it} from "vitest";
 import {allowedAmmo, launchersForAmmo, setWarhead} from "../../../src/game/engine.js";
 import {resolveHit} from "../../../src/game/sim/combat.js";
-import {BLAST, WARHEADS} from "../../../src/game/data/constants.js";
+import {BLAST, WARHEADS} from "../../../src/constants/game/GameConstants.js";
 
 // Minimal world with the fields resolveHit / setWarhead touch.
 function miniWorld(cities = [], units = []) {

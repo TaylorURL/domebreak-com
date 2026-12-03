@@ -20,7 +20,7 @@ import {
     UNITS,
     WARHEADS,
     isAttacker,
-} from "../data/constants.js";
+} from "../../constants/game/GameConstants.js";
 import {haversine, withinKm} from "../geo/geo.js";
 import {nationOf, nextId, rand} from "./worldState.js";
 import {clamp, clamp01} from "../../utils/math/MathUtility.js";

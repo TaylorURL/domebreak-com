@@ -4,7 +4,7 @@
 // first-strike no matter who fields it, and the observing AI answers with SAM
 // density; a tank park reads as steamroller and gets ground hardening. Pure
 // data — no decisions here.
-import {UNITS} from "../../../data/constants.js";
+import {UNITS} from "../../../../constants/game/GameConstants.js";
 import {leadershipPct} from "../../leadership.js";
 import {statOf} from "./stats.js";
 

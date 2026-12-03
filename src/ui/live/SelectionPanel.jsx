@@ -31,7 +31,7 @@ import {
     UNITS,
     WARHEADS,
 } from "../../game/engine.js";
-import {CAPTURE, NEUTRAL, WARHEAD_ICON} from "../../game/data/constants.js";
+import {CAPTURE, NEUTRAL, WARHEAD_ICON} from "../../constants/game/GameConstants.js";
 import {cn} from "../lib/cn.js";
 import {clamp01} from "../../utils/math/MathUtility.js";
 import {fmtKm, fmtPct, shareOfPct} from "../lib/format.js";

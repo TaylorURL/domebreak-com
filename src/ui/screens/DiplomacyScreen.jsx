@@ -9,7 +9,7 @@ import {DrawerScreen} from "./ScreenFrame.jsx";
 import Standing from "./Standing.jsx";
 import Flag from "../common/Flag.jsx";
 import Icon from "../common/Icon.jsx";
-import {colorForSlot, DIPLOMACY} from "../../game/data/constants.js";
+import {colorForSlot, DIPLOMACY} from "../../constants/game/GameConstants.js";
 import {miniButton, input} from "../lib/variants.js";
 import {cn} from "../lib/cn.js";
 import {fmtGdp, plural} from "../lib/format.js";

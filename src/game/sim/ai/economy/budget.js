@@ -4,7 +4,7 @@
 // think. Must-have items (urgency >= BLOCK_URGENCY: bootstrap industry, a naked
 // wartime capital) hold the treasury until they are affordable, so nothing
 // cheaper can drain the points they are saving toward.
-import {ECONOMY, UNITS, WARHEADS} from "../../../data/constants.js";
+import {ECONOMY, UNITS, WARHEADS} from "../../../../constants/game/GameConstants.js";
 import {BLOCK_URGENCY} from "../doctrine/lib.js";
 import {BUDGET, THINK} from "../tuning.js";
 

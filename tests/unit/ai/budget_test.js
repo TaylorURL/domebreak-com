@@ -20,7 +20,7 @@ import {
 import {BUDGET, THINK, WANTS} from "../../../src/game/sim/ai/tuning.js";
 import {buildFrame, capPositions} from "../../../src/game/sim/ai/perception/perception.js";
 import {createWorld, UNITS} from "../../../src/game/engine.js";
-import {ECONOMY} from "../../../src/game/data/constants.js";
+import {ECONOMY} from "../../../src/constants/game/GameConstants.js";
 
 // buildBuyPlan reads only me.points / me.net from the frame.
 const frameOf = (points, net) => ({me: {points, net, units: []}, n: {}});

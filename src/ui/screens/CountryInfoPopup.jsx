@@ -8,7 +8,7 @@
 import ScreenFrame from "./ScreenFrame.jsx";
 import Standing from "./Standing.jsx";
 import Flag from "../common/Flag.jsx";
-import {DIPLOMACY} from "../../game/data/constants.js";
+import {DIPLOMACY} from "../../constants/game/GameConstants.js";
 import {miniButton} from "../lib/variants.js";
 import {cn} from "../lib/cn.js";
 import {fmtGdp, fmtPop} from "../lib/format.js";

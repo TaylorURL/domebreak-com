@@ -5,7 +5,7 @@
 // city-loss rate those derivations read. Deterministic — no RNG consumed.
 import {describe, expect, it} from "vitest";
 import {createWorld, declareWar} from "../../../src/game/engine.js";
-import {DIPLOMACY} from "../../../src/game/data/constants.js";
+import {DIPLOMACY} from "../../../src/constants/game/GameConstants.js";
 import {deriveWarStates, updateTrends} from "../../../src/game/sim/ai/diplomacy/warLifecycle.js";
 import {ensureDiplo, rel} from "../../../src/game/sim/ai/diplomacy/ledger.js";
 import {buildFrame, capPositions} from "../../../src/game/sim/ai/perception/perception.js";

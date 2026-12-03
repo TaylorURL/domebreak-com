@@ -6,7 +6,7 @@ import {describe, expect, it} from "vitest";
 import {stepVictory} from "../../../src/game/sim/tickPhases.js";
 import {isActive} from "../../../src/game/sim/queries.js";
 import {buildSetup, pickActiveIsos} from "../../../src/game/sim/newGame.js";
-import {NEUTRAL} from "../../../src/game/data/constants.js";
+import {NEUTRAL} from "../../../src/constants/game/GameConstants.js";
 
 // Minimal world for stepVictory: nations[slot] ordered so nationOf hits directly.
 function world(nations, cities) {

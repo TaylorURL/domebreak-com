@@ -8,7 +8,7 @@
 // evaluatePeaceOffer is ALSO the AI-side answer warResolution.offerPeace calls
 // for any incoming offer (player or AI) — so it must never import
 // warResolution (the offers themselves are sent by the orders layer).
-import {DIPLOMACY} from "../../../data/constants.js";
+import {DIPLOMACY} from "../../../../constants/game/GameConstants.js";
 import {nationOf} from "../../worldState.js";
 import {ensurePersonality} from "../personality.js";
 import {damageRatio, ensureDiplo, rel} from "./ledger.js";

@@ -1,5 +1,5 @@
 import {UNIT_ICON, unitLabel, unitLockReason, WARHEAD_ORDER, WARHEADS} from "../../game/engine.js";
-import {WARHEAD_ICON} from "../../game/data/constants.js";
+import {WARHEAD_ICON} from "../../constants/game/GameConstants.js";
 import UnitIcon from "../common/UnitIcon.jsx";
 import HudTooltip from "./HudTooltip.jsx";
 import {prodLabel, prodTime} from "../lib/prod.js";

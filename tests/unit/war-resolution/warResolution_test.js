@@ -15,7 +15,7 @@ import {
     stabilityBreakdown,
 } from "../../../src/game/engine.js";
 import {step} from "../../../src/game/sim/tick.js";
-import {DIPLOMACY, STABILITY} from "../../../src/game/data/constants.js";
+import {DIPLOMACY, STABILITY} from "../../../src/constants/game/GameConstants.js";
 
 // slot 0 = player, slots 1 & 2 = AI. B(1) has three cities so it can drop below the
 // surrender threshold (1/3) without being eliminated.

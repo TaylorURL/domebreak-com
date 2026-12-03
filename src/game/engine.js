@@ -2,7 +2,7 @@
 // This is the public facade the UI and the netcode import: world creation lives
 // here, and every other engine symbol is re-exported from the focused module
 // that owns it, so callers never reach past this file into ./sim or ./geo.
-import {AMMO_START, CAPITAL_HP, CITY_HP, START_POINTS, TECHS, colorForSlot} from "./data/constants.js";
+import {AMMO_START, CAPITAL_HP, CITY_HP, START_POINTS, TECHS, colorForSlot} from "../constants/game/GameConstants.js";
 import {distributeLeadership} from "./sim/leadership.js";
 import {DEFAULT_RULES, normalizeRules} from "./sim/gameRules.js";
 
@@ -120,7 +120,7 @@ export {
     HANGAR_SPEC,
     PATROL_FIGHTER,
     PATROL_SIZES,
-} from "./data/constants.js";
+} from "../constants/game/GameConstants.js";
 
 export {haversine} from "./geo/geo.js";
 

@@ -360,7 +360,7 @@ export const BATTLE_PLAN = {
 };
 
 // Unit registry (UNITS, UNIT_ICON, unitLabel, armamentOf).
-export * from "./units.js";
+export * from "../../game/data/units.js";
 
 // Radar coverage overlay ring colors by sensor type. Dedicated ground sensors get
 // distinct hues so the warning tiers read apart; every other emitter keeps its
@@ -375,7 +375,7 @@ export const RADAR_RING_COLORS = {
 
 // Warhead registry (WARHEADS, WARHEAD_ICON, WARHEAD_ORDER, AMMO_START, BLAST,
 // MIRV_SPLIT_AT, FALLOUT, allowedAmmo, initialWarhead, launchersForAmmo).
-export * from "./warheads.js";
+export * from "../../game/data/warheads.js";
 
 // Spatial audio: the viewport is the listener. A world event's cue is placed in the
 // stereo field by where it projects on screen and faded toward the edges; anything
@@ -387,7 +387,7 @@ export const AUDIO_SPATIAL = {
     minGain: 0.3, // floor under the radial rolloff so visible-but-edge cues stay present
 };
 
-export * from "./techs.js";
+export * from "../../game/data/techs.js";
 
 // Hangar complement per base type — aircraft live as STOCK (counts), not units,
 // until they launch. Caps double as the max you can restock to via production.

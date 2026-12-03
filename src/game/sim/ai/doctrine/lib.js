@@ -4,7 +4,7 @@
 // orders the buy plan, and a want at or above BLOCK_URGENCY holds the treasury
 // until it is affordable; reserve is the points cushion kept on hand past the
 // price. Doctrines compose these builders and scale their urgencies.
-import {UNITS, WARHEADS} from "../../../data/constants.js";
+import {UNITS, WARHEADS} from "../../../../constants/game/GameConstants.js";
 import {prodCount, unitLockReason} from "../../production.js";
 import {hasAnnexTargets} from "../../queries.js";
 import {WANTS} from "../tuning.js";

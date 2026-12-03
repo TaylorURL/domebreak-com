@@ -5,7 +5,7 @@
 // (1 + coverage) — placement pulls the top-gap cells directly, so a THAAD goes
 // where ballistic fire threatens something valuable and uncovered, not just
 // "near the front". Pure: reads the world, allocates its own output.
-import {UNITS, WARHEADS} from "../../../data/constants.js";
+import {UNITS, WARHEADS} from "../../../../constants/game/GameConstants.js";
 import {haversine} from "../../../geo/geo.js";
 import {defenseRange} from "../../queries.js";
 import {loadedWarhead} from "../../battlePlan.js";

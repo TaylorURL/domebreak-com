@@ -7,7 +7,7 @@ import {launchStrikeSortie} from "../../../src/game/sim/aircraft.js";
 import {flyStrike} from "../../../src/game/sim/flight.js";
 import {setStance} from "../../../src/game/sim/production.js";
 import {reachKm, shotDamage} from "../../../src/game/sim/battlePlan.js";
-import {STRIKE, UNITS} from "../../../src/game/data/constants.js";
+import {STRIKE, UNITS} from "../../../src/constants/game/GameConstants.js";
 import {haversine} from "../../../src/game/geo/geo.js";
 
 // Two nations at war (slot 0 vs slot 1) plus the arrays the sim touches.

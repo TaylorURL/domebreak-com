@@ -2,7 +2,7 @@
 // Target resolution (findTarget) also lives here since launch/impact/attack
 // orders all need the same city-or-unit lookup.
 import {bearing, geoDest, haversine, interpGC, withinKm} from "../geo/geo.js";
-import {BLAST, FALLOUT, LEADERSHIP, MISSILE_SPEED, UNITS, WARHEADS} from "../data/constants.js";
+import {BLAST, FALLOUT, LEADERSHIP, MISSILE_SPEED, UNITS, WARHEADS} from "../../constants/game/GameConstants.js";
 import {nextId, rand} from "./worldState.js";
 import {atWar, sharedSensedBy} from "./queries.js";
 import {clamp01} from "../../utils/math/MathUtility.js";

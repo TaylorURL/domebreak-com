@@ -2,7 +2,7 @@
 // commands. It consumes the pure stages' outputs (BuyPlan, fire assignments,
 // patrol policy, diplomacy actions) and speaks to the same production/command
 // APIs the human player does, bounded by the production line.
-import {allowedAmmo, HANGAR_SPEC, UNITS, WARHEADS, initialWarhead} from "../../../data/constants.js";
+import {allowedAmmo, HANGAR_SPEC, UNITS, WARHEADS, initialWarhead} from "../../../../constants/game/GameConstants.js";
 import {haversine} from "../../../geo/geo.js";
 import {rand} from "../../worldState.js";
 import {atWar, nearestAnnexTarget, netIncomeOf} from "../../queries.js";

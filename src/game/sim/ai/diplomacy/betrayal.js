@@ -4,7 +4,7 @@
 // command. Deciding here is all this module does; the returned strike becomes
 // declare-war (preceded by a break, when the target is an ally) actions for the
 // orders layer to carry out.
-import {DIPLOMACY} from "../../../data/constants.js";
+import {DIPLOMACY} from "../../../../constants/game/GameConstants.js";
 import {haversine} from "../../../geo/geo.js";
 import {capPositions, warRangeFor} from "../perception/perception.js";
 import {ensureDiplo, rel} from "./ledger.js";

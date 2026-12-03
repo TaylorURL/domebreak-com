@@ -3,7 +3,7 @@
 // pop0 * growthCapMult. Deterministic, no RNG, no I/O.
 import {describe, expect, it} from "vitest";
 import {growCities} from "../../../src/game/engine.js";
-import {POPULATION, UNITS} from "../../../src/game/data/constants.js";
+import {POPULATION, UNITS} from "../../../src/constants/game/GameConstants.js";
 
 const {growthPerSec: R, growthCapMult: CAP} = POPULATION;
 

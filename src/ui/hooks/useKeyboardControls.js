@@ -4,7 +4,7 @@
 // (WASD) is its own hook (usePanControls); it has enough private state (held-key set,
 // ease-segment timer) to stay separate.
 import {isTyping, keyToken} from "../../utils/keybindings/KeybindingUtility.js";
-import {GAME_SPEEDS} from "../../game/data/constants.js";
+import {GAME_SPEEDS} from "../../constants/game/GameConstants.js";
 import {clamp} from "../../utils/math/MathUtility.js";
 import {useWindowEvent} from "../../hooks/lifecycle/useWindowEvent.js";
 

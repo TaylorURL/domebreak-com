@@ -5,7 +5,7 @@
 import {describe, expect, it} from "vitest";
 import {haversine} from "../../../src/game/engine.js";
 import {stepCombat, stepInterceptors} from "../../../src/game/sim/tickPhases.js";
-import {LASER_DWELL_SEC} from "../../../src/game/data/constants.js";
+import {LASER_DWELL_SEC} from "../../../src/constants/game/GameConstants.js";
 
 function engage(defenderType) {
     const dist = haversine(30, 0, 0, 0);

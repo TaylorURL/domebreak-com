@@ -13,7 +13,7 @@ import {
     PATROL_FUEL,
     STRIKE,
     UNITS,
-} from "../data/constants.js";
+} from "../../constants/game/GameConstants.js";
 import {bearing, geoDest, haversine} from "../geo/geo.js";
 import {nextId} from "./worldState.js";
 import {

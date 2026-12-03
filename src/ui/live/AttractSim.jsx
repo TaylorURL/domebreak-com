@@ -23,7 +23,7 @@ import {atWar, createWorld, declareWar, falloutIntensity, UNIT_ICON, UNITS, vita
 import {buildSetup} from "../../game/sim/newGame.js";
 import {circle, geoCircle, GEODESIC_MAX_KM} from "../../game/geo/geo.js";
 import {norm01} from "../../utils/math/MathUtility.js";
-import {MAX_SLOTS} from "../../game/data/constants.js";
+import {MAX_SLOTS} from "../../constants/game/GameConstants.js";
 import {useEngine} from "../hooks/useEngine.js";
 import {vitPaint} from "../lib/status.js";
 import {buildPoliticalTint, SOLID, standingInk} from "../lib/politicalTint.js";

@@ -5,7 +5,7 @@
 // Deterministic: capture is a pure function of positions, war state, and dt.
 import {describe, expect, it} from "vitest";
 import {captureTick} from "../../../src/game/sim/occupation.js";
-import {CAPTURE} from "../../../src/game/data/constants.js";
+import {CAPTURE} from "../../../src/constants/game/GameConstants.js";
 
 // Minimal theatre: nation 0 (attacker) at war with nation 1 (city owner), a lone
 // infantry sitting on the enemy city so it is unambiguously the nearest captor

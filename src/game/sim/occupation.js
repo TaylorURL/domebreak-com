@@ -4,7 +4,7 @@
 // slot transfers its surrounding territory for free. Pure/deterministic: capture
 // is a function of positions, ownership, war state, and dt.
 import {haversine, withinKm} from "../geo/geo.js";
-import {CAPTURE, NEUTRAL, UNITS} from "../data/constants.js";
+import {CAPTURE, NEUTRAL, UNITS} from "../../constants/game/GameConstants.js";
 import {nationOf, nextId} from "./worldState.js";
 import {atWar, bordersTerritory, neutralSlotSet} from "./queries.js";
 import {captureCityLeaders, decapitateNation} from "./leadership.js";

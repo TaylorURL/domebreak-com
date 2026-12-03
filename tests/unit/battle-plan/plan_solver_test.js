@@ -5,7 +5,7 @@
 // Deterministic, no RNG, no I/O — fixtures carry only the fields the solver touches.
 import {describe, expect, it} from "vitest";
 import {solvePlan, planTargets, targetCategoryOf} from "../../../src/game/engine.js";
-import {BATTLE_PLAN} from "../../../src/game/data/constants.js";
+import {BATTLE_PLAN} from "../../../src/constants/game/GameConstants.js";
 
 // slot 0 = me, at war with 1 and 2, neutral toward 3. nations[slot] ordering matches
 // slot so nationOf hits directly; each nation carries the mults + ammo the solver reads.

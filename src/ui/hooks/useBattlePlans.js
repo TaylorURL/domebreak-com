@@ -6,7 +6,7 @@
 // are EXCLUSIVE across plans (a type serves at most one plan); target categories may
 // overlap. The reconciler (useBattlePlanReconciler) turns plans into real orders.
 import {useCallback, useEffect, useMemo, useState} from "react";
-import {BATTLE_PLAN} from "../../game/data/constants.js";
+import {BATTLE_PLAN} from "../../constants/game/GameConstants.js";
 import {readBattlePlans, writeBattlePlans} from "../../game/engine.js";
 import {byId} from "../../utils/collections/CollectionUtility.js";
 

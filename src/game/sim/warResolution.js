@@ -5,7 +5,7 @@
 // REVERT when the war ends. Each city carries `owner0` (its match-start owner), so
 // "occupied" ≡ `slot !== owner0`. Pure/deterministic — territory moves are a
 // function of ownership only; every RNG roll stays in tick.js's seeded stream.
-import {DIPLOMACY, STABILITY} from "../data/constants.js";
+import {DIPLOMACY, STABILITY} from "../../constants/game/GameConstants.js";
 import {nationOf, nextId} from "./worldState.js";
 import {atWar} from "./queries.js";
 import {formAlliance, makePeace} from "./production.js";

@@ -7,7 +7,7 @@
 // and the command-factor economy penalty. Combat resolution is NOT touched here:
 // reconciliation reads the same city.alive / unit.hp flags combat already sets,
 // so leadership stays a pure, deterministic (no-RNG) layer over the sim.
-import {LEADERSHIP} from "../data/constants.js";
+import {LEADERSHIP} from "../../constants/game/GameConstants.js";
 import {nationOf, nextId} from "./worldState.js";
 import {atWar} from "./queries.js";
 import {ensureHangar, launchEscort, launchFerry} from "./aircraft.js";

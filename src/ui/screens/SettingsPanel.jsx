@@ -1,5 +1,5 @@
 import {useCallback, useState} from "react";
-import {GAME_SPEEDS} from "../../game/data/constants.js";
+import {GAME_SPEEDS} from "../../constants/game/GameConstants.js";
 import {DEFAULT_KEYS, KEY_ACTIONS, keyLabel, keyToken, resolveKeys} from "../../utils/keybindings/KeybindingUtility.js";
 import {useModal} from "../hooks/useModal.js";
 import {useWindowEvent} from "../../hooks/lifecycle/useWindowEvent.js";

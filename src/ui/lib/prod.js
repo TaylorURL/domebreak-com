@@ -1,5 +1,5 @@
 import {UNIT_ICON, unitLabel, UNITS, WARHEADS} from "../../game/engine.js";
-import {DEFAULT_BUILD_TIME, WARHEAD_ICON} from "../../game/data/constants.js";
+import {DEFAULT_BUILD_TIME, WARHEAD_ICON} from "../../constants/game/GameConstants.js";
 import {haversine} from "../../game/geo/geo.js";
 import {HOTBAR} from "./hotbar.js";
 

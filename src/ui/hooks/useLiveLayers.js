@@ -23,7 +23,7 @@ import {
     unitVisibleTo,
     vitalityOf,
 } from "../../game/engine.js";
-import {CAPTURE, NEUTRAL} from "../../game/data/constants.js";
+import {CAPTURE, NEUTRAL} from "../../constants/game/GameConstants.js";
 import {circle, gcTrail, geoCircle, GEODESIC_MAX_KM, withinKm} from "../../game/geo/geo.js";
 
 // Coverage rings render round in whichever projection is showing: a true geodesic

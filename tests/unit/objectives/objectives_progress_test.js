@@ -6,7 +6,7 @@
 import {describe, expect, it} from "vitest";
 import {evaluateObjectives, radarLandCoverage} from "../../../src/game/engine.js";
 import {OBJECTIVES} from "../../../src/game/sim/objectives.js";
-import {OBJECTIVES_TUNING, UNITS} from "../../../src/game/data/constants.js";
+import {OBJECTIVES_TUNING, UNITS} from "../../../src/constants/game/GameConstants.js";
 import {toGid3} from "../../../src/game/data/iso3.js";
 import {countryLandCells} from "../../../src/game/geo/countryOwner.js";
 

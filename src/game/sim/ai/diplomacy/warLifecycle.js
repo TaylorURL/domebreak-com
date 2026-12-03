@@ -11,7 +11,7 @@
 //   losing     — strength/cities eroding: start suing for peace
 //   routed     — near the surrender floor or leadership broken: peace at any cost
 //   collapsed  — below the floor: warResolution's auto-surrender takes it
-import {DIPLOMACY} from "../../../data/constants.js";
+import {DIPLOMACY} from "../../../../constants/game/GameConstants.js";
 import {ensureDiplo, damageRatio} from "./ledger.js";
 import {WAR_STATE, POSTURE} from "../tuning.js";
 

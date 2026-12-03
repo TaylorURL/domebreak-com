@@ -3,7 +3,7 @@
 // them. The war plan's goal picks the target categories; decap wars run with
 // overkill on (saturate the bunker, waste be damned); a war we are actively
 // suing out of holds fire so no shots land while the offer is pending.
-import {UNITS, isAttacker} from "../../../data/constants.js";
+import {UNITS, isAttacker} from "../../../../constants/game/GameConstants.js";
 import {PEACE, FIRES} from "../tuning.js";
 
 // Goal priority when several wars compete for the same launcher.

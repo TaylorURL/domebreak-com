@@ -66,7 +66,7 @@ export const MATCH_START_PAUSE_S = parseInt(process.env.GD_MATCH_START_PAUSE_S |
 // player). A lone waiter keeps waiting — a match never starts below MIN_PLAYERS.
 export const MIN_PLAYERS = parseInt(process.env.GD_MIN_PLAYERS || "2", 10);
 // Hard ceiling on humans per match. Mirrors NEUTRAL.maxActive (the sim's cap on
-// active nations, src/game/data/constants.js): every human must claim an active
+// active nations, src/constants/game/GameConstants.js): every human must claim an active
 // belligerent slot, so admitting more than 12 would force the world past the
 // bounded-match model the sim is sized for. env can lower this, never raise it.
 export const HARD_MAX_PLAYERS = 12;

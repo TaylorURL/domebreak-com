@@ -7,7 +7,7 @@
 //     saturates command before anything spills onto sensors.
 // Pure: the orders layer applies the result. ammoWanted is derived from the
 // merged assignments and feeds the next budget cycle's magazine wants.
-import {UNITS} from "../../../data/constants.js";
+import {UNITS} from "../../../../constants/game/GameConstants.js";
 import {loadedWarhead, solvePlan} from "../../battlePlan.js";
 
 export function solveFires(w, frame, firePlans) {

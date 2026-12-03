@@ -3,7 +3,7 @@
 // Deterministic — evacTick has no RNG; we drive world time by hand.
 import {describe, expect, it} from "vitest";
 import {evacTick} from "../../../src/game/sim/leadership.js";
-import {LEADERSHIP} from "../../../src/game/data/constants.js";
+import {LEADERSHIP} from "../../../src/constants/game/GameConstants.js";
 
 // Minimal shelter-in-progress world: one nation actively evacuating, one capital
 // still holding all its leaders, a bunker to fly them to, and one airstrip.

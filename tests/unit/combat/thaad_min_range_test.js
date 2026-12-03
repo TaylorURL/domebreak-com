@@ -4,7 +4,7 @@
 import {describe, expect, it} from "vitest";
 import {defenseMinRange, defenseRange} from "../../../src/game/engine.js";
 import {circle} from "../../../src/game/geo/geo.js";
-import {UNITS} from "../../../src/game/data/constants.js";
+import {UNITS} from "../../../src/constants/game/GameConstants.js";
 
 // Minimal world: one nation (slot 0) with no range multipliers.
 function world() {

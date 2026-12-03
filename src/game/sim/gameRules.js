@@ -4,7 +4,7 @@
 // spin up. Roster shape (activeCount, aiPicks, balanced) and startPoints are
 // spent at setup; the rest ride on `world.rules` and are read live by the tick
 // (dominationPopFrac at the win check, playerGraceSec at every declaration).
-import {DIPLOMACY, NEUTRAL, START_POINTS} from "../data/constants.js";
+import {DIPLOMACY, NEUTRAL, START_POINTS} from "../../constants/game/GameConstants.js";
 import {clamp} from "../../utils/math/MathUtility.js";
 
 export const DEFAULT_RULES = Object.freeze({

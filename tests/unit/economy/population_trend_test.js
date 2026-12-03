@@ -4,7 +4,7 @@
 // vitality gain (until full hp, owner standing). Drives the HUD PopTrend caret.
 import {describe, expect, it} from "vitest";
 import {growCities, healCities, populationOf, populationTrendOf} from "../../../src/game/engine.js";
-import {POPULATION, CITY_REGEN} from "../../../src/game/data/constants.js";
+import {POPULATION, CITY_REGEN} from "../../../src/constants/game/GameConstants.js";
 
 function city(over = {}) {
     const pop = over.pop ?? 1e6;

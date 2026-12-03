@@ -1,4 +1,4 @@
-import {colorForSlot} from "../../game/data/constants.js";
+import {colorForSlot} from "../../constants/game/GameConstants.js";
 import HudTooltip from "./HudTooltip.jsx";
 
 // The player's bookmarked map points, listed under the objective tracker in the

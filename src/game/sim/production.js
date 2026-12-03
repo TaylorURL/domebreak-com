@@ -17,7 +17,7 @@ import {
     UNITS,
     WARHEADS,
     isAttacker,
-} from "../data/constants.js";
+} from "../../constants/game/GameConstants.js";
 import {nationOf, nextId} from "./worldState.js";
 import {atWar, inTerritory, industryCapOf, industryCountOf, netIncomeOf, placementBlocked} from "./queries.js";
 import {recordAllianceBroken} from "./ai/diplomacy/ledger.js";

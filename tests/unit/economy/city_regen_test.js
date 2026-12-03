@@ -4,7 +4,7 @@
 // gone) and 0-pop cities never rebuild. Deterministic, no RNG, no I/O.
 import {describe, expect, it} from "vitest";
 import {healCities} from "../../../src/game/engine.js";
-import {CITY_REGEN, STABILITY} from "../../../src/game/data/constants.js";
+import {CITY_REGEN, STABILITY} from "../../../src/constants/game/GameConstants.js";
 
 const R = CITY_REGEN.hpFracPerSec;
 

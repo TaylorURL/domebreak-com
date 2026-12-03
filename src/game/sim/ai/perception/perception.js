@@ -3,7 +3,7 @@
 // protecting), who is around me (profiles of foes and reachable rivals, the
 // human included), where fire can land (threat map), and the front geometry of
 // every active war. Downstream stages are pure functions of this frame.
-import {DIPLOMACY} from "../../../data/constants.js";
+import {DIPLOMACY} from "../../../../constants/game/GameConstants.js";
 import {haversine} from "../../../geo/geo.js";
 import {atWar, industryCapOf} from "../../queries.js";
 import {isSea} from "../../../geo/seaRoute.js";

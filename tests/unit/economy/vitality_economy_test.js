@@ -10,7 +10,7 @@ import {
     queueUnit,
     vitalityOf,
 } from "../../../src/game/engine.js";
-import {ECONOMY, INDUSTRY} from "../../../src/game/data/constants.js";
+import {ECONOMY, INDUSTRY} from "../../../src/constants/game/GameConstants.js";
 
 // A city with explicit hp/maxHp; defaults to full health.
 function city(over = {}) {

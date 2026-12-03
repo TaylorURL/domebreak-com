@@ -6,7 +6,7 @@
 import {describe, expect, it} from "vitest";
 import {createWorld} from "../../../src/game/engine.js";
 import {step} from "../../../src/game/sim/tick.js";
-import {WARHEADS} from "../../../src/game/data/constants.js";
+import {WARHEADS} from "../../../src/constants/game/GameConstants.js";
 
 const ammoType = Object.keys(WARHEADS).find((t) => WARHEADS[t].prodTime > 0);
 const prodTime = WARHEADS[ammoType].prodTime;

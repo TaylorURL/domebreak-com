@@ -7,7 +7,7 @@
 // All tuning (counts, coverage thresholds) lives in OBJECTIVES_TUNING in data/
 // constants.js, never inline here — the definitions reference it so a balance pass
 // only ever touches one file.
-import {OBJECTIVES_TUNING, UNITS} from "../data/constants.js";
+import {OBJECTIVES_TUNING, UNITS} from "../../constants/game/GameConstants.js";
 import {radarLandCoverage} from "./queries.js";
 
 // Objective definitions, in the order the player should pursue them. Each objective

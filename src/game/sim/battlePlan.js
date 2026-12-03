@@ -7,7 +7,7 @@
 // so the tick stays reproducible and the solver is unit-testable. All tuning is
 // data-driven (BATTLE_PLAN / UNITS / WARHEADS).
 import {haversine} from "../geo/geo.js";
-import {BATTLE_PLAN, STRIKE, UNITS, WARHEADS, isAttacker} from "../data/constants.js";
+import {BATTLE_PLAN, STRIKE, UNITS, WARHEADS, isAttacker} from "../../constants/game/GameConstants.js";
 import {initialWarhead} from "../data/warheads.js";
 import {atWar} from "./queries.js";
 import {unitLockReason} from "./production.js";

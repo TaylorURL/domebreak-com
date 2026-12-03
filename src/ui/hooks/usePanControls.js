@@ -10,7 +10,7 @@
 // mouse drag.
 import {useEffect} from "react";
 import {isTyping, keyToken} from "../../utils/keybindings/KeybindingUtility.js";
-import {PAN_LAT_LIMIT, PAN_PX_PER_SEC} from "../../game/data/constants.js";
+import {PAN_LAT_LIMIT, PAN_PX_PER_SEC} from "../../constants/game/GameConstants.js";
 import {clampSym} from "../../utils/math/MathUtility.js";
 
 export function usePanControls({globe, overlayOpen, K, mapRef}) {

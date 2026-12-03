@@ -15,7 +15,7 @@ import {
     STABILITY,
     TERRITORY_RADIUS,
     UNITS,
-} from "../data/constants.js";
+} from "../../constants/game/GameConstants.js";
 import {clamp, clamp01} from "../../utils/math/MathUtility.js";
 
 // Fallout cloud intensity (0..1) for a given age in sim seconds: ramps up over

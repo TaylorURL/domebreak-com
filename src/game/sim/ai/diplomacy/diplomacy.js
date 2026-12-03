@@ -3,7 +3,7 @@
 // open wars deliberately — readiness-gated, bandwidth-gated, and grudge-
 // weighted. Pure decision layer: returns an action list the orders module
 // executes, so every world mutation still flows through one door.
-import {DIPLOMACY} from "../../../data/constants.js";
+import {DIPLOMACY} from "../../../../constants/game/GameConstants.js";
 import {haversine} from "../../../geo/geo.js";
 import {rand} from "../../worldState.js";
 import {weightedPick} from "../../../../utils/math/RandomUtility.js";

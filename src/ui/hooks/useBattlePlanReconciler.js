@@ -6,7 +6,7 @@
 // plans apply once per executePlan() fireNonce bump.
 import {useEffect, useRef} from "react";
 import {solvePlan, prodCount} from "../../game/engine.js";
-import {BATTLE_PLAN} from "../../game/data/constants.js";
+import {BATTLE_PLAN} from "../../constants/game/GameConstants.js";
 import {useLatestRef} from "../../hooks/lifecycle/useLatestRef.js";
 
 const RECONCILE_MS = 300; // min wall-clock between full reconcile passes
