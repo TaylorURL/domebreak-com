@@ -5,14 +5,14 @@
 // PRIMARY, then stacks situational overlays (FirstStrike on anyone prosecuting
 // a war, Space once GDP and the spaceRush trait allow) whose wants merge in at
 // reduced weight. New doctrines drop in as one file plus a registry line.
-import {DOCTRINE} from "../../../../constants/ai/AITuningConstants.js";
-import {expansionWants, wantList} from "./lib.js";
-import turtle from "./turtle.js";
-import balanced from "./balanced.js";
-import projection from "./projection.js";
-import steamroller from "./steamroller.js";
-import firstStrike from "./firstStrike.js";
-import space from "./space.js";
+import {DOCTRINE} from "../../../constants/ai/AITuningConstants.js";
+import {expansionWants, wantList} from "../../../game/sim/ai/doctrine/lib.js";
+import turtle from "../../../game/sim/ai/doctrine/turtle.js";
+import balanced from "../../../game/sim/ai/doctrine/balanced.js";
+import projection from "../../../game/sim/ai/doctrine/projection.js";
+import steamroller from "../../../game/sim/ai/doctrine/steamroller.js";
+import firstStrike from "../../../game/sim/ai/doctrine/firstStrike.js";
+import space from "../../../game/sim/ai/doctrine/space.js";
 
 const DOCTRINES = [turtle, balanced, projection, steamroller, firstStrike, space];
 

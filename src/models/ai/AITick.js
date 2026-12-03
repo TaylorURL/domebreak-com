@@ -19,7 +19,7 @@ import {buildFrame, capPositions} from "../../game/sim/ai/perception/perception.
 import {assessPosture} from "./assessment/PostureAssessment.js";
 import {assessFocus} from "./assessment/FocusAssessment.js";
 import {assessWarPlans} from "./assessment/WarPlanAssessment.js";
-import {mergedWants, patrolPolicy, scrapBias, selectDoctrines} from "../../game/sim/ai/doctrine/doctrines.js";
+import {mergedWants, patrolPolicy, scrapBias, selectDoctrines} from "./doctrines/Doctrines.js";
 import {buildBuyPlan} from "../../game/sim/ai/economy/budget.js";
 import {makePlacer} from "../../game/sim/ai/placement/placer.js";
 import {buildFirePlans} from "../../game/sim/ai/fires/plans.js";
