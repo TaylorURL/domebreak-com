@@ -230,7 +230,7 @@ export {
 
 export {step, growCities, healCities, populationTrendOf} from "./WorldTick.js";
 
-export {updateStability, stabilityStatus, stabilityBreakdown, stabilityTarget} from "../../game/sim/stability.js";
+export {updateStability, stabilityStatus, stabilityBreakdown, stabilityTarget} from "../stability/Stability.js";
 
 export {
     endWar,
