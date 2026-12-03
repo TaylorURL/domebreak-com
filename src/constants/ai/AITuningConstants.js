@@ -23,7 +23,7 @@ export const THREAT = {
     profiledRivalsLite: 4, // same cap for an idle nation's lite frame (no threat grid)
 };
 
-// Posture thresholds (assessment/posture.js).
+// Posture thresholds (models/ai/assessment/PostureAssessment.js).
 export const POSTURE = {
     turtleRatio: 0.6, // my bloc power / strongest opposing bloc below this -> turtle
     blitzRatio: 1.5, // clear superiority at war -> blitz (with aggression)
@@ -39,7 +39,7 @@ export const PERSONALITY = {
     span: 0.76, // traits sample in [floor, floor+span] — off the degenerate extremes
 };
 
-// Doctrine selection + composition weights (doctrine/doctrines.js).
+// Doctrine selection + composition weights (models/ai/doctrines/Doctrines.js).
 export const DOCTRINE = {
     overlayWeight: 0.5, // wants weight of a stacked sub-doctrine vs the primary
     spaceGdpMin: 6, // effective GDP ($T) before the Space path scores
@@ -50,7 +50,7 @@ export const DOCTRINE = {
     smallNationCities: 4, // at or below this many cities Turtle scores strongly
 };
 
-// Forward budget (economy/budget.js).
+// Forward budget (models/ai/economy/Budget.js).
 export const BUDGET = {
     horizonThinks: 8,
     minNet: 0.5, // never buy a non-industry item that projects net below this
@@ -141,7 +141,7 @@ export const FIRES = {
     clusterChanceMax: 0.95, // ceiling — a dense pocket still isn't a guaranteed cluster
 };
 
-// War-lifecycle state thresholds (diplomacy/warLifecycle.js).
+// War-lifecycle state thresholds (models/ai/diplomacy/WarLifecycle.js).
 export const WAR_STATE = {
     trendAlpha: 0.25, // EMA weight for the per-think strength trend
     stallAfterSec: 150, // no movement past this age reads as a stall
@@ -153,7 +153,7 @@ export const WAR_STATE = {
     lossWindowSec: 45, // city-loss rate is measured over this window, never per-think
 };
 
-// Peace cadence + acceptance (diplomacy/peace.js). Retry intervals scale with
+// Peace cadence + acceptance (models/ai/diplomacy/Peace.js). Retry intervals scale with
 // personality.patience (patient nations endure longer before suing again).
 export const PEACE = {
     routedRetrySec: 15,
@@ -169,7 +169,7 @@ export const PEACE = {
     ceaseFireSec: 300, // no re-declaring on a foe for this long after a white peace
 };
 
-// Alliances (diplomacy/alliance.js).
+// Alliances (models/ai/diplomacy/Alliance.js).
 export const ALLIANCE = {
     counterweightRatio: 0.9, // my bloc / strongest opposing bloc below this seeks a pact whatever the posture
     proposeLoyaltyMin: 0.4, // very low-loyalty AIs almost never propose
@@ -179,14 +179,14 @@ export const ALLIANCE = {
     freeloaderWars: 2, // x10 diplomacy passes an ally may sit out our wars before the pact ends
 };
 
-// Betrayal windows (diplomacy/betrayal.js).
+// Betrayal windows (models/ai/diplomacy/Betrayal.js).
 export const BETRAYAL = {
     loyaltyMax: 0.4, // only low-loyalty nations (or the wronged) take the free hit
     targetFracMax: 0.55, // target's surviving fraction below this marks it as staggering
     minReadiness: 0.6, // fraction of key wants satisfied before an opportunistic war opens
 };
 
-// Declare-war gates layered on the bloc-power weighing (diplomacy/diplomacy.js).
+// Declare-war gates layered on the bloc-power weighing (models/ai/diplomacy/DiplomacyActions.js).
 export const DECLARE = {
     readinessMin: 0.5, // fraction of key wants satisfied before opening a war
     grudgeDamageT: 150, // ledger damage taken from a rival that starts nudging revenge
