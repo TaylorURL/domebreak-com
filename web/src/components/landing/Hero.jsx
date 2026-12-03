@@ -1,12 +1,12 @@
 import {useRef} from "react";
 import {motion, useReducedMotion, useScroll, useTransform} from "motion/react";
 import {ChevronDown} from "lucide-react";
-import HeroMap from "./HeroMap.jsx";
-import PlayCta from "./PlayCta.jsx";
-import {Eyebrow, Wordmark} from "./Primitives.jsx";
-import {button, ctaRow} from "../lib/variants.js";
-import {scrollToId} from "../lib/nav.js";
-import {FRAME_BOX_STYLE, FRAME_STYLE} from "../lib/heroFrame.js";
+import HeroMap from "../HeroMap.jsx";
+import PlayCta from "../PlayCta.jsx";
+import {Eyebrow, Wordmark} from "../Primitives.jsx";
+import {button, ctaRow} from "../../lib/variants.js";
+import {scrollToId} from "../../lib/nav.js";
+import {FRAME_BOX_STYLE, FRAME_STYLE} from "../../lib/heroFrame.js";
 
 // The stat strip under the rule: an accent marker and a reading on each line.
 const SPECS = [
