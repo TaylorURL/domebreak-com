@@ -14,7 +14,7 @@ import ChatBox from "./parts/hud/ChatBox.jsx";
 import SkyLayer from "../../ui/live/SkyLayer.jsx";
 import CountryLabels from "../../ui/live/CountryLabels.jsx";
 import ContextMenu from "./parts/hud/ContextMenu.jsx";
-import PinnedBar from "../../ui/hud/PinnedBar.jsx";
+import PinnedBar from "./parts/hud/PinnedBar.jsx";
 import AdjustablePanel from "./parts/hud/AdjustablePanel.jsx";
 import HudLayoutMenu from "../../ui/hud/HudLayoutMenu.jsx";
 import {HOTBAR} from "../../constants/hotbar/HotbarConstants.js";

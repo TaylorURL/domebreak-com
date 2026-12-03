@@ -1,5 +1,5 @@
-import {colorForSlot} from "../../constants/game/GameConstants.js";
-import HudTooltip from "./HudTooltip.jsx";
+import {colorForSlot} from "../../../../constants/game/GameConstants.js";
+import HudTooltip from "../../../../ui/hud/HudTooltip.jsx";
 
 // The player's bookmarked map points, listed under the objective tracker in the
 // right-hand column. Clicking a row flies the camera there. Positioned by the
