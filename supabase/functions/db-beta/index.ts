@@ -10,7 +10,7 @@
 //        every application, newest first.
 //
 // The `beta_applications` table is deny-all under RLS — only this function
-// (service role) touches it. See supabase/migrations/*_beta_applications.sql.
+// (service role) touches it.
 // Both shapes still send a valid JWT in Authorization (the anon key for the
 // public apply, the user's access token for the admin list), so the platform's
 // default JWT verification is satisfied without --no-verify-jwt.
