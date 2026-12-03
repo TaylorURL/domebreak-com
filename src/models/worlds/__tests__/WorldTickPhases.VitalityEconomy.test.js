@@ -1,16 +1,8 @@
 // Vitality economy: city health scales population, economic share, GDP, income,
 // and the industry-capacity cap. Deterministic, no RNG, no I/O.
 import {describe, expect, it} from "vitest";
-import {
-    gdpOf,
-    incomeOf,
-    industryCapOf,
-    industryCountOf,
-    populationOf,
-    queueUnit,
-    vitalityOf,
-} from "../../../src/models/worlds/World.js";
-import {ECONOMY, INDUSTRY} from "../../../src/constants/game/GameConstants.js";
+import {gdpOf, incomeOf, industryCapOf, industryCountOf, populationOf, queueUnit, vitalityOf} from "../World.js";
+import {ECONOMY, INDUSTRY} from "../../../constants/game/GameConstants.js";
 
 // A city with explicit hp/maxHp; defaults to full health.
 function city(over = {}) {
