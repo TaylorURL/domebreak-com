@@ -1,6 +1,5 @@
-// First Strike: the arsenal doctrine. Silos, hypersonics, and deep magazines —
-// counterforce weight over wall depth. Scores for decap-minded nations and
-// stacks as an overlay on anyone prosecuting a war (press, blitz, or decap).
+// Silos, hypersonics and lots of ammo over defense. It suits nations bent on decap and is added for
+// any nation pressing a war.
 import {DOCTRINE, WANTS} from "../../../constants/ai/AITuningConstants.js";
 import {
     ammoWants,
