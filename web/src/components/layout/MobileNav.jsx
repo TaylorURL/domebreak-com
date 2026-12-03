@@ -9,7 +9,7 @@ import useReleaseVersion from "../../hooks/useReleaseVersion.js";
 import {NAV_MENUS} from "../../lib/navMenus.js";
 import {useAccount} from "../../context/accounts/AccountStateContext.js";
 import {Wordmark} from "../brand/Primitives.jsx";
-import GameIcon from "../GameIcon.jsx";
+import GameIcon from "../icons/GameIcon.jsx";
 import NavMenuItem from "./NavMenuItem.jsx";
 import PlayCta from "../landing/PlayCTA.jsx";
 

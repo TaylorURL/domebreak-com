@@ -2,7 +2,7 @@ import {Keyboard} from "lucide-react";
 import {scrollToId} from "../../lib/nav.js";
 import {NAV_MENUS} from "../../lib/navMenus.js";
 import {Wordmark} from "../brand/Primitives.jsx";
-import GameIcon from "../GameIcon.jsx";
+import GameIcon from "../icons/GameIcon.jsx";
 import ScrollVelocity from "../reactbits/ScrollVelocity.jsx";
 import useReleaseVersion from "../../hooks/useReleaseVersion.js";
 import {chip} from "../../lib/variants.js";

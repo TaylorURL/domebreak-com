@@ -1,6 +1,6 @@
 import {scrollToId} from "../../lib/nav.js";
 import {cn} from "../../lib/cn.js";
-import GameIcon from "../GameIcon.jsx";
+import GameIcon from "../icons/GameIcon.jsx";
 
 // A single menu row: framed icon + label + micro-description. Shared by the
 // desktop dropdown and the mobile drawer so both read identically. Internal

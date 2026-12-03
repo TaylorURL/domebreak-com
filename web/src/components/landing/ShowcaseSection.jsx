@@ -5,7 +5,7 @@ import Reveal from "./Reveal.jsx";
 import {Eyebrow} from "../brand/Primitives.jsx";
 import {chip} from "../../lib/variants.js";
 import {useInViewOnce} from "../../hooks/useInViewOnce.js";
-import GameIcon from "../GameIcon.jsx";
+import GameIcon from "../icons/GameIcon.jsx";
 
 // One feature showcase: framed in-game screenshot on one side, briefing copy on
 // the other. The image wipes in (clip-path) on scroll and drifts with a light

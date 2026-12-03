@@ -5,7 +5,7 @@ import {scrollToId} from "../../lib/nav.js";
 import {NAV_MENUS} from "../../lib/navMenus.js";
 import {useAccount} from "../../context/accounts/AccountStateContext.js";
 import {Wordmark} from "../brand/Primitives.jsx";
-import GameIcon from "../GameIcon.jsx";
+import GameIcon from "../icons/GameIcon.jsx";
 import AccountMenu from "../accounts/AccountMenu.jsx";
 import NavDropdown from "./NavDropdown.jsx";
 import MobileNav from "./MobileNav.jsx";
