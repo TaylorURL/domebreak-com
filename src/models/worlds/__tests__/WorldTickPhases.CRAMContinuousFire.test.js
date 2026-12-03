@@ -1,7 +1,5 @@
-// The C-RAM is a continuous-fire gun, not a one-shot battery: it stays on a
-// single track, firing again every reload until the round dies or leaves its
-// short envelope. A missile battery, by contrast, commits one interceptor per
-// track and never re-engages it. Deterministic — fixed geometry, seeded PRNG.
+// Checks that a C-RAM gun keeps firing at one missile every reload, while a missile
+// battery fires only once at each target.
 import {describe, expect, it} from "vitest";
 import {haversine} from "../World.js";
 import {stepCombat} from "../WorldTickPhases.js";
