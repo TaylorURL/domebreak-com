@@ -1,4 +1,4 @@
-import {cn} from "../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 
 // Renders a single-path SVG from /public/icons (game-icons.net) as a CSS mask so
 // it can be tinted to any color — the mask reads the path alone, so whatever the

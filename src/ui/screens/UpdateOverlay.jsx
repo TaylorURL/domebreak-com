@@ -1,6 +1,6 @@
 import {useCallback, useEffect, useState} from "react";
 import {menuButton} from "../lib/variants.js";
-import {cn} from "../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 
 // Update prompt: shown when a newer release is published (useUpdateCheck) or
 // the server rejected our hello as outdated.

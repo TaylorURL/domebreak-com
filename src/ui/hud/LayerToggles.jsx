@@ -1,6 +1,6 @@
 import Icon from "../common/Icon.jsx";
 import HudTooltip from "./HudTooltip.jsx";
-import {cn} from "../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 
 // Every overlay the map can wear, in the order the row reads. The label is the
 // tooltip; the glyph is the whole control.

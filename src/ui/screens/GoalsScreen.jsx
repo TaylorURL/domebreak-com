@@ -3,7 +3,7 @@ import {evaluateObjectives} from "../../models/worlds/World.js";
 import {DrawerScreen} from "./ScreenFrame.jsx";
 import Icon from "../common/Icon.jsx";
 import Meter from "../common/Meter.jsx";
-import {cn} from "../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {useDisclosure} from "../../hooks/disclosures/useDisclosure.js";
 
 // How many incomplete objectives the drawer opens with their tasks showing.

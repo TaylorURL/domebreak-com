@@ -10,7 +10,7 @@
 import {nationName} from "../../models/worlds/World.js";
 import {useModal} from "../hooks/useModal.js";
 import {button, overlay} from "../lib/variants.js";
-import {cn} from "../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 import Flag from "../common/Flag.jsx";
 
 // Per-kind copy. `foe` is the other belligerent's display name. `danger` marks

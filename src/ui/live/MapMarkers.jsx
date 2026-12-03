@@ -17,7 +17,7 @@ import UnitIcon from "../common/UnitIcon.jsx";
 import Explosion from "./Explosion.jsx";
 import KillMark from "./KillMark.jsx";
 import FalloutCloud from "./FalloutCloud.jsx";
-import {cn} from "../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {falloutIntensity, UNIT_ICON, UNITS} from "../../models/worlds/World.js";
 import {fmtPct} from "../lib/format.js";
 

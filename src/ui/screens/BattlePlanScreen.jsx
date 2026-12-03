@@ -17,7 +17,7 @@ import {DrawerScreen} from "./ScreenFrame.jsx";
 import Flag from "../common/Flag.jsx";
 import Icon from "../common/Icon.jsx";
 import UnitIcon from "../common/UnitIcon.jsx";
-import {cn} from "../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {button, miniButton} from "../lib/variants.js";
 import {cmpStr, countBy} from "../../utils/collections/CollectionUtility.js";
 import {fmtKm, plural, rangeFill} from "../lib/format.js";

@@ -4,7 +4,7 @@
 // Skippable at any moment (click or any key) and honors reduced motion with
 // instant cuts instead of fades.
 import {useCallback, useEffect, useRef, useState} from "react";
-import {cn} from "../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {useWindowEvent} from "../../hooks/lifecycle/useWindowEvent.js";
 
 const LOGO_MS = 2600;

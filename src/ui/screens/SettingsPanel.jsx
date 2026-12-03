@@ -4,7 +4,7 @@ import {DEFAULT_KEYS, KEY_ACTIONS, keyLabel, keyToken, resolveKeys} from "../../
 import {useModal} from "../hooks/useModal.js";
 import {useWindowEvent} from "../../hooks/lifecycle/useWindowEvent.js";
 import {button, card, miniButton, overlay, menuTitle, segment, segmentItem} from "../lib/variants.js";
-import {cn} from "../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {rangeFill} from "../lib/format.js";
 
 // One settings row: a label on the left, its control on the right.

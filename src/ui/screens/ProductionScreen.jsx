@@ -30,7 +30,7 @@ import {FALLOUT, INTERCEPT_CAP, WARHEAD_ICON} from "../../constants/game/GameCon
 import {fmtGdp, fmtKm, fmtNet} from "../lib/format.js";
 import {prodEta, prodGroups, prodIcon, prodLabel, prodSite, prodTime, PROD_CATEGORIES} from "../lib/prod.js";
 import {hotbarKeyOf} from "../lib/hotbar.js";
-import {cn} from "../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {miniButton} from "../lib/variants.js";
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);

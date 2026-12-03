@@ -5,7 +5,7 @@ import GameRulesForm from "./GameRulesForm.jsx";
 import AiNationPicker from "./AiNationPicker.jsx";
 import {DEFAULT_RULES, normalizeRules} from "../../models/games/GameRules.js";
 import {button, card, chip, menuTitle, row} from "../lib/variants.js";
-import {cn} from "../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 
 // SP step 2: after the commander picks their nation on NewGame, this screen
 // lets them customize the war before it launches. Rules live in local state

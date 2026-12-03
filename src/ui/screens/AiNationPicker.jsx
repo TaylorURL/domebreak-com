@@ -2,7 +2,7 @@ import {useMemo, useState} from "react";
 import Flag from "../common/Flag.jsx";
 import {GREAT_POWERS} from "../../models/games/NewGame.js";
 import {chip, input} from "../lib/variants.js";
-import {cn} from "../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {plural} from "../lib/format.js";
 
 // Multi-select for pinning the exact nations the AI will field. Empty selection =

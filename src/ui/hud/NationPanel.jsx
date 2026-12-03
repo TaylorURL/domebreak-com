@@ -17,7 +17,7 @@ import Icon from "../common/Icon.jsx";
 import Meter from "../common/Meter.jsx";
 import PopTrend from "../common/PopTrend.jsx";
 import {input} from "../lib/variants.js";
-import {cn} from "../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 
 // A territory's readiness band from its city vitality (hp share). Drives the
 // status pill and its lamp; a dead holding reads "Lost".

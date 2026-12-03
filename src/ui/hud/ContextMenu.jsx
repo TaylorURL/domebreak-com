@@ -1,6 +1,6 @@
 // Cursor-anchored right-click menu. Items: [{ label, onClick, danger, disabled, sub }].
 import {useEffect, useRef} from "react";
-import {cn} from "../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 
 export default function ContextMenu({x, y, title, items, onClose}) {
     const menuRef = useRef(null);

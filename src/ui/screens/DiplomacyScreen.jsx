@@ -11,7 +11,7 @@ import Flag from "../common/Flag.jsx";
 import Icon from "../common/Icon.jsx";
 import {colorForSlot, DIPLOMACY} from "../../constants/game/GameConstants.js";
 import {miniButton, input} from "../lib/variants.js";
-import {cn} from "../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {fmtGdp, plural} from "../lib/format.js";
 import {useRoster} from "../lib/roster.js";
 import {gdpOf} from "../../models/worlds/World.js";

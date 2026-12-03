@@ -2,7 +2,7 @@ import {useMemo, useState} from "react";
 import Flag from "../common/Flag.jsx";
 import {GREAT_POWERS} from "../../models/games/NewGame.js";
 import {button, card, chip, input, label, menuTitle, row} from "../lib/variants.js";
-import {cn} from "../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {plural} from "../lib/format.js";
 
 // The "You" seat on the nation you will command: the accent's fill step, the

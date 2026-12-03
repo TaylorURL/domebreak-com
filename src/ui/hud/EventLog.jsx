@@ -1,6 +1,6 @@
 import {headline} from "../lib/newsHeadline.js";
 import {gameTime} from "../lib/gameClock.js";
-import {cn} from "../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 
 // How many lines the corner log shows. The Log drawer holds the rest.
 const SHOWN = 3;

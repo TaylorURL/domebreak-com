@@ -1,6 +1,6 @@
 import {useMemo} from "react";
 import {DEFAULT_RULES, normalizeRules, rulesForMode} from "../../models/games/GameRules.js";
-import {cn} from "../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {rangeFill} from "../lib/format.js";
 
 // Reusable rules editor. Renders one labelled control per rule that applies to

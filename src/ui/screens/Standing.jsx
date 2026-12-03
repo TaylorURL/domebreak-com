@@ -1,4 +1,4 @@
-import {cn} from "../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {standingOf} from "../lib/format.js";
 
 // A power's standing toward you, as a lamp and a word, in the colours standingOf

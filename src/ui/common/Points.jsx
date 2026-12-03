@@ -1,5 +1,5 @@
 import Icon from "./Icon.jsx";
-import {cn} from "../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 
 // The command-points currency mark followed by an amount — the single place that
 // decides how a points figure reads across the arsenal cards and unit sheets.

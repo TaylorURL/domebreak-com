@@ -2,7 +2,7 @@ import {useEffect, useRef, useState} from "react";
 import {AUTOSAVE, deleteSave, listSaves} from "../../services/saves/SaveService.js";
 import {useModal} from "../hooks/useModal.js";
 import {button, card, miniButton, overlay, menuTitle} from "../lib/variants.js";
-import {cn} from "../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {fmtStamp} from "../lib/format";
 
 const CONFIRM_MS = 4000;

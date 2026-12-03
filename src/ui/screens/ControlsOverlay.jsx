@@ -2,7 +2,7 @@ import {keyLabel, resolveKeys} from "../../utils/keybindings/KeybindingUtility.j
 import {useModal} from "../hooks/useModal.js";
 import {button, card, iconButton, overlay, menuTitle} from "../lib/variants.js";
 import Icon from "../common/Icon.jsx";
-import {cn} from "../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 
 // In-game command reference. Reads the live key bindings so rebinds show through,
 // and lays out every control the map surface responds to — including the ones

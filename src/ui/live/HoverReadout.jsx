@@ -1,5 +1,5 @@
 import {useLayoutEffect, useRef} from "react";
-import {cn} from "../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {popoverCard} from "../lib/variants.js";
 import {clamp} from "../../utils/math/MathUtility.js";
 

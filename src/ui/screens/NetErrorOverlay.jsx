@@ -1,6 +1,6 @@
 import {useState} from "react";
 import {menuButton} from "../lib/variants.js";
-import {cn} from "../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 
 // Full-screen error dialog for the online-match handoff and mid-match connection
 // loss. Shows a short human-readable message, a preformatted technical dump, and

@@ -2,7 +2,7 @@ import Flag from "../common/Flag.jsx";
 import {overlay, card, menuTitle, iconButton} from "../lib/variants.js";
 import Icon from "../common/Icon.jsx";
 import Standing from "./Standing.jsx";
-import {cn} from "../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {fmtGdp, fmtPop} from "../lib/format.js";
 import {useRoster} from "../lib/roster.js";
 import PopTrend from "../common/PopTrend.jsx";

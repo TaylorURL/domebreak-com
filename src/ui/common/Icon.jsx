@@ -1,4 +1,4 @@
-import {cn} from "../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 
 // DomeBreak's icon set. Every glyph is drawn on a 24-unit grid in one line
 // language — 1.5px strokes, round caps and joins, no fill — so the interface

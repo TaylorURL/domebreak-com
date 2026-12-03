@@ -7,7 +7,7 @@ import {
     watchQueue,
 } from "../../services/lobbies/LobbyService.js";
 import {button, row, menuScreen, menuBg, menuInner, menuTitle} from "../lib/variants.js";
-import {cn} from "../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 
 const SEARCH_TIMEOUT_S = 120;
 const HEARTBEAT_QUEUE_MS = 5000; // liveness ping cadence while searching (server stale window is 20s)

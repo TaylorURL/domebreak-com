@@ -1,7 +1,7 @@
 import {useMemo} from "react";
 import Icon from "../common/Icon.jsx";
 import {evaluateObjectives} from "../../models/worlds/World.js";
-import {cn} from "../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 
 // The objective tracker: the one goal in front of you, its tasks, and how far
 // through it you are. The whole list, the queue and the completed log live in

@@ -1,5 +1,5 @@
 import {fmtPop} from "../lib/format.js";
-import {cn} from "../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 import Icon from "./Icon.jsx";
 
 // Population-growth signifier: a small upward caret shown whenever a population is

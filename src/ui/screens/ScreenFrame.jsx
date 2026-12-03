@@ -11,7 +11,7 @@
 import {useModal} from "../hooks/useModal.js";
 import {iconButton} from "../lib/variants.js";
 import Icon from "../common/Icon.jsx";
-import {cn} from "../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 
 // The header every drawer screen carries. `caption` is the dim line at the
 // right; wrap its figures in <b> so they set in mono against the sentence.

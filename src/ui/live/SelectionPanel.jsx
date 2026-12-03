@@ -32,7 +32,7 @@ import {
     WARHEADS,
 } from "../../models/worlds/World.js";
 import {CAPTURE, NEUTRAL, WARHEAD_ICON} from "../../constants/game/GameConstants.js";
-import {cn} from "../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {clamp01} from "../../utils/math/MathUtility.js";
 import {fmtKm, fmtPct, shareOfPct} from "../lib/format.js";
 

@@ -3,7 +3,7 @@ import {atWar, leadershipStatus} from "../../models/worlds/World.js";
 import {DIPLOMACY} from "../../constants/game/GameConstants.js";
 import Flag from "../common/Flag.jsx";
 import Icon from "../common/Icon.jsx";
-import {cn} from "../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {button} from "../lib/variants.js";
 import {plural} from "../lib/format.js";
 

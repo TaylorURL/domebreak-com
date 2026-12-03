@@ -1,7 +1,7 @@
 import {useState} from "react";
 import {signIn, signUp} from "../../services/accounts/AccountService.js";
 import {button, input, label, segment, segmentItem} from "../lib/variants.js";
-import {cn} from "../lib/cn.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
 
 // Full-screen auth gate. Shares the exact command-rail shell as StartMenu and
 // LobbyScreen — a slim left console over the live attract globe (rendered behind
