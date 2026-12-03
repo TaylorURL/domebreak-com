@@ -4,7 +4,7 @@
 // absence at peace), the cadence gate, the equal split across foes, damageRatio
 // math, and the event recorders warResolution/diplomacy call into.
 import {describe, expect, it} from "vitest";
-import {createWorld, declareWar} from "../../../src/models/worlds/World.js";
+import {createWorld, declareWar} from "../../../worlds/World.js";
 import {
     damageRatio,
     ensureDiplo,
@@ -13,8 +13,8 @@ import {
     recordWarEnd,
     rel,
     trackWarDamage,
-} from "../../../src/models/ai/diplomacy/DiplomacyLedger.js";
-import {THINK} from "../../../src/constants/ai/AITuningConstants.js";
+} from "../DiplomacyLedger.js";
+import {THINK} from "../../../../constants/ai/AITuningConstants.js";
 
 // slot 0 = player, slots 1 & 2 = AI. B(1) carries a spare city whose hp the
 // tests drop to simulate war damage. Coordinates are abstract — the ledger
