@@ -24,7 +24,7 @@ import {
 import {haversine, withinKm} from "../geo/geo.js";
 import {nationOf, nextId, rand} from "./worldState.js";
 import {clamp, clamp01} from "../../lib/math.js";
-import {offsetKmPolar, unwrapLng} from "../../lib/geo.js";
+import {offsetKmPolar, unwrapLng} from "../../utils/geo/GeoUtility.js";
 import {
     airborne,
     alliedSlots,

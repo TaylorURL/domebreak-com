@@ -1,6 +1,6 @@
 import {useEffect, useLayoutEffect, useMemo, useRef} from "react";
 import {trackPoint, WARHEADS} from "../../game/engine.js";
-import {screenHeadingDeg, unwrapLng} from "../../lib/geo.js";
+import {screenHeadingDeg, unwrapLng} from "../../utils/geo/GeoUtility.js";
 import {clamp, clamp01} from "../../lib/math.js";
 
 // Renders missiles/interceptors and their contrails in SCREEN space with a

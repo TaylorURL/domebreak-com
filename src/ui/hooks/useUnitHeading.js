@@ -2,7 +2,7 @@
 // the missile sprites are, so it reads correctly in globe and flat. Falls back to a fixed
 // cant for static assets (the airstrip reads as angled).
 import {useCallback, useRef} from "react";
-import {screenHeadingDeg, unwrapLng} from "../../lib/geo.js";
+import {screenHeadingDeg, unwrapLng} from "../../utils/geo/GeoUtility.js";
 import {safeMap} from "../lib/mapSafe.js";
 import {UNITS} from "../../game/data/units.js";
 

@@ -22,7 +22,7 @@ import {
     UNITS,
 } from "../data/constants.js";
 import {haversine} from "../geo/geo.js";
-import {cosLatSafe, offsetKmPolar, unwrapLng, wrapAnglePi} from "../../lib/geo.js";
+import {cosLatSafe, offsetKmPolar, unwrapLng, wrapAnglePi} from "../../utils/geo/GeoUtility.js";
 import {clamp, clamp01, clampSym} from "../../lib/math.js";
 import {nationOf} from "./worldState.js";
 import {findTarget, idMapOf, nearestEnemyTarget} from "./combat.js";

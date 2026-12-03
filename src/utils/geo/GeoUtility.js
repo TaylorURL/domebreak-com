@@ -3,7 +3,7 @@
 // sim's flight and placement kinematics, the geodesic helpers in game/geo, and
 // the map overlays that follow the units.
 
-import {KM_PER_DEG} from "../game/data/constants.js";
+import {KM_PER_DEG} from "../../game/data/constants.js";
 
 const RAD = Math.PI / 180;
 const DEG = 180 / Math.PI;

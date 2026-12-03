@@ -1,7 +1,7 @@
 // Placement/terrain validity checks shared by placement, movement orders, and the on-map
 // cursor probe.
 import {COAST_KM, inControlledTerritory, inTerritory, UNITS} from "../../game/engine.js";
-import {offsetKmPolar} from "../../lib/geo.js";
+import {offsetKmPolar} from "../../utils/geo/GeoUtility.js";
 
 export function usePlacementChecks({mapRef, w, mySlot, myGid}) {
     const featsAt = (e) => {
