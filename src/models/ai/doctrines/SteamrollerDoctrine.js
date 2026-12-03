@@ -1,6 +1,5 @@
-// Steamroller: the ground-heavy capture doctrine. A big army with artillery
-// weight, forward launchers to interdict, and enough shield to cover the
-// advance. Scores when the nation out-armies the foe on a reachable front.
+// A big army with artillery to capture land. It scores high when the nation's army beats an enemy's on
+// a front it can reach.
 import {DOCTRINE, WANTS} from "../../../constants/ai/AITuningConstants.js";
 import {
     ammoWants,
