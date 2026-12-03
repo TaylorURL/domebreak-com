@@ -2,7 +2,7 @@ import {Suspense, useMemo, useState} from "react";
 import SplitRail from "@taylorurl/split-rail";
 import Nav from "./components/layout/Nav.jsx";
 import Hero from "./components/landing/Hero.jsx";
-import Manifesto from "./components/Manifesto.jsx";
+import Manifesto from "./components/landing/Manifesto.jsx";
 import PlayBand from "./components/PlayBand.jsx";
 import ShowcaseSection from "./components/ShowcaseSection.jsx";
 import StatBand from "./components/StatBand.jsx";
