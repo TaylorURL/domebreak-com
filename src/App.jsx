@@ -39,7 +39,7 @@ import NetErrorOverlay from "./ui/screens/NetErrorOverlay.jsx";
 import UpdateOverlay from "./ui/screens/UpdateOverlay.jsx";
 import {usePresence} from "./hooks/presence/usePresence.js";
 import {useParty} from "./hooks/parties/useParty.js";
-import useUpdateCheck from "./ui/hooks/useUpdateCheck.js";
+import useUpdateCheck from "./hooks/updates/useUpdateCheck.js";
 
 // DEV-ONLY login-gate bypass for automated local UI testing (single-player). Hard
 // gated on import.meta.env.DEV so `vite build` (Electron/production) dead-code
