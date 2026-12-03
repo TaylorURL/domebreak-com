@@ -27,7 +27,7 @@ import {useBattlePlans} from "../../hooks/battle-plans/useBattlePlans.js";
 import {useBattlePlanReconciler} from "../../hooks/battle-plans/useBattlePlanReconciler.js";
 import Flag from "../../components/icons/Flag.jsx";
 import {useGameSession} from "../../hooks/games/useGameSession.js";
-import {useEventEffects} from "../hooks/useEventEffects.js";
+import {useEventEffects} from "../../hooks/games/useEventEffects.js";
 import {useWarAlerts} from "../hooks/useWarAlerts.js";
 import {useKeyboardControls} from "../hooks/useKeyboardControls.js";
 import {usePanControls} from "../../hooks/maps/usePanControls.js";
