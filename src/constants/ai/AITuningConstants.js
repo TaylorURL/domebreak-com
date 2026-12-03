@@ -1,11 +1,8 @@
-// Every knob the opponent AI reads, grouped by the pipeline stage that consumes
-// it — so a change to one stage's behaviour is a change to one block here rather
-// than a hunt through a flat table. `*Reserve` values are the points cushion the
-// AI keeps on hand before it will commit to that purchase.
+// Every setting the AI reads, grouped by the step that uses it. A `*Reserve` value is how many points the
+// AI keeps back before it buys that thing.
 
-// Think cadence + production line. Active nations (at war, or near the player)
-// think on the fast cadence; distant peacetime nations idle on the slow one —
-// the same level-of-detail bound DIPLOMACY.activeRangeKm draws.
+// How often the AI thinks. Nations at war or near the player think fast; far-off nations at peace think
+// slowly (the line is DIPLOMACY.activeRangeKm).
 export const THINK = {
     activeMin: 3,
     activeSpan: 3,
@@ -136,9 +133,8 @@ export const FIRES = {
     thermoChance: 0.35, // odds a strategic shot upgrades to its signature payload
     hgvChance: 0.4,
     sicbmChance: 0.4,
-    // Cluster (area MIRV) is loaded only when its submunitions will actually fan
-    // onto a pocket of hostiles — worth it against clustered forces, wasteful on a
-    // lone target. The pick is a density-scaled roll, never a forced choice.
+    // A cluster warhead is only worth it on a group of enemies, so the AI rolls for it more often the
+    // more enemies are close together.
     clusterMinTargets: 2, // extra at-war hostiles within a cluster's splash before the bus earns its keep
     clusterChance: 0.6, // odds a pocket at the threshold draws cluster
     clusterDensityStep: 0.15, // added odds per extra hostile past the threshold
