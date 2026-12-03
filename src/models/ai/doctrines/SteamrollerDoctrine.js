@@ -1,7 +1,7 @@
 // Steamroller: the ground-heavy capture doctrine. A big army with artillery
 // weight, forward launchers to interdict, and enough shield to cover the
 // advance. Scores when the nation out-armies the foe on a reachable front.
-import {DOCTRINE, WANTS} from "../../../../constants/ai/AITuningConstants.js";
+import {DOCTRINE, WANTS} from "../../../constants/ai/AITuningConstants.js";
 import {
     ammoWants,
     commandWants,
@@ -13,7 +13,7 @@ import {
     offenseWants,
     radarWants,
     wantList,
-} from "../../../../models/ai/doctrines/DoctrineWants.js";
+} from "./DoctrineWants.js";
 
 export default {
     id: "steamroller",
