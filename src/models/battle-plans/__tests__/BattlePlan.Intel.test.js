@@ -1,13 +1,11 @@
-// Battle Planning intel helpers — the derived readouts the planning console shows the
-// player: per-category live target counts, the "fit" engagement suggestion, and the
-// solver's firepower / volleys-to-clear estimate. Deterministic, no RNG, no I/O; fixtures
-// carry only the fields these functions touch (mirrors BattlePlan.Solver.test.js).
+// Checks the numbers the planning screen shows: target counts per category, the "Fit" range, and the
+// firepower and volleys-to-clear estimate.
 import {describe, expect, it} from "vitest";
 import {liveTargetCounts, solvePlan, suggestEngagementKm} from "../../worlds/World.js";
 import {BATTLE_PLAN} from "../../../constants/game/GameConstants.js";
 import {haversine} from "../../../utils/geo/GeodesicUtility.js";
 
-// slot 0 = me, at war with 1 and 2, at peace with 3. Same shape the solver test uses.
+// Slot 0 is the player, at war with 1 and 2, at peace with 3. Same shape the solver test uses.
 function world(over = {}) {
     return {
         _id: 0,
@@ -70,9 +68,8 @@ describe("battle-plan intel — solve firepower estimate", () => {
     });
 
     it("test_out_of_range_attackers_do_not_count_toward_firepower", () => {
-        // Silo hardware range is global (20000 km), so only the engagement dial
-        // can put an attacker out of range: clamped to 500 km, s1 (~111 km from
-        // the target) stays in reach and s2 (~4300 km) falls out.
+        // With the range set to 500 km, s1 (about 111 km away) can reach the target and s2 (about
+        // 4300 km) can't.
         const w = world({units: [silo("s1", 0, 0), silo("s2", 0, 40)], cities: [city("cA", 1, 0, 1)]});
         const r = solvePlan(w, plan({engagementKm: 500}), 0);
         expect(r.outOfRange).toContain("s2");
