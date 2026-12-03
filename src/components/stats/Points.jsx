@@ -1,10 +1,8 @@
 import Icon from "../icons/Icon.jsx";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 
-// The command-points currency mark followed by an amount — the single place that
-// decides how a points figure reads across the arsenal cards and unit sheets.
-// Mono with tabular figures, so a column of costs lines up digit for digit and
-// a ticking total never shuffles the mark beside it.
+// The points icon and an amount, used for every points figure. Fixed-width digits keep columns of costs
+// lined up and stop the icon shifting as a total changes.
 export default function Points({value, size = 11, className}) {
     return (
         <span className={cn("inline-flex items-center gap-1 font-mono tabular-nums", className)}>
