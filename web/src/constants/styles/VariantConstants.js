@@ -1,20 +1,7 @@
 import {cva} from "class-variance-authority";
 
-// Control vocabulary for buttons, labels and chips. Every branch is a full
-// literal class string (Tailwind JIT requirement).
-//
-// One shape for every control: square corners, a hairline edge, Inter at 600 in
-// Title Case. The variants say what a control is for rather than how loud it is.
-// `default` is the secondary control — transparent over the page with a
-// --line-2 edge that takes the accent on hover. `primary` is the blue fill with
-// white ink, and a view holds one of them; it is filled with the deeper of the
-// two blues because white ink only clears AA on that one. A disabled primary
-// gives its fill up for a dim outline, so a control that cannot be pressed never
-// reads as the live one. `ghost` has no edge at all, and `danger` is the one
-// that carries red.
-//
-// Hover is gated on not-disabled rather than enabled: a link drawn as a button
-// is never :enabled, so it would otherwise have no hover at all.
+// Each class string is written out in full so Tailwind can find it. Hover uses
+// not-disabled, since a link styled as a button is never :enabled.
 
 export const button = cva(
     "inline-flex items-center justify-center gap-2 border font-sans font-semibold whitespace-nowrap transition-[border-color,background-color,color] duration-[var(--dur-fast)] ease-out-db disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer",
@@ -37,12 +24,8 @@ export const button = cva(
     },
 );
 
-// A row of calls to action. On a phone the buttons stack at the full width of
-// the column, so two labels of different lengths never wrap into a ragged pair
-// of mismatched buttons; from sm up they sit side by side at their own widths.
-// The row sets its children's width, so a button joins one without a class of
-// its own. Every button in a row takes the same size, which is what keeps the
-// stack one height.
+// A row of buttons. On phones they stack at full width so they match; on wider screens
+// they sit side by side.
 export const ctaRow = cva("flex flex-col gap-3 *:w-full sm:flex-row sm:flex-wrap sm:items-center sm:*:w-auto", {
     variants: {
         align: {
@@ -66,9 +49,7 @@ export const chip = cva("inline-flex items-center gap-2 border px-2.5 py-1 font-
     defaultVariants: {tone: "accent"},
 });
 
-// The framed surfaces: a card, a floating menu and a sunk well. One panel
-// style — a hairline over the surface, square corners, nothing on the edges —
-// so a panel is never assembled by hand twice.
+// Panel styles for a card, a menu and an inset well, so panels are never styled by hand.
 export const panel = cva("relative border border-line", {
     variants: {
         frame: {
