@@ -1,18 +1,11 @@
-// The online command whitelist (server/services/matches/MatchCommandService.js): the ONLY surface
-// through which a client mutates the authoritative world. Every command must
-// (a) exist — a missing entry means the action silently no-ops online (the
-// Shelter-Leadership bug), (b) act only for the SENDER'S slot, and (c) sanitize
-// its args. Deterministic.
+// Each online command must exist (a missing one silently does nothing online), act only for the sender's slot,
+// and clean its arguments.
 import {describe, expect, it} from "vitest";
 import {COMMANDS} from "../MatchCommandService.js";
 import {createWorld} from "../../../../src/models/worlds/World.js";
 
-// Every command the online client can actually send: its api, minus ONLY the
-// LOCAL_ONLY UI controls (setSpeed/pause/play/dismissWarPopup). Everything else in
-// useEngine — diplomacy included — is optimistically applied AND dispatched to the
-// server, so each needs a handler here. Keep in sync with src/hooks/games/useEngine.js:
-// a client api that isn't listed (or a whitelist entry that's missing) is the bug
-// this guards.
+// Every command the online client sends: useEngine.js's api minus the LOCAL_ONLY controls. Keep it in step
+// with useEngine.js, since each one needs a server handler.
 const CLIENT_COMMANDS = [
     "buyPlace",
     "commandAttack",
@@ -96,10 +89,8 @@ describe("command routing — acts only for the sender", () => {
     });
 
     it("test_diplomacy_commands_route_into_the_engine_for_the_sender", () => {
-        // These existed on the client but were never whitelisted, so online peace and
-        // alliance actions were rejected as "unknown command" — the same regression as
-        // Shelter-Leadership. A proposeAlliance from the sender must reach the engine
-        // and register under the sender's slot.
+        // Online peace and alliance commands were once missing from the server list, so they failed as
+        // "unknown command". An alliance offer must reach the engine under the sender's slot.
         const w = w2();
         w.nations[1].isAi = false; // proposing to a human → deterministic pending offer
         COMMANDS.proposeAlliance(w, 0, [1]);
