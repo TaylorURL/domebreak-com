@@ -1,21 +1,12 @@
-// Leadership continuity: national command is integer "leader tokens" seeded across
-// a nation's top cities (capital first) and airlifted to the Leadership Bunker by
-// transport ferries when war exposes them.
-//
-// This module owns all leadership orchestration — token seeding, derived
-// queries, the shelter order, the per-tick evac controller, loss reconciliation,
-// and the command-factor economy penalty. Combat resolution is NOT touched here:
-// reconciliation reads the same city.alive / unit.hp flags combat already sets,
-// so leadership stays a pure, deterministic (no-RNG) layer over the sim.
+// Leaders are whole-number tokens placed in a nation's top cities and flown to the bunker in war.
+// Losses are read from the city.alive and unit.hp flags that combat already sets.
 import {LEADERSHIP} from "../../constants/game/GameConstants.js";
 import {nationOf, nextId} from "../worlds/WorldState.js";
 import {atWar} from "../worlds/WorldQueries.js";
 import {ensureHangar, launchEscort, launchFerry} from "../aircraft/Aircraft.js";
 import {clamp} from "../../utils/math/MathUtility.js";
 
-// One airstrip may only launch a ferry every LEADERSHIP.launchGapSec — a takeoff
-// queue, so a strip staggers its departures instead of scrambling its whole
-// fleet in a single tick. Also scrambles the ferry's fighter escort.
+// An airstrip launches at most one ferry, with its fighter escort, every LEADERSHIP.launchGapSec.
 function dispatchFerry(w, strip, capId, bunkerId, mode) {
     if (w.time - (strip._ferryAt ?? -Infinity) < LEADERSHIP.launchGapSec) return null;
     const ferry = launchFerry(w, strip, capId, bunkerId, mode);
@@ -25,9 +16,7 @@ function dispatchFerry(w, strip, capId, bunkerId, mode) {
     return ferry;
 }
 
-// Orders a nation's living cities by evacuation priority: capital(s) first, then
-// by population descending. Shared by seeding and the evac controller so leaders
-// are always seeded and airlifted capital-first.
+// Capital first, then biggest population first.
 function cityPriority(a, b) {
     const ca = a.cap ? 1 : 0,
         cb = b.cap ? 1 : 0;
@@ -35,11 +24,8 @@ function cityPriority(a, b) {
     return (b.pop || 0) - (a.pop || 0);
 }
 
-// Seeds each nation's leader-token pool across its top cities. Called once from
-// createWorld with the freshly-built nations/cities arrays. The capital takes the
-// largest single share (capitalShare); the remainder spreads across the next most
-// populous cities (up to leaderCities total) weighted by population, via
-// largest-remainder rounding so the integer tokens always sum to startTokens.
+// The capital gets LEADERSHIP.capitalShare; the rest is split by population across the next
+// largest cities, rounded so the tokens always add up to startTokens.
 export function distributeLeadership(nations, cities) {
     for (const n of nations)
         seedLeadership(
@@ -48,8 +34,6 @@ export function distributeLeadership(nations, cities) {
         );
 }
 
-// Seeds a single nation's fresh leader-token pool across its own cities (passed in),
-// resetting its leadership state. Used at world creation, per nation.
 function seedLeadership(n, ownCities) {
     n.lead = {total: LEADERSHIP.startTokens, lost: 0, sheltered: 0};
     n.commandMult = 1;
@@ -112,8 +96,7 @@ function citiesWithLeaders(w, slot) {
     return w.cities.filter((c) => c.slot === slot && c.alive && (c.leaders || 0) > 0).sort(cityPriority);
 }
 
-// Full leadership picture for a slot, for the HUD/alert. Presentation reads this;
-// it never mutates state. Returns null for saves that carry no leadership pool.
+// Read-only summary for the HUD. Null for old saves with no leaders.
 export function leadershipStatus(w, slot) {
     const n = nationOf(w, slot);
     if (!n || !n.lead) return null;
@@ -143,8 +126,7 @@ export function leadershipStatus(w, slot) {
     };
 }
 
-// Order: begin sheltering the nation's leadership. Validates infrastructure and
-// arms the auto-evac controller; individual planes are dispatched by evacTick.
+// Turns on sheltering; evacTick sends the planes.
 export function shelterLeadership(w, slot) {
     const n = nationOf(w, slot);
     if (!n || !n.lead) return {error: "No leadership to shelter."};
@@ -154,9 +136,7 @@ export function shelterLeadership(w, slot) {
     return {ok: true};
 }
 
-// Order: release sheltered leadership back out to the nation's cities — the reverse
-// airlift. Requires leaders actually in the bunker plus the infrastructure to fly
-// them; ferries then run bunker -> city instead of city -> bunker.
+// Flies sheltered leaders from the bunker back to the cities.
 export function releaseLeadership(w, slot) {
     const n = nationOf(w, slot);
     if (!n || !n.lead) return {error: "No leadership to release."};
@@ -167,33 +147,22 @@ export function releaseLeadership(w, slot) {
     return {ok: true};
 }
 
-// Refreshes every living nation's stored command multiplier once per tick, so the
-// income formula can read a plain number without recomputing it per nation.
+// Stored once per tick so the income formula can read a plain number.
 export function updateCommand(w) {
     for (const n of w.nations) if (n.alive) n.commandMult = commandFactor(n);
 }
 
-// Per-tick evac controller. For each nation actively sheltering (player pressed
-// Shelter, or an AI that has entered a war), it flies EVERY airstrip — up to
-// transportsPerAirstrip ferries each — pulling leaders from all cities that still
-// hold them in priority order (capital first, then by population). Each free slot
-// is assigned the highest-priority city whose leaders aren't already covered by
-// inbound ferries, so the whole fleet fans out across cities instead of piling on
-// one. Clears the evac flag once every city is empty and no ferries remain airborne.
+// Each airstrip sends ferries to the top city whose leaders no ferry is already fetching,
+// so planes spread across cities. Evac ends when the cities are empty and no ferry is flying.
 export function evacTick(w) {
     for (const n of w.nations) {
         if (!n.alive || !n.lead) continue;
-        // Passive neutrals never war, never build airstrips, and never shelter —
-        // skip them before the per-nation work below (at full-world scale they are
-        // ~95% of the roster).
+        // Neutrals never shelter, and they are about 95% of nations.
         if (n.active === false) continue;
-        // AI leadership doctrine: shelter leaders while at war with exposed leaders
-        // (dodge the heavy leadership-loss stability hit), and bring them home in
-        // peacetime (shed the bunkered-leadership stability penalty). Player evac
-        // stays fully manual.
+        // An AI shelters its leaders in war and brings them home in peace, avoiding both
+        // stability penalties. The player does this by hand.
         if (n.isAi) {
-            // A nation's war list is its own relations map — checking every other
-            // nation's liveness via atWar() made this O(nations) per nation.
+            // Reads its own relations instead of calling atWar() on every nation, which was slow.
             let atWarNow = false;
             for (const s in n.relations) {
                 if (n.relations[s] === "war" && nationOf(w, +s)?.alive) {
@@ -228,14 +197,8 @@ export function evacTick(w) {
             if (!ferries.length) n._evac = false; // evacuation complete
             continue;
         }
-        // Leaders already being fetched, per city: a ferry inbound to a city OR
-        // sitting on its pad loading has claimed up to perPlane of that city's
-        // leaders. A loading ferry has NOT yet drawn its cargo out of city.leaders
-        // (that happens the instant loading completes), so it must still count as
-        // coverage — otherwise a second airstrip re-sends a ferry for leaders that
-        // are already being lifted, and it arrives to an empty city — a wasted
-        // trip. Ferries past loading (toDrop / unloading / toHome) already reduced
-        // city.leaders, so they are not counted.
+        // A loading ferry hasn't taken leaders out of city.leaders yet, so it counts here.
+        // Otherwise a second ferry is sent for the same leaders and finds the city empty.
         const inbound = new Map();
         for (const u of ferries) {
             if (u.mission.phase === "toPickup" || u.mission.phase === "loading") {
@@ -244,9 +207,7 @@ export function evacTick(w) {
         }
         const needsFerry = (c) => (c.leaders || 0) - (inbound.get(c.id) || 0) > 0;
         for (const s of strips) {
-            // At most one departure per strip per tick, gated by the takeoff-queue
-            // interval, so a strip fans its ferries out over time (up to
-            // transportsPerAirstrip airborne at once) instead of all at once.
+            // One takeoff per strip per tick, up to transportsPerAirstrip in the air.
             const slots = LEADERSHIP.transportsPerAirstrip - (perStrip.get(s.id) || 0);
             if (slots <= 0 || (s.hangar?.transport || 0) <= 0) continue;
             const city = sites.find(needsFerry);
@@ -258,10 +219,8 @@ export function evacTick(w) {
     }
 }
 
-// Reverse airlift: fly sheltered leaders out of the bunker back to living cities,
-// spreading across the top cities (capital first) toward the least-filled so they
-// repopulate evenly. Clears the release flag when the bunker is empty and no
-// ferries remain.
+// Sends each ferry to whichever top city has the fewest leaders, so they spread out evenly.
+// Release ends when the bunker is empty and no ferry is flying.
 function releaseAssign(w, n, bunker, strips, ferries, perStrip) {
     if ((n.lead.sheltered || 0) <= 0 && !ferries.length) {
         n._evac = false;
@@ -275,15 +234,12 @@ function releaseAssign(w, n, bunker, strips, ferries, perStrip) {
         if (!ferries.length) n._evac = false; // nowhere alive to send them
         return;
     }
-    // Sheltered leaders not yet claimed by a ferry heading to the bunker OR loading
-    // on its pad — a loading release ferry hasn't drawn n.lead.sheltered down yet,
-    // so counting only "toPickup" would re-dispatch for leaders already being lifted.
+    // Loading ferries count too, since they haven't lowered n.lead.sheltered yet.
     const enroute = ferries.filter(
         (u) => u.mission.mode === "release" && (u.mission.phase === "toPickup" || u.mission.phase === "loading"),
     ).length;
     let unclaimed = (n.lead.sheltered || 0) - enroute * LEADERSHIP.perPlane;
-    // Effective fill per target = current leaders + leaders already inbound on a
-    // release ferry, so new launches spread to the emptiest cities.
+    // Leaders in each city plus those already on the way.
     const fill = new Map();
     for (const c of targets) fill.set(c.id, c.leaders || 0);
     for (const u of ferries) {
@@ -315,11 +271,8 @@ function leadershipEvent(w, slot, lost, extra) {
     w.events.push({id: nextId(w, "e"), t: w.time, type: "leadership", slot, lost, ...extra});
 }
 
-// Converts leaders killed this tick into permanent losses. Runs after combat and
-// fallout have flagged deaths but before the dead-unit prune, so it can still read
-// a downed ferry's cargo. Three loss sources: a destroyed city still holding
-// leaders, a destroyed ferry carrying cargo, and a destroyed bunker holding
-// sheltered leaders.
+// Counts leaders lost in destroyed cities, ferries and bunkers. Runs before dead units are
+// removed, so a downed ferry's cargo can still be read.
 export function reconcileLeadership(w) {
     for (const c of w.cities) {
         if (c.alive || !(c.leaders > 0)) continue;
@@ -350,11 +303,8 @@ export function reconcileLeadership(w) {
     for (const n of w.nations) if (n.lead && n.lead.lost > n.lead.total) n.lead.lost = n.lead.total;
 }
 
-// A city with exposed (at_city) leaders is CAPTURED rather than destroyed. Its
-// leaders don't defect to the conqueror — a decapitation strike by ground is still
-// a decapitation: they're killed and permanently lost to their own nation. Credited
-// to the city's CURRENT owner (call this BEFORE flipping c.slot). Fires a
-// `leadership` event flagged `captured` so the news ticker can distinguish it.
+// Leaders in a captured city are killed, not handed to the conqueror.
+// Call this before changing city.slot so the loss goes to the old owner.
 export function captureCityLeaders(w, city) {
     if (!(city.leaders > 0)) return;
     const n = nationOf(w, city.slot);
@@ -366,11 +316,8 @@ export function captureCityLeaders(w, city) {
     city.leaders = 0;
 }
 
-// Total decapitation: wipe a nation's entire leadership pool at once — every token,
-// wherever it sits (cities, in-transit ferries, the bunker) is lost. Used when the
-// enemy CAPTURES the Leadership Bunker: seizing national command ends the nation, no
-// matter how its leaders were dispersed. warResolution.decapitationTick then reads
-// the zeroed pool and eliminates the nation. Fires a `leadership` event (`decapitated`).
+// When the bunker is captured, every leader is lost wherever they are.
+// decapitationTick in WarResolution.js then knocks the nation out.
 export function decapitateNation(w, slot) {
     const n = nationOf(w, slot);
     if (!n?.lead || !n.lead.total) return;
