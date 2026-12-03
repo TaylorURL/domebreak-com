@@ -1,14 +1,5 @@
-// Live presence over a single global Realtime channel. Every signed-in client
-// tracks itself (keyed by user id, so multiple tabs/devices collapse to one) with
-// its current activity; other clients read the presence map to see who's online
-// and what they're doing. Also drives a periodic last_seen heartbeat so a friend
-// who has gone offline still shows a "last online" time.
-//
-// Returns {count, byId}:
-//   count — distinct online users (the Multiplayer-menu head count; null until sync)
-//   byId  — { [userId]: {at, activity, party} } for everyone currently online,
-//           where party (when set) is {id, join_mode, seats, max, leaderName} so
-//           a friend can see and join an open party with room.
+// Who is online and what they're doing, keyed by user id, plus a last_seen heartbeat. Returns
+// {count, byId}; count is null until the first sync.
 import {useEffect, useRef, useState} from "react";
 import {supabase} from "../../services/supabase/SupabaseService.js";
 import {heartbeat} from "../../services/accounts/AccountService.js";
@@ -58,8 +49,7 @@ export function usePresence(enabled, activity, party) {
         };
     }, [enabled]);
 
-    // Re-broadcast whenever my activity or party changes (menu → in a match;
-    // created/joined/left a party). Keyed on a serialized digest of both.
+    // Broadcast again whenever the player's activity or party changes.
     const key = `${activity}|${party ? `${party.id}:${party.seats}/${party.max}:${party.join_mode}` : ""}`;
     useEffect(() => {
         payloadRef.current = {activity, party: party ?? null};
