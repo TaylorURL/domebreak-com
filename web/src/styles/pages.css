@@ -1,17 +1,8 @@
-/* The rules behind the pages the landing page leads to: the wiki, the download
-   page and its locked state, the legal pages, contact, the admin panel, the
-   shortcuts overlay and the 404.
+/* Styles for the pages other than home. Not in a layer, so these rules win over
+   Tailwind's utilities. */
 
-   Imported by web/src/index.css, which owns the tokens, the shared chrome
-   utilities and the shared keyframes these rules read. Unlayered, so a rule
-   added here reliably applies over Tailwind's utilities. */
-
-/* The tab strip: a row of labels over one hairline, the active label and its
-   2px rule in the accent, the rule sitting on that hairline rather than under
-   it. The -1px margin is what puts the two on the same line, so a tab never
-   shifts its text between states. The wiki's category rail is the one that
-   scrolls, and it scrolls without a bar of its own: the strip is 48px tall and
-   a scrollbar inside it would take a third of the row. */
+/* The -1px margin puts the active underline on the strip's bottom line, so tabs don't
+   shift. The wiki rail hides its scrollbar, which would fill a third of the row. */
 .db-tabs {
     display: flex;
     align-items: stretch;

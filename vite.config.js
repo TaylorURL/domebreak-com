@@ -9,7 +9,6 @@ export default defineConfig({
     plugins: [react(), tailwindcss()],
     server: {port: 5173},
     build: {target: "es2022", chunkSizeWarningLimit: 1500},
-    // The client version the menu displays and the net client sends to the
-    // match server for its compatibility gate.
+    // The version shown in the menu and sent to the match server for its version check.
     define: {__APP_VERSION__: JSON.stringify(version)},
 });

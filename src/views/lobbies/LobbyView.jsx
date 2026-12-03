@@ -1,0 +1,540 @@
+import {useEffect, useMemo, useRef, useState} from "react";
+import Flag from "../../components/icons/Flag.jsx";
+import Icon from "../../components/icons/Icon.jsx";
+import WorldMap from "../../components/maps/WorldMap.jsx";
+import {
+    fetchLobby,
+    leaveLobby,
+    setLobbyIso,
+    setLobbyRules,
+    setReady,
+    watchLobby,
+} from "../../services/lobbies/LobbyService.js";
+import {SLOT_COLOR} from "../../constants/games/GameConstants.js";
+import {fromGid3, toGid3} from "../../constants/countries/ISO3Constants.js";
+import {DEFAULT_RULES, normalizeRules} from "../../models/games/GameRules.js";
+import GameRulesForm from "../../components/rules/GameRulesForm.jsx";
+import {menuScreen, menuBg, menuInner, menuTitle, menuButton} from "../../constants/styles/VariantConstants.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
+
+// Players pick a nation by clicking the globe. There is no host: the server starts the
+// match once everyone is ready, or when its timer runs out.
+
+const RAIL_PAD = 360; // left projection padding so the globe clears the rail
+const MINE_COLOR = "#ffffff"; // white for YOUR own claimed nation — unmistakable against the grey map
+
+// Average lng/lat of a nation's cities — a good-enough centroid to fly the globe
+// to when the player claims that country.
+function centroid(data, iso) {
+    const arr = data?.cities?.[iso];
+    if (!arr?.length) return null;
+    let lng = 0,
+        lat = 0;
+    for (const c of arr) {
+        lng += c.lng;
+        lat += c.lat;
+    }
+    return [lng / arr.length, lat / arr.length];
+}
+
+export default function LobbyView({lobbyId, me, connecting, onLaunch, onLeft, data}) {
+    // undefined while loading, null once the lobby is gone. Treating undefined as gone
+    // would send the player back to the menu on mount.
+    const [lobby, setLobby] = useState(undefined);
+    const [revertErr, setRevertErr] = useState(false);
+    const [leaving, setLeaving] = useState(false);
+    // The pick shows at once, before the server confirms it. Cleared once the server agrees.
+    const [optimisticIso, setOptimisticIso] = useState(null);
+    // Ready shows at once, since waiting for the server made clicks look broken. null
+    // follows the server.
+    const [readyOpt, setReadyOpt] = useState(null);
+    const mapRef = useRef(null);
+    const [mapReady, setMapReady] = useState(0);
+    // Guards so realtime's repeated callbacks can never double-fire the
+    // handoff to the game client or the return-to-menu callback.
+    const launchedRef = useRef(false);
+    const leftRef = useRef(false);
+    const prevStatusRef = useRef(null);
+
+    useEffect(() => {
+        const refresh = () => fetchLobby(lobbyId).then((l) => setLobby(l ?? null));
+        refresh();
+        return watchLobby(lobbyId, refresh);
+    }, [lobbyId]);
+
+    useEffect(() => {
+        if (lobby === undefined) return; // still loading — not "gone", don't bounce
+        if (!lobby) {
+            if (!leftRef.current) {
+                leftRef.current = true;
+                onLeft?.();
+            }
+            return;
+        }
+        if (lobby.status === "closed" && !leftRef.current) {
+            leftRef.current = true;
+            onLeft?.();
+            return;
+        }
+        // Backend couldn't reach a claim in time and reported failure.
+        if (prevStatusRef.current === "starting" && lobby.status !== "starting" && lobby.status !== "active") {
+            setRevertErr(true);
+        }
+        prevStatusRef.current = lobby.status;
+
+        if (lobby.status === "active" && lobby.match_id && lobby.server_url && !launchedRef.current) {
+            launchedRef.current = true;
+            onLaunch?.(lobby);
+        }
+    }, [lobby, onLaunch, onLeft]);
+
+    const members = useMemo(() => (lobby?.members ? [...lobby.members].sort((a, b) => a.slot - b.slot) : []), [lobby]);
+    const myMember = members.find((m) => me?.id === m.userId);
+    const myIso = optimisticIso || myMember?.iso || null;
+
+    // Drop the optimistic pick once the authoritative lobby row reflects it.
+    useEffect(() => {
+        if (optimisticIso && myMember?.iso === optimisticIso) setOptimisticIso(null);
+    }, [myMember?.iso, optimisticIso]);
+    // Drop the optimistic ready state once the server row agrees.
+    useEffect(() => {
+        if (readyOpt != null && myMember && !!myMember.ready === readyOpt) setReadyOpt(null);
+    }, [myMember?.ready, myMember, readyOpt]);
+    const humans = members.length; // real players only — no bots
+    const countryName = (iso) => data?.countries?.find((c) => c.iso === iso)?.name || iso;
+
+    // The player's ready state and the ready count, using the instant value so the meter
+    // never lags a click.
+    const ready = readyOpt ?? !!myMember?.ready;
+    const readyCount = members.filter((m) => (me?.id === m.userId ? ready : !!m.ready)).length;
+    const allReady = members.length > 0 && readyCount === members.length;
+    const starting = lobby?.status === "starting" || lobby?.status === "active";
+    const statusLine = starting
+        ? "All commanders ready, deploying to the theater…"
+        : allReady
+          ? "Everyone ready, launching…"
+          : !myIso
+            ? "Claim your nation to continue."
+            : ready
+              ? `Standing by, waiting on ${members.length - readyCount} more.`
+              : "Ready up when you're set.";
+
+    // Live activity feed: diff the roster each realtime update into human-readable
+    // status lines (joins, nation picks, ready toggles, launch), newest last.
+    const prevMembersRef = useRef(null);
+    const feedIdRef = useRef(0);
+    const [feed, setFeed] = useState([]);
+    useEffect(() => {
+        const prev = prevMembersRef.current;
+        const snap = {};
+        const msgs = [];
+        for (const m of members) {
+            const key = m.userId ?? `s${m.slot}`;
+            snap[key] = {ready: !!m.ready, iso: m.iso || null, name: m.username || "Commander"};
+            const own = me?.id === m.userId;
+            const who = own ? "You" : m.username || "Commander";
+            const p = prev?.[key];
+            if (!prev) continue; // seed silently on first load — no backlog of "joined"
+            if (!p) msgs.push(`${who} joined the war room`);
+            else {
+                if (snap[key].iso && snap[key].iso !== p.iso) msgs.push(`${who} chose ${countryName(snap[key].iso)}`);
+                if (snap[key].ready && !p.ready) msgs.push(`${who} ${own ? "are" : "is"} ready`);
+                if (!snap[key].ready && p.ready) msgs.push(`${who} stood down`);
+            }
+        }
+        if (prev) for (const key in prev) if (!(key in snap)) msgs.push(`${prev[key].name} left the war room`);
+        prevMembersRef.current = snap;
+        if (msgs.length) setFeed((f) => [...f, ...msgs.map((t) => ({id: ++feedIdRef.current, t}))].slice(-6));
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [members]);
+    // A launch line the moment the server flips the lobby to starting/active.
+    useEffect(() => {
+        if (starting)
+            setFeed((f) => [...f, {id: ++feedIdRef.current, t: "Deploying, establishing theater command…"}].slice(-6));
+    }, [starting]);
+
+    // Colors each player's nation on its own layer above the map's fill, so they never clash.
+    useEffect(() => {
+        const m = mapRef.current;
+        // MapLibre throws while its style loads or unloads, and with no error boundary
+        // that blanks the app, so check isStyleLoaded and catch.
+        if (!m || !m.isStyleLoaded?.()) return;
+        try {
+            if (!m.getLayer("lobby-pick")) return;
+            const picks = {};
+            for (const mem of members) {
+                const gid = toGid3(mem.iso);
+                if (!gid) continue; // dedupe by GID_0 (match labels must be unique)
+                // Your own pick is white; opponents keep their slot colour.
+                picks[gid] = me?.id === mem.userId ? MINE_COLOR : SLOT_COLOR[mem.slot] || "#8ecae6";
+            }
+            // Paint the optimistic pick immediately, before the server echo lands.
+            if (optimisticIso && myMember) {
+                const gid = toGid3(optimisticIso);
+                if (gid) picks[gid] = MINE_COLOR;
+            }
+            const pairs = Object.entries(picks).flat();
+            const expr = pairs.length ? ["match", ["get", "GID_0"], ...pairs, "rgba(0,0,0,0)"] : "rgba(0,0,0,0)";
+            m.setPaintProperty("lobby-pick", "fill-color", expr);
+            // Bright outline around every claimed nation for an unmistakable selection.
+            if (m.getLayer("lobby-pick-line")) m.setPaintProperty("lobby-pick-line", "line-color", expr);
+        } catch {
+            /* style not ready / tearing down */
+        }
+    }, [members, mapReady, optimisticIso, myMember, me?.id]);
+
+    // Fly the globe to the nation the local player just claimed.
+    useEffect(() => {
+        const m = mapRef.current;
+        if (!m || !myIso) return;
+        const c = centroid(data, myIso);
+        if (!c) return;
+        try {
+            m.easeTo({center: c, zoom: 2.35, padding: {top: 0, right: 0, bottom: 0, left: RAIL_PAD}, duration: 900});
+        } catch {
+            /* tearing down */
+        }
+    }, [myIso, data, mapReady]);
+
+    const onMap = (m) => {
+        mapRef.current = m;
+        try {
+            m.resize();
+            const c = centroid(data, myIso) || [22, 26];
+            m.jumpTo({center: c, zoom: myIso ? 2.35 : 1.85, padding: {top: 0, right: 0, bottom: 0, left: RAIL_PAD}});
+            if (!m.getLayer("lobby-pick")) {
+                m.addLayer(
+                    {
+                        id: "lobby-pick",
+                        type: "fill",
+                        source: "countries",
+                        "source-layer": "countries",
+                        paint: {"fill-color": "rgba(0,0,0,0)", "fill-opacity": 0.72},
+                    },
+                    "country-line",
+                );
+                // A bright outline on top of the fill makes a claimed nation pop.
+                m.addLayer(
+                    {
+                        id: "lobby-pick-line",
+                        type: "line",
+                        source: "countries",
+                        "source-layer": "countries",
+                        paint: {"line-color": "rgba(0,0,0,0)", "line-width": 2.2, "line-opacity": 0.95},
+                    },
+                    "country-line",
+                );
+            }
+        } catch {
+            /* map tearing down */
+        }
+        setMapReady((x) => x + 1);
+    };
+
+    const onMapClick = (e) => {
+        const m = mapRef.current;
+        if (!m) return;
+        // Tries the exact point, then a small box around it, so a near-miss on a small
+        // country still works.
+        let feat =
+            e.features?.find((f) => f.layer?.id === "country-fill") ||
+            m.queryRenderedFeatures(e.point, {layers: ["country-fill"]})[0];
+        if (!feat) {
+            const r = 16,
+                p = e.point;
+            feat = m.queryRenderedFeatures(
+                [
+                    [p.x - r, p.y - r],
+                    [p.x + r, p.y + r],
+                ],
+                {layers: ["country-fill"]},
+            )[0];
+        }
+        const iso = fromGid3(feat?.properties?.GID_0);
+        if (!iso || !data?.countries?.some((c) => c.iso === iso)) return;
+        if (iso === myIso) return;
+        // Instant local feedback; the write and its realtime echo catch up after.
+        setOptimisticIso(iso);
+        Promise.resolve(setLobbyIso(iso)).catch(() => {
+            /* realtime refetch will resync */
+        });
+    };
+
+    const doLeave = async () => {
+        if (leaving) return;
+        setLeaving(true);
+        await leaveLobby();
+        setLeaving(false);
+        onLeft?.();
+    };
+
+    const toggleReady = () => {
+        if (!myIso || !myMember) return;
+        const next = readyOpt ?? !myMember.ready;
+        setReadyOpt(next);
+        Promise.resolve(setReady(next))
+            .then((r) => {
+                if (r?.error) setReadyOpt(null);
+            })
+            .catch(() => setReadyOpt(null));
+    };
+
+    // Any member can change the match rules, and everyone sees the change.
+    const [rulesOpen, setRulesOpen] = useState(false);
+    // Optimistic overlay so a slider drag reflects instantly instead of waiting
+    // on the round-trip. Cleared once the lobby row echoes back.
+    const [rulesOpt, setRulesOpt] = useState(null);
+    const lobbyRules = useMemo(() => normalizeRules(lobby?.rules ?? DEFAULT_RULES), [lobby?.rules]);
+    const rules = rulesOpt ?? lobbyRules;
+    useEffect(() => {
+        if (!rulesOpt) return;
+        const keys = Object.keys(rulesOpt);
+        if (keys.every((k) => Math.abs((lobbyRules[k] ?? 0) - rulesOpt[k]) < 1e-6)) setRulesOpt(null);
+    }, [lobbyRules, rulesOpt]);
+    const onRulesChange = (next) => {
+        setRulesOpt(next);
+        Promise.resolve(setLobbyRules(next))
+            .then((r) => {
+                if (r?.error) setRulesOpt(null);
+            })
+            .catch(() => setRulesOpt(null));
+    };
+
+    if (lobby === undefined) {
+        return (
+            <div className={menuScreen()}>
+                <div className={menuBg()} />
+                <div className={menuInner()}>
+                    <h1 className={menuTitle({sm: true})}>Entering War Room…</h1>
+                </div>
+            </div>
+        );
+    }
+    if (!lobby) return null;
+
+    if (connecting) {
+        return (
+            <div className={menuScreen()}>
+                <div className={menuBg()} />
+                <div className={menuInner()}>
+                    <h1 className={menuTitle({sm: true})}>Contacting War Server…</h1>
+                </div>
+            </div>
+        );
+    }
+
+    return (
+        <div className="absolute inset-0 z-10 block overflow-hidden p-0">
+            <div className="absolute inset-0 z-0 pointer-events-auto">
+                <WorldMap
+                    globe
+                    interactiveLayerIds={["country-fill"]}
+                    cursor="pointer"
+                    onMap={onMap}
+                    onMapClick={onMapClick}
+                />
+            </div>
+            <div
+                className="absolute inset-0 z-[1] pointer-events-none bg-[radial-gradient(ellipse_120%_100%_at_66%_46%,transparent_46%,rgba(0,0,0,0.5)_82%,rgba(0,0,0,0.8)_100%)]"
+                aria-hidden="true"
+            />
+
+            <aside
+                className="absolute top-0 left-0 bottom-0 z-[2] w-96 max-w-[84vw] flex flex-col pt-[46px] pr-[46px] pb-[22px] pl-10 text-left pointer-events-none animate-[dbRailIn_520ms_var(--ease-out-db)_both] motion-reduce:animate-none
+                before:content-[''] before:absolute before:inset-0 before:-z-1 before:bg-[linear-gradient(90deg,rgba(0,0,0,0.88)_0%,rgba(0,0,0,0.64)_52%,rgba(0,0,0,0)_100%)] before:backdrop-blur-[9px] before:[mask-image:linear-gradient(90deg,#000_58%,transparent_100%)]"
+            >
+                <div className="mb-[34px]">
+                    <div className="flex items-center gap-2 mb-4 text-[11px] font-medium text-faint">
+                        <span className="db-led db-led-warn" />
+                        Matchmaking
+                    </div>
+                    <h1 className="font-semibold text-[46px] tracking-[0.08em] leading-[44px] text-dim">
+                        WAR
+                        <span className="block text-text">ROOM</span>
+                    </h1>
+                    <p className="text-dim text-[13px] mt-3 mb-0">
+                        <span className="font-mono tabular-nums">{humans}</span> commander
+                        {humans !== 1 ? "s" : ""} in the war room
+                    </p>
+                </div>
+
+                {revertErr && (
+                    <p className="text-danger bg-[rgba(224,87,79,0.12)] border border-danger py-2 px-3 text-[12.5px] mt-2.5 pointer-events-auto">
+                        War server unreachable. Try again.
+                    </p>
+                )}
+
+                <div className="pointer-events-none flex flex-col gap-[5px] mb-4">
+                    <span className="text-[11px] font-medium text-faint">Your Nation</span>
+                    <span
+                        className={cn(
+                            "flex items-center gap-[9px] text-[19px] font-semibold text-text [&_.db-flag]:w-[26px] [&_img]:w-[26px]",
+                            !myIso && "text-[13px] font-medium text-faint",
+                        )}
+                    >
+                        {myIso ? (
+                            <>
+                                <Flag iso={myIso} /> {countryName(myIso)}
+                            </>
+                        ) : (
+                            "Click a country on the globe →"
+                        )}
+                    </span>
+                </div>
+
+                <div
+                    className="pointer-events-none flex-1 min-h-0 flex flex-col gap-1.5 overflow-y-auto mb-4 pr-1"
+                    role="list"
+                    aria-label="War room roster"
+                >
+                    {members.map((m) => {
+                        const own = me?.id === m.userId;
+                        const r = own ? ready : !!m.ready; // own row reflects the optimistic toggle
+                        return (
+                            <div
+                                key={m.userId ?? `p-${m.slot}`}
+                                className={cn(
+                                    "flex items-center gap-[9px] py-2 px-[11px] border border-line bg-bg-2 transition-colors duration-[var(--dur-fast)] [&_.db-flag]:w-[22px] [&_.db-flag]:shrink-0 [&_img]:w-[22px] [&_img]:shrink-0",
+                                    r && "border-accent bg-accent-soft",
+                                    own && !r && "border-line-2",
+                                )}
+                                role="listitem"
+                                aria-label={`${m.username || "Commander"}${own ? " (you)" : ""}, ${m.iso || "no nation"}, ${r ? "ready" : "not ready"}`}
+                            >
+                                <span
+                                    className="db-led shrink-0"
+                                    style={{color: own ? MINE_COLOR : SLOT_COLOR[m.slot]}}
+                                />
+                                <Flag iso={m.iso} />
+                                <span className="flex-1 text-[13px] text-text whitespace-nowrap overflow-hidden text-ellipsis">
+                                    {m.username || "Commander"}
+                                    {own ? " (You)" : ""}
+                                </span>
+                                <span
+                                    className={cn(
+                                        "inline-flex items-center gap-1 text-[11px] font-medium shrink-0",
+                                        r ? "text-text" : "text-faint",
+                                    )}
+                                >
+                                    {r && <Icon name="check" size={10} strokeWidth={2.4} />}
+                                    {r ? "Ready" : "Waiting"}
+                                </span>
+                            </div>
+                        );
+                    })}
+                </div>
+
+                {/* Ready tally + your-ready state + live activity feed. */}
+                <div className="pointer-events-none mb-3 flex flex-col gap-2">
+                    <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-medium text-faint">Ready</span>
+                        <span className={cn("font-mono tabular-nums text-[12px]", allReady ? "text-text" : "text-dim")}>
+                            {readyCount} / {members.length}
+                        </span>
+                    </div>
+                    <div className="flex gap-1" aria-hidden="true">
+                        {members.map((m) => {
+                            const r = me?.id === m.userId ? ready : !!m.ready;
+                            return (
+                                <div
+                                    key={m.userId ?? m.slot}
+                                    className={cn(
+                                        "h-[6px] flex-1 transition-colors duration-[var(--dur)] motion-reduce:transition-none",
+                                        r ? "bg-accent" : "bg-line",
+                                    )}
+                                />
+                            );
+                        })}
+                    </div>
+                    <span
+                        className={cn(
+                            "self-start inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-1 border transition-colors duration-[var(--dur-fast)]",
+                            ready ? "text-text border-accent bg-accent-soft" : "text-faint border-line",
+                        )}
+                    >
+                        {ready && <Icon name="check" size={10} strokeWidth={2.4} />}
+                        {ready ? "You are ready" : "You are not ready"}
+                    </span>
+                    <span
+                        className={cn("text-[12px] leading-snug", starting || allReady ? "text-text" : "text-dim")}
+                        role="status"
+                        aria-live="polite"
+                    >
+                        {statusLine}
+                    </span>
+                    {feed.length > 0 && (
+                        <div
+                            className="db-scroll max-h-[84px] overflow-y-auto flex flex-col gap-[2px] font-mono text-[11px] text-faint pr-1"
+                            aria-live="polite"
+                            aria-label="Lobby activity"
+                        >
+                            {feed.map((f) => (
+                                <span key={f.id} className="animate-[dbRowIn_200ms_var(--ease-out)_both]">
+                                    &rsaquo; {f.t}
+                                </span>
+                            ))}
+                        </div>
+                    )}
+                </div>
+
+                <div className="pointer-events-auto flex flex-col gap-[9px]">
+                    <button
+                        type="button"
+                        className={cn(
+                            "w-full flex items-center justify-between gap-2 px-3 py-2 border border-line bg-bg-2 text-left transition-colors duration-[var(--dur-fast)] hover:border-line-2",
+                            rulesOpen && "border-accent bg-accent-soft",
+                        )}
+                        onClick={() => setRulesOpen((o) => !o)}
+                        aria-expanded={rulesOpen}
+                        aria-controls="db-lobby-rules"
+                    >
+                        <span className="flex flex-col">
+                            <span className="text-[11px] font-medium text-faint">Game Rules</span>
+                            <span className="text-[12px] text-dim">
+                                {rules.activeCount} nations · {rules.startPoints} pts ·{" "}
+                                {Math.round(rules.dominationPopFrac * 100)}% dom · {rules.playerGraceSec}s grace
+                            </span>
+                        </span>
+                        <Icon
+                            name="chevron-down"
+                            size={14}
+                            className={cn("text-dim transition-transform", rulesOpen && "rotate-180")}
+                        />
+                    </button>
+                    {rulesOpen && (
+                        <div
+                            id="db-lobby-rules"
+                            className="db-card-scroll max-h-[46vh] overflow-y-auto border border-line bg-bg-2 p-3"
+                        >
+                            <GameRulesForm mode="mp" rules={rules} onChange={onRulesChange} />
+                            <p className="mt-2 text-[11px] text-faint">Shared with the whole war room.</p>
+                        </div>
+                    )}
+                    <button
+                        className={cn(menuButton({variant: "primary"}), "w-full text-center disabled:opacity-50")}
+                        disabled={!myIso}
+                        onClick={toggleReady}
+                        aria-pressed={ready}
+                        title={!myIso ? "Choose a nation on the globe first" : ready ? "Cancel ready" : "Ready up"}
+                    >
+                        {ready ? (
+                            <span className="inline-flex items-center gap-2">
+                                <Icon name="check" size={13} strokeWidth={2.4} />
+                                Ready · Stand By
+                            </span>
+                        ) : (
+                            "Ready Up"
+                        )}
+                    </button>
+                    <button
+                        className={cn(menuButton({variant: "back"}), "w-full text-center")}
+                        disabled={leaving}
+                        onClick={doLeave}
+                    >
+                        {leaving ? "Leaving…" : "Leave"}
+                    </button>
+                </div>
+            </aside>
+        </div>
+    );
+}

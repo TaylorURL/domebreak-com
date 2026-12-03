@@ -1,0 +1,501 @@
+@import "tailwindcss";
+
+/* One file per region of the site. Each reads the tokens, chrome utilities and
+   keyframes below, so a rule is only ever in one place. */
+@import "./landing.css";
+@import "./pages.css";
+
+@plugin "tailwindcss-animate";
+
+/* The hero uses some game components, so Tailwind must scan these game files too.
+   Without them, country names lose their styling and drift out of place. */
+@source "../../../src/components/maps/CountryLabels.jsx";
+@source "../../../src/components/maps/SkyLayer.jsx";
+@source "../../../src/components/icons/UnitIcon.jsx";
+
+/* Same design tokens as the game's src/styles/index.css, so the site looks like the game.
+   Blue is the one accent; other colors appear only when they mean something. */
+
+:root,
+[data-theme="dark"] {
+    --bg: #000000;
+    --bg-2: #0a0a0a;
+    --panel: rgba(6, 6, 6, 0.9);
+    --panel-2: rgba(8, 8, 8, 0.96);
+    --panel-solid: #080808;
+    --sunk: #000000;
+    --line: rgba(255, 255, 255, 0.12);
+    --line-2: rgba(255, 255, 255, 0.24);
+    --line-soft: rgba(255, 255, 255, 0.08);
+    --hair: rgba(255, 255, 255, 0.07);
+    --text: #f4f4f4;
+    --dim: #a3a3a3;
+    --faint: #5e5e5e;
+    /* Two blues: --accent for lines and text, and the darker --accent-fill for buttons,
+       since white text only passes contrast (AA) on the darker one. */
+    --accent: #3d76ff;
+    --accent-hi: #4f86ff;
+    --accent-fill: #2b64f0;
+    --accent-fill-hi: #2054d8;
+    --accent-ink: #ffffff;
+    --accent-soft: rgba(61, 118, 255, 0.14);
+    --accent-line: rgba(61, 118, 255, 0.5);
+    /* --blue is a hover border, --cyan is for sensors and interceptors, and --ally marks
+       allied nations on the map. */
+    --blue: #9a9a9a;
+    --cyan: #9ecbff;
+    --red: #e0574f;
+    --ally: #5fa8ff;
+    --good: #5fe39a;
+    --danger: #e0574f;
+
+    /* See-through backgrounds for the nav bar, menus and modal backdrops, all mixed from
+       the page's black. */
+    --chrome: rgba(0, 0, 0, 0.72);
+    --chrome-strong: rgba(0, 0, 0, 0.86);
+    --chrome-soft: rgba(0, 0, 0, 0.55);
+    --chrome-veil: rgba(0, 0, 0, 0.7);
+    --chrome-deep: rgba(0, 0, 0, 0.94);
+    --scrim: rgba(0, 0, 0, 0.72);
+    --scrim-thin: rgba(0, 0, 0, 0.08);
+    --field: rgba(10, 10, 10, 0.7);
+    --control: #141414;
+    --control-hover: #1c1c1c;
+    --shine: #d4d4d4;
+    --shine-hi: #ffffff;
+
+    --radius: 0px;
+    --radius-sm: 0px;
+    --radius-lg: 0px;
+    --shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.66);
+    --shadow-sm: 0 10px 26px -12px rgba(0, 0, 0, 0.6);
+    --btn-bg: #0f0f0f;
+    --btn-bg-2: #0a0a0a;
+
+    /* Three speeds, so a hover, a state change and an entrance are not timed by
+       hand at each call site. --dur-fast is the one a pointer feels. */
+    --dur-fast: 120ms;
+    --dur: 200ms;
+    --dur-slow: 360ms;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    --ease-io: cubic-bezier(0.77, 0, 0.175, 1);
+
+    /* The Fallback entries are metric-matched faces declared in index.html, so a
+       line set before the real face arrives occupies the space it will end up in. */
+    --sans: "Inter", "Inter Fallback", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, "SF Mono", Menlo, monospace;
+
+    /* Ink for the procedural chrome below: text selection, the vignette and the scrollbars. */
+    --ink-white: #ffffff;
+    --ink-black: #000000;
+    --select-bg: rgba(255, 255, 255, 0.16);
+    --vignette-edge: rgba(0, 0, 0, 0.85);
+    --scrollbar-track: rgba(255, 255, 255, 0.035);
+    --scrollbar-thumb: #3d3d3d;
+    --scrollbar-thumb-hover: #565656;
+    --scrollbar-thumb-active: #707070;
+
+    /* Colors for the hero scene's missiles, interceptors, explosions and fallout. Each has
+       hi, mid, low and glow, so four values recolor a whole sprite. */
+    --missile-flame: #e6e6e6;
+    --missile-hull-hi: #f4f4f4;
+    --missile-hull-mid: #a3a3a3;
+    --missile-hull-low: #6e6e6e;
+    --missile-hull-glow: rgba(255, 255, 255, 0.35);
+    --missile-nose: #f4f4f4;
+    --missile-fin: #8a8a8a;
+    --missile-cluster-band: rgba(255, 255, 255, 0.16);
+    --missile-cluster-hi: #f4f4f4;
+    --missile-cluster-mid: #b5b5b5;
+    --missile-cluster-low: #868686;
+    --missile-cluster-base: #6b6b6b;
+    --missile-mirv-hi: #f4f4f4;
+    --missile-mirv-mid: #9c9c9c;
+    --missile-mirv-low: #676767;
+    --int-hull-hi: #eef5ff;
+    --int-hull-mid: #9ecbff;
+    --int-hull-low: #6d97c7;
+    --int-hull-glow: rgba(158, 203, 255, 0.7);
+    --int-flame-mid: #cfe3ff;
+    --int-flame-low: #9ecbff;
+    --int-flame-glow: rgba(158, 203, 255, 0.7);
+    --int-spark-mid: #e4f0ff;
+    --int-spark-glow: rgba(158, 203, 255, 0.85);
+    --thaad-hull-mid: #cfe3ff;
+    --thaad-hull-low: #7aa6d6;
+    --thaad-hull-glow: rgba(158, 203, 255, 0.8);
+    --thaad-flame-mid: #dcebff;
+    --thaad-flame-low: #9ecbff;
+    --thaad-flame-glow: rgba(158, 203, 255, 0.75);
+    --boom-flash-mid: rgba(255, 255, 255, 0.9);
+    --boom-flash-out: rgba(255, 255, 255, 0);
+    --boom-ring: rgba(255, 255, 255, 0.9);
+    --boom-ring-glow: rgba(255, 255, 255, 0.45);
+    --boom-fire-hi: #ffffff;
+    --boom-fire-mid: #cfcfcf;
+    --boom-fire-low: #5a5a5a;
+    --boom-fire-out: rgba(20, 20, 20, 0);
+    --boom-core-mid: #f4f4f4;
+    --boom-core-out: rgba(255, 255, 255, 0);
+    --boom-smoke-near: rgba(56, 56, 56, 0.7);
+    --boom-smoke-mid: rgba(44, 44, 44, 0.3);
+    --boom-smoke-out: rgba(36, 36, 36, 0);
+    --boom-spark: #e6e6e6;
+    --intercept-ring: rgba(158, 203, 255, 0.9);
+    --intercept-ring-glow: rgba(158, 203, 255, 0.5);
+    --sight-glow: rgba(255, 255, 255, 0.45);
+    --sight-glow-soft: rgba(255, 255, 255, 0.35);
+    --fallout-glow-near: rgba(190, 190, 190, 0.45);
+    --fallout-glow-mid: rgba(150, 150, 150, 0.2);
+    --fallout-glow-out: rgba(120, 120, 120, 0);
+    --fallout-ring: rgba(215, 215, 215, 0.7);
+    --fallout-ring-glow: rgba(180, 180, 180, 0.45);
+    --fallout-text: #d4d4d4;
+    --fallout-text-glow: rgba(255, 255, 255, 0.5);
+    --fallout-text-shadow: rgba(0, 0, 0, 0.8);
+
+    /* The THAAD interceptor's core glow. */
+    --wire-glow-from: rgba(158, 203, 255, 0.6);
+    --wire-glow-to: rgba(206, 227, 255, 0.95);
+    --pulse-danger-out: rgba(224, 87, 79, 0);
+    --pulse-danger-mid: rgba(224, 87, 79, 0.22);
+    --lift-shadow: rgba(0, 0, 0, 0.45);
+}
+
+/* The gray theme: one shade lighter. The line blue is brighter too, to keep enough
+   contrast on the lighter background. */
+[data-theme="gray"] {
+    --bg: #141414;
+    --bg-2: #1c1c1c;
+    --panel: rgba(22, 22, 22, 0.9);
+    --panel-2: rgba(26, 26, 26, 0.96);
+    --panel-solid: #1c1c1c;
+    --sunk: #101010;
+    --line: rgba(255, 255, 255, 0.14);
+    --line-2: rgba(255, 255, 255, 0.26);
+    --line-soft: rgba(255, 255, 255, 0.1);
+    --hair: rgba(255, 255, 255, 0.08);
+    --text: #f4f4f4;
+    --dim: #adadad;
+    --faint: #6e6e6e;
+    --accent: #5c8cff;
+    --accent-hi: #709aff;
+    --accent-fill: #2b64f0;
+    --accent-fill-hi: #2054d8;
+    --accent-ink: #ffffff;
+    --accent-soft: rgba(92, 140, 255, 0.16);
+    --accent-line: rgba(92, 140, 255, 0.5);
+    --blue: #9a9a9a;
+    --cyan: #9ecbff;
+    --red: #e0574f;
+    --ally: #5fa8ff;
+    --good: #5fe39a;
+    --danger: #e0574f;
+
+    --chrome: rgba(20, 20, 20, 0.72);
+    --chrome-strong: rgba(20, 20, 20, 0.86);
+    --chrome-soft: rgba(20, 20, 20, 0.55);
+    --chrome-veil: rgba(20, 20, 20, 0.7);
+    --chrome-deep: rgba(20, 20, 20, 0.94);
+    --scrim: rgba(8, 8, 8, 0.72);
+    --scrim-thin: rgba(8, 8, 8, 0.08);
+    --field: rgba(28, 28, 28, 0.7);
+    --control: #262626;
+    --control-hover: #303030;
+    --shine: #d4d4d4;
+    --shine-hi: #ffffff;
+
+    --btn-bg: #232323;
+    --btn-bg-2: #1c1c1c;
+    --select-bg: rgba(255, 255, 255, 0.18);
+    --vignette-edge: rgba(0, 0, 0, 0.7);
+    --scrollbar-track: rgba(255, 255, 255, 0.05);
+    --scrollbar-thumb: #4d4d4d;
+    --scrollbar-thumb-hover: #666666;
+    --scrollbar-thumb-active: #808080;
+}
+
+@theme inline {
+    --color-bg: var(--bg);
+    --color-bg-2: var(--bg-2);
+    --color-panel: var(--panel);
+    --color-panel-2: var(--panel-2);
+    --color-panel-solid: var(--panel-solid);
+    --color-sunk: var(--sunk);
+    --color-line: var(--line);
+    --color-line-2: var(--line-2);
+    --color-line-soft: var(--line-soft);
+    --color-hair: var(--hair);
+    --color-text: var(--text);
+    --color-dim: var(--dim);
+    --color-faint: var(--faint);
+    --color-accent: var(--accent);
+    --color-accent-hi: var(--accent-hi);
+    --color-accent-fill: var(--accent-fill);
+    --color-accent-fill-hi: var(--accent-fill-hi);
+    --color-accent-ink: var(--accent-ink);
+    --color-accent-soft: var(--accent-soft);
+    --color-accent-line: var(--accent-line);
+    --color-blue: var(--blue);
+    --color-cyan: var(--cyan);
+    --color-good: var(--good);
+    --color-red: var(--red);
+    --color-ally: var(--ally);
+    --color-danger: var(--danger);
+    --color-btn-bg: var(--btn-bg);
+    --color-btn-bg-2: var(--btn-bg-2);
+    --color-chrome: var(--chrome);
+    --color-chrome-strong: var(--chrome-strong);
+    --color-chrome-soft: var(--chrome-soft);
+    --color-chrome-veil: var(--chrome-veil);
+    --color-chrome-deep: var(--chrome-deep);
+    --color-scrim: var(--scrim);
+    --color-scrim-thin: var(--scrim-thin);
+    --color-field: var(--field);
+    --color-control: var(--control);
+    --color-control-hover: var(--control-hover);
+
+    --font-sans: var(--sans);
+    --font-mono: var(--mono);
+
+    --radius-sm: var(--radius-sm);
+    --radius-DEFAULT: var(--radius);
+    --radius-lg: var(--radius-lg);
+
+    --shadow-DEFAULT: var(--shadow);
+    --shadow-sm: var(--shadow-sm);
+
+    --ease-out-db: var(--ease-out);
+    --ease-drawer: var(--ease-drawer);
+    --ease-io: var(--ease-io);
+}
+
+html {
+    background: var(--bg);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    overflow-x: hidden;
+}
+
+::selection {
+    background: var(--select-bg);
+    color: var(--ink-white);
+}
+
+/* The same blue focus ring on every computer, for keyboard users only. */
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* Irreducible marketing VFX / procedural chrome (Tailwind can't express) */
+@layer utilities {
+    /* Faint instrument-panel grid, lifted from the game menu background. */
+    .db-grid {
+        background-image:
+            linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+        background-size: 44px 44px;
+        opacity: 0.045;
+    }
+
+    /* Fades a full-width section's edges into the page background. */
+    .db-vignette {
+        background: radial-gradient(1200px 820px at 50% 46%, transparent 42%, var(--vignette-edge) 100%);
+    }
+
+    /* Scrollbar to match the game. */
+    .db-scroll {
+        scrollbar-width: thin;
+        scrollbar-color: var(--scrollbar-thumb) transparent;
+    }
+}
+
+@layer utilities {
+    @keyframes dbBlink {
+        0%,
+        100% {
+            opacity: 1;
+        }
+        50% {
+            opacity: 0.28;
+        }
+    }
+
+    .db-blink {
+        animation: dbBlink 2.4s var(--ease-io) infinite;
+    }
+
+    @keyframes dbMarquee {
+        from {
+            transform: translateX(0);
+        }
+        to {
+            transform: translateX(-50%);
+        }
+    }
+
+    .db-marquee {
+        animation: dbMarquee 34s linear infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .db-blink,
+        .db-marquee {
+            animation: none !important;
+        }
+
+        /* Reveal-on-scroll keeps the fade but drops movement. */
+        .db-reveal {
+            transform: none !important;
+            transition: opacity 0.4s ease !important;
+        }
+    }
+}
+
+/* Same as the block in the game's src/styles/index.css. In @layer vfx, which comes after
+   Tailwind's utilities, so these win. */
+@layer vfx {
+    /* Status light. Tone classes only set the color. Only "live" blinks, so a blink always
+       means something is happening. */
+    .db-led {
+        width: 6px;
+        height: 6px;
+        flex-shrink: 0;
+        background: currentColor;
+    }
+
+    .db-led-live {
+        color: var(--red);
+        animation: dbBlink 2.4s var(--ease-io) infinite;
+    }
+
+    .db-led-ok {
+        color: var(--good);
+    }
+
+    .db-led-warn {
+        color: var(--text);
+    }
+
+    .db-led-sensor {
+        color: var(--cyan);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .db-led-live {
+            animation: none;
+        }
+    }
+
+    /* Cuts a 2px gap every 8px so the bar reads as countable ticks. Set --db-seg-gap when
+       the track isn't --sunk. */
+    .db-seg {
+        position: relative;
+    }
+
+    .db-seg::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: repeating-linear-gradient(90deg, transparent 0 6px, var(--db-seg-gap, var(--sunk)) 6px 8px);
+    }
+
+    /* Every card, popover and menu. A panel with nothing behind it gets a solid background
+       where it's used. */
+    .db-hud-panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        backdrop-filter: blur(10px);
+    }
+
+    /* The panel's header strip: the title in Inter over a hairline that
+       separates it from the readout below. */
+    .db-hud-panel > header {
+        font-family: var(--sans);
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text);
+        border-bottom: 1px solid var(--hair);
+    }
+}
+
+/* A brand-colored light that shows no status. Kept here so the shared block above stays
+   the same as the game's. */
+@layer vfx {
+    .db-led-accent {
+        color: var(--accent);
+    }
+}
+
+/* Use .db-scroll on dark scrolling areas to avoid the white browser scrollbar; .db-savelist is another name for it. */
+.db-savelist,
+.db-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+.db-savelist::-webkit-scrollbar,
+.db-scroll::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+}
+
+.db-savelist::-webkit-scrollbar-track,
+.db-scroll::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+    border-left: 1px solid var(--hair);
+}
+
+.db-savelist::-webkit-scrollbar-thumb,
+.db-scroll::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border: 3px solid transparent;
+    background-clip: padding-box;
+}
+
+.db-savelist::-webkit-scrollbar-thumb:hover,
+.db-scroll::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);
+    background-clip: padding-box;
+}
+
+.db-savelist::-webkit-scrollbar-thumb:active,
+.db-scroll::-webkit-scrollbar-thumb:active {
+    background: var(--scrollbar-thumb-active);
+    background-clip: padding-box;
+}
+
+/* The keyframes more than one surface animates with. Unlayered so they reliably
+   apply over Tailwind's utilities. */
+@keyframes dbRowIn {
+    from {
+        opacity: 0;
+        transform: translateY(7px);
+    }
+}
+
+@keyframes dbBlink {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.28;
+    }
+}

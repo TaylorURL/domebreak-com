@@ -7,7 +7,7 @@
   "description": "The domebreak.com website: landing page, downloads and unit wiki",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && vite build --ssr src/entry-server.jsx --outDir .prerender && node scripts/prerender.mjs",
+    "build": "vite build && vite build --ssr src/EntryServer.jsx --outDir .prerender && node scripts/prerender.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

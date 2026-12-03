@@ -1,18 +1,9 @@
-/* The map instruments: the selection card, the hover readouts, the cursor
-   context menu, the country popup and the war outcome card. Everything that
-   floats over the map about one thing the player pointed at.
-
-   Imported by src/index.css, which owns the tokens, the shared chrome
-   utilities and the shared keyframes these rules read. Anything added here
-   belongs inside the @layer vfx block below so it keeps sitting above
-   Tailwind's utilities. */
+/* Cards and menus that float over the map about one thing the player pointed at.
+   Imported by index.css; new rules go inside @layer vfx to win over Tailwind. */
 
 @layer vfx {
-    /* The instrument control. A secondary button by default: transparent over
-       whatever it floats on, one --line-2 hairline, white Inter at 600. The
-       border brightens to white under a pointer, and the active state is the
-       accent itself, white fill on black text, so an order that is holding
-       reads as a state rather than as a label. */
+    /* A clear button with a thin border. When active it fills in, so a standing order
+       looks like a state, not a label. */
     .db-ibtn {
         display: inline-flex;
         align-items: center;
@@ -86,10 +77,7 @@
         cursor: default;
     }
 
-    /* A stat box: one mono figure over its label, inside a hairline. Three of
-       them sit across the selection card; the country dossier uses the same
-       box at its own size. `ok` is the one place a figure carries colour, for
-       a unit that is ready to fire. */
+    /* A number over its label. `ok` is the only colored one, for a unit ready to fire. */
     .db-statbox {
         border: 1px solid var(--line);
         padding: 7px 9px;
@@ -121,9 +109,7 @@
         color: var(--dim);
     }
 
-    /* Section label inside an instrument: Inter, sentence weight, no tracking.
-       The heading over the payload picker, the hangar and the leadership
-       block. */
+    /* Section heading, as over the payload picker, hangar and leadership block. */
     .db-kicker {
         display: block;
         font-size: 11px;
@@ -132,9 +118,7 @@
         margin-bottom: 6px;
     }
 
-    /* The war outcome card's edge rule: red when it announces a war or a
-       defeat, blue for everything else. Three pixels on the leading edge,
-       drawn inside the panel's own hairline. */
+    /* The war result card's left edge: red for a war or a defeat, blue otherwise. */
     .db-edge-rule {
         position: relative;
     }

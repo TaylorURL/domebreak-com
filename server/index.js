@@ -1,24 +1,21 @@
-// DomeBreak match server. Four jobs:
-//   1. Run the matchmaker (server/matchmaker): group waiting quick-match
-//      queue rows, form lobbies (real players only), and auto-launch by
-//      flipping lobbies to 'starting'.
-//   2. Claim lobbies flipped to 'starting' (Realtime + poll fallback), build a
-//      Match, and advertise this server's WS URLs back on the lobby row.
-//   3. Terminate WebSockets: verify the Supabase JWT, map user -> slot, route
-//      whitelisted commands, relay player chat, stream snapshots.
-//   4. Record results with the service role when a war ends.
-// It also serves the built client out of dist/ under the process working
-// directory, so any browser on the network can play without installing
-// anything.
+// Match server: runs the matchmaker, starts matches for 'starting' lobbies, runs player sockets and saves results.
+// It also serves the built game from dist/, so any browser on the network can play without installing.
 import http from "http";
 import {readFileSync, statSync} from "fs";
 import {extname, join, normalize} from "path";
 import {WebSocketServer} from "ws";
 import {createClient} from "@supabase/supabase-js";
-import {APP_VERSION, MAX_MATCHES, PORT, SERVICE_ROLE_KEY, SUPABASE_URL, WS_URLS} from "./config.js";
-import {clientAllowed} from "../src/net/version.js";
-import {Match} from "./match/match.js";
-import {startMatchmaker} from "./matchmaker/matchmaker.js";
+import {
+    APP_VERSION,
+    MAX_MATCHES,
+    PORT,
+    SERVICE_ROLE_KEY,
+    SUPABASE_URL,
+    WS_URLS,
+} from "./constants/servers/ServerConfig.js";
+import {clientAllowed} from "../src/utils/versions/VersionUtility.js";
+import {Match} from "./services/matches/MatchService.js";
+import {startMatchmaker} from "./services/matchmaking/MatchmakerService.js";
 
 const db = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {auth: {persistSession: false}});
 const matches = new Map(); // matchId -> Match
@@ -35,9 +32,8 @@ async function claimLobby(row) {
         log("at capacity", liveMatches(), "/", MAX_MATCHES, "- leaving lobby", row.id, "for the next sweep");
         return;
     }
-    // Guarding the update on status='starting' makes the claim single-winner even
-    // when the realtime callback and the poll sweep race for the same lobby: the
-    // loser's update matches no row and returns nothing.
+    // Updating only where status='starting' means one claim wins when realtime and the poll race;
+    // the loser's update matches no row.
     const {data: claimed} = await db
         .from("lobbies")
         .update({status: "active", updated_at: new Date().toISOString()})
@@ -160,10 +156,8 @@ wss.on("connection", (ws) => {
             return;
         }
         if (msg.t === "hello") {
-            // Version gate before anything else: an outdated client must never
-            // enter a match — the sim it predicts with wouldn't be the sim the
-            // server runs. "version" errs carry the required version so the
-            // client can render an update prompt instead of a generic failure.
+            // An outdated client would predict with a different sim, so it is turned away first. The error
+            // names the needed version so the client can ask to update.
             if (APP_VERSION && !clientAllowed(msg.v, APP_VERSION)) {
                 return ws.send(JSON.stringify({t: "err", error: "version", required: APP_VERSION, got: msg.v ?? null}));
             }

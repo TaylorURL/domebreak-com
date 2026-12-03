@@ -5,17 +5,15 @@
         <meta content="width=device-width, initial-scale=1.0" name="viewport" />
         <meta content="#000000" name="theme-color" />
         <title>DomeBreak</title>
-        <!-- Every typeface is bundled through src/index.css, so nothing here
-       reaches out for one; the packaged desktop build starts with no network. -->
-        <!-- Critical background prevents a white flash before styles and the map load -->
+        <!-- Typefaces are bundled through src/styles/index.css: the packaged desktop app starts offline. -->
+        <!-- A black background before styles and the map load keeps the window from flashing white. -->
         <style>
             html {
                 background: #000000;
             }
         </style>
-        <!-- Traffic analytics. The site key is public by design: it says which
-       site a hit belongs to, and the collector accepts it only from this
-       site's own origins. Deferred, so nothing on the page waits for it. -->
+        <!-- Analytics. The site key is public by design: the collector accepts it only from
+       this site's own origins. -->
         <script
             src="https://gujgtjqqurildqurpffh.supabase.co/functions/v1/analytics-tracker"
             data-site="sa_34f122aecb34fbd4b2be49a5d9fae0b2"

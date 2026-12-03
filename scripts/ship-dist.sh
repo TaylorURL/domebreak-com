@@ -1,23 +1,6 @@
 #!/usr/bin/env bash
-# Pipelined build + publish for a DomeBreak release.
-#
-# Building and publishing overlap: every artifact is uploaded to the VPS the
-# moment it finishes building, the mac and Windows builds run on their two
-# machines concurrently, and the uploads run in parallel. Wall-clock is roughly
-# "slowest single machine's build + its last upload".
-#
-# It also stages the match-server payload to the VPS in the background while the
-# installers are still building, so the later server deploy (deploy-server.sh)
-# is just an in-place swap + restart with nothing left to transfer.
-#
-# Usage:  scripts/ship-dist.sh <VERSION> [OUTPUT_DIR]
-#   VERSION     release version WITHOUT the leading v (e.g. 1.11.2)
-#   OUTPUT_DIR  where the built installers are collected (default ~/DomeBreak-dist)
-#
-# Exit 0 only when all four artifacts built, uploaded, and verified in the
-# versioned dir AND the stable symlinks were repointed. Any miss leaves the
-# stable symlinks untouched (players unaffected) and exits non-zero to stop the
-# ship. Re-running for the same VERSION is safe and idempotent.
+# Usage: scripts/ship-dist.sh <VERSION without v> [OUTPUT_DIR]. Builds mac and Windows at once and uploads each
+# installer as it lands; the stable links move only when all four verify. Safe to re-run for one version.
 set -euo pipefail
 
 V="${1:?usage: ship-dist.sh <VERSION> [OUTPUT_DIR]}"
@@ -55,10 +38,8 @@ trap 'rm -rf "$STATUS" "$LOGS"' EXIT
 log()  { printf '\n\033[1;36m==> %s\033[0m\n' "$*"; }
 warn() { printf '\033[1;33m[warn] %s\033[0m\n' "$*"; }
 
-# Upload one artifact to the versioned dir and verify it over HTTP, recording
-# OK / FAIL <reason> into $STATUS/<name>. Never aborts the caller: a failure is
-# collected at the end so one bad arch cannot leave the release half-flipped.
-# Intended to be backgrounded ( publish ... & ).
+# Writes OK or FAIL <reason> to $STATUS/<name> and never stops the caller, so one bad arch cannot leave the
+# release half-switched. Run it in the background.
 publish() {
   local src="$1" name="$2"
   local vurl="$DL_BASE/v$V/$name"
@@ -69,9 +50,7 @@ publish() {
     if ! "${SCP_VPS[@]}" "$src" "$VPS:$DL_ROOT/v$V/$name"; then
       echo "FAIL scp" >"$STATUS/$name"; return 0
     fi
-    # Force world-readable: the Windows exes are pulled to the Mac as mode 700
-    # (-rwx------), and scp can carry that through, leaving Caddy unable to read
-    # the file (403). Never rely on the source mode for a served artifact.
+    # The Windows exes reach the Mac as mode 700 and scp keeps it, so Caddy would answer 403.
     if ! ssh "${K[@]}" "$VPS" "chmod 644 $DL_ROOT/v$V/$name"; then
       echo "FAIL chmod" >"$STATUS/$name"; return 0
     fi
@@ -94,9 +73,8 @@ publish() {
   } >>"$LOGS/$name.log" 2>&1
 }
 
-# True when the dmg's app bundle carries a valid signature. An invalid seal is
-# what makes macOS refuse a downloaded copy as "damaged", so a dmg that fails
-# here is never published.
+# macOS refuses a downloaded app with a broken seal as "damaged", so a dmg that fails here is never
+# published.
 seal_ok() {
   local dmg="$1" mp rc=0
   mp=$(hdiutil attach "$dmg" -nobrowse -readonly 2>/dev/null | grep -o '/Volumes/.*' | head -1)
@@ -159,9 +137,8 @@ mac_phase() {
   done
 }
 
-# Put the match-server payload on the VPS as /root/gd-ship.tgz, stamped with
-# this version. deploy-server.sh swaps that payload in place, and skips packing
-# and uploading its own when the stamp matches the version it was asked for.
+# Stages the server payload as /root/gd-ship.tgz stamped with this version; deploy-server.sh uses it
+# when the stamp matches.
 stage_server_payload() {
   {
     local tgz; tgz="$(mktemp -t gd-server).tgz"
@@ -207,13 +184,8 @@ if [ "$FAILED" -ne 0 ]; then
   exit 1
 fi
 
-# Repoint the stable download names at this version, then stamp latest.json
-# with it. Each ln -sfn swaps its link in one step, so a download in flight
-# never sees a missing file. latest.json is written last and is what the whole
-# product reads as "the version players can install" — the game's update check
-# and the website's version display both resolve to this file, so a version can
-# only be announced once its installers are the ones behind these links. The
-# stable URLs are then re-checked from outside the VPS.
+# Each ln -sfn swaps its link in one step, so no download sees a missing file. latest.json goes last:
+# the game and the site read it as the version players can install.
 log "Repointing stable symlinks -> v$V"
 FLIP=""
 for name in "${ALL_ARTIFACTS[@]}"; do FLIP+="ln -sfn v$V/$name $DL_ROOT/$name; "; done
@@ -231,9 +203,8 @@ if [ "$announced" = "$V" ]; then printf '  \033[1;32m200\033[0m  %s/latest.json 
 else printf '  \033[1;31mBAD\033[0m  %s/latest.json announces "%s", expected "%s"\n' "$DL_BASE" "$announced" "$V"; FAILED=1; fi
 [ "$FAILED" -eq 0 ] || { echo "Stable URL verification failed after symlink flip." >&2; exit 1; }
 
-# Drop release notes beside the installers (commit subjects since the previous
-# tag) and keep only the three newest versioned dirs so the download host does
-# not grow without bound.
+# Release notes are the commit subjects since the last tag. Only the three newest versions stay, so
+# the download host does not fill up.
 LAST=$(git -C "$REPO" tag -l 'v*' --sort=-v:refname | grep -vxF "v$V" | head -1 || true)
 if [ -n "$LAST" ]; then
   git -C "$REPO" log "$LAST..v$V" --pretty='- %s' 2>/dev/null \

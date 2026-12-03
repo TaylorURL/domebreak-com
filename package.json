@@ -65,7 +65,8 @@
     },
     "files": [
       "dist/**",
-      "electron/**"
+      "electron/**",
+      "!electron/__tests__/**"
     ],
     "afterPack": "build/afterPack.cjs",
     "mac": {

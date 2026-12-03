@@ -1,0 +1,116 @@
+// Each AI nation runs perception, assessment, doctrine, budget, placement, fires, diplomacy and orders.
+// Only orders changes the world, using seeded rand(w) so matches replay; quiet faraway nations think less.
+import {DIPLOMACY} from "../../constants/games/GameConstants.js";
+import {haversine} from "../../utils/geo/GeodesicUtility.js";
+import {rand} from "../worlds/WorldState.js";
+import {ensureProd} from "../production/Production.js";
+import {randRange} from "../../utils/math/RandomUtility.js";
+import {ensurePersonality} from "./personalities/Personality.js";
+import {buildFrame, capPositions} from "./perception/Perception.js";
+import {assessPosture} from "./assessments/PostureAssessment.js";
+import {assessFocus} from "./assessments/FocusAssessment.js";
+import {assessWarPlans} from "./assessments/WarPlanAssessment.js";
+import {mergedWants, patrolPolicy, scrapBias, selectDoctrines} from "./doctrines/Doctrines.js";
+import {buildBuyPlan} from "./economy/Budget.js";
+import {makePlacer} from "./placement/Placer.js";
+import {buildFirePlans} from "./fires/FirePlans.js";
+import {solveFires} from "./fires/FireSolver.js";
+import {ensureDiplo, trackWarDamage} from "./diplomacy/DiplomacyLedger.js";
+import {deriveWarStates, updateTrends} from "./diplomacy/WarLifecycle.js";
+import {diplomacyActions} from "./diplomacy/DiplomacyActions.js";
+import {
+    applyFires,
+    executeBuys,
+    executeDiplomacy,
+    executeGround,
+    executeHangar,
+    executePatrols,
+    executeScrap,
+} from "./orders/OrderQueue.js";
+import {THINK} from "../../constants/ai/AITuningConstants.js";
+import {warCount} from "../diplomacy/Relations.js";
+
+function nearPlayer(w, n, caps) {
+    const a = caps[n.slot],
+        p = caps[w.mySlot];
+    if (!a || !p) return false;
+    return haversine(a.lng, a.lat, p.lng, p.lat) <= DIPLOMACY.activeRangeKm;
+}
+
+// Live-unit roster per slot — rebuilt per think (thinks are seconds apart; the
+// scan is one pass over w.units).
+function indexUnits(w) {
+    const by = new Map();
+    for (const u of w.units) {
+        if (u.hp <= 0) continue;
+        let arr = by.get(u.slot);
+        if (!arr) by.set(u.slot, (arr = []));
+        arr.push(u);
+    }
+    return by;
+}
+
+function thinkNation(w, n, caps, diploDue, lite) {
+    ensureProd(n);
+    const personality = ensurePersonality(w, n);
+    ensureDiplo(n);
+    const unitsBySlot = indexUnits(w);
+    const frame = buildFrame(w, n, {unitsBySlot, caps, lite});
+
+    // Assessment: trends and lifecycle first (war plans read the states).
+    updateTrends(frame);
+    const warStates = deriveWarStates(frame);
+    const posture = assessPosture(frame, personality);
+    const focus = assessFocus(frame, posture, personality);
+    const warPlans = assessWarPlans(frame, posture, personality);
+
+    // Doctrine -> budget -> build orders.
+    const stack = selectDoctrines(frame, personality, posture);
+    const {buys, needScrap} = buildBuyPlan(frame, mergedWants(stack, frame, focus, personality));
+    if (needScrap) executeScrap(w, frame, scrapBias(stack));
+    executeBuys(w, frame, buys, makePlacer(w, frame, warPlans));
+    executeHangar(w, frame);
+    executePatrols(w, frame, patrolPolicy(stack, frame));
+
+    // Fires: author one plan per war, solve through the shared battle-plan
+    // solver, push the assignments. The solve's ammo ask feeds the next budget.
+    const solved = solveFires(w, frame, buildFirePlans(frame, warPlans));
+    applyFires(w, frame, solved);
+    n._fires = {ammoWanted: solved.ammoWanted};
+    executeGround(w, frame, warPlans);
+
+    // Diplomacy on its own slower cadence, decided on this think's frame.
+    if (diploDue) {
+        executeDiplomacy(w, frame, diplomacyActions(w, frame, posture, warStates, personality, unitsBySlot));
+    }
+}
+
+export function aiTick(w, dt) {
+    // Damage attribution runs world-wide on a coarse cadence so every ledger
+    // (including what AIs know about the human) stays current.
+    trackWarDamage(w);
+    let caps = null;
+    for (const n of w.nations) {
+        if (!n.isAi || !n.alive || n.active === false) continue;
+        // Stagger the first think across slots so a fresh world doesn't run the
+        // whole pipeline for every nation on the same tick.
+        if (n._ai == null) n._ai = 2 + (n.slot % 20) * 0.3;
+        if (n._diplo == null) n._diplo = randRange(rand(w), DIPLOMACY.thinkMin, DIPLOMACY.thinkSpan);
+        n._ai -= dt;
+        n._diplo -= dt;
+        // A due diplomacy pass pulls the next think forward so war/peace tempo
+        // doesn't slow to the idle build cadence.
+        if (n._diplo <= 0 && n._ai > 1) n._ai = 1;
+        if (n._ai > 0) continue;
+        caps ??= capPositions(w);
+        const active = warCount(n) > 0 || nearPlayer(w, n, caps);
+        n._ai = active
+            ? randRange(rand(w), THINK.activeMin, THINK.activeSpan)
+            : randRange(rand(w), DIPLOMACY.idleThinkMin, DIPLOMACY.idleThinkSpan);
+        const diploDue = n._diplo <= 0;
+        if (diploDue) n._diplo = randRange(rand(w), DIPLOMACY.thinkMin, DIPLOMACY.thinkSpan);
+        // Idle nations think on a lite perception frame — no threat grid, few
+        // profiles — which keeps a 222-nation all-active world affordable.
+        thinkNation(w, n, caps, diploDue, !active);
+    }
+}

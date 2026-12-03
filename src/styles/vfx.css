@@ -1,26 +1,9 @@
-/* Live battlefield effects: the missile and interceptor sprites and their
-   flames, the contrails, the detonation, the fallout cloud, the kill mark, the
-   placement ghost, the orbital marker, the selection mark drawn on the map, and
-   the @keyframes only these rules animate with.
-
-   The sky is black and white. A round of yours flies white over a grey plume
-   and a round fired at you flies red over a red one, both through the --flame
-   custom property SkyLayer sets per sprite. An interceptor is the one pale blue
-   in the air. A detonation burns white-hot and falls away through grey, and
-   fallout is grey. Red is reserved for what is hostile and what has died.
-
-   Imported by src/index.css, which owns the tokens, the shared chrome
-   utilities and the shared keyframes these rules read. Anything added here
-   belongs inside the @layer vfx block below so it keeps sitting above
-   Tailwind's utilities. */
+/* Battle effects on the map. Own missiles fly white, enemy ones red, interceptors pale blue.
+   Imported by index.css; new rules go inside @layer vfx to win over Tailwind. */
 
 @layer vfx {
-    /* missile sprite
-       The body is a single SVG silhouette (public/icons/missile.svg — ogive nose,
-       slender body, swept tail fins) painted by CSS-masking a metallic gradient,
-       so one crisp shape scales to every warhead size and the ink its owner
-       flies in still shows through. Flame + glow are anchored as a fraction of
-       the sprite so they stay at the tail/center whatever the warhead size. */
+    /* The missile is one SVG shape used as a mask, so it scales to any size. Flame and
+       glow are placed as fractions of the sprite so they stay put at any size. */
     .db-missile {
         position: relative;
         width: 11px;
@@ -37,11 +20,8 @@
         filter: drop-shadow(0 0 2.5px rgba(255, 255, 255, 0.4));
     }
 
-    /* Exhaust + glow are tinted through the --flame custom property, which
-       SkyLayer sets on each sprite wrapper: white for a round of yours, red for
-       one fired at you. The core stays white either way; only the plume and halo
-       take the ink, which is what lets an incoming round read apart from your own
-       at a glance. */
+    /* SkyLayer sets --flame: white for the player's missiles, red for incoming ones.
+       Only the plume and glow change color. */
     .db-missile-flame {
         position: absolute;
         left: 50%;
@@ -84,14 +64,10 @@
         animation: none;
     }
 
-    /* Per-warhead treatments. Standard and SICBM are the baseline silhouette above.
-       The rest resize or re-skin the same masked body, except HGV, which swaps in
-       its own waverider shape. Size and shape are what tell the arsenal apart; the
-       ink belongs to whoever fired it. */
+    /* Warheads differ by size and shape; color shows who fired. Only HGV has its own shape. */
 
-    /* Aircraft-launched ordnance reads apart from the strategic arsenal by size.
-       Air-to-air: a lean, bright dart. Bomb: a stubby dark round lobbed onto the
-       target. The body mask and box are resized per munition. */
+    /* Plane weapons are sized differently: a thin bright dart for air-to-air,
+       a short dark round for a bomb. */
     .db-missile.db-muni-a2a {
         width: 8px;
         height: 22px;
@@ -123,10 +99,8 @@
             linear-gradient(180deg, #f6f6f6, #d8d8d8 42%, #b4b4b4 72%, #8e8e8e);
     }
 
-    /* HGV: a maneuvering waverider glide body — a slender white-hot dart with a
-       plasma bow-shock off its nose and a thin ionization streak in place of a
-       rocket plume. Reads as the fastest, hottest thing in the sky. Uses its own
-       clip-path shape rather than the shared missile silhouette. */
+    /* HGV: a thin white-hot dart with a glowing nose and a streak instead of a plume.
+       It uses its own clip-path shape, not the shared missile one. */
     .db-missile.hgv {
         width: 14px;
         filter: drop-shadow(0 0 3px color-mix(in srgb, var(--flame) 70%, transparent));
@@ -215,9 +189,7 @@
         margin-top: -16px;
     }
 
-    /* Homing interceptor sprite — the pale-blue area-defense dart, the one colour
-       in the air that is neither yours nor the enemy's. .thaad and .cram below
-       re-skin these same three spans rather than defining their own. */
+    /* The pale blue interceptor. .thaad and .cram below restyle the same three spans. */
     .db-interceptor {
         position: relative;
         width: 7px;
@@ -225,9 +197,8 @@
         will-change: transform;
     }
 
-    /* Head glow — the same halo the missiles carry, scaled down and in the pale
-       blue every interceptor flies in, so a defender's round reads as a light
-       source rather than a dash. --int is set per variant below. */
+    /* A small pale blue glow so the interceptor looks like a light, not a dash.
+       --int is set per type below. */
     .db-int-glow {
         position: absolute;
         left: 50%;
@@ -285,9 +256,7 @@
         animation: none;
     }
 
-    /* THAAD hit-to-kill interceptor: a bigger exo-atmospheric dart with a pulsing
-       energy core and a bright divert-thruster flare — reads apart from the
-       area-defense interceptors by size and by the flicker on its core. */
+    /* THAAD: bigger, with a flickering core, so it stands out from other interceptors. */
     .db-interceptor.thaad {
         --int: #c2dcff;
         width: 8px;
@@ -382,15 +351,8 @@
         animation: dbFlame 0.05s infinite alternate;
     }
 
-    /* detonation (Explosion.jsx)
-       Four beats across 820ms rather than one soft bloom, so a detonation reads
-       as a sequence: the flash blows out in 60ms, the burn billows from 40 to
-       260, three shock rings expand and thin from 60 to 420 while the embers fan
-       out under them, and the smoke rises from 220 to 820. It burns white-hot at
-       the core and falls away through grey to the smoke that outlives it; kinds
-       only change scale and a small ring accent. Pure transform/opacity so dozens
-       can play at once, and the whole thing finishes inside the 850ms unmount the
-       explosion pipeline enforces. */
+    /* Explosion.jsx: flash, fire, shock rings, then smoke, all within 820ms because it is
+       removed at 850ms. Only transform and opacity, so dozens can play at once. */
     .db-boom {
         position: relative;
         width: 15px;
@@ -426,15 +388,12 @@
         will-change: transform, opacity;
     }
 
-    /* white-hot detonation flash */
     .db-boom-flash {
         background: radial-gradient(circle, #fff 0%, rgba(255, 255, 255, 0.9) 34%, rgba(214, 214, 214, 0) 66%);
         animation: dbBoomFlash 0.06s ease-out forwards;
     }
 
-    /* Three shock rings riding out together to different extents, each fainter
-       and thinner than the one ahead of it, so the wavefront reads as a front
-       with depth rather than as a single hoop. */
+    /* Three rings, each fainter than the last, so the shock wave looks deep, not flat. */
     .db-boom-ring {
         background: none;
         border: 2px solid rgba(255, 255, 255, 0.85);
@@ -484,7 +443,6 @@
         animation: dbBoomFireC 0.17s ease-out 0.09s forwards;
     }
 
-    /* persistent white-hot core */
     .db-boom-core {
         background: radial-gradient(circle, #fff 0%, #e6e6e6 40%, rgba(170, 170, 170, 0) 72%);
         animation: dbBoomCore 0.22s ease-out 0.04s forwards;
@@ -527,9 +485,7 @@
         animation: dbBoomSpark 0.36s ease-out var(--delay, 0ms) forwards;
     }
 
-    /* interception accent: the same burn, with its shock ring in the pale blue
-       an interceptor flies in, so a missile-vs-missile kill reads apart from a
-       ground impact. */
+    /* A pale blue ring sets a shot-down missile apart from a ground hit. */
     .db-boom.intercept .db-boom-ring {
         border-color: rgba(158, 203, 255, 0.9);
         box-shadow: 0 0 4px rgba(158, 203, 255, 0.55);
@@ -569,12 +525,8 @@
         display: none;
     }
 
-    /* kill signifier (KillMark.jsx)
-       "Target eliminated" reticle layered over the destroy burn: a crosshair ring
-       pulse, four red corner brackets that snap inward onto the point, and a
-       red-white X that draws across the wreck. Red is the one thing a detonation
-       itself never is, so a confirmed KILL reads apart from a survivable hit.
-       Pure transform/opacity. */
+    /* KillMark.jsx: red brackets and an X over a destroyed target. Explosions are never
+       red, so a kill stands out from a hit. */
     .db-kill {
         position: relative;
         width: 26px;
@@ -597,7 +549,6 @@
         animation: dbKillFlash 0.3s ease-out forwards;
     }
 
-    /* crosshair ring snapping outward */
     .db-kill-ring {
         inset: 0;
         border-radius: 50%;
@@ -694,9 +645,7 @@
         animation-delay: 0s !important;
     }
 
-    /* Radioactive fallout — the animated cloud epicenter, drawn in grey like the
-       haze it sits on. --i (0..1) is the live cloud intensity from the sim: it
-       fades the whole epicenter in as the cloud ramps and out as it decays. */
+    /* The fallout cloud's center. --i (0 to 1) fades it in and out with the cloud. */
     .db-fallout {
         position: relative;
         width: 34px;
@@ -766,15 +715,8 @@
         opacity: 0.4;
     }
 
-    /* Placement mark (PlacementGhost.jsx) — what sits at the cursor while a unit
-       is being sited. A 38px corner box with 10px arms over a 52px crosshair,
-       both in the accent, so the exact point the unit lands on is unambiguous
-       against a busy map. `--mark` carries the validity colour the ring is drawn
-       in, so the mark and the range ring agree at a glance.
-
-       Each corner is an L of two borders pinned to its own corner, so resizing
-       the box never scales the arms. Two come from the pseudo-elements, two from spans,
-       because a pseudo-element pair cannot reach four corners. */
+    /* PlacementGhost.jsx: corner brackets and a crosshair at the cursor, colored by `--mark`.
+       Two corners are pseudo-elements and two are spans, since two pseudo-elements can't do four. */
     .db-ghost-mark {
         position: relative;
         width: 38px;
@@ -851,10 +793,8 @@
         margin: -26px 0 0 -0.5px;
     }
 
-    /* Selected map marker (MapMarkers.jsx) — a 46px bracket box in the accent
-       around whatever is selected, unit or city. Drawn with the same two-
-       pseudo-element L construction as the placement mark and sized in a
-       constant number of pixels, so it reads identically at every zoom. */
+    /* MapMarkers.jsx: brackets around the selected unit or city, built like the placement
+       mark and fixed in pixels so they look the same at any zoom. */
     .db-sel-mark {
         position: absolute;
         left: 50%;
@@ -921,12 +861,8 @@
             inset 0 0 4px color-mix(in srgb, var(--accent) 35%, transparent);
     }
 
-    /* Orbital-satellite marker. Orbital assets — the Reconnaissance Satellite and
-       the Orbital Strike Platform — float above the ground in the map layer. The
-       icon itself is offset up by orbitLift × ORBIT_LIFT_PX (MapMarkers.jsx,
-       AttractSim.jsx); this class adds a gentle vertical hover and a soft outer
-       glow so a satellite reads as being in orbit rather than sitting on a
-       country. */
+    /* A gentle bob and glow so a satellite looks like it is in orbit. MapMarkers.jsx
+       lifts the icon by orbitLift × ORBIT_LIFT_PX. */
     .db-orbital {
         animation: dbOrbitalHover 4.6s ease-in-out infinite;
         filter: drop-shadow(0 0 4px currentColor) drop-shadow(0 1px 2px #000)

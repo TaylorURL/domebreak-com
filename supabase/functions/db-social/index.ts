@@ -1,8 +1,4 @@
-// Friend-graph writes. Identity always derives from the verified JWT; the
-// client only ever names the OTHER party (by username or friendship id).
-//   {action: "request", username}  -> pending request (auto-accepts a reverse pending)
-//   {action: "accept",  id}        -> addressee accepts
-//   {action: "remove",  id}        -> either party cancels/declines/unfriends
+// The caller's id comes from the token; the request names only the other person.
 import {createClient} from "npm:@supabase/supabase-js@2";
 
 const URL = Deno.env.get("SUPABASE_URL")!;
@@ -44,7 +40,7 @@ Deno.serve(async (req) => {
         const rev = existing?.find((f) => f.requester === target.id);
         if (fwd || rev?.status === "accepted") return json({ok: true, already: true});
         if (rev) {
-            // they already asked us — asking back means yes
+            // they already sent a request, so asking back accepts it
             const {error} = await db.from("friendships").update({status: "accepted"}).eq("id", rev.id);
             if (error) return json({error: error.message}, 500);
             return json({ok: true, accepted: true});

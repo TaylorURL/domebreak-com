@@ -48,13 +48,8 @@
         <link crossorigin href="https://pc9hvrpdxxi66b3t.public.blob.vercel-storage.com" rel="preconnect" />
         <link rel="dns-prefetch" href="https://pc9hvrpdxxi66b3t.public.blob.vercel-storage.com" />
 
-        <!--
-            Every face is served from this origin. Loaded from Google Fonts they cost
-            two cold connections and a stylesheet before the first character could be
-            measured; served from here they are files the document asks for itself.
-            Inter and JetBrains Mono are both variable, so one file each covers 400
-            through 700 and the page sets every word and every number in the two.
-        -->
+        <!-- Fonts are served from this site, not Google Fonts, which needs two more connections.
+             Each is a variable font, so one file covers every weight. -->
         <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/inter-latin.woff2" />
         <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/jetbrains-mono-latin.woff2" />
         <style>
@@ -79,16 +74,8 @@
                     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
             }
 
-            /*
-                What the browser draws for the moment before the faces above
-                arrive. The overrides are measured rather than guessed: at 100px,
-                the same sample string sets 2743.51px wide in Inter against
-                2562.7px in Arial (107.06%) and 3240px in JetBrains Mono against
-                3251.07px in Menlo (99.66%), and the ascent and descent are the
-                measured 97/24 and 102/30 divided by that same factor.
-                Sized this way the fallback occupies the line the real face will,
-                so the swap changes the shapes and moves nothing.
-            */
+            /* Fallback fonts sized to match the real fonts (measured, not guessed), so
+               nothing moves when the real fonts load. */
             @font-face {
                 font-family: "Inter Fallback";
                 font-display: swap;
@@ -166,10 +153,8 @@
                 var endpoint = "https://sunday.tail1f78d7.ts.net/report";
                 var site = "DomeBreak";
                 var sent = 0;
-                // Nothing the page can intercept reaches the visitor's console. Each
-                // error is reported first and swallowed second, so the report is made
-                // whether or not the suppression holds. What survives is written by the
-                // browser's own network layer, which no page script can reach.
+                // Errors are reported first and then hidden from the visitor's console, so the
+                // report is sent even if hiding fails.
                 var loud = false;
                 var held = [];
                 try {
@@ -177,10 +162,8 @@
                     if (location.search.indexOf("console=off") > -1) localStorage.removeItem("reporter-console");
                     loud = localStorage.getItem("reporter-console") === "1";
                 } catch (ignored) {}
-                // An extension injects its scripts into the page, so a rejection thrown
-                // inside one arrives at this handler with nothing of the site in its
-                // stack. A stack naming only extension scripts describes the visitor's
-                // browser; one carrying a single site frame is the site's.
+                // Errors whose stack names only browser extension scripts come from the visitor's
+                // extensions, not the site.
                 function extensionOnly(stack) {
                     var schemes = String(stack || "").match(/[a-z][a-z0-9+.-]*:\/\//gi);
                     if (!schemes) return false;
@@ -190,10 +173,8 @@
                     }
                     return true;
                 }
-                // A request the page makes writes its own failure to the console when it
-                // fails, and a collector that cannot be reached would then be the loudest
-                // thing on the page. The same request issued inside a worker writes
-                // nothing, so reports travel that way while the page is alive.
+                // Reports are sent from a worker, because a failed request from the page itself
+                // would print an error in the console.
                 var unloading = false;
                 var worker = null;
                 var workerFailed = false;
@@ -274,22 +255,8 @@
                     }
                     return parts.join(" ");
                 }
-                // A tag carrying data-optional is one this page has already decided it
-                // can do without: nothing waits on it, nothing reads from it, and
-                // nothing a visitor sees is different when it never arrives. It is also
-                // the only third-party request the page makes, so it is the only one
-                // that has to open its own connection - a DNS lookup, a TCP connect and
-                // a TLS handshake to another host - while every other subresource rides
-                // the one the document itself came in on. That makes it the last request
-                // on the page to settle on every single load, and therefore the one a
-                // reader who taps through, backgrounds the tab or loses signal cancels,
-                // and the one a content blocker refusing a third-party analytics path
-                // refuses. A cancelled or refused load fires this error event exactly as
-                // a broken one does, so reporting it describes the visitor's departure or
-                // the visitor's browser rather than a fault in the page. The tag that
-                // knows it is optional says so, and this handler believes it. This is one
-                // tag's declaration about itself and not a mute: every other script on
-                // the page keeps reporting, because nothing else here is optional.
+                // Failed loads of data-optional tags aren't reported. Those fail when the visitor
+                // leaves or blocks analytics, not because the site is broken.
                 function optional(target) {
                     return !!(target.hasAttribute && target.hasAttribute("data-optional"));
                 }
@@ -324,9 +291,8 @@
                         if (!loud) event.preventDefault();
                     }
                 });
-                // A library writing to these is addressing whoever maintains the site
-                // rather than whoever is reading the page, so the message travels to the
-                // Pi instead of to the visitor's console.
+                // Library console messages are meant for the site owner, so they go to the Pi
+                // instead of the visitor's console.
                 ["error", "warn", "trace"].forEach(function (level) {
                     var original = console[level];
                     console[level] = function () {
@@ -344,18 +310,10 @@
                     var originalFetch = window.fetch;
                     window.fetch = function (input, init) {
                         var target = typeof input === "string" ? input : (input && input.url) || "";
-                        // Reports about the reporter's own request would loop, so the endpoint passes through unwrapped.
+                        // Requests to the report endpoint skip this, or a failed report would loop.
                         if (target.indexOf(endpoint) === 0) return originalFetch.apply(window, arguments);
-                        // A caller that handles its own failure completely, and whose
-                        // failure changes nothing a visitor can see, says so with this
-                        // option. fetch ignores an option it does not know, so it reaches
-                        // no further than here. The background check for the published
-                        // version is the one that sets it (web/src/hooks/useReleaseVersion.js):
-                        // a phone drops that request routinely, the pages render without a
-                        // version either way, and reporting it files the same transient
-                        // blip over and again while spending a ten-report page budget that
-                        // a fault a visitor can see needs. Everything else stays reported,
-                        // because an error nobody is handling is exactly what this is for.
+                        // useReleaseVersion.js sets this option because its request often fails
+                        // harmlessly on phones and would use up the ten-report limit.
                         var quiet = !!(init && init.reportFailures === false);
                         return originalFetch.apply(window, arguments).then(
                             function (response) {
@@ -364,11 +322,8 @@
                                 return response;
                             },
                             function (error) {
-                                // A cancelled request is this page changing its mind, not a server
-                                // it could not reach. MapLibre drops tile reads the camera has
-                                // moved past, and the hero map's drift does that several times a
-                                // visit — enough to spend the ten-report budget before a real
-                                // error has anywhere to go.
+                                // Cancelled requests aren't errors. MapLibre cancels tiles often
+                                // enough to use up the ten-report limit.
                                 if (!quiet && (!error || error.name !== "AbortError")) {
                                     report(
                                         "network",
@@ -384,9 +339,8 @@
                 }
             })();
         </script>
-        <!-- Traffic analytics. The site key is public by design: it says which
-             site a hit belongs to, and the collector accepts it only from this
-             site's own origins. Deferred, so nothing on the page waits for it. -->
+        <!-- Analytics. The site key is meant to be public; the collector accepts it only from
+             this site. -->
         <script
             src="https://gujgtjqqurildqurpffh.supabase.co/functions/v1/analytics-tracker"
             data-site="sa_34f122aecb34fbd4b2be49a5d9fae0b2"
@@ -397,21 +351,12 @@
     </head>
     <body>
         <div id="root">
-            <!-- The build renders the landing page into the slot below
-                 (scripts/prerender.mjs), so the document arrives with something to
-                 paint. React mounts over it. -->
+            <!-- scripts/prerender.mjs puts the home page here at build time; React replaces it. -->
             <!--prerender-->
         </div>
         <script>
-            // The hash never reaches a server, so one document answers for every
-            // route and what the build writes into the slot above
-            // (scripts/prerender.mjs) is the home page and nothing else. A visit
-            // addressed elsewhere drops it here, while the parser is still inside
-            // the body and nothing has been painted, rather than showing the
-            // landing page for the moment before the bundle renders the route that
-            // was actually asked for. #/ and #/home are the home page spelled out,
-            // the same call isHomeRoute makes in src/hooks/useHashRoute.js, so
-            // they keep it.
+            // On any page but home, removes the prerendered home page before it shows. #/ and
+            // #/home count as home, matching isHomeRoute in useHashRoute.js.
             (function () {
                 var hash = location.hash;
                 if (hash.slice(0, 2) !== "#/" || /^#\/(home\/?)?$/.test(hash)) return;
@@ -420,13 +365,8 @@
             })();
         </script>
         <script>
-            // The bundle below is the only thing that makes this document respond to
-            // anything: every control in the markup above is drawn by React and is
-            // dead until it has run. When it does not arrive the page still looks
-            // finished — it is already painted — so a visitor presses Play Free, gets
-            // silence, and has nothing on screen telling them the page is not working
-            // or that reloading would help. This recovers that visitor: one reload,
-            // then a notice if the second attempt fails as well.
+            // If the JS fails to load, the page looks done but nothing works. This reloads once,
+            // then shows a notice if that fails too.
             (function () {
                 var MARK = "domebreak:boot-retry";
                 var root = document.getElementById("root");
@@ -476,8 +416,8 @@
                     try {
                         spent = sessionStorage.getItem(MARK);
                     } catch (e) {
-                        // No session storage means no way to remember a reload has
-                        // been spent, and a reload we cannot count is a reload loop.
+                        // Without session storage the reload can't be counted, which could
+                        // loop forever.
                         return notice();
                     }
                     if (spent) return notice();
@@ -486,19 +426,14 @@
                     } catch (e) {
                         return notice();
                     }
-                    // The reload has to be able to miss whatever handed over a
-                    // document naming a file the browser could not then get, so it
-                    // carries a parameter nothing has cached against.
+                    // A fresh query parameter skips any cache that served the broken page.
                     var base = location.href.split("#")[0];
                     base += (base.indexOf("?") < 0 ? "?" : "&") + "retry=" + Date.now().toString(36);
                     location.replace(base + location.hash);
                 }
 
-                // A module script that cannot be fetched, or that fails anywhere in
-                // its import graph, fires error on the element instead of throwing
-                // somewhere a handler could catch it. Capture, since it does not
-                // bubble. A failed modulepreload is deliberately not listened for:
-                // it is a hint, and the real import after it usually succeeds.
+                // A module that fails to load fires a non-bubbling error, so this listens in capture.
+                // Failed modulepreloads are ignored, since the real import usually works.
                 document.addEventListener(
                     "error",
                     function (e) {

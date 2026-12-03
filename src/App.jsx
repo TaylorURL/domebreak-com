@@ -1,23 +1,23 @@
 import {useCallback, useEffect, useMemo, useRef, useState} from "react";
-import {clamp} from "./lib/math.js";
-import StartMenu from "./ui/screens/StartMenu.jsx";
-import NewGame from "./ui/screens/NewGame.jsx";
-import NewGameRules from "./ui/screens/NewGameRules.jsx";
-import LiveGame from "./ui/live/LiveGame.jsx";
-import ErrorBoundary from "./ui/common/ErrorBoundary.jsx";
-import PauseMenu from "./ui/screens/PauseMenu.jsx";
-import SettingsPanel from "./ui/screens/SettingsPanel.jsx";
-import SaveLoadPanel from "./ui/screens/SaveLoadPanel.jsx";
-import LoginScreen from "./ui/screens/LoginScreen.jsx";
-import SplashSequence from "./ui/screens/SplashSequence.jsx";
-import AttractSim from "./ui/live/AttractSim.jsx";
-import {createWorld} from "./game/engine.js";
-import {buildSetup, loadGameData} from "./game/sim/newGame.js";
-import {DEFAULT_RULES, normalizeRules} from "./game/sim/gameRules.js";
-import {loadSettings, saveSettings} from "./game/platform/settings.js";
-import {resolveKeys} from "./game/platform/keybindings.js";
-import {applyAudioSettings, initAudio} from "./game/platform/audio.js";
-import {AUTOSAVE, hasContinue, listSaves, loadGame, saveGame} from "./game/platform/saves.js";
+import {clamp} from "./utils/math/MathUtility.js";
+import StartMenuView from "./views/menus/StartMenuView.jsx";
+import NewGameView from "./views/menus/NewGameView.jsx";
+import NewGameRulesView from "./views/menus/NewGameRulesView.jsx";
+import GameView from "./views/games/GameView.jsx";
+import ErrorBoundary from "./components/app-shell/ErrorBoundary.jsx";
+import PauseMenu from "./components/menus/PauseMenu.jsx";
+import SettingsPanel from "./components/menus/SettingsPanel.jsx";
+import SaveLoadPanel from "./components/menus/SaveLoadPanel.jsx";
+import LoginView from "./views/accounts/LoginView.jsx";
+import SplashView from "./views/menus/SplashView.jsx";
+import AttractSim from "./components/menus/AttractSim.jsx";
+import {createWorld} from "./models/worlds/World.js";
+import {buildSetup, loadGameData} from "./models/games/NewGame.js";
+import {DEFAULT_RULES, normalizeRules} from "./models/games/GameRules.js";
+import {loadSettings, saveSettings} from "./services/settings/SettingsService.js";
+import {resolveKeys} from "./utils/keybindings/KeybindingUtility.js";
+import {applyAudioSettings, initAudio} from "./services/audio/AudioService.js";
+import {AUTOSAVE, hasContinue, listSaves, loadGame, saveGame} from "./services/saves/SaveService.js";
 import {
     fetchAvatar,
     fetchProfile,
@@ -28,23 +28,21 @@ import {
     setAvatar,
     signOut,
     touch,
-} from "./account/api.js";
-import {connectMatch} from "./net/gameClient.js";
-import {supabase} from "./account/client.js";
-import MeBadge from "./ui/common/MeBadge.jsx";
-import TitleBarDrag from "./ui/common/TitleBarDrag.jsx";
-import SearchingScreen from "./ui/screens/SearchingScreen.jsx";
-import LobbyScreen from "./ui/screens/LobbyScreen.jsx";
-import NetErrorOverlay from "./ui/screens/NetErrorOverlay.jsx";
-import UpdateOverlay from "./ui/screens/UpdateOverlay.jsx";
-import {usePresence} from "./ui/hooks/usePresence.js";
-import {useParty} from "./ui/hooks/useParty.js";
-import useUpdateCheck from "./ui/hooks/useUpdateCheck.js";
+} from "./services/accounts/AccountService.js";
+import {connectMatch} from "./services/matches/GameClientService.js";
+import {supabase} from "./services/supabase/SupabaseService.js";
+import MeBadge from "./components/profiles/MeBadge.jsx";
+import TitleBarDrag from "./components/app-shell/TitleBarDrag.jsx";
+import SearchingView from "./views/lobbies/SearchingView.jsx";
+import LobbyView from "./views/lobbies/LobbyView.jsx";
+import NetErrorOverlay from "./components/connections/NetErrorOverlay.jsx";
+import UpdateOverlay from "./components/updates/UpdateOverlay.jsx";
+import {usePresence} from "./hooks/presence/usePresence.js";
+import {useParty} from "./hooks/parties/useParty.js";
+import useUpdateCheck from "./hooks/updates/useUpdateCheck.js";
 
-// DEV-ONLY login-gate bypass for automated local UI testing (single-player). Hard
-// gated on import.meta.env.DEV so `vite build` (Electron/production) dead-code
-// strips it entirely; opt in per browser with localStorage.setItem('db-dev-noauth','1')
-// then reload. Online play still needs a real session (there is no fake JWT).
+// Dev-only login skip for local single-player testing: set localStorage 'db-dev-noauth' to '1' and reload.
+// Production builds drop it, and online play still needs a real login.
 const DEV_NOAUTH =
     import.meta.env.DEV && typeof localStorage !== "undefined" && localStorage.getItem("db-dev-noauth") === "1";
 
@@ -60,7 +58,7 @@ export default function App() {
     const [data, setData] = useState(null);
     const [profile, setProfile] = useState({name: "Commander", iso: "US"});
     const [splashDone, setSplashDone] = useState(false);
-    // Nation chosen on NewGame, carried into the rules step. Cleared when the
+    // Nation chosen on NewGameView, carried into the rules step. Cleared when the
     // rules step is exited (back or Start War).
     const [newGameIso, setNewGameIso] = useState(null);
     // Last-authored SP rules — seeded from settings, remembered across the
@@ -73,45 +71,34 @@ export default function App() {
     const [partySearch, setPartySearch] = useState(false);
     const [netClient, setNetClient] = useState(null);
     const [netStatus, setNetStatus] = useState(null); // null | "connecting" | "failed" | "lost"
-    // Detail dump surfaced by NetErrorOverlay when netStatus is "failed" or "lost"
-    // — the multi-line technical trace from connectMatch (URLs tried, ws close
-    // code, server error, matchId) so a player can Copy it into a bug report
-    // instead of getting silently punted to the menu. Cleared when the overlay
-    // dismisses.
+    // The technical details NetErrorOverlay shows when a connection fails or drops, so a player can copy them
+    // into a bug report.
     const [netError, setNetError] = useState(null);
     // The lobby the last join attempt targeted — held so the failure overlay's
     // Retry button can re-invoke joinMatch with the same match_id + server_url.
     const retryLobbyRef = useRef(null);
-    // Release currency: the site's published version vs this build. An outdated
-    // build gets prompted once when detected, is re-prompted on any Multiplayer
-    // Play attempt, and the server itself rejects its hello (the hard gate) —
-    // single player is never blocked.
+    // An outdated build is asked to update once, and again on each multiplayer attempt, which the server
+    // refuses. Single player is never blocked.
     const {updateAvailable, latestVersion, currentVersion} = useUpdateCheck();
     const [updatePrompt, setUpdatePrompt] = useState(false);
-    // Version the server demanded when it refused our hello — the prompt's
-    // fallback when version.json hasn't been fetched (offline-ish clients).
+    // The version the server asked for when it turned this client away; used when version.json
+    // couldn't be fetched.
     const [requiredVersion, setRequiredVersion] = useState(null);
-    // The packaged desktop build can install updates itself; the browser/dev
-    // shell can't. This is what makes a launch-time update mandatory rather
-    // than a suggestion.
+    // Only the desktop app can install updates itself, so only there is an update required.
     const canSelfUpdate = typeof window !== "undefined" && !!window.dbUpdater;
-    // Set once the player backs out of a forced update — only reachable after
-    // the self-update itself failed — so a broken updater doesn't re-trap them
-    // every time they touch the menu this session.
+    // Set when the player closes a required update after it failed, so a broken updater doesn't trap them
+    // at the menu for the rest of the session.
     const [updateBailed, setUpdateBailed] = useState(false);
     const updatePromptedRef = useRef(false);
-    // Soft prompt: shells that can't self-update (browser) get nagged once when
-    // an update is first seen. Self-updating desktop builds skip this — the
-    // forced flow below handles them.
+    // The browser can't update itself, so it is told once about a new version. The desktop app uses the
+    // required update below instead.
     useEffect(() => {
         if (!updateAvailable || canSelfUpdate || updatePromptedRef.current) return;
         updatePromptedRef.current = true;
         setUpdatePrompt(true);
     }, [updateAvailable, canSelfUpdate]);
-    // A self-updating desktop build forces the update the moment one is
-    // available and the player is at the menu — launch-time updates are
-    // mandatory, not optional. Mid-game (screen !== "menu") we hold off so no
-    // active match is yanked; it kicks in the next time they hit the menu.
+    // The desktop app must update as soon as the player is at the menu. It waits during a game so no match
+    // is cut off.
     const forceUpdate = updateAvailable && canSelfUpdate && screen === "menu" && !updateBailed;
     // Back out of the update overlay. In the forced case this is only wired up
     // after a failed self-update, and latching updateBailed stops the re-force.
@@ -119,9 +106,8 @@ export default function App() {
         setUpdatePrompt(false);
         setUpdateBailed(true);
     };
-    // Re-open the update surface from the menu button: clear the bail latch so a
-    // desktop build re-forces (and retries) the install, and raise the prompt so
-    // the browser shell shows it too.
+    // The menu's update button: clears updateBailed so the desktop app tries the install again, and shows the
+    // prompt for the browser.
     const openUpdate = () => {
         setUpdateBailed(false);
         setUpdatePrompt(true);
@@ -130,17 +116,15 @@ export default function App() {
     const reduceMotion =
         settings.reduceMotion ||
         (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches);
-    // The CSS-driven sprites stand down on `prefers-reduced-motion`, which the
-    // in-game toggle cannot reach. Mirroring the resolved preference onto the
-    // document root gives those rules a second gate the setting can flip.
+    // CSS animations only see the OS setting, so the in-game reduce-motion setting is also put on the
+    // root element for the CSS to check.
     useEffect(() => {
         const root = document.documentElement;
         if (reduceMotion) root.dataset.reduceMotion = "true";
         else delete root.dataset.reduceMotion;
     }, [reduceMotion]);
-    // Resolved control bindings (saved overrides filled in with defaults). Memoized
-    // by settings.keys so it stays referentially stable across game-tick re-renders,
-    // and LiveGame's key listeners only re-subscribe when a binding actually changes.
+    // Key bindings with defaults filled in. Memoized so GameView's key listeners only reattach when a
+    // binding changes, not on every game tick.
     const keys = useMemo(() => resolveKeys(settings.keys), [settings.keys]);
 
     // Account/auth surface — named distinctly from `profile` above (the
@@ -148,15 +132,12 @@ export default function App() {
     const [authStatus, setAuthStatus] = useState("loading"); // loading | signedOut | signedIn
     const [accountProfile, setAccountProfile] = useState(null);
     const [accountStats, setAccountStats] = useState(null);
-    // Per-session bookkeeping for match reporting: when the current game
-    // started (wall clock) and whether it's already been reported once —
-    // guards win/loss/quit from ever double-firing for one game session.
+    // When the current game started, and whether its result was already reported, so a game is never
+    // reported twice.
     const wallStartedAtRef = useRef(null);
     const reportedRef = useRef(false);
-    // Live presence: head-count for the Multiplayer menu + a per-user map so the
-    // Friends panel can show who's online and what they're doing. My own activity
-    // is broadcast so friends see me as In menus / Single-player / Multiplayer /
-    // Lobby / Searching. Only joins the presence channel once signed in.
+    // Who's online, for the Multiplayer menu count and the Friends panel. This player's activity is shared so
+    // friends see what they're doing. Starts only once signed in.
     const presenceActivity =
         authStatus !== "signedIn"
             ? null
@@ -185,9 +166,8 @@ export default function App() {
             : null;
     const {count: onlineCount, byId: presence} = usePresence(authStatus === "signedIn", presenceActivity, partyInfo);
 
-    // When the leader launches, every member's party flips to 'launching'; route
-    // each client into the match — straight to the lobby for a private launch, or
-    // the (already-enqueued) search screen for a public queue.
+    // When the leader launches, send each member to the lobby (private match) or the search screen
+    // (public queue, already joined).
     useEffect(() => {
         if (!party || party.status !== "launching") return;
         if (screen === "playing" || screen === "lobby") return;
@@ -208,9 +188,8 @@ export default function App() {
         initAudio(loadSettings());
     }, []);
 
-    // Session bootstrap + subscription. getUser() covers the already-signed-in
-    // reload case and verifies the stored token with the auth server before the
-    // shell opens on it; onAuth covers sign-in/sign-out happening while mounted.
+    // getUser() checks a saved login with the server on reload; onAuth handles signing in or out while
+    // the app is open.
     useEffect(() => {
         if (DEV_NOAUTH) {
             setAuthStatus("signedIn");
@@ -239,9 +218,7 @@ export default function App() {
     useEffect(() => {
         if (authStatus !== "signedIn" || DEV_NOAUTH) return;
         touch(); // fire-and-forget last_login stamp
-        // Profile row (username, joined date) plus the avatar slug from auth
-        // metadata. allSettled so a hiccup fetching the avatar can never block
-        // the profile itself — the username must always render.
+        // allSettled, so a failed avatar fetch never stops the username from showing.
         Promise.allSettled([fetchProfile(), fetchAvatar()]).then(([pr, av]) => {
             const prof = pr.status === "fulfilled" ? pr.value : null;
             const avatar = av.status === "fulfilled" ? av.value : null;
@@ -278,10 +255,7 @@ export default function App() {
 
     const countryLabels = useMemo(() => {
         if (!data) return [];
-        // Only ACTIVE belligerents get a slot here — world.nations also carries the
-        // inactive neutral background nations, and including them would flag every
-        // country as combat and label the whole map (CountryLabels only names combat
-        // nations). Matches the active-nation filter used for the ownership layer.
+        // Only nations at war count; including the neutrals would label every country on the map.
         const slotOf = {};
         (world?.nations || []).forEach((n) => {
             if (n.active === false) return;
@@ -330,14 +304,10 @@ export default function App() {
 
     const onStart = (iso, rulesIn) => {
         if (!data) return;
-        // Your in-game identity is your account username — no separate "commander
-        // name" is collected anywhere.
+        // The player's in-game name is their account username.
         const name = accountProfile?.username || "Commander";
         const rules = normalizeRules(rulesIn ?? spRules);
-        // Bounded neutral-world match: the player claims `iso`; up to
-        // rules.activeCount nations participate (the player plus scattered great
-        // powers), and every other country stays on the map as a passive, capturable
-        // neutral.
+        // The player and up to rules.activeCount - 1 great powers are at war; every other country is neutral.
         const setup = buildSetup(data, iso, null, Math.floor(Math.random() * 1e9), {
             activeCount: rules.activeCount,
             aiPicks: rules.aiPicks,
@@ -444,11 +414,8 @@ export default function App() {
         setWorld(null);
     };
 
-    // A lobby the player is in went active: dial the game server it advertised.
-    // Any failure holds on the "failed" state so NetErrorOverlay can render a
-    // copyable dump. Dropping straight back to the menu instead would be
-    // indistinguishable from a legitimate quit and would lose every clue about why
-    // the handoff failed.
+    // Connects to the game server the lobby names. A failure stays on screen in NetErrorOverlay with its
+    // details, instead of quietly returning to the menu.
     const joinMatch = async (lobby) => {
         if (netClient || netStatus === "connecting") return;
         retryLobbyRef.current = lobby;
@@ -461,9 +428,7 @@ export default function App() {
                     .map((s) => s.trim())
                     .filter(Boolean),
                 matchId: lobby.match_id,
-                // The raw token, handed to the match server, which verifies it
-                // itself before seating anyone. Nothing on this side decides
-                // anything on it, so the stored session is the right read.
+                // The match server checks this token itself, so the saved session is fine to send.
                 getJwt: async () => (await supabase.auth.getSession()).data.session?.access_token ?? "",
                 onOver: () => fetchStats().then(setAccountStats),
                 onClose: (why, details) => {
@@ -488,9 +453,7 @@ export default function App() {
             setOverlay(null);
         } catch (e) {
             if (e?.code === "version") {
-                // Outdated build: the update prompt is the actionable surface,
-                // not the technical failure overlay. Drop every match handle so
-                // the menu is clean behind it.
+                // Outdated build: show the update prompt over a clean menu, not the error overlay.
                 setRequiredVersion(e.required || null);
                 setNetStatus(null);
                 setNetError(null);
@@ -514,8 +477,7 @@ export default function App() {
         }
     };
 
-    // Retry: re-invoke joinMatch against the same lobby snapshot. Clears the
-    // overlay so the connecting state can render underneath while we wait.
+    // Tries the same lobby again, hiding the overlay so "connecting" shows meanwhile.
     const retryJoinMatch = () => {
         const lobby = retryLobbyRef.current;
         if (!lobby) return dismissNetError();
@@ -524,9 +486,7 @@ export default function App() {
         void joinMatch(lobby);
     };
 
-    // Dismiss the failure/lost overlay and drop the player back at the main
-    // menu — clears every online-match handle so a fresh Play from the menu is
-    // clean.
+    // Closes the error overlay and returns to the menu with all online match state cleared.
     const dismissNetError = () => {
         if (netClient) {
             netClient.close();
@@ -559,7 +519,7 @@ export default function App() {
     const attract = attractOn ? (
         <AttractSim data={data} framed={authStatus === "signedIn" && screen === "menu"} />
     ) : null;
-    const splash = !splashDone && <SplashSequence reduceMotion={reduceMotion} onDone={() => setSplashDone(true)} />;
+    const splash = !splashDone && <SplashView reduceMotion={reduceMotion} onDone={() => setSplashDone(true)} />;
 
     // Auth gates every screen below. Loading shows a minimal splash; signed-out
     // renders the login gate in place of everything else.
@@ -581,7 +541,7 @@ export default function App() {
             <div className="relative z-[1] flex flex-col h-full">
                 <TitleBarDrag />
                 {attract}
-                <LoginScreen />
+                <LoginView />
                 {splash}
             </div>
         );
@@ -589,9 +549,8 @@ export default function App() {
 
     return (
         <div className="relative z-[1] flex flex-col h-full">
-            {/* In a match the status strip is the title bar: it carries its own
-                drag region around its controls, so the full-width strip would
-                only sit over the speed buttons and swallow their clicks. */}
+            {/* In a match the status strip has its own drag area; a full-width one would block the speed
+                buttons. */}
             {screen !== "playing" && <TitleBarDrag />}
             {attract}
             {splash}
@@ -606,7 +565,7 @@ export default function App() {
                 />
             )}
             {screen === "menu" && (
-                <StartMenu
+                <StartMenuView
                     canContinue={hasContinue()}
                     onNew={() => setScreen("newgame")}
                     onContinue={onContinue}
@@ -626,7 +585,7 @@ export default function App() {
                 />
             )}
             {screen === "newgame" && (
-                <NewGame
+                <NewGameView
                     data={data}
                     settings={settings}
                     onStart={(iso) => {
@@ -637,7 +596,7 @@ export default function App() {
                 />
             )}
             {screen === "newgame-rules" && newGameIso && (
-                <NewGameRules
+                <NewGameRulesView
                     data={data}
                     iso={newGameIso}
                     initialRules={spRules}
@@ -652,7 +611,7 @@ export default function App() {
                 />
             )}
             {screen === "searching" && (
-                <SearchingScreen
+                <SearchingView
                     reduceMotion={reduceMotion}
                     preQueued={partySearch}
                     onMatched={(id) => {
@@ -673,7 +632,7 @@ export default function App() {
                         setScreen("menu");
                     }}
                 >
-                    <LobbyScreen
+                    <LobbyView
                         lobbyId={lobbyId}
                         me={accountProfile}
                         connecting={netStatus === "connecting"}
@@ -688,7 +647,7 @@ export default function App() {
             )}
             {screen === "playing" && world && (
                 <ErrorBoundary onReset={quitToMenu}>
-                    <LiveGame
+                    <GameView
                         key={session}
                         world={world}
                         net={netClient}

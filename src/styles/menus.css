@@ -1,17 +1,9 @@
-/* Menu-surface rules: the .db-card modal surface and its header strip, the
-   overflow regions a card scrolls, the range slider and the switch a settings
-   row is built from, the splash boot bar, the matchmaking radar, and the
-   keyframes those use.
-
-   Imported by src/index.css, which owns the tokens, the shared chrome
-   utilities and the shared keyframes these rules read. Everything here sits
-   inside the @layer vfx block so it keeps sitting above Tailwind's utilities. */
+/* Menu cards, sliders, switches, the loading bar and the matchmaking radar.
+   Imported by index.css; everything sits inside @layer vfx to win over Tailwind. */
 
 @layer vfx {
-    /* The modal card. The same surface as .db-hud-panel one weight heavier: the
-       --panel-2 glass a dialog needs to hold its own over a live globe, a
-       --line hairline and square corners. No shadow and no seam; the hairline
-       is what separates it from the map. */
+    /* Like .db-hud-panel with darker glass so it reads over the globe. Only the thin
+       border sets it apart from the map. */
     .db-card {
         background: var(--panel-2);
         backdrop-filter: blur(14px);
@@ -66,13 +58,8 @@
         background-clip: padding-box;
     }
 
-    /* Range sliders: the settings panel, the game rules and the battle plan.
-       accent-color alone leaves the track at the UA default, which is a pale
-       grey bar on a dark surface; this sinks the track to the hairline, squares
-       a blue thumb onto it and fills the stretch behind the thumb so the value
-       reads at a glance. Chromium has no progress pseudo-element, so the caller
-       states the filled share as --db-range-fill and the track paints it;
-       Firefox draws its own through ::-moz-range-progress. */
+    /* Chrome can't style the filled part of a slider, so the caller sets --db-range-fill.
+       Firefox uses ::-moz-range-progress instead. */
     .db-range {
         appearance: none;
         -webkit-appearance: none;
@@ -136,9 +123,7 @@
         background: var(--faint);
     }
 
-    /* The switch a settings row is toggled with: a hairline box with a dim
-       knob on the left when off, and when on a white knob on the right over a
-       blue fill, so the two states differ in more than position. */
+    /* On and off differ in color as well as knob position. */
     .db-switch {
         position: relative;
         width: 40px;
@@ -207,10 +192,8 @@
         opacity: 0.55;
     }
 
-    /* Matchmaking radar. Three static rings in the sensor colour with a wedge
-       sweeping a full turn every four seconds, transform-only. The .still
-       modifier is the caller passing the setting down as a prop; the two
-       stand-down rules answer for the OS preference and the document root. */
+    /* A sweep turns once every four seconds. .still and the two reduced-motion rules
+       stop it. */
     .db-radar {
         position: relative;
         width: 128px;
