@@ -1,11 +1,11 @@
 import {useRef} from "react";
 import {motion, useReducedMotion, useScroll, useTransform} from "motion/react";
-import {cn} from "../lib/cn.js";
-import Reveal from "./landing/Reveal.jsx";
-import {Eyebrow} from "./Primitives.jsx";
-import {chip} from "../lib/variants.js";
-import {useInViewOnce} from "../hooks/useInViewOnce.js";
-import GameIcon from "./GameIcon.jsx";
+import {cn} from "../../lib/cn.js";
+import Reveal from "./Reveal.jsx";
+import {Eyebrow} from "../Primitives.jsx";
+import {chip} from "../../lib/variants.js";
+import {useInViewOnce} from "../../hooks/useInViewOnce.js";
+import GameIcon from "../GameIcon.jsx";
 
 // One feature showcase: framed in-game screenshot on one side, briefing copy on
 // the other. The image wipes in (clip-path) on scroll and drifts with a light

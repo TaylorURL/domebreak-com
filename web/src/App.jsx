@@ -4,7 +4,7 @@ import Nav from "./components/layout/Nav.jsx";
 import Hero from "./components/landing/Hero.jsx";
 import Manifesto from "./components/landing/Manifesto.jsx";
 import PlayBand from "./components/landing/PlayBand.jsx";
-import ShowcaseSection from "./components/ShowcaseSection.jsx";
+import ShowcaseSection from "./components/landing/ShowcaseSection.jsx";
 import StatBand from "./components/StatBand.jsx";
 import FeatureGrid from "./components/landing/FeatureGrid.jsx";
 import CtaBand from "./components/CtaBand.jsx";
