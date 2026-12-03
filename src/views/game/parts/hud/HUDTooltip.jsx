@@ -3,9 +3,8 @@ import {createPortal} from "react-dom";
 import {clamp} from "../../../../utils/math/MathUtility.js";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 
-// How long the pointer rests on a control before its tooltip opens. Once one
-// has closed, the next opens at once for SKIP_MS, so a pass along the layer row
-// reads every name without sitting out the delay on each icon.
+// The hover delay. For SKIP_MS after one closes, the next opens at once, so sliding along
+// a row of icons shows each name.
 const DELAY_MS = 250;
 const SKIP_MS = 400;
 // The gap between a float and the control it belongs to, and the margin it
@@ -29,10 +28,8 @@ const noteClosed = () => {
 };
 const inSkipWindow = () => Date.now() - lastClosed < SKIP_MS;
 
-// Top and left for a float against its anchor's rect: the first side in SIDES
-// it fits on whole, lined up with the anchor's start, centre or end along the
-// other axis, then slid along that axis to stay inside the window. The HUD
-// re-renders on the game tick, so an unchanged position is left unwritten.
+// Places a float on the first side in SIDES where it fits, kept inside the window. An
+// unchanged position isn't rewritten, since the HUD re-renders every tick.
 function place(el, r, side, align) {
     const w = el.offsetWidth;
     const h = el.offsetHeight;
@@ -55,9 +52,8 @@ function place(el, r, side, align) {
     if (el.style.top !== top) el.style.top = top;
 }
 
-// Whether focus arrived from the keyboard, as the browser judges it. A click
-// focuses a button as well, and that focus must not reopen the tooltip the
-// press has just closed.
+// Whether focus came from the keyboard. A click also focuses a button, and that must not
+// reopen the tooltip the click closed.
 function keyboardFocus(el) {
     try {
         return el.matches(":focus-visible");
@@ -66,12 +62,8 @@ function keyboardFocus(el) {
     }
 }
 
-// A float: whatever the HUD lifts off a control, laid in a portal on <body> and
-// fixed to the window, so no drawer, clipped overflow or stacking context in
-// the HUD can cut it off or bury it. The portal sits outside the app root's own
-// stacking context, so its z-50 clears every HUD layer. It is placed against
-// `anchor` (a ref to the control) after every render, so a float whose content
-// changes size while it is open still keeps clear of the window's edges.
+// Rendered in a portal on <body> so nothing in the HUD can clip or cover it. It is placed
+// again after every render, so it stays inside the window when its size changes.
 export function HudFloat({anchor, side = "top", align = "center", className, children, ...rest}) {
     const ref = useRef(null);
     useLayoutEffect(() => {
@@ -86,19 +78,8 @@ export function HudFloat({anchor, side = "top", align = "center", className, chi
     );
 }
 
-// The HUD's tooltip, for a control that carries no words of its own: its name
-// set on the panel surface in the interface's own type, where an OS tooltip
-// would arrive late and unstyled and never for the keyboard. It opens once the
-// pointer has rested DELAY_MS on the control and at once on keyboard focus, and
-// closes on leave, blur, Escape or a press, so it never sits over the thing just
-// clicked.
-//
-// It wraps exactly one element, which keeps its own accessible name (an
-// aria-label on an icon-only control); while open the tooltip describes it
-// through aria-describedby. `hint` is a key, set in the key badge; `detail` is a
-// second line in the faint ink. `truncatedOnly` is for a control whose label is
-// on screen already: the tooltip opens only while that label is cut short.
-// `disabled` keeps it shut, as while the control's own menu is open.
+// Used instead of the browser tooltip, which is slow, unstyled and ignores the keyboard.
+// `truncatedOnly` opens it only when the control's label is cut off.
 export default function HUDTooltip({
     label,
     hint,
