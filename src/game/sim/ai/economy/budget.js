@@ -5,7 +5,7 @@
 // wartime capital) hold the treasury until they are affordable, so nothing
 // cheaper can drain the points they are saving toward.
 import {ECONOMY, UNITS, WARHEADS} from "../../../../constants/game/GameConstants.js";
-import {BLOCK_URGENCY} from "../doctrine/lib.js";
+import {BLOCK_URGENCY} from "../../../../models/ai/doctrines/DoctrineWants.js";
 import {BUDGET, THINK} from "../../../../constants/ai/AITuningConstants.js";
 
 const itemCost = (it) => (it.kind === "ammo" ? WARHEADS[it.type]?.prodCost || 0 : UNITS[it.type]?.cost || 0);

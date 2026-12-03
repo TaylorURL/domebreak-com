@@ -4,11 +4,11 @@
 // orders the buy plan, and a want at or above BLOCK_URGENCY holds the treasury
 // until it is affordable; reserve is the points cushion kept on hand past the
 // price. Doctrines compose these builders and scale their urgencies.
-import {UNITS, WARHEADS} from "../../../../constants/game/GameConstants.js";
-import {prodCount, unitLockReason} from "../../../../models/production/Production.js";
-import {hasAnnexTargets} from "../../../../models/worlds/WorldQueries.js";
-import {WANTS} from "../../../../constants/ai/AITuningConstants.js";
-import {clamp} from "../../../../utils/math/MathUtility.js";
+import {UNITS, WARHEADS} from "../../../constants/game/GameConstants.js";
+import {prodCount, unitLockReason} from "../../production/Production.js";
+import {hasAnnexTargets} from "../../worlds/WorldQueries.js";
+import {WANTS} from "../../../constants/ai/AITuningConstants.js";
+import {clamp} from "../../../utils/math/MathUtility.js";
 
 // Wants at or above this urgency block lower-urgency spending while
 // unaffordable. ONLY deliberate emergencies (bootstrap industry, a naked

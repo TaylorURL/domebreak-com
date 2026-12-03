@@ -12,7 +12,7 @@ import {
     offenseWants,
     radarWants,
     wantList,
-} from "./lib.js";
+} from "../../../../models/ai/doctrines/DoctrineWants.js";
 
 export default {
     id: "projection",
