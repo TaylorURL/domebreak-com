@@ -1,11 +1,5 @@
-// Memoized map-layer FeatureCollection builders for GameView's <Source> layers. The only
-// state kept here is the checksum caches that let a memo hand back its previous
-// collection by reference; everything else derives GeoJSON from engine state (w) and the
-// handful of UI toggles/inputs the map layers care about.
-//
-// The world is mutated in place, so w and its arrays keep the same identity every
-// tick; each memo lists w.time (the tick counter) as its recompute trigger. That
-// pattern is invisible to exhaustive-deps, so it's disabled for this file.
+// Builds the GeoJSON for GameView's map layers. The world changes in place, so each memo reruns on
+// w.time, which exhaustive-deps can't follow.
 /* eslint-disable react-hooks/exhaustive-deps */
 import {useMemo, useRef} from "react";
 import {
@@ -26,28 +20,18 @@ import {
 import {CAPTURE, NEUTRAL} from "../../constants/game/GameConstants.js";
 import {circle, gcTrail, geoCircle, GEODESIC_MAX_KM, withinKm} from "../../utils/geo/GeodesicUtility.js";
 
-// Coverage rings render round in whichever projection is showing: a true geodesic
-// cap on the globe, the Mercator disc on the flat map. Past GEODESIC_MAX_KM a cap
-// folds toward the antipode instead of reading as a ring, so the near-global strike
-// envelopes (a silo or SSBN reaches 20000km) stay on the Mercator disc even on the
-// globe. Module-level (not a hook dep) so the memos below only react to `globe`,
-// which they already list.
+// Rings are true circles on the globe and Mercator discs on the flat map. Past GEODESIC_MAX_KM a globe
+// circle folds over the far side, so near-global ranges stay Mercator discs.
 const coverageRing = (globe, lng, lat, km, steps, innerKm = 0) =>
     (globe && km <= GEODESIC_MAX_KM ? geoCircle : circle)(lng, lat, km, steps, innerKm);
 
-// The map is black and white, so these are the two inks a coverage ring can take.
-// A sensor ring is the one pale blue on the map (--cyan); a selected platform's
-// strike envelope is drawn in the white accent. Literals rather than tokens:
-// these go into MapLibre paint expressions, which are evaluated in the map's own
-// worker and never see a CSS variable.
+// Sensor rings are pale blue (--cyan) and strike rings white. These are literal colors because
+// MapLibre paint runs in its own worker, which can't read CSS variables.
 const SENSOR_INK = "#9ecbff";
 const STRIKE_INK = "#ffffff";
 
-// Rolling 32-bit checksum helpers for the change-detectors below — the same
-// Math.imul(31) mix useOwnershipLayer / useDiplomacyLayer gate their heavy
-// rebuilds on. Folding the inputs that actually reach the GeoJSON lets a memo
-// return its previous FeatureCollection by reference on the (very common)
-// tick where nothing moved, so the <Source> deep-equal never runs.
+// Checksums of what each layer draws, so on a tick where nothing moved a memo returns its old object
+// and the map skips its deep compare.
 const foldNum = (sig, n) => (Math.imul(sig, 31) + n) | 0;
 const foldStr = (sig, s) => {
     for (let i = 0; i < s.length; i++) sig = (Math.imul(sig, 31) + s.charCodeAt(i)) | 0;
@@ -71,13 +55,8 @@ export function useLiveLayers({w, mySlot, backdrop, layers, selUnit, teamColor, 
         }),
         [backdrop],
     );
-    // Passive NEUTRAL cities bordering MY territory — a neutral city within
-    // annexBorderKm of one of my own cities, i.e. one my ground troops could march
-    // on and annex (the same adjacency gate occupation.annexCity enforces). Every
-    // other neutral city stays pure scenery; surfacing just the bordering ones lets
-    // the player SEE what they can go take without lighting up the whole neutral
-    // world. Keyed on city ownership only (positions are static), so a fallout-driven
-    // vitality tick that rebuilds the dot layer doesn't re-run this O(cities) scan.
+    // Neutral cities within annexBorderKm of the player's cities: the ones troops can take (annexCity in
+    // Occupation.js). Keyed on ownership only, since city positions never change.
     const borderNeutralSigRef = useRef(null);
     const borderNeutralRef = useRef(null);
     const borderNeutralIds = useMemo(() => {
@@ -97,18 +76,8 @@ export function useLiveLayers({w, mySlot, backdrop, layers, selUnit, teamColor, 
         return ids;
     }, [w.cities, w.time, mySlot]);
 
-    // Cities in neutral (inactive) countries are otherwise pure scenery — no ruin,
-    // no health halo, and non-interactable in GameView's onCityClick / openCityMenu;
-    // only the bordering-neutral capture targets above earn a dot here (tagged with
-    // the `neutral` flag), so the map, the hit tests, and the game rules stay aligned.
-    //
-    // Rebuilding a feature for every living city (2565 across the whole world) each tick is the single
-    // biggest per-frame allocation on the map, so the rebuild is gated on a
-    // checksum over everything a city dot encodes: owner + alive + vitality per
-    // city, plus each nation's active flag and my relation to it (relation is
-    // what teamColor turns into the dot color). Vitality is folded at 1/255
-    // steps — finer than the halo paint can show — so a slow fallout bleed only
-    // re-derives the FC when the change could actually appear.
+    // Of the neutral cities, only the bordering ones above get a dot. Rebuilding all 2565 cities is the map's
+    // biggest per-tick cost, so it waits on a checksum of everything a dot shows.
     const liveSigRef = useRef(null);
     const liveFCRef = useRef(null);
     const liveFC = useMemo(() => {
@@ -128,8 +97,7 @@ export function useLiveLayers({w, mySlot, backdrop, layers, selUnit, teamColor, 
         liveFCRef.current = {
             type: "FeatureCollection",
             features: w.cities.reduce((acc, c) => {
-                // Own + other active nations' cities always draw; a passive neutral
-                // city draws only while it borders my land (a capture target).
+                // Active nations' cities always draw; a neutral city draws only while it borders the player.
                 const active = isActive(w, c.slot);
                 if (!active && !borderNeutralIds.has(c.id)) return acc;
                 acc.push({
@@ -138,7 +106,7 @@ export function useLiveLayers({w, mySlot, backdrop, layers, selUnit, teamColor, 
                         id: c.id,
                         cap: c.cap ? 1 : 0,
                         mine: c.slot === mySlot ? 1 : 0,
-                        neutral: active ? 0 : 1, // a bordering neutral I can march on and annex
+                        neutral: active ? 0 : 1, // a bordering neutral the player can annex
                         dead: c.alive ? 0 : 1,
                         vit: c.alive ? vitalityOf(c) : 1,
                         color: c.alive ? teamColor(c.slot) : "#3a3a3a",
@@ -151,11 +119,8 @@ export function useLiveLayers({w, mySlot, backdrop, layers, selUnit, teamColor, 
         return liveFCRef.current;
     }, [w.cities, w.nations, w.time, mySlot, borderNeutralIds]);
 
-    // Radioactive fallout footprints: one polygon per active cloud, its opacity
-    // driven by the same intensity curve the tick uses for damage, so the visible
-    // haze and the real danger zone are always the same shape and strength. Not
-    // fog-gated — a contamination cloud is a physical, map-scale hazard everyone
-    // can see. Rebuilds each tick (w.time) as clouds grow, drift, and decay.
+    // One polygon per fallout cloud, faded by the same curve that sets its damage. Everyone sees it,
+    // through fog of war too.
     const falloutFC = useMemo(() => {
         const clouds = (w.effects || []).filter((fx) => fx.type === "fallout");
         if (!clouds.length) return EMPTY_FC; // stable identity — no clouds costs nothing per tick
@@ -169,11 +134,8 @@ export function useLiveLayers({w, mySlot, backdrop, layers, selUnit, teamColor, 
         };
     }, [w.effects, w.time, globe]);
 
-    // Ground occupation in progress: a ring around every city currently being
-    // captured, colored by the occupier and filled by how far the capture has
-    // advanced (c.capture.progress). Map-scale event — like fallout, not fog-gated
-    // — so the player sees a province being taken (theirs or an enemy's). Rebuilds
-    // each tick (w.time) as progress climbs or bleeds off.
+    // A ring around each city being captured, in the captor's color and filled by progress.
+    // Like fallout, it shows through fog of war.
     const captureFC = useMemo(() => {
         const taking = w.cities.filter((c) => c.alive && c.capture && c.capture.progress > 0.02);
         if (!taking.length) return EMPTY_FC; // stable identity — peacetime costs one cheap scan
@@ -187,17 +149,11 @@ export function useLiveLayers({w, mySlot, backdrop, layers, selUnit, teamColor, 
         };
     }, [w.cities, w.time, teamColor, globe]);
 
-    // Fog of war: enemy assets exist on my map only where my sensor picture
-    // covers them — my own units are always mine to see. Allies share their radar
-    // net, so the picture is the whole coalition's coverage (sharedSensorsOf), not
-    // just my own emitters. unitVisibleTo also splits out submarines, which only
-    // surface under coalition ASW (sonar) coverage and vanish back into the fog
-    // otherwise. Everything drawn from w.units below goes through visUnits so
-    // hidden forces never leak a pixel.
+    // Fog of war: enemy units show only inside the sensor cover the player shares with allies. Everything
+    // below draws from visUnits so nothing hidden leaks onto the map.
     const mySensors = useMemo(() => sharedSensorsOf(w, mySlot), [w.units, w.time, mySlot]);
     const mySubSensors = useMemo(() => sharedSubSensorsOf(w, mySlot), [w.units, w.time, mySlot]);
-    // Slots I share radar with — my own plus every living ally. Their emitters
-    // ring on my map too, so the coverage I borrow is legible, not invisible.
+    // The player and every living ally, whose radar rings all show on the player's map.
     const radarSlots = useMemo(() => new Set([mySlot, ...alliedSlots(w, mySlot)]), [w.nations, w.time, mySlot]);
     // Precomputed sensor lists are threaded into unitVisibleTo so the fog filter
     // is O(units) instead of O(units^2) (it would otherwise rebuild sensorsOf per unit).
@@ -206,17 +162,8 @@ export function useLiveLayers({w, mySlot, backdrop, layers, selUnit, teamColor, 
         [w.units, w.time, mySlot, mySensors, mySubSensors],
     );
 
-    // Radar coverage is the COALITION's detection picture — my own emitters and
-    // my allies' (radarSlots), never an enemy's radars my sensors happen to
-    // reveal. Allied rings make the shared coverage visible. The ring FC and the
-    // emitter list for the animated ping share one filter and one rebuild —
-    // RadarPulse regenerates the expanding ring itself each animation frame;
-    // radarEmitters only feeds it where the emitters are and how far they reach.
-    // Every emitter rings in the one pale blue a sensor carries, so a coverage
-    // boundary never reads as a unit's allegiance. The 44-step ring geometry only
-    // regenerates when the checksum over emitter identity/position/range (or the
-    // projection, which reshapes the ring) moves — a wall of static ground radars
-    // costs one scan per tick.
+    // Radar rings for the player's and allies' sensors, never an enemy's. They rebuild only when a checksum
+    // of emitter position and range, or the projection, changes.
     const radarSigRef = useRef(null);
     const radarRef = useRef(null);
     const {radarFC, radarEmitters} = useMemo(() => {
@@ -251,9 +198,7 @@ export function useLiveLayers({w, mySlot, backdrop, layers, selUnit, teamColor, 
         };
         return radarRef.current;
     }, [layers.radar, w.units, w.time, mySlot, radarSlots, globe]);
-    // Same checksum gate for the defense bubbles: position, engagement range
-    // (the radar link stretches the outer edge, so the live range is folded,
-    // not the static one), and allegiance color (relations can flip it).
+    // Same check for defense bubbles, using the live range because a radar link stretches it.
     const defenseSigRef = useRef(null);
     const defenseFCRef = useRef(null);
     const defenseFC = useMemo(() => {
@@ -309,10 +254,7 @@ export function useLiveLayers({w, mySlot, backdrop, layers, selUnit, teamColor, 
                 radius = def.detect ? radarRangeOf(sel.type) : def.range;
                 isRadar = 1;
             } else if (def.kind === "offense") {
-                // Strike platforms — silo, TEL, hypersonic battery, subs, the orbital
-                // strike bus, ground guns — show how far their munition reaches. The
-                // strategic ranges are huge (an ICBM is near-global), which is the
-                // point: the reach IS the overlay. Painted in the strike ink below.
+                // Strike units show how far their weapon reaches, even when that is nearly the whole globe.
                 radius = def.range;
                 isStrike = 1;
             }
@@ -323,10 +265,7 @@ export function useLiveLayers({w, mySlot, backdrop, layers, selUnit, teamColor, 
                 isStrike = 1;
                 isRadar = 0;
             }
-            // Draw the ring for any sensor, orbital, or strike platform regardless of
-            // size (their reach IS the point), plus any ring small enough not to
-            // clutter the surface map. The 4000km cap exists only to keep big
-            // dedicated-sensor rings off the map, so it doesn't gate these.
+            // Sensor, orbital and strike rings always draw. Other rings over 4000 km are skipped as clutter.
             if (radius && (def.detect || def.orbital || isStrike || radius <= 4000)) {
                 const c = coverageRing(
                     globe,
@@ -344,9 +283,7 @@ export function useLiveLayers({w, mySlot, backdrop, layers, selUnit, teamColor, 
                 f.push(c);
             }
         }
-        // The being-placed / relocating unit's ghost ring is drawn by PlacementGhost
-        // (its own source), so cursor motion never re-renders GameView — only the
-        // selected unit's standing ring lives here.
+        // PlacementGhost draws the ring of a unit being placed, so moving the cursor doesn't re-render GameView.
         return {type: "FeatureCollection", features: f};
     }, [w.units, w.time, selUnit, mySlot, globe]);
 
@@ -369,9 +306,8 @@ export function useLiveLayers({w, mySlot, backdrop, layers, selUnit, teamColor, 
         }),
         [w.units, w.time, mySlot],
     );
-    // Dashed course line through every remaining waypoint + a marker on the
-    // destination, for each of my ships that's under way. Longitudes unwrap
-    // leg by leg so a dateline crossing doesn't streak across the map.
+    // Course lines for the player's moving ships. Longitudes unwrap leg by leg so a dateline
+    // crossing doesn't streak across the map.
     const sailLines = useMemo(
         () => ({
             type: "FeatureCollection",
@@ -400,12 +336,8 @@ export function useLiveLayers({w, mySlot, backdrop, layers, selUnit, teamColor, 
         [w.units, w.time, mySlot],
     );
 
-    // Battle-plan preview: the active plan's attacker→target strike arcs, its target
-    // markers, and its attacker origins, derived from the SAME solve the reconciler fires
-    // (planPreview in sim/battlePlan.js) so the drawn lines and the real orders never
-    // disagree. Only present while the Battle Planning panel is open on a plan with
-    // content; otherwise battlePreview is undefined and each collection is the stable
-    // empty FC, so an idle overlay costs the map nothing.
+    // Battle plan preview, from the same solve the reconciler fires (planPreview in BattlePlan.js), so the
+    // lines match the real orders. Empty while the Battle Planning panel is closed.
     const planArcsFC = useMemo(
         () =>
             battlePreview?.arcs?.length
