@@ -6,7 +6,7 @@ import NewGameRules from "./views/menus/NewGameRulesView.jsx";
 import LiveGame from "./views/game/GameView.jsx";
 import ErrorBoundary from "./components/app-shell/ErrorBoundary.jsx";
 import PauseMenu from "./components/menus/PauseMenu.jsx";
-import SettingsPanel from "./ui/screens/SettingsPanel.jsx";
+import SettingsPanel from "./components/menus/SettingsPanel.jsx";
 import SaveLoadPanel from "./components/menus/SaveLoadPanel.jsx";
 import LoginScreen from "./views/accounts/LoginView.jsx";
 import SplashSequence from "./views/menus/SplashView.jsx";
