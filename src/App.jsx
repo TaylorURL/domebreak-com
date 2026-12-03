@@ -29,7 +29,7 @@ import {
     signOut,
     touch,
 } from "./services/accounts/AccountService.js";
-import {connectMatch} from "./net/gameClient.js";
+import {connectMatch} from "./services/matches/GameClientService.js";
 import {supabase} from "./services/supabase/SupabaseService.js";
 import MeBadge from "./ui/common/MeBadge.jsx";
 import TitleBarDrag from "./ui/common/TitleBarDrag.jsx";

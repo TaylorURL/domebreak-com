@@ -1,10 +1,10 @@
-// Snapshot reconciliation (src/net/gameClient.js absorb): the client keeps ONE
+// Snapshot reconciliation (src/services/matches/GameClientService.js absorb): the client keeps ONE
 // world object for the whole match and overwrites it in place from each server
 // snapshot, so every engine ref stays valid. absorb must add the snapshot's keys,
 // drop keys the snapshot no longer has, keep the same object identity, and re-stamp
 // mySlot. Deterministic.
 import {describe, expect, it} from "vitest";
-import {absorb, reconcile, PREDICT_TTL_MS} from "../../../src/net/gameClient.js";
+import {absorb, reconcile, PREDICT_TTL_MS} from "../../../src/services/matches/GameClientService.js";
 
 // send() stamps every pending command with exp: Date.now() + PREDICT_TTL_MS;
 // mirror that here against a fixed clock so the tests stay deterministic.
