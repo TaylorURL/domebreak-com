@@ -9,10 +9,8 @@ export function usePlacementChecks({mapRef, w, mySlot, myGid}) {
         return m ? m.queryRenderedFeatures(e.point, {layers: ["country-fill"]}) : [];
     };
     const onLand = (e) => featsAt(e).length > 0;
-    // Buildable land = your home country (the map polygon, fast path) OR ground you
-    // have CONQUERED — land annexed from a neutral or captured in war, where you now
-    // hold the nearest city (inControlledTerritory). So taking bordering territory
-    // grows where you can build, exactly as it does for the AI.
+    // The player can build at home or on captured land where they hold the nearest city, the same rule
+    // the AI follows.
     const inMyLand = (e) => {
         const fs = featsAt(e);
         if (myGid) {
