@@ -4,7 +4,7 @@
 // drop keys the snapshot no longer has, keep the same object identity, and re-stamp
 // mySlot. Deterministic.
 import {describe, expect, it} from "vitest";
-import {absorb, reconcile, PREDICT_TTL_MS} from "../../../src/services/matches/GameClientService.js";
+import {absorb, reconcile, PREDICT_TTL_MS} from "../GameClientService.js";
 
 // send() stamps every pending command with exp: Date.now() + PREDICT_TTL_MS;
 // mirror that here against a fixed clock so the tests stay deterministic.
