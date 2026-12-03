@@ -1,9 +1,7 @@
 import {useEffect, useRef, useState} from "react";
 
-// Reveal-on-scroll built on the native IntersectionObserver. Fails open: if IO
-// is unavailable, content shows immediately. The observer emits an initial
-// callback for elements already on screen, so above-the-fold content reveals
-// right away.
+// Uses IntersectionObserver. If the browser lacks it, content shows at once, so nothing
+// stays hidden.
 export function useInViewOnce({rootMargin = "-10% 0px -10% 0px"} = {}) {
     const ref = useRef(null);
     // Start visible when IntersectionObserver is unavailable, so content is never
