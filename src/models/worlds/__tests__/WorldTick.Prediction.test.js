@@ -4,9 +4,9 @@
 // snapshot (the online production-queue stutter/stall bug). The full tick
 // (predict=false, used solo and by the server) advances everything. Deterministic.
 import {describe, expect, it} from "vitest";
-import {createWorld} from "../../../src/models/worlds/World.js";
-import {step} from "../../../src/models/worlds/WorldTick.js";
-import {WARHEADS} from "../../../src/constants/game/GameConstants.js";
+import {createWorld} from "../World.js";
+import {step} from "../WorldTick.js";
+import {WARHEADS} from "../../../constants/game/GameConstants.js";
 
 const ammoType = Object.keys(WARHEADS).find((t) => WARHEADS[t].prodTime > 0);
 const prodTime = WARHEADS[ammoType].prodTime;
