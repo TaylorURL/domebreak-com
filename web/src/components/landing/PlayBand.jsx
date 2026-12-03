@@ -1,10 +1,10 @@
 import {Check} from "lucide-react";
-import Reveal from "./Reveal.jsx";
-import GameIcon from "./GameIcon.jsx";
-import PlayCta from "./PlayCta.jsx";
-import {Eyebrow} from "./Primitives.jsx";
-import {button, panel} from "../lib/variants.js";
-import {cn} from "../lib/cn.js";
+import Reveal from "../Reveal.jsx";
+import GameIcon from "../GameIcon.jsx";
+import PlayCta from "../PlayCta.jsx";
+import {Eyebrow} from "../Primitives.jsx";
+import {button, panel} from "../../lib/variants.js";
+import {cn} from "../../lib/cn.js";
 
 const PERKS = [
     "Free to play, with no purchase and no paywall",
