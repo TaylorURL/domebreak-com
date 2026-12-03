@@ -4,7 +4,7 @@
 // the line itself sits at the foot with what is building and what is behind it.
 // Presentation only — every mutation goes through the engine api.
 import {useState} from "react";
-import {DrawerScreen, DrawerTabs} from "./ScreenFrame.jsx";
+import {DrawerScreen, DrawerTabs} from "../../views/game/parts/drawer/PanelFrame.jsx";
 import UnitIcon from "../../components/icons/UnitIcon.jsx";
 import Icon from "../../components/icons/Icon.jsx";
 import Points from "../../components/stats/Points.jsx";

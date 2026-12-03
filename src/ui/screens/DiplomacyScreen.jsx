@@ -5,7 +5,7 @@
 // Presentation only — declareWar / offerPeace / proposeAlliance / breakAlliance
 // go through the api.
 import {useState} from "react";
-import {DrawerScreen} from "./ScreenFrame.jsx";
+import {DrawerScreen} from "../../views/game/parts/drawer/PanelFrame.jsx";
 import Standing from "../../views/game/parts/overlays/Standing.jsx";
 import Flag from "../../components/icons/Flag.jsx";
 import Icon from "../../components/icons/Icon.jsx";

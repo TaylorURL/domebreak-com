@@ -1,5 +1,5 @@
 import {useState} from "react";
-import {DrawerScreen} from "./ScreenFrame.jsx";
+import {DrawerScreen} from "../../views/game/parts/drawer/PanelFrame.jsx";
 import {EVENT_KINDS, feedRows} from "../../utils/news/NewsHeadlineUtility.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {plural} from "../../utils/formatting/FormatUtility.js";

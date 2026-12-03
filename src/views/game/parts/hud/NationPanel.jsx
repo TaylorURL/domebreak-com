@@ -12,7 +12,7 @@ import {
     vitalityOf,
 } from "../../../../models/worlds/World.js";
 import {fmtGdp, fmtNet, fmtPop} from "../../../../utils/formatting/FormatUtility.js";
-import {DrawerScreen} from "../../../../ui/screens/ScreenFrame.jsx";
+import {DrawerScreen} from "../drawer/PanelFrame.jsx";
 import Icon from "../../../../components/icons/Icon.jsx";
 import Meter from "../../../../components/stats/Meter.jsx";
 import PopTrend from "../../../../components/stats/PopTrend.jsx";

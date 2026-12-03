@@ -8,10 +8,10 @@
 //
 // ScreenFrame is the modal shell the country dossier floats in: a scrim over
 // the map, the panel centred inside it, Esc to close.
-import {useModal} from "../../hooks/modals/useModal.js";
-import {iconButton} from "../../constants/styles/VariantConstants.js";
-import Icon from "../../components/icons/Icon.jsx";
-import {cn} from "../../utils/styles/ClassNameUtility.js";
+import {useModal} from "../../../../hooks/modals/useModal.js";
+import {iconButton} from "../../../../constants/styles/VariantConstants.js";
+import Icon from "../../../../components/icons/Icon.jsx";
+import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 
 // The header every drawer screen carries. `caption` is the dim line at the
 // right; wrap its figures in <b> so they set in mono against the sentence.

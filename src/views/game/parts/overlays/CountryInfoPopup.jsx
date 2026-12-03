@@ -5,7 +5,7 @@
 // though it's context-triggered. Presentation only — every war / peace /
 // alliance action goes through the same api entry points DiplomacyScreen
 // uses.
-import ScreenFrame from "../../../../ui/screens/ScreenFrame.jsx";
+import ScreenFrame from "../drawer/PanelFrame.jsx";
 import Standing from "./Standing.jsx";
 import Flag from "../../../../components/icons/Flag.jsx";
 import {DIPLOMACY} from "../../../../constants/game/GameConstants.js";
