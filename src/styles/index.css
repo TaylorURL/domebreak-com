@@ -1,31 +1,10 @@
-/* DomeBreak's stylesheet root (Tailwind v4): the Tailwind import, the bundled
-   display face, an @layer base global reset for the html/body/#root elements no
-   utility can attach to, the :root token layer, the @theme mapping of those
-   tokens onto Tailwind's namespace, and the shared chrome utilities every
-   surface is drawn with. The rules for one region of the UI live in one file
-   under styles/ and are imported below, so a rule is only ever in one place.
-
-   Design language: black and white with one blue. A black ground, white text,
-   hairline borders, square corners, Inter for words and JetBrains Mono for
-   numbers, and TaylorURL blue as the accent: the primary action, the selected
-   state, the focus ring and the progress fill. Every other colour appears only
-   where it means something: red for hostile and danger, green for ready, pale
-   blue for an interceptor or a sensor ring, ally blue for an allied nation on
-   the map. Tailwind's Preflight sits underneath it all.
-
-   Motion answers to two gates, here and in every styles/ file. A media query
-   reads the OS preference, and `[data-reduce-motion="true"]` on the document
-   root reads the resolved preference App.jsx writes there, which folds in the
-   in-game setting a media query cannot see. Each stand-down is written under
-   both, so an animation is only ever added in one place and turned off in the
-   two that follow it. */
+/* Black and white with one blue accent; other colors only where they mean something.
+   Reduced motion is turned off twice: by media query and by the in-game data-reduce-motion. */
 
 @import "tailwindcss";
 
-/* Both faces ship inside the bundle rather than being fetched: the desktop
-   build runs with no network, so each weight the UI sets type in is imported
-   here and emitted into dist/ as woff2. Latin subsets only, and only the
-   weights something on screen actually asks for. */
+/* Fonts are bundled because the desktop build runs offline. Only Latin and only
+   the weights in use. */
 @import "@fontsource/inter/latin-400.css";
 @import "@fontsource/inter/latin-500.css";
 @import "@fontsource/inter/latin-600.css";
@@ -44,10 +23,8 @@
 
 @plugin "tailwindcss-animate";
 
-/* Global base reset. These target html/body/#root — elements no utility class
-   can attach to — so they must live here, not on a component. The height:100%
-   chain is load-bearing: the MapLibre map and every height:100% layout collapse
-   to 0px without it. In @layer base so component utilities still win. */
+/* No class can reach html, body and #root, so their reset lives here. Without the
+   height: 100% chain the map collapses to 0px. */
 @layer base {
     html,
     body,
@@ -87,13 +64,8 @@
         cursor: pointer;
     }
 
-    /* Native-app focus. The UA/OS focus ring — whose color follows the macOS
-       accent, so it reads red on some machines — otherwise draws around every
-       element that takes focus, including the modal shells that hold focus via
-       tabIndex=-1 (which rings the entire screen) and any element after a
-       click. Suppress it everywhere, then restore a single on-theme ring for
-       keyboard navigation only: mouse/programmatic focus stays quiet while
-       keyboard users still see where focus lands. */
+    /* The browser's focus ring can ring the whole screen and follows the system color.
+       Hide it, then show an on-theme ring only for keyboard users. */
     :focus {
         outline: none;
     }
@@ -103,19 +75,15 @@
         outline-offset: 2px;
     }
 
-    /* Containers that only ever take focus programmatically (modal shells,
-       scroll regions carrying tabIndex=-1) never show a ring — not even the
-       keyboard one. */
+    /* Elements with tabIndex=-1, like modal shells, never show a ring. */
     [tabindex="-1"]:focus,
     [tabindex="-1"]:focus-visible {
         outline: none;
     }
 }
 
-/* Design tokens — the single source of truth. Every var(--x) reference (in the
-   chrome utilities below, in the per-surface files imported above, and in
-   components' dynamic inline styles, e.g. --era, --flame, --i, --a, --dist,
-   --delay, --sz set from JS) resolves against these. */
+/* Design tokens. Every var(--x) in the styles and in inline styles set from JS reads
+   from here. */
 :root {
     --bg: #000000;
     --bg-2: #0a0a0a;
@@ -130,13 +98,8 @@
     --text: #f4f4f4;
     --dim: #a3a3a3;
     --faint: #5e5e5e;
-    /* The accent is TaylorURL blue, in two steps because one blue cannot do
-       both jobs on black. --accent is the step that reads as a line, a lamp, a
-       progress fill or a word (5.2:1 on the ground); --accent-fill is the
-       deeper step a primary button, a chosen segment or a "You" seat is filled
-       with, because white ink only clears AA on that one (5.0:1). Hover on a
-       line brightens to --accent-hi; hover on a fill deepens to
-       --accent-fill-hi. --accent-ink is the text on a fill. */
+    /* Two blues: --accent for lines and text on black, and the darker --accent-fill for
+       filled buttons, since white text only meets AA contrast on that one. */
     --accent: #3d76ff;
     --accent-hi: #4f86ff;
     --accent-fill: #2b64f0;
@@ -144,9 +107,8 @@
     --accent-ink: #ffffff;
     --accent-soft: rgba(61, 118, 255, 0.14);
     --accent-line: rgba(61, 118, 255, 0.5);
-    /* --blue is the hover border on a neutral control. --cyan is the one colour
-       a sensor carries: an interceptor in flight and a radar ring. --ally
-       states a nation's relationship on the map, not a readout. */
+    /* --cyan is only for interceptors and radar rings; --ally is only for allies
+       on the map. */
     --blue: #9a9a9a;
     --cyan: #9ecbff;
     --red: #e0574f;
@@ -172,17 +134,8 @@
     --ease-io: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
-/* Maps the palette/typography/radius tokens onto Tailwind's namespace so
-   utilities generate (bg-panel, text-dim, border-line, font-mono, etc.). Every
-   value is a var() reference back to :root above.
-
-   `inline` is load-bearing: it makes each utility emit the underlying var(--x)
-   directly (e.g. `.bg-sunk { background: var(--sunk) }`) instead of a
-   pre-resolved `--color-sunk`. Without it, Tailwind resolves `var(--sunk)` once
-   at :root and it never re-resolves, so a scoped block that overrides the base
-   vars — as .db-card does in styles/menus.css — silently fails and its
-   descendants keep the root palette. With `inline`, the override cascades into
-   every utility inside the scope, as intended. */
+/* Gives Tailwind classes like bg-panel. `inline` is needed so a block that overrides the
+   colors, like .db-card in menus.css, also changes the classes inside it. */
 @theme inline {
     --color-bg: var(--bg);
     --color-bg-2: var(--bg-2);
@@ -228,15 +181,10 @@
     --ease-io: var(--ease-io);
 }
 
-/* Shared chrome — the vocabulary every surface is assembled from, and the
-   keyframes more than one of them animates with. Nothing here belongs to a
-   single screen; a rule that does belongs in one of the files imported above.
-   In @layer vfx so it sits above Tailwind's utilities. */
+/* Pieces used on many screens. A rule for one screen goes in that screen's file. */
 @layer vfx {
-    /* Status LED. The tone classes set nothing but the colour; the lamp reads
-       currentColor, so one tone swaps it. Live is the only one that blinks,
-       because a blinking light means something is happening and four of them
-       blinking means nothing does. */
+    /* Status light. Tone classes only set the color. Only "live" blinks, so a
+       blinking light always means something is happening. */
     .db-led {
         width: 6px;
         height: 6px;
@@ -271,11 +219,8 @@
         animation: none;
     }
 
-    /* Segmented meter. Laid over a filled track, it punches a 2px gap every 8px
-       so the fill reads as a row of lit ticks rather than a smooth bar — a
-       quantity a glance can count. The gaps are painted in the track colour,
-       which --db-seg-gap overrides where the track is not --sunk. The track
-       carries the positioning context so the ticks can never paint past it. */
+    /* Splits a bar into countable ticks with a 2px gap every 8px. Set --db-seg-gap
+       when the track isn't --sunk. */
     .db-seg {
         position: relative;
     }
@@ -288,11 +233,8 @@
         background: repeating-linear-gradient(90deg, transparent 0 6px, var(--db-seg-gap, var(--sunk)) 6px 8px);
     }
 
-    /* The panel — every docked panel, popover and context menu. Black glass
-       over the map, one hairline, square corners. A panel with nothing behind
-       it takes the solid surface through .db-hud-solid in hud.css; the status
-       strip, the dock and the drawer are solid outright, so no map label ghosts
-       through the chrome. */
+    /* Every panel and menu: dark glass over the map. Use .db-hud-solid in hud.css
+       for a solid one. */
     .db-hud-panel {
         background: var(--panel);
         border: 1px solid var(--line);
