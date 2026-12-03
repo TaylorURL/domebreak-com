@@ -1,20 +1,5 @@
-// Procedural audio: every sound — muted UI, launches, concussions, and the
-// adaptive soundtrack — is synthesized live through the Web Audio API, so the
-// game ships zero audio assets. One lazy AudioContext feeds a mastered signal
-// path: two source buses (music / sfx) sum into a master gain, through a
-// convolution reverb send for space and a limiter that keeps stacked sounds
-// from clipping into mush. The context is created suspended-safe and unlocked
-// by the first user gesture (autoplay policy); the soundtrack starts then.
-//
-// Aesthetic: restrained and cinematic, not arcade. Sounds are noise-forward,
-// low, and heavily filtered — muffled concussions, air-raid sirens, radar
-// sweeps, tactile clicks, low drones — never bright pitched beeps or melodic
-// jingles. Two systems make it feel alive rather than canned:
-//   • Ducking — a big detonation briefly dips the music so the impact lands.
-//   • Combat heat — every violent cue raises a heat value that decays in the
-//     calm; the soundtrack layers tension (a low heartbeat, and above a higher
-//     threshold a dissonant drone) in proportion, so the mix breathes with the
-//     battle without the UI wiring anything up.
+// Every sound is made live with the Web Audio API, so the game ships no audio files.
+// Browsers block audio until the first click, so the soundtrack starts then.
 
 import {clampSym} from "../../utils/math/MathUtility.js";
 
@@ -43,9 +28,8 @@ function ensureCtx() {
     if (!AC) return null;
     ctx = new AC();
 
-    // Master chain: buses → master → limiter → speakers. The compressor is tuned
-    // as a brickwall-ish limiter so a MIRV salvo of overlapping booms stays loud
-    // and punchy instead of clipping to digital hash.
+    // The compressor works as a limiter, so many explosions at once stay loud without
+    // distorting.
     master = ctx.createGain();
     master.gain.value = 0.9;
     const limiter = ctx.createDynamicsCompressor();
@@ -169,9 +153,7 @@ function burst(
     s.stop(t0 + dur + 0.05);
 }
 
-// A soft, low, slow chord swell behind a lowpass — the stinger primitive behind
-// the win and peace cues. Detuned voices give it warmth without the chord
-// breaking apart into discrete notes.
+// A soft, slow chord used for the win and peace sounds.
 function swell(freqs, {dur = 2, vol = 0.14, type = "sine", attack, cutoff = 900, at = 0, pan} = {}) {
     const t0 = ctx.currentTime + at;
     const a = attack ?? dur * 0.4;
@@ -207,10 +189,8 @@ function duck(depth = 0.45, hold = 0.12, recover = 0.9) {
     musicDuck.gain.linearRampToValueAtTime(1, t + hold + recover);
 }
 
-// Each entry synthesizes one named effect. Volumes are pre-balanced against each
-// other; the sfx bus applies the user's master effects level on top. The design
-// rule throughout: filtered noise and low tones, soft transients, no bright
-// pitched melodies — muffled and physical, not chiptune.
+// Volumes are balanced against each other; the player's effects volume applies on top.
+// Keep sounds low and muffled, with no bright beeps.
 const SFX = {
     // UI: muted, tactile clicks; felt more than heard
     click: () => burst(sfxBus, {dur: 0.035, vol: 0.13, filter: "lowpass", from: 1100, to: 380, q: 0.6}),
@@ -371,10 +351,8 @@ export function sfx(name, opts) {
     gainCtx = 1;
 }
 
-// The soundtrack is a slow, dark drone bed cycling pad voicings with a widening
-// stereo spread, a sparse radar ping, and a combat-tension layer that fades in
-// with `heat`. There is no melody — it is atmosphere. Voices are scheduled a bar
-// ahead of the clock so a 1s scheduler interval never leaves a gap.
+// A slow, dark background with no melody that gets tenser with `heat`. Notes are
+// scheduled a bar ahead so the 1-second timer never leaves a gap.
 const CHORDS = [
     // Am - F - G - Em, voiced low and open
     [110.0, 164.81, 220.0, 261.63],
@@ -451,9 +429,8 @@ function ping(t0) {
     o.stop(t0 + 0.6);
 }
 
-// War-tension pulse: a low heartbeat thump, and past a higher heat threshold a
-// faint dissonant drone under it. Both scale with `level` (the current heat), so
-// the score tightens as the fighting intensifies.
+// A low heartbeat, plus a dark drone when the fighting is heavy. Both get louder
+// with `level`.
 function tension(t0, level) {
     const thump = ctx.createOscillator(),
         tg = ctx.createGain();
