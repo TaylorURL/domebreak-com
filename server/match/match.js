@@ -6,7 +6,7 @@ import {randomUUID} from "crypto";
 import {createWorld, step} from "../../src/models/worlds/World.js";
 import {buildSetup, GREAT_POWERS} from "../../src/models/games/NewGame.js";
 import {normalizeRules} from "../../src/models/games/GameRules.js";
-import {gameData} from "../data.js";
+import {gameData} from "../services/game-data/GameDataService.js";
 import {COMMANDS} from "./commands.js";
 import {openingFreeze} from "./openingFreeze.js";
 import {
