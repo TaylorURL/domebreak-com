@@ -11,7 +11,7 @@ process.env.SUPABASE_SERVICE_ROLE_KEY ||= "test-key";
 process.env.GD_MATCH_START_PAUSE_S ||= "30";
 process.env.GD_ABANDON_GRACE_S ||= "2";
 process.env.GD_RECONNECT_GRACE_S ||= "1";
-const {Match} = await import("../../../server/services/matches/MatchService.js");
+const {Match} = await import("../MatchService.js");
 
 const roster = () => [
     {userId: "u0", username: "P0", iso: "US", ready: true},
