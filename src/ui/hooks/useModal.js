@@ -1,5 +1,5 @@
 import {useEffect, useRef} from "react";
-import {useLatestRef} from "../../lib/hooks/useLatestRef.js";
+import {useLatestRef} from "../../hooks/lifecycle/useLatestRef.js";
 
 // Modal accessibility primitive: focus-trap + Escape-to-close + focus
 // restoration. Attach the returned ref to the modal container (give it

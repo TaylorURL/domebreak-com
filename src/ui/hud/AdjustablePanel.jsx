@@ -3,7 +3,7 @@ import Icon from "../common/Icon.jsx";
 import {HUD_OPACITY_MAX, HUD_OPACITY_MIN, HUD_SCALE_MAX, HUD_SCALE_MIN} from "../../services/hud/HUDLayoutService.js";
 import {cn} from "../lib/cn.js";
 import {clamp} from "../../utils/math/MathUtility.js";
-import {useLatestRef} from "../../lib/hooks/useLatestRef.js";
+import {useLatestRef} from "../../hooks/lifecycle/useLatestRef.js";
 // Drag distance (px) that spans the full resize range floor→ceiling.
 const RESIZE_SENSITIVITY = 320;
 // Panels always keep this gap from the screen edge — the whole panel stays fully
