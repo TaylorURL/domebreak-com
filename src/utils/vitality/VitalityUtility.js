@@ -1,10 +1,5 @@
-// Shared vitality colour mapping (leadership, stability, city vitality). One
-// source for the band and its thresholds so the DOM readouts and the MapLibre
-// paint expressions can never drift apart.
-//
-// Three inks and no more: green reads healthy, red reads danger, and the middle
-// band carries no colour at all, so a number only turns a colour when the
-// colour means something.
+// One color scale for the HUD and the map, so they always match. Green is healthy, red is
+// danger, and the middle has no color, so color only shows when it means something.
 
 export const VIT_GREEN = "#5fe39a",
     VIT_WHITE = "#ffffff",
