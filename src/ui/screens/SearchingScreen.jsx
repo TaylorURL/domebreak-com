@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState} from "react";
-import {cancelMatch, fetchMyQueue, heartbeatQueue, quickMatch, watchQueue} from "../../account/lobby.js";
+import {cancelMatch, fetchMyQueue, heartbeatQueue, quickMatch, watchQueue} from "../../services/lobbies/LobbyService.js";
 import {button, row, menuScreen, menuBg, menuInner, menuTitle} from "../lib/variants.js";
 import {cn} from "../lib/cn.js";
 
