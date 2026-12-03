@@ -1,7 +1,4 @@
-// populationTrendOf: the instantaneous rate of change of a nation's living
-// population (populationOf, people per game-second), derived from the same model
-// growCities/healCities apply — pop growth (until the cap) plus heal-driven
-// vitality gain (until full hp, owner standing). Drives the HUD PopTrend caret.
+// Checks populationTrendOf, the people gained per second that the HUD's PopTrend arrow shows.
 import {describe, expect, it} from "vitest";
 import {growCities, healCities, populationOf, populationTrendOf} from "../World.js";
 import {POPULATION, CITY_REGEN} from "../../../constants/game/GameConstants.js";
