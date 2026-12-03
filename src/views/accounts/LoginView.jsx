@@ -3,13 +3,8 @@ import {signIn, signUp} from "../../services/accounts/AccountService.js";
 import {button, input, label, segment, segmentItem} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 
-// Full-screen auth gate. Shares the exact command-rail shell as StartMenuView and
-// LobbyView — a slim left console over the live attract globe (rendered behind
-// this screen by App) — so signing in visually morphs the login rail straight
-// into the main menu rail with the DOMEBREAK title never moving. No navigation
-// here: App's onAuth subscription takes over once the session updates, so this
-// component only ever talks to the account API and reports its own busy/error
-// state.
+// Uses the same side rail as StartMenuView, so signing in flows into the menu without the
+// title moving. App's onAuth switches screens; this view only signs in and shows errors.
 export default function LoginView() {
     const [mode, setMode] = useState("signin"); // "signin" | "signup"
     const [email, setEmail] = useState("");
@@ -50,9 +45,7 @@ export default function LoginView() {
         }
     };
 
-    // Switch modes from the segmented toggle; clearing the error avoids carrying
-    // a "wrong password" message into the create-account form. No-op if already
-    // on the requested mode.
+    // Clears the error so a "wrong password" message doesn't follow into the sign-up form.
     const selectMode = (m) => {
         if (m === mode || busy) return;
         setMode(m);
