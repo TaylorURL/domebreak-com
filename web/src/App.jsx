@@ -35,7 +35,7 @@ import {SHORTCUTS, scrollToId} from "./lib/nav.js";
 // pay for all four.
 const WikiPage = lazyRoute(() => import("./components/WikiPage.jsx"));
 const DownloadPage = lazyRoute(() => import("./views/downloads/DownloadView.jsx"));
-const DownloadLocked = lazyRoute(() => import("./components/DownloadLocked.jsx"));
+const DownloadLocked = lazyRoute(() => import("./views/downloads/DownloadLockedView.jsx"));
 const AdminPanel = lazyRoute(() => import("./components/AdminPanel.jsx"));
 const PrivacyPage = lazyRoute(() => import("./components/PrivacyPage.jsx"));
 const TermsPage = lazyRoute(() => import("./components/TermsPage.jsx"));

@@ -1,11 +1,11 @@
 import {useEffect} from "react";
 import {UserPlus, Loader2, LogIn} from "lucide-react";
-import Nav from "./Nav.jsx";
-import Footer from "./Footer.jsx";
-import Reveal from "./Reveal.jsx";
-import {Eyebrow} from "./Primitives.jsx";
-import {cn} from "../lib/cn.js";
-import {button, panel} from "../lib/variants.js";
+import Nav from "../../components/Nav.jsx";
+import Footer from "../../components/Footer.jsx";
+import Reveal from "../../components/Reveal.jsx";
+import {Eyebrow} from "../../components/Primitives.jsx";
+import {cn} from "../../lib/cn.js";
+import {button, panel} from "../../lib/variants.js";
 
 // Shown in place of the download page when the visitor isn't signed in. The game
 // is free, so the installers are gated only by a free account — this card sells
