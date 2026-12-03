@@ -9,7 +9,7 @@ import {atWar, industryCapOf} from "../../worlds/WorldQueries.js";
 import {isSea} from "../../../utils/geo/SeaRouteUtility.js";
 import {leadershipPct} from "../../leadership/Leadership.js";
 import {statOf} from "../../../game/sim/ai/perception/stats.js";
-import {buildProfile} from "../../../game/sim/ai/perception/profiles.js";
+import {buildProfile} from "./PerceptionProfiles.js";
 import {buildThreatMap, meanPressure} from "../../../game/sim/ai/perception/threatMap.js";
 import {ensureDiplo, rel} from "../diplomacy/DiplomacyLedger.js";
 import {DECLARE, THREAT} from "../../../constants/ai/AITuningConstants.js";

@@ -6,7 +6,7 @@
 // captures count for the holder). Pure data — no RNG anywhere.
 import {describe, expect, it} from "vitest";
 import {UNITS, createWorld} from "../../../src/models/worlds/World.js";
-import {buildProfile} from "../../../src/game/sim/ai/perception/profiles.js";
+import {buildProfile} from "../../../src/models/ai/perception/PerceptionProfiles.js";
 import {survivingFrac} from "../../../src/game/sim/ai/perception/stats.js";
 
 // slot 0 = player, slot 1 = the profiled AI (two cities so fractions move in
