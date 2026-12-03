@@ -1,9 +1,5 @@
-// Terrain-aware routing over the generated 0.25-degree world grid: A* across
-// walkable cells (longitude wraps, latitude doesn't), then greedy line-of-sight
-// smoothing so a crossing collapses to a handful of waypoints. Two routers share
-// the search: seaRoute walks navigable-water cells (naval), landRoute walks the
-// complement (ground forces) — so ships path around land and armies path around
-// oceans with the same machinery.
+// Path finding on a 0.25-degree grid, then straightened into a few waypoints. seaRoute
+// keeps ships on water and landRoute keeps armies on land, using the same search.
 import {SEA_B64, SEA_H, SEA_W} from "../../constants/geo/SeaGridConstants.js";
 import {clamp} from "../math/MathUtility.js";
 
@@ -41,9 +37,8 @@ function havKm(lng1, lat1, lng2, lat2) {
     return 2 * R * Math.asin(Math.sqrt(Math.min(1, a)));
 }
 
-// Nearest walkable cell to a point, searched in growing square rings. Coastal
-// units often sit in a cell whose center rasterized as the other terrain;
-// this recovers them.
+// Coastal units often sit in a cell counted as the wrong terrain, so this finds the
+// nearest usable cell.
 function snapTo(lng, lat, ok, maxRing = 8) {
     const r0 = rowOf(lat),
         c0 = colOf(lng);
@@ -97,16 +92,10 @@ const DIRS = [
 // Cell count of the routing grid — the size of every scratch and component array.
 const _cellCount = SEA_W * SEA_H;
 
-// Coastal-clearance field (lazy, built once). Chebyshev ring-distance from each
-// navigable cell to the nearest land, capped at COAST_PAD; 0 marks land and open
-// water alike (neither is charged). Ships pay a soft extra cost for occupying a
-// cell close to land so a route stands off the coast when open water is there —
-// but the cell is never blocked, so a strait, a port approach, or a start/finish
-// pinned against the shore still routes. This is the "try, don't force" padding.
+// Water near the coast costs a little extra, so ships keep off the shore when they can.
+// It never blocks a cell, so straits and ports still work.
 const COAST_PAD = 3;
-// Extra km for entering a sea cell this many rings off the coast (index by band;
-// band 0 = land/open water = free). Kept under a cell's ~28 km span so it can't
-// justify a long detour; the band1->band2 gap sets how readily a course stands off.
+// Extra km by distance from the coast; 0 is free. Each is under a cell's ~28 km width.
 const COAST_COST = [0, 18, 7, 2];
 let coastBand = null;
 
@@ -146,19 +135,8 @@ function coastCostAt(r, c) {
     return COAST_COST[coastBandAt(r, c)] || 0;
 }
 
-// Connected components of a walkability mask, flood-filled once and cached.
-//
-// A* can only answer "there is no path" by exhausting every cell it can reach, so
-// asking an army on one continent to march to another expands the whole landmass
-// — tens of thousands of cells — before returning null. The opponent AI targets
-// the nearest enemy city by straight-line distance and re-asks on every think,
-// which makes those doomed searches the dominant cost of a ground order: nearly
-// all of that time goes to searches that find nothing.
-//
-// Labelling the components turns that into an O(1) answer, and it cannot change
-// any route that does exist: the flood fill walks with EXACTLY the neighbour rule
-// the search uses, diagonal-corner restriction included, so two cells share a
-// component precisely when A* could walk between them.
+// Labels connected areas so "no path" between continents is answered at once instead of
+// searching a whole landmass. It uses the same neighbor rule as the search.
 function buildComponents(ok) {
     const comp = new Int32Array(_cellCount).fill(-1);
     const stack = new Int32Array(_cellCount);
@@ -196,21 +174,8 @@ let _landComp = null,
 const landComponents = () => (_landComp ??= buildComponents(landCell));
 const seaComponents = () => (_seaComp ??= buildComponents(seaCell));
 
-// Scratch for the A* below, allocated once and reused across every route request.
-// The grid is SEA_W x SEA_H (~1.04M cells), so giving each call its own g/from/
-// done/f cost ~21 MB of allocation and ~12 MB of clearing for a search that
-// normally settles a few thousand cells — it dominated the cost of a ground order,
-// and through it the whole opponent-AI tick.
-//
-// `_stamp` / `_doneStamp` carry a per-call generation instead: a cell whose stamp
-// is not this call's is unvisited, so nothing has to be cleared between calls and
-// only cells the search actually reaches are ever written. Sharing one set is safe
-// because gridRoute never re-enters — `ok`, `cellCost` and `clear` are pure grid
-// lookups — and JS runs it to completion on one thread.
-//
-// Float64 for g/f is load-bearing: with float32 storage a double-precision ng can
-// land epsilon-below the rounded stored g, "improve" it by nothing, and re-push the
-// same cells forever.
+// Reused arrays, since making new ones per search cost about 30 MB each time. A stamp per
+// search marks visited cells, so nothing needs clearing. Float32 here would loop forever.
 const _g = new Float64Array(_cellCount);
 const _f = new Float64Array(_cellCount);
 const _from = new Int32Array(_cellCount);
@@ -229,12 +194,8 @@ function nextGen() {
     return ++_gen;
 }
 
-// A* from (aLng,aLat) to (bLng,bLat) over cells passing `ok`. Returns smoothed
-// waypoints [{lng,lat}, ...] ending at the (possibly snapped) destination, or
-// null when either end can't reach walkable terrain or no path connects them.
-// `opts.cellCost(r,c)` adds soft extra km for entering a cell (coast/ship berth);
-// `opts.clear(...)` is the smoothing straight-line test (defaults to plain
-// walkability) so a coast-aware caller keeps its clearance through string-pulling.
+// Returns waypoints, or null if there is no path. `opts.cellCost` adds extra cost per cell,
+// and `opts.clear` is the straight-line test used when smoothing.
 function gridRoute(aLng, aLat, bLng, bLat, ok, opts) {
     const cellCost = opts?.cellCost;
     const clear = opts?.clear || ((l1, la1, l2, la2) => clearPath(l1, la1, l2, la2, ok));
@@ -246,11 +207,8 @@ function gridRoute(aLng, aLat, bLng, bLat, ok, opts) {
     const endLng = clickOk ? bLng : cellLng(goal % SEA_W);
     const endLat = clickOk ? bLat : cellLat((goal / SEA_W) | 0);
     if (start === goal || clear(aLng, aLat, endLng, endLat)) return [{lng: wrapLng(endLng), lat: endLat}];
-    // Nothing walks between separate components, so answer now instead of
-    // exhausting the whole landmass to discover it. Checked AFTER the straight-line
-    // shortcut above, which accepts some pairs the stepwise walk cannot reach (it
-    // samples the line rather than threading cell to cell) — ordering it after
-    // the shortcut keeps those pairs answerable instead of rejecting them here.
+    // Separate areas have no path. This comes after the straight-line shortcut, which
+    // can connect some pairs the step-by-step search can't.
     const comp = opts?.components?.();
     if (comp && comp[start] !== comp[goal]) return null;
 
@@ -348,10 +306,8 @@ function gridRoute(aLng, aLat, bLng, bLat, ok, opts) {
     return route;
 }
 
-// Soft berth charged for entering another ship's cell / its immediate neighbours,
-// so a route threads around a knot of ships instead of ploughing through it. Like
-// the coast cost it only nudges — nothing is blocked, so a ship can still close on
-// or arrive amid a group when that's where it's headed.
+// A small cost near other ships so routes go around groups. It never blocks, so a ship
+// can still sail into a group on purpose.
 const SHIP_COST = 22,
     SHIP_COST_ADJ = 9;
 
@@ -377,13 +333,8 @@ function berthCosts(avoid) {
     return m;
 }
 
-// The straight-line test the sea router uses for both the direct-shortcut and the
-// smoother: walkable the whole way, never brushing the immediate coast (band 1),
-// and never cutting through a ship berth. That keeps string-pulling (and the initial
-// shortcut) from yanking a hop back against the shore or straight through a cluster
-// that A* deliberately skirted. Where a tight passage or a wall of ships leaves no
-// clear straight line the smoother falls back to stepping cell-by-cell — still as
-// far off the coast, and around the berths, as A* could manage.
+// A straight line must stay on water, off the shore and clear of ships, so smoothing
+// doesn't undo the path's distance from the coast and other ships.
 function seaClear(l1, la1, l2, la2, berths) {
     let dLng = wrapLng(l2 - l1);
     const dLat = la2 - la1;
@@ -399,10 +350,8 @@ function seaClear(l1, la1, l2, la2, berths) {
     return true;
 }
 
-// Naval routing over navigable water — ships path around land, prefer to stand off
-// the coast, and give a berth to the ships in `opts.avoid` (a list of {lng,lat} to
-// route around). Both preferences are soft: a course still hugs the shore or passes
-// close aboard other ships when that is the only way through.
+// Ships prefer to keep off the coast and away from `opts.avoid`, but will pass close
+// when there is no other way.
 export function seaRoute(aLng, aLat, bLng, bLat, opts) {
     const berths = berthCosts(opts?.avoid);
     const cellCost = berths ? (r, c) => coastCostAt(r, c) + (berths.get(r * SEA_W + c) || 0) : coastCostAt;
