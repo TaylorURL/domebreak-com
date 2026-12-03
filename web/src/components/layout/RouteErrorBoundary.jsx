@@ -1,6 +1,6 @@
 import {Component} from "react";
-import {cn} from "../lib/cn.js";
-import {button, ctaRow, panel} from "../lib/variants.js";
+import {cn} from "../../lib/cn.js";
+import {button, ctaRow, panel} from "../../lib/variants.js";
 
 // The routed pages load as their own chunks, so any one of them can fail to
 // arrive after the page around it has already rendered. React treats that as a

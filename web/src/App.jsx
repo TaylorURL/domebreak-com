@@ -14,7 +14,7 @@ import ShortcutsOverlay from "./components/ShortcutsOverlay.jsx";
 import {AccountProvider} from "./context/accounts/AccountContext.jsx";
 import {useAccount} from "./context/accounts/AccountStateContext.js";
 import {useHotkeys} from "./hooks/useHotkeys.js";
-import RouteErrorBoundary from "./components/RouteErrorBoundary.jsx";
+import RouteErrorBoundary from "./components/layout/RouteErrorBoundary.jsx";
 import lazyRoute from "./lib/lazyRoute.js";
 import {
     useHashRoute,
