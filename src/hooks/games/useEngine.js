@@ -31,10 +31,8 @@ import {
     stopSail,
 } from "../../models/worlds/World.js";
 
-// Drives a supplied world (created by App from a new setup or a loaded save).
-// Mutated in place; re-renders on a throttled tick. `online` marks a networked
-// match: the local loop then runs step() in prediction mode (motion only) so it
-// smooths the server's snapshots without re-simulating server-authoritative state.
+// Runs the world in place and re-renders on a throttled tick. Online, step() only predicts motion
+// between server snapshots and leaves the rest to the server.
 export function useEngine(world, online = false) {
     const ref = useRef(world);
     const onlineRef = useLatestRef(online);
