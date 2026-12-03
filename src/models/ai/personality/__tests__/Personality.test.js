@@ -1,8 +1,5 @@
-// Personality: the nine-trait bias vector every AI decision layer reads, seeded
-// deterministically from (world seed, slot, iso). Covers reproducibility across
-// worlds and save-load timing (the hash never touches the world RNG stream),
-// divergence across slots/isos/seeds, trait bounds, serialization onto the
-// nation, and the no-reseed guarantee for an existing vector.
+// Checks that personalities repeat for the same seed, differ between nations, stay in bounds, save with
+// the nation, and are never replaced once set.
 import {describe, expect, it} from "vitest";
 import {createWorld} from "../../../worlds/World.js";
 import {TRAITS, ensurePersonality} from "../Personality.js";
