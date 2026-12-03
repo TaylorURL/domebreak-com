@@ -1,13 +1,5 @@
-// Peace: when to sue, and how to answer an offer. Suing is driven by the
-// war-lifecycle state rather than a roll, on a retry cadence that scales with
-// desperation (a routed nation retries fast, a stall only probes occasionally)
-// and with personality.patience. Answering reads the same ledger: a nation ahead
-// on damage refuses, a vindictive one holds its grudge, and nobody sues — or
-// settles — while a decapitation kill is one shot away.
-//
-// evaluatePeaceOffer is ALSO the AI-side answer warResolution.offerPeace calls
-// for any incoming offer (player or AI) — so it must never import
-// warResolution (the offers themselves are sent by the orders layer).
+// When an AI asks for peace and how it answers an offer. offerPeace in WarResolution.js calls
+// evaluatePeaceOffer, so this file must never import WarResolution.js.
 import {DIPLOMACY} from "../../../constants/game/GameConstants.js";
 import {nationOf} from "../../worlds/WorldState.js";
 import {ensurePersonality} from "../personality/Personality.js";
@@ -24,10 +16,8 @@ function cadence(state, patience) {
     return base * (0.6 + 0.8 * patience);
 }
 
-// Which foes to sue this think. Returns slots; the orders layer sends the
-// offers and stamps diplo.suing. A two-front nation with one war going badly
-// also probes the OTHER front for an exit (free the bandwidth, keep pressing
-// the war it can still win).
+// The enemies to offer peace to now; the orders layer sends the offers. A nation losing one war also
+// tries to end its other one.
 export function foesToSue(w, frame, warStates, personality) {
     const d = ensureDiplo(frame.n);
     const anyBad = Object.values(warStates).some((s) => s === "losing" || s === "routed");
@@ -58,9 +48,8 @@ export function foesToSue(w, frame, warStates, personality) {
     return out;
 }
 
-// Would this AI accept a white peace offered by `from` right now? Called from
-// warResolution for every offer made to an AI. Works from persistent state
-// only (ledger, cached war state) so it needs no PerceptionFrame.
+// Whether this AI accepts peace from `from` now. It reads only saved state, so it needs no
+// PerceptionFrame.
 export function evaluatePeaceOffer(w, ai, from) {
     const n = nationOf(w, ai);
     const offerer = nationOf(w, from);
@@ -77,20 +66,19 @@ export function evaluatePeaceOffer(w, ai, from) {
     if (offerer && leadershipPct(offerer) < POSTURE.decapLeadPct && personality.decapFocus > 0.5 && ratio < 1)
         return false;
 
-    // Clear accepts: we're losing, bleeding, or too impatient to care.
+    // Accept when losing, taking heavy damage, or impatient.
     if (state === "losing" || state === "routed" || state === "collapsed") return true;
     if (ratio > PEACE.acceptDamageRatio && age > DIPLOMACY.minWarSec) return true;
     if ((d.trend || 0) < 0 && age > DIPLOMACY.minWarSec * 1.5) return true;
     if (personality.patience < 0.3 && age > DIPLOMACY.minWarSec * PEACE.impatienceAgeMult) return true;
-    // Bloc pressure: the offerer stands beside another of our active foes.
+    // Accept when the offerer is allied with another enemy this nation is fighting.
     if (offerer) {
         for (const s in offerer.relations) {
             if (offerer.relations[s] === "ally" && n.relations[s] === "war") return true;
         }
     }
 
-    // Clear refusals: we're ahead and it's early, they've spurned us before,
-    // or the grudge is still hot.
+    // Refuse when ahead early in the war, or when the offerer refused peace before.
     if ((state === "opening" || state === "prosecute" || age <= DIPLOMACY.minWarSec) && ratio < PEACE.refuseDamageRatio)
         return false;
     if (rel(n, from).declinedWar > PEACE.maxDeclinesPerWar) return false;
@@ -98,6 +86,6 @@ export function evaluatePeaceOffer(w, ai, from) {
     // foe off; a phony war with no damage exchanged still settles.
     if (personality.vindictiveness > PEACE.vindictiveMin && ratio < 1.2 && rel(n, from).dealt > 0) return false;
 
-    // Default: accept unless we're visibly winning the attrition.
+    // Otherwise accept, unless this nation is clearly winning.
     return myFrac <= theirFrac || ratio >= 0.9;
 }
