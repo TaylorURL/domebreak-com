@@ -3,26 +3,8 @@ import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 import {popoverCard} from "../../../../constants/styles/VariantConstants.js";
 import {clamp} from "../../../../utils/math/MathUtility.js";
 
-// HoverReadout — the shared popover shell for the map's hover probes (the
-// zoomed-out whole-country readout, the zoomed-in unit/city readout and the
-// neutral-country plaque). All of them sit beside the cursor the same way and
-// share the same two-column body: Inter labels over mono figures. Only the
-// header, rows and footer differ per caller, so those come in as props.
-// Presentation only — callers own what to show and any game-state lookups.
-//
-// A row is [label, value], [label, value, valueClassName] or [label, value,
-// valueClassName, wide]. The class is how a caller tints the one figure that
-// earns a colour; `wide` lets a row take both columns, for a value too long to
-// share the line, like a nation's full name. `rows` may be left out when the
-// footer is the whole body.
-//
-// Where the card sits depends on how tall it came out, which is only known once
-// it is in the DOM, so it is placed after layout rather than during render (see
-// placeNear). The layout effect runs before the frame paints, so the card is
-// never seen anywhere else, and it runs on every render because the cursor
-// position is read fresh on each one (see HoverPopups). It stacks at z-4: over
-// everything drawn on the map (the country labels at z-2, the sky at z-3) and
-// under every HUD panel (z-5 and up), so it can never cover one.
+// A row is [label, value, className?, wide?]; `wide` spans both columns. The card is placed
+// after layout, since its height is unknown until then; z-4 keeps it under the HUD.
 export default function HoverReadout({x, y, header, rows, footer}) {
     const ref = useRef(null);
     useLayoutEffect(() => {
@@ -66,19 +48,15 @@ export default function HoverReadout({x, y, header, rows, footer}) {
     );
 }
 
-// The room the card leaves: below the status strip across the top, above the
-// bottom band the command deck, the event log and the selection card's foot sit
-// in, and off the window's sides. GAP is how far it stands off the cursor.
+// The card stays between the top strip and the bottom HUD band. GAP is its distance from
+// the cursor.
 const TOP = 60;
 const BOTTOM = 120;
 const SIDE = 12;
 const GAP = 18;
 
-// The card's top-left corner for a cursor at (x, y) and a card w by h. It hangs
-// to the right of the cursor and down from just above its line; it flips to the
-// left when the right would run off the window, and up above the cursor when
-// hanging down would reach into the bottom band. Then it is held inside the room
-// above either way, so a tall card near a corner still lands whole on screen.
+// The card goes right of and below the cursor, flipping left or up when it would run off,
+// then is kept fully on screen.
 function placeNear(x, y, w, h) {
     const vw = window.innerWidth,
         vh = window.innerHeight;
