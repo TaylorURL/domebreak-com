@@ -35,7 +35,7 @@ import MeBadge from "./components/profiles/MeBadge.jsx";
 import TitleBarDrag from "./components/app-shell/TitleBarDrag.jsx";
 import SearchingScreen from "./views/lobbies/SearchingView.jsx";
 import LobbyScreen from "./views/lobbies/LobbyView.jsx";
-import NetErrorOverlay from "./ui/screens/NetErrorOverlay.jsx";
+import NetErrorOverlay from "./components/connections/NetErrorOverlay.jsx";
 import UpdateOverlay from "./ui/screens/UpdateOverlay.jsx";
 import {usePresence} from "./hooks/presence/usePresence.js";
 import {useParty} from "./hooks/parties/useParty.js";
