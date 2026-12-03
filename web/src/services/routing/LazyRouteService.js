@@ -1,20 +1,7 @@
 import {lazy} from "react";
 
-// Every route arrives as its own hashed chunk, and a deploy replaces the whole
-// set at once: the names carry the build's content hash, so the files a page
-// loaded from are gone the moment the next deploy finishes. A visit that was
-// already open then asks for a chunk that no longer exists, the dynamic import
-// rejects, and React turns that into a render error — which, over a routed tree
-// with no boundary, unmounts the entire page instead of the one route.
-//
-// Three things answer that here, in order. The import is retried, because a
-// chunk that missed once often answers on the next request as the deploy
-// settles across the edge. A retry that still fails is checked against the
-// entry script the server is handing out now: a name that no longer matches the
-// one this document booted from is proof the build moved underneath it, and a
-// single reload picks up the new chunk names. Whatever is left after that is a
-// load that is not coming back, and it reaches the boundary as an error to
-// render rather than as a blank screen.
+// A new deploy removes the old page files. A failed load is retried, then reloads once if
+// a newer build is live, and otherwise shows an error.
 
 const RELOADED_KEY = "db:chunk-reloaded";
 
@@ -36,9 +23,8 @@ function runningEntryScriptSrc(doc) {
     return el ? el.getAttribute("src") : null;
 }
 
-// Whether the server is serving a different build than the one running. Any
-// doubt answers false: a reload is only worth taking a reader off their page
-// for when there is something new to load.
+// Whether the server has a newer build. Returns false when unsure, so it only reloads
+// when there's something new.
 export async function buildHasMoved({fetchImpl, doc} = {}) {
     const request = fetchImpl || (typeof fetch === "function" ? fetch : null);
     const document_ = doc || (typeof document !== "undefined" ? document : null);
@@ -67,9 +53,7 @@ export async function importWithRetry(load, {attempts = 3, delay = 350, sleep = 
     throw lastError;
 }
 
-// One reload per visit. Without the flag a reader whose chunk is missing for
-// any other reason would be reloaded into the same failure over and over, and
-// storage that refuses to hold the flag is treated as no reload at all.
+// Only one reload per visit, so it can't loop. If storage fails, it doesn't reload.
 function reloadOnce() {
     try {
         if (window.sessionStorage.getItem(RELOADED_KEY)) return false;
@@ -87,9 +71,8 @@ export default function lazyRoute(load) {
             return await importWithRetry(load);
         } catch (err) {
             if ((await buildHasMoved()) && reloadOnce()) {
-                // The page is on its way out. Resolving nothing holds the
-                // route's placeholder up until it goes, so the reader never
-                // sees an error screen for a reload already under way.
+                // The page is reloading; never resolving keeps the placeholder up so
+                // no error flashes.
                 return new Promise(() => {});
             }
             throw err;
