@@ -1,9 +1,5 @@
-// Enemy/rival profiles: a rolling read of another nation's force — the human
-// player and AI rivals alike go through the same lens. The profile reads the
-// SHAPE of a force, not its owner: eight silos and thin defense reads as
-// first-strike no matter who fields it, and the observing AI answers with SAM
-// density; a tank park reads as steamroller and gets ground hardening. Pure
-// data — no decisions here.
+// Sums up another nation's forces, human or AI, by their makeup. Many silos with thin defense reads as
+// first-strike, many tanks as steamroller.
 import {UNITS} from "../../../constants/game/GameConstants.js";
 import {leadershipPct} from "../../leadership/Leadership.js";
 import {statOf} from "./PerceptionStats.js";
@@ -25,9 +21,7 @@ function countTypes(units) {
     return by;
 }
 
-// Infer a force's posture from its composition. Read by focus assessment, which
-// answers a first-striker with defense and radar weight and a steamroller with
-// ground weight.
+// Guesses a force's stance from its makeup, for FocusAssessment.js to answer.
 function inferPosture(strike, defense, ground, total) {
     if (total < 3) return "balanced";
     if (strike >= defense * 1.5 && strike >= 4) return "first-strike";
@@ -37,9 +31,8 @@ function inferPosture(strike, defense, ground, total) {
     return "balanced";
 }
 
-// Build the profile of `other` as seen by any observer. unitsBySlot is the
-// per-tick roster index; economy figures come from the per-step aggregates so
-// profiling N nations never means N full-world scans.
+// The profile of `other`. Economy numbers come from cached totals, so profiling many nations doesn't
+// rescan the world each time.
 export function buildProfile(w, other, unitsBySlot) {
     const units = unitsBySlot.get(other.slot) || [];
     const by = countTypes(units);
