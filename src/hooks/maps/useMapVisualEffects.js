@@ -1,19 +1,12 @@
-// Map-visual side effects driven by layer toggles, style-ready renders, and
-// zoom: the countries layer's visibility, the unit-marker fade-with-zoom CSS
-// var, and the GID_0 -> country-label lookup for the zoomed-out hover readout.
-//
-// The political fill itself is a paint expression built in useOwnershipLayer
-// and applied by MapLayers, so the colour a country wears and the territory
-// overlay over it are derived in one place.
+// Map effects that follow layer toggles and zoom: country layer visibility, unit fade and country
+// names for hover. Country colors come from useOwnershipLayer.
 import {useEffect, useMemo} from "react";
 import {COUNTRY_FILL_OPACITY} from "../../constants/maps/MapPaintConstants.js";
 import {toGid3} from "../../constants/countries/ISO3Constants.js";
 import {norm01} from "../../utils/math/MathUtility.js";
 import {safeMap} from "../../utils/maps/SafeMapUtility.js";
 
-// Units dissolve as the camera pulls back toward the whole-earth view: fully
-// visible at/above UNIT_FADE_ZOOM[1], gone by UNIT_FADE_ZOOM[0] (min zoom is 1.1,
-// so by the time the entire globe is in frame the map reads clean). Tuning knob.
+// Units fade out as the camera zooms out: fully shown at UNIT_FADE_ZOOM[1], gone by UNIT_FADE_ZOOM[0].
 const UNIT_FADE_ZOOM = [1.8, 3.0];
 
 export function useMapVisualEffects({mapRef, layers, mapReady, labels}) {
@@ -25,10 +18,8 @@ export function useMapVisualEffects({mapRef, layers, mapReady, labels}) {
         });
     }, [layers.countries, mapReady, mapRef]);
 
-    // Fade unit markers out as the camera zooms toward the whole-earth view. The
-    // opacity is pushed to a CSS var on the map container (not React state) so it
-    // updates every zoom frame without re-rendering the marker list; .db-unit
-    // multiplies it in, composing with the engine-driven aircraft takeoff fade.
+    // The fade is a CSS variable on the map container, not React state, so zooming doesn't re-render
+    // every marker.
     useEffect(() => {
         const m = mapRef.current;
         if (!m) return;
