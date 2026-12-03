@@ -65,7 +65,7 @@ import {WORLD_ZOOM} from "../../constants/game/GameConstants.js";
 import {resolveKeys} from "../../utils/keybindings/KeybindingUtility.js";
 import {sfx} from "../../services/audio/AudioService.js";
 import {useLiveLayers} from "../../hooks/maps/useLiveLayers.js";
-import {useOwnershipLayer} from "../hooks/useOwnershipLayer.js";
+import {useOwnershipLayer} from "../../hooks/maps/useOwnershipLayer.js";
 import {useDiplomacyLayer} from "../../hooks/maps/useDiplomacyLayer.js";
 import SelectionPanel from "./SelectionPanel.jsx";
 import TitleBarDrag from "../../components/app-shell/TitleBarDrag.jsx";
