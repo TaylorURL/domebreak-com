@@ -1,13 +1,5 @@
-// Per-slot world aggregates, computed in ONE pass over cities and one over
-// units and cached per sim step (keyed on w.time). Everything the AI reads
-// per-nation many times a think — gdp, income, upkeep, force, surviving
-// fraction, exposed leadership, ledger value — comes from here instead of a
-// fresh full-world scan per query. Over the full roster (222 nations, ~2600
-// cities) this is the difference between a feasible frame build and a
-// quadratic one. Leaf module: only constants/queries above it, so
-// perception, profiles, diplomacy, and the ledger can all read it cycle-free.
-// The economy formulas MUST mirror WorldQueries.js (gdpOf / incomeOf / upkeepOf /
-// netIncomeOf) — tests assert the agreement.
+// Per-nation totals from one pass over cities and units, cached per step, so the AI doesn't rescan the
+// world for each question. Economy math must match WorldQueries.js; tests check this.
 import {ECONOMY, UNITS} from "../../../constants/game/GameConstants.js";
 import {vitalityOf} from "../../worlds/WorldQueries.js";
 
@@ -58,7 +50,7 @@ export function slotStats(w) {
         const s = stats[slot];
         const direct = w.nations[+slot];
         const n = direct && direct.slot === +slot ? direct : w.nations.find((x) => x.slot === +slot);
-        // Mirrors queries.gdpOf / incomeOf / netIncomeOf.
+        // Matches gdpOf, incomeOf and netIncomeOf in WorldQueries.js.
         s.gdp = n ? n.gdp * s.econ + s.gdpAdd : 0;
         const mult = n?.commandMult ?? 1;
         s.income = !n
@@ -66,7 +58,7 @@ export function slotStats(w) {
             : n.gdp > 0
               ? (ECONOMY.incomeBase + ECONOMY.incomeGdpCoef * Math.sqrt(n.gdp) * s.econ + s.indOut) * mult
               : (ECONOMY.fallbackBase + s.vit * ECONOMY.fallbackPerCity + s.indOut) * mult;
-        if (n?.isAi) s.upkeep *= ECONOMY.aiUpkeepMult; // mirror queries.upkeepOf: AI pays half
+        if (n?.isAi) s.upkeep *= ECONOMY.aiUpkeepMult; // matches upkeepOf in WorldQueries.js: AI pays half
         s.net = s.income - s.upkeep;
         s.frac = s.cities / Math.max(1, s.start);
         s.power = Math.max(0.1, s.gdp) + s.force / 300;
@@ -99,6 +91,5 @@ const EMPTY_STAT = {
 };
 export const statOf = (w, slot) => slotStats(w)[slot] || EMPTY_STAT;
 
-// Surviving-city fraction against the match-start baseline (owner0) — the same
-// figure warResolution's surrender math uses.
+// Share of starting cities still held, the same number WarResolution.js uses for surrender.
 export const survivingFrac = (w, slot) => statOf(w, slot).frac;
