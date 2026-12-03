@@ -1,15 +1,9 @@
-// Wiki data — derived directly from the in-game unit registry so nothing can
-// drift out of sync with the sim. The wiki view (rows, tiles, stat rows) is
-// built from these records; the numbers themselves come from the source of
-// truth in src/constants/units/UnitConstants.js.
+// Wiki data, built from the game's UnitConstants.js so the wiki always matches the game.
 import {UNITS, UNIT_ICON} from "@game/constants/units/UnitConstants.js";
 import {WARHEADS} from "@game/constants/warheads/WarheadConstants.js";
 
-// Category buckets used by the wiki UI. `include` lists every unit id we
-// surface, in the order they should render inside the section. Any unit id not
-// listed anywhere is intentionally hidden from the wiki (e.g. roster entries
-// that aren't actually reachable yet — no wing carries them, nothing builds
-// them).
+// `include` lists the units each section shows, in order. Units listed nowhere are
+// hidden on purpose, since players can't get them yet.
 export const CATEGORIES = [
     {
         id: "defense",
@@ -72,15 +66,10 @@ export const CATEGORIES = [
     },
 ];
 
-// Every warhead-firing platform picks from these display names. Derived
-// straight from the warhead registry (keyed by the ammo ids in UnitConstants.js —
-// `ammo: ["standard", "cluster", "thermo", "thermomirv"]`) so a wiki reader
-// sees the exact names the sim uses in-game, with no hand-kept copy to drift.
+// Warhead names, taken from the game's warhead list so the wiki uses the same names.
 const WARHEAD_LABEL = Object.fromEntries(Object.entries(WARHEADS).map(([id, w]) => [id, w.name]));
 
-// Display label for the platform an air unit is fielded from. Derived by
-// scanning every unit's `wing` list — a fighter's home is the first hull whose
-// wing lists it. Returns null when nothing carries the unit.
+// The base an aircraft flies from: the first unit whose `wing` lists it, or null.
 function deployedFromLabel(id) {
     const carriers = [];
     for (const [carrierId, u] of Object.entries(UNITS)) {
@@ -97,10 +86,8 @@ function fmt(n, unit) {
     return unit ? `${s} ${unit}` : s;
 }
 
-// Build the ordered stats rows for a source unit. Every branch reads a field
-// that actually exists on the game unit — nothing is fabricated. Blank
-// entries drop out (falsy filter below) so a card only shows the numbers that
-// apply to that platform.
+// A unit's stat rows, read from real game fields. Empty rows are dropped, so a card shows
+// only stats that apply.
 function buildStats(u) {
     const rows = [];
 
@@ -185,8 +172,8 @@ function buildEntry(id) {
         buildTime: u.buildTime,
         hp: u.hp,
         maxCount: u.maxCount || null,
-        // A hangar-style unit "deploys" its wing; a ground-force unit "requires"
-        // a base. We only surface the one that applies.
+        // A hangar unit "deploys" its aircraft; a ground unit "requires" a base. Only the
+        // one that applies is shown.
         deployedFrom,
         requiresUnit: requiresUnit || (requires ? requires : null),
         stats: buildStats(u),
@@ -200,10 +187,8 @@ export const CATEGORIES_WITH_UNITS = CATEGORIES.map((c) => ({
     units: c.include.map(buildEntry).filter(Boolean),
 })).filter((c) => c.units.length > 0);
 
-// The ceiling each headline number reaches across the surfaced roster. The card
-// meters read a value as its share of one of these, so the same bar length means
-// the same thing on every card in the wiki — a number on its own says how much,
-// and the bar says how much of the most there is.
+// The highest value of each stat across the wiki. Bars are a share of these, so the same
+// bar length means the same thing on every card.
 export const UNIT_MAX = ["cost", "upkeep", "buildTime", "hp"].reduce((max, key) => {
     max[key] = CATEGORIES_WITH_UNITS.reduce(
         (top, c) => c.units.reduce((n, u) => (typeof u[key] === "number" && u[key] > n ? u[key] : n), top),
