@@ -37,25 +37,15 @@ export default function Hero({onSignIn}) {
             {/* Instrument overlays. */}
             <div aria-hidden className="pointer-events-none absolute inset-0 z-0 db-grid" />
             <div aria-hidden className="pointer-events-none absolute inset-0 z-0 db-vignette" />
-            {/* The copy sits on the board itself, and the board is bright wherever
-                the coast and the sensor rings are. So the ground under the copy is
-                held at the page colour for exactly the width of the column — 36rem
-                plus the container's gutter, which is what the calc adds up — and
-                released over the 10rem after it. That release lands in the gap
-                between the column and the framed scene, so the half the scene is
-                on keeps the map at full strength. */}
+            {/* Darkens the map under the text column (36rem plus gutter) so the text stays
+                readable, then fades out over 10rem before the framed scene. */}
             <div
                 aria-hidden
                 className="pointer-events-none absolute inset-y-0 left-0 z-0 w-full bg-[linear-gradient(90deg,var(--bg)_0%,var(--bg)_calc(100%-4rem),var(--chrome-soft)_calc(100%-1.5rem),transparent_100%)] md:w-[calc(608px+max(0px,(100vw-1400px)/2)+12rem)] md:bg-[linear-gradient(90deg,var(--bg)_0%,var(--bg)_calc(100%-12rem),var(--chrome-strong)_calc(100%-9rem),var(--chrome-soft)_calc(100%-6rem),transparent_100%)]"
             />
 
-            {/* The frame around the live scene: one hairline over the open half of
-                the board, and the theatre it is showing read out beneath it.
-                Decorative — the map itself is scenery, not a control. Its box is
-                measured in utils/landing/HeroFrameUtility.js, which the scene's camera aims into,
-                so the map's own labels land inside the hairline rather than
-                across it; it begins where the ground under the copy has faded
-                out, so it never reaches the column. */}
+            {/* A decorative frame around the scene. HeroFrameUtility.js sets its box, and the
+                camera aims inside it so map labels stay within the frame. */}
             <motion.div
                 aria-hidden
                 {...fadeUp(reduce, 0.5)}
