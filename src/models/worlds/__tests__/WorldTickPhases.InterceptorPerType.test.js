@@ -1,14 +1,11 @@
-// A single inbound track must draw at most one interceptor per battery TYPE:
-// layered defenses of different types (SAM battery + Aegis) both engage, but two
-// identical batteries (two Aegis) never double-commit to the same warhead.
-// Deterministic — fixed equatorial geometry, seeded PRNG, no I/O.
+// Checks that each type of defense fires once at a missile: a SAM and an Aegis both fire,
+// but two Aegis don't both fire.
 import {describe, expect, it} from "vitest";
 import {haversine} from "../World.js";
 import {stepCombat} from "../WorldTickPhases.js";
 
-// One inbound ballistic missile (slot 2) diving on a slot-1 city, with the given
-// defenders co-located near its mid-flight point so every battery is in range.
-// Returns the interceptors launched on a single stepCombat tick.
+// One enemy missile diving on a slot-1 city, with every defender in range of it.
+// Returns the interceptors launched in one tick.
 function engage(defenders) {
     const dist = haversine(30, 0, 0, 0);
     const p = {
