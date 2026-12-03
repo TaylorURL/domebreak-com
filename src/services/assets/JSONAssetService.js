@@ -1,15 +1,9 @@
-// Fetch a static JSON asset, resolving to `null` on any failure — network
-// error, non-2xx status, or an unparseable body — so callers treat a missing
-// asset as absent data rather than as an exception.
+// Any failure gives `null`, so callers treat a missing file as no data instead of an error.
 
 const memo = new Map();
 
-// `cache: true` memoizes the in-flight promise under `path`, so several loaders
-// of one asset (/assets/colors.json is read by the ownership layer, the
-// political tint, and the attract sim) share a single download. The memo is
-// never evicted and a `null` result is memoized too, so a load that fails once
-// stays failed for the life of the page; an `opts.signal` passed by a later
-// caller cannot abort an already-cached promise.
+// `cache: true` shares one download between callers. A failed load stays failed until
+// reload, and a later caller's `opts.signal` can't cancel a cached load.
 export async function loadJsonAsset(path, opts = {}) {
     const {signal, cache = false} = opts;
     if (cache && memo.has(path)) return memo.get(path);
