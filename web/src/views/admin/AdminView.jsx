@@ -44,9 +44,8 @@ function GateCard({icon, eyebrow, title, body, action}) {
     );
 }
 
-// Read-only closed-beta review panel at #/admin. Visible only to a signed-in
-// account whose profile carries is_admin (enforced again server-side by the
-// db-beta function). Everyone else gets a gated card.
+// Read-only beta applications at #/admin, for admins only. The db-beta function checks
+// admin rights again on the server.
 export default function AdminView({onSignIn, onShowShortcuts}) {
     const {loading, signedIn, isAdmin, listBeta} = useAccount();
     // The panel is only ever mounted for a visit that will fetch, so it opens on
@@ -72,9 +71,8 @@ export default function AdminView({onSignIn, onShowShortcuts}) {
         }
     }, []);
 
-    // Fetch once the account has resolved to a signed-in admin. The request is
-    // what the effect starts; the state it settles moves when the answer lands,
-    // not while the effect is still running.
+    // Fetches once the visitor is known to be an admin. State changes when the answer
+    // arrives, not inside the effect.
     useEffect(() => {
         if (loading || !signedIn || !isAdmin) return undefined;
         let live = true;
