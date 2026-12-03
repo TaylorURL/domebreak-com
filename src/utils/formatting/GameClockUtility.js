@@ -1,6 +1,5 @@
-// The match calendar. The sim clock counts game-seconds from a fixed epoch, at
-// thirty in-game minutes each, and every surface that prints a date or a
-// timestamp reads it through here so they can never drift apart.
+// Each game-second is thirty in-game minutes. Every in-game date goes through here
+// so they all match.
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const SEC_PER_GS = 1800;
 const EPOCH = Date.UTC(2026, 0, 1);
