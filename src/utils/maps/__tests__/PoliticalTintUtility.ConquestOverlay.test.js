@@ -5,7 +5,7 @@
 // where a destroyed nation's color would otherwise outlive it, because the cities
 // it took keep its slot forever. Pure, so it is asserted directly.
 import {describe, expect, it} from "vitest";
-import {conquestOverlay} from "../../../src/utils/maps/PoliticalTintUtility.js";
+import {conquestOverlay} from "../PoliticalTintUtility.js";
 
 // Two provinces of FRA plus one of USA. Slot 0 is the USA, slot 1 is France
 // (nations carry ISO-2 codes; toGid3 maps them to the map's GID_0);
