@@ -10,7 +10,7 @@ import {
     TECHS,
     colorForSlot,
 } from "../../constants/game/GameConstants.js";
-import {distributeLeadership} from "../../game/sim/leadership.js";
+import {distributeLeadership} from "../leadership/Leadership.js";
 import {DEFAULT_RULES, normalizeRules} from "../games/GameRules.js";
 
 // Builds a fresh world from a match setup: {mySlot, seed, nations: [{slot,
@@ -211,7 +211,7 @@ export {hangarCapOf} from "../aircraft/Aircraft.js";
 
 export {formationGuideOf} from "../fleets/Formation.js";
 
-export {shelterLeadership, releaseLeadership, leadershipStatus, leadershipPct} from "../../game/sim/leadership.js";
+export {shelterLeadership, releaseLeadership, leadershipStatus, leadershipPct} from "../leadership/Leadership.js";
 
 export {trackPoint, leadInterceptPoint} from "../combat/Combat.js";
 

@@ -1,7 +1,7 @@
 // The tick engine's single entry point: step() advances the whole simulation.
 // The tick phases live in ./WorldTickPhases.js and the opponent AI (including its
 // diplomacy) lives in ./ai/ — step() below is a thin orchestrator over both.
-import {evacTick} from "../../game/sim/leadership.js";
+import {evacTick} from "../leadership/Leadership.js";
 import {updateStability} from "../../game/sim/stability.js";
 import {captureTick} from "../../game/sim/occupation.js";
 import {aiTick} from "../../game/sim/ai/index.js";

@@ -15,7 +15,7 @@ import {damageRatio, ensureDiplo, rel} from "./ledger.js";
 import {nearDecapKill} from "./warLifecycle.js";
 import {PEACE, POSTURE} from "../tuning.js";
 import {survivingFrac} from "../perception/stats.js";
-import {leadershipPct} from "../../leadership.js";
+import {leadershipPct} from "../../../../models/leadership/Leadership.js";
 
 // Sue-for-peace retry interval by state, stretched by patience.
 function cadence(state, patience) {

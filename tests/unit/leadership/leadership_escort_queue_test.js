@@ -2,7 +2,7 @@
 // not all-at-once) and scrambles a fighter escort with every ferry it launches.
 // Deterministic — evacTick has no RNG; we drive world time by hand.
 import {describe, expect, it} from "vitest";
-import {evacTick} from "../../../src/game/sim/leadership.js";
+import {evacTick} from "../../../src/models/leadership/Leadership.js";
 import {LEADERSHIP} from "../../../src/constants/game/GameConstants.js";
 
 // Minimal shelter-in-progress world: one nation actively evacuating, one capital

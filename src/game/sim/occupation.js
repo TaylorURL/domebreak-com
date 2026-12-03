@@ -7,7 +7,7 @@ import {haversine, withinKm} from "../../utils/geo/GeodesicUtility.js";
 import {CAPTURE, NEUTRAL, UNITS} from "../../constants/game/GameConstants.js";
 import {nationOf, nextId} from "../../models/worlds/WorldState.js";
 import {atWar, bordersTerritory, neutralSlotSet} from "../../models/worlds/WorldQueries.js";
-import {captureCityLeaders, decapitateNation} from "./leadership.js";
+import {captureCityLeaders, decapitateNation} from "../../models/leadership/Leadership.js";
 
 // A unit that can plant the flag: a living capture-flagged ground unit (infantry
 // or tank per its UNITS entry).

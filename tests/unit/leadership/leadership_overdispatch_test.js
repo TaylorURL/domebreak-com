@@ -5,7 +5,7 @@
 // for leaders already being lifted, and it arrives to an empty source: a wasted
 // round trip. This is the multi-airfield bug. Deterministic — evacTick has no RNG.
 import {describe, expect, it} from "vitest";
-import {evacTick} from "../../../src/game/sim/leadership.js";
+import {evacTick} from "../../../src/models/leadership/Leadership.js";
 import {LEADERSHIP} from "../../../src/constants/game/GameConstants.js";
 
 const P = LEADERSHIP.perPlane;

@@ -2,7 +2,7 @@
 // status readout. Deterministic — no RNG, no history.
 import {describe, expect, it} from "vitest";
 import {stabilityStatus, stabilityTarget, updateStability} from "../../../src/models/worlds/World.js";
-import {evacTick} from "../../../src/game/sim/leadership.js";
+import {evacTick} from "../../../src/models/leadership/Leadership.js";
 import {STABILITY} from "../../../src/constants/game/GameConstants.js";
 
 // A living, healthy city with matching pop0 baseline unless overridden.

@@ -58,7 +58,7 @@ import {
 import {flyAircraft, launchStrikeSortie, runAirbase, steamShip} from "../aircraft/Aircraft.js";
 import {stepFormations} from "../fleets/Formation.js";
 import {ensureProd} from "../production/Production.js";
-import {reconcileLeadership, updateCommand} from "../../game/sim/leadership.js";
+import {reconcileLeadership, updateCommand} from "../leadership/Leadership.js";
 import {spawnQueuedUnit} from "./WorldTickSpawn.js";
 
 // Per-slot prosperity multiplier for population growth: the nation's effective

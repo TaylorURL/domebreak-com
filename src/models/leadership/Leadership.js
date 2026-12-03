@@ -8,9 +8,9 @@
 // reconciliation reads the same city.alive / unit.hp flags combat already sets,
 // so leadership stays a pure, deterministic (no-RNG) layer over the sim.
 import {LEADERSHIP} from "../../constants/game/GameConstants.js";
-import {nationOf, nextId} from "../../models/worlds/WorldState.js";
-import {atWar} from "../../models/worlds/WorldQueries.js";
-import {ensureHangar, launchEscort, launchFerry} from "../../models/aircraft/Aircraft.js";
+import {nationOf, nextId} from "../worlds/WorldState.js";
+import {atWar} from "../worlds/WorldQueries.js";
+import {ensureHangar, launchEscort, launchFerry} from "../aircraft/Aircraft.js";
 import {clamp} from "../../utils/math/MathUtility.js";
 
 // One airstrip may only launch a ferry every LEADERSHIP.launchGapSec — a takeoff

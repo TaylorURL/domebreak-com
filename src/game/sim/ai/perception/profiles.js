@@ -5,7 +5,7 @@
 // density; a tank park reads as steamroller and gets ground hardening. Pure
 // data — no decisions here.
 import {UNITS} from "../../../../constants/game/GameConstants.js";
-import {leadershipPct} from "../../leadership.js";
+import {leadershipPct} from "../../../../models/leadership/Leadership.js";
 import {statOf} from "./stats.js";
 
 // Strike platforms by strategic weight — the profile's "arsenal pressure" score.
