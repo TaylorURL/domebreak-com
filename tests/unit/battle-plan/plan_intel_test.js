@@ -5,7 +5,7 @@
 import {describe, expect, it} from "vitest";
 import {liveTargetCounts, solvePlan, suggestEngagementKm} from "../../../src/game/engine.js";
 import {BATTLE_PLAN} from "../../../src/constants/game/GameConstants.js";
-import {haversine} from "../../../src/game/geo/geo.js";
+import {haversine} from "../../../src/utils/geo/GeodesicUtility.js";
 
 // slot 0 = me, at war with 1 and 2, at peace with 3. Same shape the solver test uses.
 function world(over = {}) {

@@ -21,7 +21,7 @@ import FalloutCloud from "./FalloutCloud.jsx";
 import UnitIcon from "../common/UnitIcon.jsx";
 import {atWar, createWorld, declareWar, falloutIntensity, UNIT_ICON, UNITS, vitalityOf} from "../../game/engine.js";
 import {buildSetup} from "../../game/sim/newGame.js";
-import {circle, geoCircle, GEODESIC_MAX_KM} from "../../game/geo/geo.js";
+import {circle, geoCircle, GEODESIC_MAX_KM} from "../../utils/geo/GeodesicUtility.js";
 import {norm01} from "../../utils/math/MathUtility.js";
 import {MAX_SLOTS} from "../../constants/game/GameConstants.js";
 import {useEngine} from "../hooks/useEngine.js";

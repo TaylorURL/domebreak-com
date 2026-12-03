@@ -5,7 +5,7 @@
 // ground, command maximizes distance from enemy reach, sensors fan out the
 // radar picture toward the inbound bearings.
 import {UNITS} from "../../../../constants/game/GameConstants.js";
-import {haversine} from "../../../geo/geo.js";
+import {haversine} from "../../../../utils/geo/GeodesicUtility.js";
 import {topGaps} from "../perception/threatMap.js";
 import {PLACE} from "../tuning.js";
 import {

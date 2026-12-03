@@ -24,7 +24,7 @@ import {
     vitalityOf,
 } from "../../game/engine.js";
 import {CAPTURE, NEUTRAL} from "../../constants/game/GameConstants.js";
-import {circle, gcTrail, geoCircle, GEODESIC_MAX_KM, withinKm} from "../../game/geo/geo.js";
+import {circle, gcTrail, geoCircle, GEODESIC_MAX_KM, withinKm} from "../../utils/geo/GeodesicUtility.js";
 
 // Coverage rings render round in whichever projection is showing: a true geodesic
 // cap on the globe, the Mercator disc on the flat map. Past GEODESIC_MAX_KM a cap

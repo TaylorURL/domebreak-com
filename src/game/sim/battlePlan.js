@@ -6,7 +6,7 @@
 // Pure and deterministic — it reads world state and the plan and mutates nothing,
 // so the tick stays reproducible and the solver is unit-testable. All tuning is
 // data-driven (BATTLE_PLAN / UNITS / WARHEADS).
-import {haversine} from "../geo/geo.js";
+import {haversine} from "../../utils/geo/GeodesicUtility.js";
 import {BATTLE_PLAN, STRIKE, UNITS, WARHEADS, isAttacker} from "../../constants/game/GameConstants.js";
 import {initialWarhead} from "../../constants/warheads/WarheadConstants.js";
 import {atWar} from "./queries.js";

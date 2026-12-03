@@ -21,7 +21,7 @@ import {
     WARHEADS,
     isAttacker,
 } from "../../constants/game/GameConstants.js";
-import {haversine, withinKm} from "../geo/geo.js";
+import {haversine, withinKm} from "../../utils/geo/GeodesicUtility.js";
 import {nationOf, nextId, rand} from "./worldState.js";
 import {clamp, clamp01} from "../../utils/math/MathUtility.js";
 import {offsetKmPolar, unwrapLng} from "../../utils/geo/GeoUtility.js";

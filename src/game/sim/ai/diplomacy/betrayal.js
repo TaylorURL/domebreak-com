@@ -5,7 +5,7 @@
 // declare-war (preceded by a break, when the target is an ally) actions for the
 // orders layer to carry out.
 import {DIPLOMACY} from "../../../../constants/game/GameConstants.js";
-import {haversine} from "../../../geo/geo.js";
+import {haversine} from "../../../../utils/geo/GeodesicUtility.js";
 import {capPositions, warRangeFor} from "../perception/perception.js";
 import {ensureDiplo, rel} from "./ledger.js";
 import {BETRAYAL, PEACE, POSTURE} from "../tuning.js";

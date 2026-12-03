@@ -19,7 +19,7 @@ import Explosion from "@game/ui/live/Explosion.jsx";
 import UnitIcon from "@game/ui/common/UnitIcon.jsx";
 import {UNIT_ICON} from "@game/constants/units/UnitConstants.js";
 import {radarRangeOf, UNITS} from "@game/game/engine.js";
-import {geoCircle, interpGC} from "@game/game/geo/geo.js";
+import {geoCircle, interpGC} from "@game/utils/geo/GeodesicUtility.js";
 import {frameBox} from "../lib/heroFrame.js";
 
 // One loop of the scene, in scene-seconds. Every scripted launch, intercept and

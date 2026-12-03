@@ -3,7 +3,7 @@
 // partition of living cities (see inTerritory in queries.js), so flipping a city's
 // slot transfers its surrounding territory for free. Pure/deterministic: capture
 // is a function of positions, ownership, war state, and dt.
-import {haversine, withinKm} from "../geo/geo.js";
+import {haversine, withinKm} from "../../utils/geo/GeodesicUtility.js";
 import {CAPTURE, NEUTRAL, UNITS} from "../../constants/game/GameConstants.js";
 import {nationOf, nextId} from "./worldState.js";
 import {atWar, bordersTerritory, neutralSlotSet} from "./queries.js";

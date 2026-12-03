@@ -1,7 +1,7 @@
 // Missile flight tracking, launch/impact resolution, and MIRV bus reentry.
 // Target resolution (findTarget) also lives here since launch/impact/attack
 // orders all need the same city-or-unit lookup.
-import {bearing, geoDest, haversine, interpGC, withinKm} from "../geo/geo.js";
+import {bearing, geoDest, haversine, interpGC, withinKm} from "../../utils/geo/GeodesicUtility.js";
 import {BLAST, FALLOUT, LEADERSHIP, MISSILE_SPEED, UNITS, WARHEADS} from "../../constants/game/GameConstants.js";
 import {nextId, rand} from "./worldState.js";
 import {atWar, sharedSensedBy} from "./queries.js";

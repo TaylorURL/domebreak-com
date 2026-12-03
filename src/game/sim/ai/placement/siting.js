@@ -6,7 +6,7 @@
 // polygon under them, so naval siting falls back to the Voronoi inTerritory test.
 // All sampling uses the seeded rand(w) so placement is reproducible.
 import {COAST_KM, UNITS} from "../../../../constants/game/GameConstants.js";
-import {haversine} from "../../../geo/geo.js";
+import {haversine} from "../../../../utils/geo/GeodesicUtility.js";
 import {rand} from "../../worldState.js";
 import {defenseRange, inControlledTerritory, inTerritory, placementBlocked, radarRangeOf} from "../../queries.js";
 import {isSea} from "../../../geo/seaRoute.js";

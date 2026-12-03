@@ -1,6 +1,6 @@
 import {UNIT_ICON, unitLabel, UNITS, WARHEADS} from "../../game/engine.js";
 import {DEFAULT_BUILD_TIME, WARHEAD_ICON} from "../../constants/game/GameConstants.js";
-import {haversine} from "../../game/geo/geo.js";
+import {haversine} from "../../utils/geo/GeodesicUtility.js";
 import {HOTBAR} from "./hotbar.js";
 
 // Shared production-item descriptors — a build-queue/line item is either a unit

@@ -7,7 +7,7 @@
 import {describe, expect, it} from "vitest";
 import {steamShip} from "../../../src/game/sim/aircraft.js";
 import {UNITS} from "../../../src/constants/units/UnitConstants.js";
-import {bearing, haversine} from "../../../src/game/geo/geo.js";
+import {bearing, haversine} from "../../../src/utils/geo/GeodesicUtility.js";
 
 // A coastal-style route: several marks, the shape setSail plots around land.
 const LEGS = [

@@ -24,7 +24,7 @@ import {recordAllianceBroken} from "./ai/diplomacy/ledger.js";
 import {findTarget, idMapInvalidate} from "./combat.js";
 import {ensureHangar, hangarCapOf} from "./aircraft.js";
 import {landRoute, seaRoute} from "../geo/seaRoute.js";
-import {haversine} from "../geo/geo.js";
+import {haversine} from "../../utils/geo/GeodesicUtility.js";
 import {clearFollow} from "./formation.js";
 
 // Set the war relation between two nations and stamp the war-start time on both

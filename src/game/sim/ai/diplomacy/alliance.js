@@ -7,7 +7,7 @@
 // evaluateAllianceOffer is the AI's answer to warResolution.proposeAlliance,
 // which calls in here. Nothing in this file may import warResolution back.
 import {DIPLOMACY} from "../../../../constants/game/GameConstants.js";
-import {haversine} from "../../../geo/geo.js";
+import {haversine} from "../../../../utils/geo/GeodesicUtility.js";
 import {nationOf} from "../../worldState.js";
 import {ensurePersonality} from "../personality.js";
 import {ensureDiplo, rel} from "./ledger.js";

@@ -10,7 +10,7 @@
 // each tick — never an object reference) plus the transient `_fRoute`/`_fAnchor`
 // route cache. All of it serializes into snapshots and saves for free.
 import {FORMATION, UNITS} from "../../constants/game/GameConstants.js";
-import {bearing, geoDest, haversine} from "../geo/geo.js";
+import {bearing, geoDest, haversine} from "../../utils/geo/GeodesicUtility.js";
 import {isSea, seaRoute} from "../geo/seaRoute.js";
 
 // Which screen bucket a hull rides in — the shape of a real task-group disposition.

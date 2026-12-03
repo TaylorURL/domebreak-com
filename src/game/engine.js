@@ -122,7 +122,7 @@ export {
     PATROL_SIZES,
 } from "../constants/game/GameConstants.js";
 
-export {haversine} from "./geo/geo.js";
+export {haversine} from "../utils/geo/GeodesicUtility.js";
 
 export {countryGidAt} from "../utils/geo/CountryOwnerUtility.js";
 

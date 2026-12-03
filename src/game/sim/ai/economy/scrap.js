@@ -5,7 +5,7 @@
 // (industry is the way OUT of deficit), and biased by the current doctrine's
 // scrapBias so a projection navy is the last thing a projection nation sells.
 import {UNITS} from "../../../../constants/game/GameConstants.js";
-import {haversine} from "../../../geo/geo.js";
+import {haversine} from "../../../../utils/geo/GeodesicUtility.js";
 import {PLACE} from "../tuning.js";
 
 // Coarse role for bias lookup — matches the scrapBias keys doctrines publish.

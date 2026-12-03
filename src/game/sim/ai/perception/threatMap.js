@@ -6,7 +6,7 @@
 // where ballistic fire threatens something valuable and uncovered, not just
 // "near the front". Pure: reads the world, allocates its own output.
 import {UNITS, WARHEADS} from "../../../../constants/game/GameConstants.js";
-import {haversine} from "../../../geo/geo.js";
+import {haversine} from "../../../../utils/geo/GeodesicUtility.js";
 import {defenseRange} from "../../queries.js";
 import {loadedWarhead} from "../../battlePlan.js";
 import {THREAT} from "../tuning.js";

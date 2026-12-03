@@ -10,7 +10,7 @@
 // the slow idle cadence, so a 222-nation world does not spend its tick budget
 // on places nobody is watching.
 import {DIPLOMACY} from "../../../constants/game/GameConstants.js";
-import {haversine} from "../../geo/geo.js";
+import {haversine} from "../../../utils/geo/GeodesicUtility.js";
 import {rand} from "../worldState.js";
 import {ensureProd} from "../production.js";
 import {randRange} from "../../../utils/math/RandomUtility.js";

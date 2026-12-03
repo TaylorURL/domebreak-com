@@ -1,5 +1,5 @@
 import {useEffect, useReducer} from "react";
-import {occludedByGlobe} from "../../game/geo/geo.js";
+import {occludedByGlobe} from "../../utils/geo/GeodesicUtility.js";
 import {clamp} from "../../utils/math/MathUtility.js";
 import {safeMap} from "../lib/mapSafe.js";
 

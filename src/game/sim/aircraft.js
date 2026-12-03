@@ -14,7 +14,7 @@ import {
     STRIKE,
     UNITS,
 } from "../../constants/game/GameConstants.js";
-import {bearing, geoDest, haversine} from "../geo/geo.js";
+import {bearing, geoDest, haversine} from "../../utils/geo/GeodesicUtility.js";
 import {nextId} from "./worldState.js";
 import {
     bearingTo,

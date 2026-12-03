@@ -21,7 +21,7 @@ import {
     TRAIL_LEN,
     UNITS,
 } from "../../constants/game/GameConstants.js";
-import {haversine} from "../geo/geo.js";
+import {haversine} from "../../utils/geo/GeodesicUtility.js";
 import {cosLatSafe, offsetKmPolar, unwrapLng, wrapAnglePi} from "../../utils/geo/GeoUtility.js";
 import {clamp, clamp01, clampSym} from "../../utils/math/MathUtility.js";
 import {nationOf} from "./worldState.js";

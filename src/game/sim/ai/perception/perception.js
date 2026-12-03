@@ -4,7 +4,7 @@
 // human included), where fire can land (threat map), and the front geometry of
 // every active war. Downstream stages are pure functions of this frame.
 import {DIPLOMACY} from "../../../../constants/game/GameConstants.js";
-import {haversine} from "../../../geo/geo.js";
+import {haversine} from "../../../../utils/geo/GeodesicUtility.js";
 import {atWar, industryCapOf} from "../../queries.js";
 import {isSea} from "../../../geo/seaRoute.js";
 import {leadershipPct} from "../../leadership.js";

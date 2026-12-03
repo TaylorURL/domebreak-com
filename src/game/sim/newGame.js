@@ -4,7 +4,7 @@
 // other country stays on the map as a passive, capturable NEUTRAL. Only a curated
 // `aiIsos` cast (the menu attract sim's handful of great powers) runs all-active.
 import {GDP_FALLBACK_T, GDP_T, NEUTRAL, REAL_POP} from "../../constants/game/GameConstants.js";
-import {haversine} from "../geo/geo.js";
+import {haversine} from "../../utils/geo/GeodesicUtility.js";
 import {clamp} from "../../utils/math/MathUtility.js";
 import {cmpStr} from "../../utils/collections/CollectionUtility.js";
 import {normalizeRules} from "./gameRules.js";
