@@ -3,15 +3,8 @@ import {DEFAULT_RULES, normalizeRules, rulesForMode} from "../../models/games/Ga
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {rangeFill} from "../../utils/formatting/FormatUtility.js";
 
-// Reusable rules editor. Renders one labelled control per rule that applies to
-// the given mode ("sp" | "mp") — range slider by default, an inline toggle for
-// boolean rules. Callers pass the current rules object and an onChange(next);
-// no internal state, so lifting into either the New Game rules screen
-// (localStorage-backed) or the lobby (Supabase-backed) is a drop-in.
-//
-// Each rule reads in three steps: its name in the text colour at 13px, its value
-// in mono beside it, and the sentence explaining it faint and smaller underneath,
-// so the eye lands on the names first and the help reads as help.
+// One slider or toggle for each rule in the given mode ("sp" or "mp"). It keeps no state of its own, so the
+// New Game screen and the lobby can both use it with their own rules and onChange.
 const RULE_LABEL = "text-[13px] font-medium text-text";
 const RULE_HELP = "text-[11.5px] leading-snug text-faint";
 
