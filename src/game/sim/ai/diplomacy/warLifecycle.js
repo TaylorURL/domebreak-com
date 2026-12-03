@@ -12,7 +12,7 @@
 //   routed     — near the surrender floor or leadership broken: peace at any cost
 //   collapsed  — below the floor: warResolution's auto-surrender takes it
 import {DIPLOMACY} from "../../../../constants/game/GameConstants.js";
-import {ensureDiplo, damageRatio} from "./ledger.js";
+import {ensureDiplo, damageRatio} from "../../../../models/ai/diplomacy/DiplomacyLedger.js";
 import {WAR_STATE, POSTURE} from "../../../../constants/ai/AITuningConstants.js";
 
 // Per-think bookkeeping the state derivation reads: an EMA of the nation's

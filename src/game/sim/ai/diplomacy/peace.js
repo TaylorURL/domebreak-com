@@ -11,7 +11,7 @@
 import {DIPLOMACY} from "../../../../constants/game/GameConstants.js";
 import {nationOf} from "../../../../models/worlds/WorldState.js";
 import {ensurePersonality} from "../../../../models/ai/personality/Personality.js";
-import {damageRatio, ensureDiplo, rel} from "./ledger.js";
+import {damageRatio, ensureDiplo, rel} from "../../../../models/ai/diplomacy/DiplomacyLedger.js";
 import {nearDecapKill} from "./warLifecycle.js";
 import {PEACE, POSTURE} from "../../../../constants/ai/AITuningConstants.js";
 import {survivingFrac} from "../perception/stats.js";

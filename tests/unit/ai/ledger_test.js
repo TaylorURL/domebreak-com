@@ -13,7 +13,7 @@ import {
     recordWarEnd,
     rel,
     trackWarDamage,
-} from "../../../src/game/sim/ai/diplomacy/ledger.js";
+} from "../../../src/models/ai/diplomacy/DiplomacyLedger.js";
 import {THINK} from "../../../src/constants/ai/AITuningConstants.js";
 
 // slot 0 = player, slots 1 & 2 = AI. B(1) carries a spare city whose hp the

@@ -24,7 +24,7 @@ import {buildBuyPlan} from "../../game/sim/ai/economy/budget.js";
 import {makePlacer} from "../../game/sim/ai/placement/placer.js";
 import {buildFirePlans} from "../../game/sim/ai/fires/plans.js";
 import {solveFires} from "../../game/sim/ai/fires/solver.js";
-import {ensureDiplo, trackWarDamage} from "../../game/sim/ai/diplomacy/ledger.js";
+import {ensureDiplo, trackWarDamage} from "./diplomacy/DiplomacyLedger.js";
 import {deriveWarStates, updateTrends} from "../../game/sim/ai/diplomacy/warLifecycle.js";
 import {diplomacyActions} from "./diplomacy/DiplomacyActions.js";
 import {

@@ -27,7 +27,7 @@ import {
     netIncomeOf,
     placementBlocked,
 } from "../worlds/WorldQueries.js";
-import {recordAllianceBroken} from "../../game/sim/ai/diplomacy/ledger.js";
+import {recordAllianceBroken} from "../ai/diplomacy/DiplomacyLedger.js";
 import {findTarget, idMapInvalidate} from "../combat/Combat.js";
 import {ensureHangar, hangarCapOf} from "../aircraft/Aircraft.js";
 import {landRoute, seaRoute} from "../../utils/geo/SeaRouteUtility.js";

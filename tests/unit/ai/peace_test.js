@@ -9,7 +9,7 @@ import {describe, expect, it} from "vitest";
 import {createWorld, declareWar, UNITS} from "../../../src/models/worlds/World.js";
 import {DIPLOMACY} from "../../../src/constants/game/GameConstants.js";
 import {evaluatePeaceOffer, foesToSue} from "../../../src/game/sim/ai/diplomacy/peace.js";
-import {ensureDiplo, rel} from "../../../src/game/sim/ai/diplomacy/ledger.js";
+import {ensureDiplo, rel} from "../../../src/models/ai/diplomacy/DiplomacyLedger.js";
 import {buildFrame, capPositions} from "../../../src/game/sim/ai/perception/perception.js";
 import {PEACE} from "../../../src/constants/ai/AITuningConstants.js";
 

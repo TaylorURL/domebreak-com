@@ -5,8 +5,8 @@
 // recorded here is what makes the AI hold a grudge: war declarations weigh it,
 // peace evaluation reads it, and alliance proposals and betrayals both turn on
 // the backstab count.
-import {statOf} from "../perception/stats.js";
-import {THINK} from "../../../../constants/ai/AITuningConstants.js";
+import {statOf} from "../../../game/sim/ai/perception/stats.js";
+import {THINK} from "../../../constants/ai/AITuningConstants.js";
 
 export function ensureDiplo(n) {
     if (!n.diplo) n.diplo = {ledger: {}, suing: {}, ceaseFire: {}, warState: {}, trend: 0, val: null};

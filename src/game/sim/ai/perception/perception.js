@@ -11,7 +11,7 @@ import {leadershipPct} from "../../../../models/leadership/Leadership.js";
 import {statOf} from "./stats.js";
 import {buildProfile} from "./profiles.js";
 import {buildThreatMap, meanPressure} from "./threatMap.js";
-import {ensureDiplo, rel} from "../diplomacy/ledger.js";
+import {ensureDiplo, rel} from "../../../../models/ai/diplomacy/DiplomacyLedger.js";
 import {DECLARE, THREAT} from "../../../../constants/ai/AITuningConstants.js";
 
 // Capital + population weighting used to rank anchor / protect targets.

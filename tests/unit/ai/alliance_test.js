@@ -8,7 +8,7 @@
 import {describe, expect, it} from "vitest";
 import {createWorld, declareWar, formAlliance} from "../../../src/models/worlds/World.js";
 import {allianceCandidates, allyToBreak, evaluateAllianceOffer} from "../../../src/models/ai/diplomacy/Alliance.js";
-import {rel} from "../../../src/game/sim/ai/diplomacy/ledger.js";
+import {rel} from "../../../src/models/ai/diplomacy/DiplomacyLedger.js";
 import {buildFrame, capPositions} from "../../../src/game/sim/ai/perception/perception.js";
 
 // Slot 1 (US, Kansas) is the AI under test. Canada (2) is the natural pact partner

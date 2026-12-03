@@ -7,7 +7,7 @@
 import {describe, expect, it} from "vitest";
 import {createWorld, declareWar, formAlliance} from "../../../src/models/worlds/World.js";
 import {betrayalTarget} from "../../../src/models/ai/diplomacy/Betrayal.js";
-import {ensureDiplo} from "../../../src/game/sim/ai/diplomacy/ledger.js";
+import {ensureDiplo} from "../../../src/models/ai/diplomacy/DiplomacyLedger.js";
 import {buildFrame, capPositions} from "../../../src/game/sim/ai/perception/perception.js";
 import {PEACE} from "../../../src/constants/ai/AITuningConstants.js";
 

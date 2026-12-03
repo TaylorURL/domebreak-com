@@ -12,7 +12,7 @@ import {formAlliance, makePeace} from "../production/Production.js";
 import {countBy} from "../../utils/collections/CollectionUtility.js";
 import {evaluatePeaceOffer} from "../../game/sim/ai/diplomacy/peace.js";
 import {evaluateAllianceOffer} from "../ai/diplomacy/Alliance.js";
-import {recordAllianceFormed, recordPeaceDeclined, recordWarEnd} from "../../game/sim/ai/diplomacy/ledger.js";
+import {recordAllianceFormed, recordPeaceDeclined, recordWarEnd} from "../ai/diplomacy/DiplomacyLedger.js";
 import {allyCount} from "./Relations.js";
 
 // A city's original owner (falls back to the current slot for saves without owner0).
