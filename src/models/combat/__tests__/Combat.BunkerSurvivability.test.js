@@ -1,7 +1,5 @@
-// The Leadership Bunker is hardened: ONLY a direct hit from a thermonuclear-class
-// warhead (LEADERSHIP.bunkerKillWarheads) destroys it. Every other warhead, the
-// blast wave, fallout, and ground fire all bounce off. Deterministic — no RNG, no
-// I/O. Regression guard for the "bunker only falls to a direct thermo hit" rule.
+// Checks that only a direct hit from a LEADERSHIP.bunkerKillWarheads warhead destroys the bunker.
+// Other warheads, blast, fallout and ground fire do nothing.
 import {describe, expect, it} from "vitest";
 import {createWorld, step} from "../../worlds/World.js";
 import {directFire, findTarget, resolveHit, spawnFallout} from "../Combat.js";
