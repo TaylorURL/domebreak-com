@@ -2,13 +2,13 @@
 // the strike flight mission, engagement stances, and the Battle-Plan integration
 // for sortie platforms. Deterministic — no RNG; world time is driven by hand.
 import {describe, expect, it} from "vitest";
-import {advanceHoming, nearestEnemyTarget} from "../../../src/models/combat/Combat.js";
-import {launchStrikeSortie} from "../../../src/models/aircraft/Aircraft.js";
-import {flyStrike} from "../../../src/models/aircraft/AircraftFlight.js";
-import {setStance} from "../../../src/models/production/Production.js";
-import {reachKm, shotDamage} from "../../../src/models/battle-plans/BattlePlan.js";
-import {STRIKE, UNITS} from "../../../src/constants/game/GameConstants.js";
-import {haversine} from "../../../src/utils/geo/GeodesicUtility.js";
+import {advanceHoming, nearestEnemyTarget} from "../../combat/Combat.js";
+import {launchStrikeSortie} from "../Aircraft.js";
+import {flyStrike} from "../AircraftFlight.js";
+import {setStance} from "../../production/Production.js";
+import {reachKm, shotDamage} from "../../battle-plans/BattlePlan.js";
+import {STRIKE, UNITS} from "../../../constants/game/GameConstants.js";
+import {haversine} from "../../../utils/geo/GeodesicUtility.js";
 
 // Two nations at war (slot 0 vs slot 1) plus the arrays the sim touches.
 function war(units = [], cities = []) {
