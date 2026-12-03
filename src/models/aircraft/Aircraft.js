@@ -29,12 +29,12 @@ import {
     flyStrike,
     hangarCapOf,
     recordTrail,
-} from "../../game/sim/flight.js";
+} from "./AircraftFlight.js";
 
 // polarFrom is defined in flight.js (it's the shared flight-frame primitive the
 // phase controllers build on) but stays part of aircraft.js's public surface —
 // WorldTick.js imports it from here to place newly-spawned bases' runway icons.
-export {polarFrom} from "../../game/sim/flight.js";
+export {polarFrom} from "./AircraftFlight.js";
 
 // Ships and ground units move continuously to a routed waypoint at their own
 // speed — no point cost. Naval courses are plotted around land over the sea

@@ -24,9 +24,9 @@ import {
 import {haversine} from "../../utils/geo/GeodesicUtility.js";
 import {cosLatSafe, offsetKmPolar, unwrapLng, wrapAnglePi} from "../../utils/geo/GeoUtility.js";
 import {clamp, clamp01, clampSym} from "../../utils/math/MathUtility.js";
-import {nationOf} from "../../models/worlds/WorldState.js";
-import {findTarget, idMapOf, nearestEnemyTarget} from "../../models/combat/Combat.js";
-import {atWar} from "../../models/worlds/WorldQueries.js";
+import {nationOf} from "../worlds/WorldState.js";
+import {findTarget, idMapOf, nearestEnemyTarget} from "../combat/Combat.js";
+import {atWar} from "../worlds/WorldQueries.js";
 
 // Point at radiusKm/ang from origin o, in the local flight frame: math angle
 // (east = 0, counterclockwise), equirectangular offset with cos(lat) clamped
