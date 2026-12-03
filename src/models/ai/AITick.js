@@ -1,14 +1,5 @@
-// Opponent AI entrypoint. Each active AI nation, once per think, runs the full
-// pipeline over a fresh PerceptionFrame:
-//
-//   Perception -> Assessment -> Doctrine -> Budget -> Placement -> Fires
-//                                                            -> Diplomacy -> Orders
-//
-// Every stage is a pure function of the frame; orders/ is the only one that
-// issues world-changing commands, and its random draws flow through the seeded
-// rand(w) so matches replay. Nations far from the player and at peace think on
-// the slow idle cadence, so a 222-nation world does not spend its tick budget
-// on places nobody is watching.
+// Each AI nation runs perception, assessment, doctrine, budget, placement, fires, diplomacy and orders.
+// Only orders changes the world, using seeded rand(w) so matches replay; quiet faraway nations think less.
 import {DIPLOMACY} from "../../constants/game/GameConstants.js";
 import {haversine} from "../../utils/geo/GeodesicUtility.js";
 import {rand} from "../worlds/WorldState.js";
