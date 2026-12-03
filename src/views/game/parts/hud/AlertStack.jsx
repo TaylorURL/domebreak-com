@@ -29,12 +29,8 @@ function nameList(names) {
     return `${names.slice(0, 2).join(", ")} and ${names.length - 2} more powers`;
 }
 
-// One alert: a 3px edge rule, a 24px glyph, the title and body, and the single
-// button that answers it. The rule is red on a danger alert and the accent on
-// every other. The button is the outline one, and the blue primary only where
-// it is the move a non-danger alert recommends and that move is open now; a
-// move the player cannot make yet stays an outline rather than a primary with
-// its fill gone.
+// The button is blue only when it's the suggested move on a non-danger alert and can be
+// done now. Otherwise it's an outline button.
 function Alert({tone, icon, title, body, action, onDismiss, dismissLabel}) {
     return (
         <div
@@ -68,9 +64,7 @@ function Alert({tone, icon, title, body, action, onDismiss, dismissLabel}) {
     );
 }
 
-// The alert stack, centred under the strip over the map: the two or three things
-// that need answering right now, each with the control that answers it. A card
-// leaves when its condition ends or when the player dismisses it.
+// A card leaves when its problem ends or the player dismisses it.
 export default function AlertStack({world, api, mySlot, onOpenPanel, onOpenCountry, flash}) {
     const [dismissed, setDismissed] = useState({});
     const drop = (key) => setDismissed((d) => ({...d, [key]: true}));
