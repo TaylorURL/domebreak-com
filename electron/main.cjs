@@ -4,17 +4,13 @@ const fs = require("fs");
 const path = require("path");
 const {registerUpdater} = require("./updater.cjs");
 
-// Name the app before it's ready so the menu bar / About panel read "DomeBreak"
-// instead of the Electron default in dev. The packaged bundle already carries
-// the name via electron-builder's productName (its Dock/taskbar label is the
-// bundle name — a dev run shows "Electron" because it's the generic binary).
+// Set before ready so a dev run's menu bar and About panel say "DomeBreak", not "Electron";
+// the packaged bundle gets the name from productName.
 app.setName("DomeBreak");
 
 const DIST = path.join(__dirname, "..", "dist");
-// App logo, bundled under electron/ so it resolves in dev and in the packaged
-// app. Drives the window/taskbar icon on Windows/Linux; on macOS the packaged
-// Dock uses the .icns electron-builder generates from build/icon.png, so the
-// Dock icon is set explicitly only to fix the generic-Electron icon in dev.
+// Window and taskbar icon on Windows and Linux. On macOS the packaged Dock uses the .icns made
+// from build/icon.png, so this only replaces the generic Electron icon in dev.
 const ICON = path.join(__dirname, "icon.png");
 
 // Machine-local data folder: auth session + mirrored saves/settings live here
@@ -128,10 +124,8 @@ async function createWindow() {
         icon: ICON,
         backgroundColor: "#000000",
         title: "DomeBreak",
-        // The page draws its own title bar: TitleBarDrag outside a match, the
-        // status strip inside one. The strip leaves these window controls a
-        // gutter sized to them (left on macOS, right on Windows), so a change to
-        // either position or size here moves that gutter in StatusStrip.jsx too.
+        // The page draws its own title bar and leaves these controls a gutter sized to them:
+        // a change to their position or size here must move that gutter in StatusStrip.jsx too.
         titleBarStyle: "hidden",
         trafficLightPosition: {x: 14, y: 18},
         titleBarOverlay: {color: "#000000", symbolColor: "#a3a3a3", height: 34},
@@ -149,9 +143,8 @@ async function createWindow() {
     const sendFullScreen = () => win.webContents.send("shell:fullscreen", win.isFullScreen());
     win.on("enter-full-screen", sendFullScreen);
     win.on("leave-full-screen", sendFullScreen);
-    // Native-app hardening: nothing that reveals a web runtime. No browser
-    // context menu, no pinch/keyboard zoom, no reload or devtools shortcuts.
-    // Game keys (WASD/arrows/space/etc.) are untouched.
+    // Nothing may reveal a web runtime: no browser context menu, zoom, reload or devtools keys.
+    // Game keys pass through.
     win.webContents.on("context-menu", (e) => e.preventDefault());
     win.webContents.setVisualZoomLevelLimits(1, 1);
     win.webContents.on("before-input-event", (e, input) => {
@@ -165,16 +158,14 @@ async function createWindow() {
             (input.meta && input.alt && k === "i");
         if (blocked) e.preventDefault();
     });
-    // Only real web URLs reach the OS handler. Handing an arbitrary scheme to
-    // openExternal lets whatever rendered the link invoke local protocol
-    // handlers (file:, smb:, custom app schemes) outside the sandbox.
+    // Only http(s) reaches the OS: openExternal with any other scheme (file:, smb:, app schemes)
+    // would let a link run local protocol handlers outside the sandbox.
     win.webContents.setWindowOpenHandler(({url}) => {
         if (isWebUrl(url)) shell.openExternal(url);
         return {action: "deny"};
     });
-    // The window must never leave the bundled app. Without this, anything that
-    // can set location navigates the main frame to a remote page, which then
-    // inherits the preload bridge and its local-store IPC handles.
+    // The window never leaves the bundled app: a remote page in the main frame would get the
+    // preload bridge and its local-store IPC.
     const appOrigin = `http://127.0.0.1:${port}`;
     win.webContents.on("will-navigate", (e, url) => {
         if (url !== appOrigin && !url.startsWith(`${appOrigin}/`)) e.preventDefault();
@@ -183,8 +174,8 @@ async function createWindow() {
 }
 
 app.whenReady().then(() => {
-    // Dev runs launch the generic Electron binary, so the Dock shows its default
-    // icon — set ours. The packaged .app already carries the bunker .icns.
+    // A dev run is the generic Electron binary, so set the game's Dock icon; the packaged .app
+    // carries its own .icns.
     if (process.platform === "darwin" && !app.isPackaged && app.dock) {
         try {
             app.dock.setIcon(ICON);
