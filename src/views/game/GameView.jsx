@@ -42,7 +42,7 @@ import {cn} from "../../utils/styles/ClassNameUtility.js";
 import ProductionScreen from "../../ui/screens/ProductionScreen.jsx";
 import DiplomacyScreen from "../../ui/screens/DiplomacyScreen.jsx";
 import ControlsOverlay from "./parts/overlays/ControlsOverlay.jsx";
-import PlayerListOverlay from "../../ui/screens/PlayerListOverlay.jsx";
+import PlayerListOverlay from "./parts/overlays/PlayerListOverlay.jsx";
 import CountryInfoPopup from "./parts/overlays/CountryInfoPopup.jsx";
 import MapLayers from "./parts/map/MapLayers.jsx";
 import MapMarkers from "./parts/map/MapMarkers.jsx";

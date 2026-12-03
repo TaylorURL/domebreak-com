@@ -1,12 +1,12 @@
-import Flag from "../../components/icons/Flag.jsx";
-import {overlay, card, menuTitle, iconButton} from "../../constants/styles/VariantConstants.js";
-import Icon from "../../components/icons/Icon.jsx";
-import Standing from "./Standing.jsx";
-import {cn} from "../../utils/styles/ClassNameUtility.js";
-import {fmtGdp, fmtPop} from "../../utils/formatting/FormatUtility.js";
-import {useRoster} from "../../hooks/rosters/useRoster.js";
-import PopTrend from "../../components/stats/PopTrend.jsx";
-import {gdpOf, populationOf, populationTrendOf} from "../../models/worlds/World.js";
+import Flag from "../../../../components/icons/Flag.jsx";
+import {overlay, card, menuTitle, iconButton} from "../../../../constants/styles/VariantConstants.js";
+import Icon from "../../../../components/icons/Icon.jsx";
+import Standing from "../../../../ui/screens/Standing.jsx";
+import {cn} from "../../../../utils/styles/ClassNameUtility.js";
+import {fmtGdp, fmtPop} from "../../../../utils/formatting/FormatUtility.js";
+import {useRoster} from "../../../../hooks/rosters/useRoster.js";
+import PopTrend from "../../../../components/stats/PopTrend.jsx";
+import {gdpOf, populationOf, populationTrendOf} from "../../../../models/worlds/World.js";
 
 // In-game scoreboard. Hold Tab to reveal, release to hide (Esc or ✕ also
 // close). Every active power in the match — including eliminated ones,
