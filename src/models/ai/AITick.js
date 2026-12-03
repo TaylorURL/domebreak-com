@@ -9,24 +9,24 @@
 // rand(w) so matches replay. Nations far from the player and at peace think on
 // the slow idle cadence, so a 222-nation world does not spend its tick budget
 // on places nobody is watching.
-import {DIPLOMACY} from "../../../constants/game/GameConstants.js";
-import {haversine} from "../../../utils/geo/GeodesicUtility.js";
-import {rand} from "../../../models/worlds/WorldState.js";
-import {ensureProd} from "../../../models/production/Production.js";
-import {randRange} from "../../../utils/math/RandomUtility.js";
-import {ensurePersonality} from "./personality.js";
-import {buildFrame, capPositions} from "./perception/perception.js";
-import {assessPosture} from "./assessment/posture.js";
-import {assessFocus} from "./assessment/focus.js";
-import {assessWarPlans} from "./assessment/warPlan.js";
-import {mergedWants, patrolPolicy, scrapBias, selectDoctrines} from "./doctrine/doctrines.js";
-import {buildBuyPlan} from "./economy/budget.js";
-import {makePlacer} from "./placement/placer.js";
-import {buildFirePlans} from "./fires/plans.js";
-import {solveFires} from "./fires/solver.js";
-import {ensureDiplo, trackWarDamage} from "./diplomacy/ledger.js";
-import {deriveWarStates, updateTrends} from "./diplomacy/warLifecycle.js";
-import {diplomacyActions} from "./diplomacy/diplomacy.js";
+import {DIPLOMACY} from "../../constants/game/GameConstants.js";
+import {haversine} from "../../utils/geo/GeodesicUtility.js";
+import {rand} from "../worlds/WorldState.js";
+import {ensureProd} from "../production/Production.js";
+import {randRange} from "../../utils/math/RandomUtility.js";
+import {ensurePersonality} from "../../game/sim/ai/personality.js";
+import {buildFrame, capPositions} from "../../game/sim/ai/perception/perception.js";
+import {assessPosture} from "../../game/sim/ai/assessment/posture.js";
+import {assessFocus} from "../../game/sim/ai/assessment/focus.js";
+import {assessWarPlans} from "../../game/sim/ai/assessment/warPlan.js";
+import {mergedWants, patrolPolicy, scrapBias, selectDoctrines} from "../../game/sim/ai/doctrine/doctrines.js";
+import {buildBuyPlan} from "../../game/sim/ai/economy/budget.js";
+import {makePlacer} from "../../game/sim/ai/placement/placer.js";
+import {buildFirePlans} from "../../game/sim/ai/fires/plans.js";
+import {solveFires} from "../../game/sim/ai/fires/solver.js";
+import {ensureDiplo, trackWarDamage} from "../../game/sim/ai/diplomacy/ledger.js";
+import {deriveWarStates, updateTrends} from "../../game/sim/ai/diplomacy/warLifecycle.js";
+import {diplomacyActions} from "../../game/sim/ai/diplomacy/diplomacy.js";
 import {
     applyFires,
     executeBuys,
@@ -35,9 +35,9 @@ import {
     executeHangar,
     executePatrols,
     executeScrap,
-} from "./orders/orderQueue.js";
-import {THINK} from "./tuning.js";
-import {warCount} from "../../../models/diplomacy/Relations.js";
+} from "../../game/sim/ai/orders/orderQueue.js";
+import {THINK} from "../../game/sim/ai/tuning.js";
+import {warCount} from "../diplomacy/Relations.js";
 
 function nearPlayer(w, n, caps) {
     const a = caps[n.slot],
