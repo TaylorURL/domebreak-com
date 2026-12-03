@@ -1,8 +1,5 @@
-// Aircraft flight state-machine phase helpers: orbit/turn kinematics primitives,
-// hangar-capacity lookup, and the per-phase flight controllers (leadership ferry
-// legs, escort formation, rotary-wing patrol, and the fixed-wing climb/cruise/
-// hold/approach/landing pattern) driven by Aircraft.js's flyAircraft/flyFerry
-// dispatchers.
+// How aircraft fly each phase (takeoff, patrol, landing, ferry and escort runs, helicopters), called from
+// flyAircraft and flyFerry in Aircraft.js.
 import {
     APPROACH_KM,
     CLIMB_KM,
@@ -28,20 +25,11 @@ import {nationOf} from "../worlds/WorldState.js";
 import {findTarget, idMapOf, nearestEnemyTarget} from "../combat/Combat.js";
 import {atWar} from "../worlds/WorldQueries.js";
 
-// Point at radiusKm/ang from origin o, in the local flight frame: math angle
-// (east = 0, counterclockwise), equirectangular offset with cos(lat) clamped
-// near the poles. bearingTo() returns headings in this same basis.
+// The point radiusKm from o at angle ang (east = 0, counterclockwise), the same angles bearingTo() uses.
 export const polarFrom = offsetKmPolar;
 
-// Initial great-circle heading from `from` to `to`, in polarFrom's local
-// math-angle basis (east = 0, counterclockwise) so advance() can steer straight
-// down it. This has to be the great-circle bearing, NOT a flat equirectangular
-// one: a flat bearing points along the shortest change in *longitude*, which at
-// high latitude is the long way — a bomber recovering to a base most of a
-// hemisphere away in longitude would fly clean around its parallel (visibly
-// "around the whole globe" on the sphere) instead of cutting over the pole. The
-// spherical formula routes over the top of the world when that's shorter, and
-// Δλ passes straight through sin/cos so the antimeridian needs no unwrap.
+// The heading from `from` to `to` along the shortest path on the globe, in polarFrom's angles. A flat
+// bearing would send far-north flights the long way around instead of over the pole.
 export function bearingTo(from, to) {
     const rad = Math.PI / 180;
     const la1 = from.lat * rad,
@@ -58,20 +46,14 @@ function turnToward(cur, target, maxDelta) {
     return Math.abs(d) <= maxDelta ? target : cur + Math.sign(d) * maxDelta;
 }
 
-// Turn-rate-limited forward flight: bank the heading toward `desired` (never faster
-// than turnRate), then advance one step along the *actual* heading. No teleporting —
-// the jet always flies where it's pointed and curves onto its target.
+// Turns toward `desired` no faster than turnRate, then moves one step the way the plane is pointing.
 function advance(u, desired, speedKm, turnRate, dt) {
     u.hdg = turnToward(u.hdg == null ? desired : u.hdg, desired, turnRate * dt);
     const p = polarFrom(u, speedKm * dt, u.hdg);
     let lat = p.lat,
         lng = p.lng;
-    // A great-circle leg can run over a pole; in the local tangent frame that
-    // shows up as |lat| overshooting 90. Fold it back across the pole — reflect
-    // the latitude, step 180° round in longitude, and mirror the heading's
-    // north/south component — so the jet flies over the top of the world instead
-    // of jamming against the coordinate singularity (an invalid lat also throws
-    // map.project() downstream).
+    // Flying over a pole pushes latitude past 90, so fold it back across the pole and flip the
+    // heading; a bad latitude also crashes map.project().
     if (lat > 90) {
         lat = 180 - lat;
         lng += 180;
@@ -105,10 +87,8 @@ export function recordTrail(u, dt) {
     if (u.trail.length > TRAIL_LEN) u.trail.shift();
 }
 
-// Formation escort: hold a stand-off point off the leadership ferry until the run
-// ends (ferry lands/stows or is lost), then return to the home airstrip and stow
-// back into fighter stock. Pure flight — the combat loops skip escort-mission
-// units, so an escort never breaks formation to shoot.
+// Flies beside the leader transport until its run ends, then returns to the hangar. Combat skips these
+// escorts, so they never break off to shoot.
 export function flyEscort(w, u, def, dt) {
     const m = u.mission;
     const sp = def.airSpeed,
@@ -151,9 +131,7 @@ export function flyEscort(w, u, def, dt) {
     advance(u, bearingTo(u, home), sp, tr, dt);
 }
 
-// Recovery tail shared by the strike and escort missions: clear the target, fly
-// back to the home base, and on arrival stow into hangar stock; a base lost mid-
-// flight takes the aircraft down with it (the wing can't recover to nothing).
+// Flies a strike or escort plane home and back into the hangar. If the base is gone, the plane is lost.
 function recoverToBase(u, def, home, dt) {
     u.targetId = null;
     if (!home || home.hp <= 0) {
@@ -170,14 +148,8 @@ function recoverToBase(u, def, home, dt) {
     advance(u, bearingTo(u, home), def.airSpeed, def.turnRate, dt);
 }
 
-// Offensive strike mission: a tasked aircraft (a bomber on an airstrip sortie, or
-// any aircraft handed a target by Command Attack, a Battle Plan, or Hostile
-// auto-engage) climbs out, runs to its target, and holds inside weapons range so
-// the fire phase can release — a tight overhead loiter for a ground/city target,
-// a closing pass for an air target. After STRIKE.maxPasses shots, or once the
-// target dies or leaves the war, it breaks off and recovers to base.
-// `u.targetId` mirrors the mission target so the fire phase in stepMovement
-// looses the ordnance.
+// Flies to the target and stays in range so the fire phase can shoot (u.targetId). It heads home after
+// STRIKE.maxPasses shots, or when the target dies or the war ends.
 export function flyStrike(w, u, def, dt) {
     const m = u.mission;
     const sp = def.airSpeed,
@@ -194,12 +166,8 @@ export function flyStrike(w, u, def, dt) {
             m.ty = t.lat;
             m.tslot = t.slot;
         } // remember the run-in for re-tasking
-        // A committed bomber whose target died mid-run (typically a wing-mate got
-        // it first) doesn't wheel around on the spot: while it still has passes
-        // left, and only as long as its nation is still at war with that enemy, it
-        // re-acquires the nearest surviving target of the SAME enemy near the
-        // run-in and presses the attack. Peace or surrender clears the war
-        // relation, so the plane finds no target and recovers home.
+        // If the target died, pick the nearest target of the same enemy while passes remain and the war
+        // is still on; otherwise head home.
         if (
             (!t || !t.alive || !atWar(w, u.slot, t.slot)) &&
             (m.passes || 0) < STRIKE.maxPasses &&
@@ -232,11 +200,8 @@ export function flyStrike(w, u, def, dt) {
     recoverToBase(u, def, units.get(m.homeId), dt);
 }
 
-// Sortie escort: a fighter launched to shield an airstrip bomber package. It forms
-// on the nearest surviving bomber of its sortie and opportunistically locks any
-// enemy aircraft inside air-to-air range (the fire phase looses the missile), so the
-// bombers press the target while the escorts keep the sky clear. When every bomber
-// of the sortie is down or home, the escort breaks off, recovers, and stows.
+// A fighter flying with a bomber group, shooting at enemy planes in range. When every bomber is down or
+// home, it heads home too.
 export function flySortieEscort(w, u, def, dt) {
     const m = u.mission;
     const sp = def.airSpeed,
@@ -338,9 +303,8 @@ function ferryUnloading(u, m, dt, release, city, n, redeposit) {
     }
 }
 
-// toHome (and the default fallback): home strip lost mid-flight → the ferry
-// goes down (cargo lost via reconcile); otherwise fly home and, on arrival,
-// redeposit any diverted cargo and stow back into transport stock.
+// toHome (also the default): fly home, drop off leftover cargo, and return to the hangar. With no home
+// strip, the plane and cargo are lost.
 function ferryToHome(u, home, redeposit, flyTo) {
     if (!home) {
         redeposit();
@@ -356,12 +320,8 @@ function ferryToHome(u, home, redeposit, flyTo) {
     }
 }
 
-// Point-to-point leadership ferry, direction set by mission.mode. Flies a straight
-// line toward the current waypoint (climbing to cruise), sets down for a timed
-// load/unload, then flies the next leg, then home to stow. In "shelter" mode it
-// picks up from a city and drops at the bunker (sheltered); in "release" mode it
-// picks up from the bunker (sheltered) and drops at a city. Cargo that can't be
-// delivered is redeposited safely (or lost only when nothing valid remains).
+// Carries leaders from a city to the bunker ("shelter") or back ("release"), landing to load and unload.
+// Cargo that can't be delivered is put somewhere safe, or lost if nowhere is.
 export function flyFerry(w, u, def, dt) {
     const m = u.mission;
     const release = m.mode === "release";
@@ -376,13 +336,12 @@ export function flyFerry(w, u, def, dt) {
     const bunker = bunkerRef && bunkerRef.hp > 0 ? bunkerRef : null;
     const homeRef = units.get(m.homeId);
     const home = homeRef && homeRef.hp > 0 ? homeRef : null;
-    const pickup = release ? bunker : city; // where we load
-    const drop = release ? city : bunker; // where we deliver
+    const pickup = release ? bunker : city; // where cargo is loaded
+    const drop = release ? city : bunker; // where cargo is delivered
     u.vis = Math.min(1, (u.vis || 0) + dt / FLIGHT.FERRY_VIS_RAMP_T);
     if ((u.alt || 0) > FLIGHT.TRAIL_ALT_THRESHOLD) recordTrail(u, dt);
-    // Put stuck cargo somewhere sane. Shelter runs return it to the origin city (or
-    // lose it with a dead city); release runs keep it safe in the bunker, else a
-    // living city, else lost.
+    // Stuck cargo goes back to the city on shelter runs, or stays in the bunker (else a living city)
+    // on release runs; with nowhere left, it is lost.
     const redeposit = () => {
         if (!(m.cargo > 0)) return;
         if (release) {
@@ -404,9 +363,8 @@ export function flyFerry(w, u, def, dt) {
             return true;
         }
         u.alt = 1;
-        // Ease speed down and tighten the turn on approach: an airlifter's normal
-        // cruise turn radius (v/ω) is far larger than the gaps between a city, the
-        // bunker, and the airstrip, so it must slow to capture a near waypoint.
+        // Slow down and turn tighter near a waypoint; the stops are closer than a transport's normal
+        // turning circle.
         const speed = clamp(rng / FLIGHT.FERRY_APPROACH_RANGE_DIV, sp * FLIGHT.FERRY_APPROACH_SPEED_MULT, sp);
         advance(u, bearingTo(u, pt), speed, tr * FLIGHT.FERRY_APPROACH_TURN_MULT, dt);
         return false;
@@ -437,9 +395,8 @@ export function flyFerry(w, u, def, dt) {
     }
 }
 
-// Rotary-wing controller: vertical lift-off, then patrol a slow picket circle around
-// the base (each helo starts on a distinct bearing so a flight fans out around the
-// ring), then a vertical descent onto the pad. No ground roll, no localizer approach.
+// Helicopters take off straight up, patrol a slow circle around the base, each from its own starting
+// point, and land straight down.
 export function flyRotary(w, u, def, base, dt) {
     const sp = def.airSpeed,
         tr = def.turnRate;
@@ -496,20 +453,13 @@ export function flyRotary(w, u, def, base, dt) {
     }
 }
 
-// Orbit-hold guidance: fly the ring tangent, banking gently in or out in
-// proportion to radial error. Produces true circles and smooth joins from
-// any entry angle — no carrot-chasing wobble. Shared by the cruise and hold phases.
-// Airspeed to fly relative to a base that is itself under way. A carrier steams
-// at a good fraction of its own air wing's speed (50 vs 52 km/s for the AEW
-// picket), so a jet flying its plain airspeed cannot hold station on, or overtake,
-// a ship that is running: it falls behind the orbit and can never close the
-// recovery. flyClimb already adds the ship's speed through the deck roll for
-// exactly this reason; the orbit and recovery phases need the same frame, or a
-// carrier under way simply loses everything it launched.
+// Adds a moving carrier's speed to a plane's, since a carrier is nearly as fast as its planes and they
+// could never catch it to orbit or land.
 function baseFrameSpeed(base, sp) {
     return sp + ((base?.dest && UNITS[base.type]?.navalSpeed) || 0);
 }
 
+// Flies along the ring, banking in or out by how far off it the plane is. Used by cruise and hold.
 function flyOrbitHold(base, u, sp, tr, R, dt) {
     const rd = Math.max(1, haversine(base.lng, base.lat, u.lng, u.lat));
     const desired =
@@ -517,10 +467,8 @@ function flyOrbitHold(base, u, sp, tr, R, dt) {
     advance(u, desired, baseFrameSpeed(base, sp), tr, dt);
 }
 
-// Climb: roll straight down the runway, rotate, climb out. Progress is the
-// jet's own integrated run, NOT distance from the base — a moving carrier
-// would otherwise outrun the rolling jet and stall it. A steaming carrier's
-// speed is added during the deck roll so the jet stays with the ship.
+// Takeoff: roll down the runway and climb. Progress counts the plane's own run, not its distance from
+// the base, and a moving carrier's speed is added so the plane keeps up.
 export function flyClimb(u, base, ra, sp, tr, dt) {
     const baseSpd = (base.dest && UNITS[base.type]?.navalSpeed) || 0;
     const rolling = (u._to || 0) < ROLL_KM;
@@ -546,9 +494,8 @@ export function flyCruise(u, base, sp, tr, dt) {
     if (u.fuel <= 0 || u.recall) u.phase = "hold"; // bingo fuel / recalled → recover
 }
 
-// Hold: stack on a wider ring, waiting for the runway. Recovery doesn't
-// reserve the runway — the strip is only owned on short final/rollout, so
-// departures keep flowing between arrivals.
+// Hold: circle wider while waiting for the runway. The runway is claimed only on short final, so
+// takeoffs continue between landings.
 export function flyHold(w, u, base, sp, tr, dt) {
     u.alt = slew(u.alt, 1, dt / FLIGHT.CRUISE_ALT_SLEW_T);
     u.vis = 1;
@@ -560,11 +507,8 @@ export function flyHold(w, u, base, sp, tr, dt) {
     }
 }
 
-// Approach ("toFinal"): localizer-intercept CONTROLLER (no waypoints, so nothing
-// to orbit): fly the runway heading plus a cross-track correction angle — up to
-// ~63° cut toward the centerline, easing to zero as the jet lines up. Too close
-// in (or on the departure side), fly an outbound leg to a pattern-entry region
-// on its own side, then the controller takes over.
+// Approach ("toFinal"): fly the runway heading with a correction of up to about 63° toward the
+// centerline. Too close or on the wrong side, fly outward first, then turn in.
 function flyApproachIntercept(u, base, ra, sp, tr, dt) {
     u.alt = 1;
     u.vis = 1;
@@ -594,18 +538,13 @@ function flyApproachIntercept(u, base, ra, sp, tr, dt) {
     }
 }
 
-// Centerline tolerance this airframe can actually hold, from its turn radius
-// (sp/tr). The fixed FLIGHT tolerances are a floor, so a fighter keeps the tight
-// pattern and only the sluggish airframes — AWACS, transports, bombers — get the
-// wider gate they need to complete an approach instead of going around forever.
+// How far off the centerline this plane may be, from its turning circle (sp/tr), so slow planes like
+// AWACS and bombers can still land; FLIGHT sets the minimum.
 function crossGate(sp, tr, floorKm, frac) {
     return Math.max(floorKm, (sp / Math.max(tr, 1e-3)) * frac);
 }
 
-// Approach ("final"): the same heading-based control as the intercept, just
-// tighter: runway heading plus a small cross-track cut, throttled back,
-// altitude slewing down the glide slope. No sideways position bleeding — the
-// jet only ever moves where its nose points.
+// Final approach: like "toFinal" but tighter and slower, descending along the glide slope.
 function flyApproachFinal(u, base, ra, sp, tr, dt) {
     const cosLat = cosLatSafe(base.lat);
     const dLng = unwrapLng(u.lng - base.lng, 0);
