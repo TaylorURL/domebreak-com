@@ -11,7 +11,7 @@ import {
 } from "../../models/worlds/World.js";
 import {fmtKm as km} from "../../utils/formatting/FormatUtility.js";
 import {createElement} from "react";
-import Points from "../common/Points.jsx";
+import Points from "../../components/stats/Points.jsx";
 
 const pts = (n) => createElement(Points, {value: n, size: 10});
 

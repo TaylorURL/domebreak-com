@@ -7,7 +7,7 @@ import {useState} from "react";
 import {DrawerScreen, DrawerTabs} from "./ScreenFrame.jsx";
 import UnitIcon from "../../components/icons/UnitIcon.jsx";
 import Icon from "../../components/icons/Icon.jsx";
-import Points from "../common/Points.jsx";
+import Points from "../../components/stats/Points.jsx";
 import Meter from "../../components/stats/Meter.jsx";
 import {
     armamentOf,
