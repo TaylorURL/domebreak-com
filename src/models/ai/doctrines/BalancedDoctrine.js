@@ -1,7 +1,7 @@
 // Balanced: the midcap default — economy first, then a proportionate mix of
 // early warning, layered defense, a credible strike arm, and a small army.
 // Every other doctrine is a deliberate skew away from this one.
-import {WANTS} from "../../../../constants/ai/AITuningConstants.js";
+import {WANTS} from "../../../constants/ai/AITuningConstants.js";
 import {
     ammoWants,
     commandWants,
@@ -13,7 +13,7 @@ import {
     radarWants,
     spaceWants,
     wantList,
-} from "../../../../models/ai/doctrines/DoctrineWants.js";
+} from "./DoctrineWants.js";
 
 export default {
     id: "balanced",
