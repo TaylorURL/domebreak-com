@@ -1,13 +1,8 @@
-// Single home for the database glue used across account / lobby / party /
-// social and presence hooks: edge-function invoker factory, RLS-scoped
-// single-row read, current-user id, and the channel + poll live-watch
-// lifecycle. Concrete backend is Supabase (see src/services/supabase/SupabaseService.js).
+// Database helpers shared by the account, lobby, party and social code.
 
 import {supabase} from "./SupabaseService.js";
 
-// Build a `body -> Promise<{ok?, error?, ...data}>` invoker for one db-* edge
-// function. `retries` gives that many extra attempts when the invoke itself
-// errors (a resolved `{error}` payload is returned as-is, not retried).
+// `retries` retries only when the call itself fails, not when it returns `{error}`.
 export function createEdgeInvoker(fnName, opts = {}) {
     const {retries = 0} = opts;
     return async (body) => {
@@ -20,16 +15,13 @@ export function createEdgeInvoker(fnName, opts = {}) {
     };
 }
 
-// One place to fetch the signed-in user id (or null). Prefers the cached
-// session so we don't contend on the auth lock unless we have to.
+// Uses the cached session first to avoid waiting on the auth lock.
 export async function currentUserId() {
     const {data} = await supabase.auth.getSession();
     return data?.session?.user?.id ?? null;
 }
 
-// RLS-scoped single-row read. Discards any error and returns `fallback`
-// (default null) instead. Pass `eq: [col, val]` to filter; omit for the
-// caller's own row (as in matchmaking_queue).
+// Returns `fallback` on any error. Leave out `eq` to read the user's own row.
 export async function readRow(table, opts = {}) {
     const {select = "*", eq, fallback = null} = opts;
     let q = supabase.from(table).select(select);
@@ -38,10 +30,7 @@ export async function readRow(table, opts = {}) {
     return data ?? fallback;
 }
 
-// Subscribe to postgres_changes on one or more tables through a single
-// channel, with a heartbeat poll fallback so a missed Realtime event can't
-// strand the UI. Returns an unsubscribe fn.
-//
+// Also polls on a timer so a missed update can't leave the screen stuck.
 // tables: [{table, filter, event = "*", schema = "public"}]
 export function watchRows({channel, tables, pollMs = 5000, cb}) {
     let ch = supabase.channel(channel);
