@@ -1,9 +1,5 @@
-// Per-participant identity colors, up to 16 slots, for the places a commander is
-// named away from the map: the lobby roster, the chat, the diplomacy list and the
-// battle plan. Slot 0 (the local commander) is near-white; the rest are muted
-// tones spaced far enough apart in hue and lightness to tell two commanders
-// apart in a list. Anything drawn on the map takes its ink from where you stand
-// with a nation instead: yours white, allied blue, hostile red, neutral grey.
+// One color per player for lists (lobby, chat, diplomacy, battle plans); slot 0, this player, is near-white.
+// The map doesn't use these: it colors by relation (own white, ally blue, enemy red, neutral grey).
 export const SLOT_COLOR = {
     0: "#e8e8e8",
     1: "#8686c1",
@@ -24,12 +20,8 @@ export const SLOT_COLOR = {
 };
 export const MAX_SLOTS = 16;
 
-// Per-nation colors. Slots 0 to 15 use the hand-tuned palette above; every slot
-// beyond it (the roster runs to ~222 nations) gets a deterministic color via
-// golden-angle hue spacing at the same muted saturation, so adjacent slots stay
-// tellable apart. The band from orange through yellow is turned half a circle
-// into the blues, because at this saturation those hues come out khaki and gold,
-// and gold is not in the palette.
+// Slots past 15 get evenly spread hues at the same soft tone. Orange to yellow is swapped for blue,
+// because at this tone those hues come out khaki and gold.
 const COLOR_S = 32,
     COLOR_L = 64;
 const GOLD_BAND = [20, 70];
@@ -54,10 +46,8 @@ export const START_CAM = {
     bootMs: 6000, // failsafe: lift the loading veil after this even if the map never idles
 };
 
-// Interactive world-map zoom limits (MapLibre zoom levels; lower = further out).
-// The floor is per-surface: gameplay clamps hard to keep the player in-theatre,
-// while attract/lobby keep a permissive floor so their pulled-back framing still
-// renders. GameView passes `min`; other surfaces use WorldMap's `menuMin` default.
+// Map zoom limits (lower is further out). GameView passes `min` to keep play close in; the menu and
+// lobby use `menuMin` so they can show the whole globe.
 export const WORLD_ZOOM = {
     min: 3.54, // gameplay zoom-out floor
     menuMin: 1.1, // permissive floor for attract/lobby so their wide framing isn't clamped
@@ -67,10 +57,8 @@ export const WORLD_ZOOM = {
 // Keyboard (WASD) map-pan speed, in screen pixels per second.
 export const PAN_PX_PER_SEC = 1500;
 
-// Hard latitude limit for camera panning, in degrees. Kept inside the tile/relief
-// data edge (MERC_LAT ≈ 85.05°) and short of the polar projection singularity
-// where meridians converge and the vector map re-settles — the cause of polar pan
-// stutter. Applied in both projections.
+// How far north or south the camera can pan, in degrees. It stays inside the map data (85.05°) and away
+// from the poles, where panning stutters.
 export const PAN_LAT_LIMIT = 82;
 
 export const START_POINTS = 500;
@@ -79,12 +67,8 @@ export const INTERCEPTOR_SPEED = 520;
 export const RADAR_RANGE_MULT = 2.5;
 export const TERRITORY_RADIUS = 550;
 export const MOVE_COST_FRAC = 0.25;
-// Ground occupation. A capture-flagged ground unit (infantry/tank) that holds
-// within holdKm of an enemy city — with no hostile unit inside contestKm — accrues
-// capture progress over captureSec game-seconds, then flips that city's state to
-// the occupier. Progress bleeds off at decayPerSec when unheld or contested. A
-// captor that also assaults the city drives the flip assaultMult times faster:
-// its fire is converted to capture pressure instead of razing the city.
+// Infantry or tanks within holdKm of an enemy city, with no enemy within contestKm, take its state after
+// captureSec. Progress drops at decayPerSec otherwise; attacking the city speeds it up by assaultMult.
 export const CAPTURE = {
     holdKm: 70,
     contestKm: 140,
@@ -100,9 +84,7 @@ export const CAPITAL_HP = 140;
 export const INTERCEPT_CAP = 0.97;
 // Terminal engagement envelope (km): an interceptor inside this resolves its kill roll.
 export const INTERCEPT_KILL_RADIUS_KM = 50;
-// Directed-energy dwell (game-seconds): a laser beam holds on its target for this
-// long before the kill roll resolves — no round flies, it burns in place. Short
-// enough to read as a speed-of-light zap, long enough to see the beam.
+// Seconds a laser stays on its target before the hit is rolled: short, but long enough to see the beam.
 export const LASER_DWELL_SEC = 0.18;
 // Normalized climb-out altitude above which a based aircraft can fight and radiate.
 export const AIRBORNE_ALT = 0.55;
@@ -112,21 +94,13 @@ export const SCRAP_REFUND_FRAC = 0.5;
 export const COAST_KM = 60;
 // Amphibious lift: transport embark/disembark range for ground units (km).
 export const AMPHIB_LIFT_KM = 120;
-// Naval formation station-keeping (see sim/formation.js). A ship with a followId
-// holds a doctrinal station off its guide, which rides at the rear of the group:
-// escorts fan into a forward wedge (a "V" of screening ships) and support hulls form
-// a short column dead ahead.
-// Ranges are km from the guide; bearings are degrees relative to its course
-// (0 = dead ahead, +clockwise to starboard). holdKm is the on-station deadband
-// (no thrust inside it); replotKm is how far the station may drift before a
-// following ship re-plots its route around land.
+// Ship formations (Formation.js): escorts form a V ahead of the lead ship, support ships a line. Distances
+// are km from the lead ship; angles are degrees clockwise from its heading.
 export const FORMATION = {
-    holdKm: 3,
-    replotKm: 8,
-    // Wedge geometry: escorts alternate starboard/port, widening each pair from the
-    // bow (fanStartDeg) by fanStepDeg up to fanMaxDeg, so a mixed group forms a V
-    // instead of stacking on the centerline. ringStepKm pushes overflow ships onto
-    // an outer layer once the wedge fills.
+    holdKm: 3, // a ship this close to its spot stops steering
+    replotKm: 8, // a ship this far off replans its route around land
+    // Escorts alternate right and left, each pair wider by fanStepDeg, so they form a V. Ships past
+    // wedgeStations go on an outer ring ringStepKm further out.
     fanStartDeg: 30,
     fanStepDeg: 24,
     fanMaxDeg: 140,
@@ -148,9 +122,8 @@ export const DEFAULT_BUILD_TIME = 10,
 // Effective GDP ($T) assumed for nations missing from the GDP_T table.
 export const GDP_FALLBACK_T = 0.5;
 
-// Income formula coefficients (see incomeOf in sim/queries.js). GDP-rated nations
-// earn base + coef·√GDP·(surviving economy share) + industry; unrated nations fall
-// back to a flat floor plus a per-surviving-city bonus.
+// Income (incomeOf in WorldQueries.js) is base + coef × √GDP × share of economy left + industry.
+// Nations with no GDP figure get a flat amount plus a bonus per city left.
 export const ECONOMY = {
     incomeBase: 1.5,
     incomeGdpCoef: 4,
@@ -159,23 +132,16 @@ export const ECONOMY = {
     aiUpkeepMult: 0.5, // AI nations pay half the unit upkeep a human does
 };
 
-// Industry capacity: a nation may sustain `base` structures plus one more per
-// `popPer` living people, capped at `max`. Living population scales with city
-// health, so bombing enemy cities lowers their industrial ceiling. Shared across
-// all kind:"industry" types (factory/port/refinery/techpark).
+// A nation can run `base` industry buildings plus one per `popPer` living people, up to `max`. Bombing
+// cities lowers their population, and so their limit.
 export const INDUSTRY = {
     base: 12,
     popPer: 20e6,
     max: 48,
 };
 
-// Population growth. Each living city's people grow every tick, scaled by its
-// vitality (hp/maxHp) so healthy cities repopulate and battered ones barely
-// recover, and by national prosperity — the owner's effective GDP over its
-// baseline GDP, clamped to [gdpGrowthFloor, gdpGrowthCap] — so a wrecked economy
-// slows repopulation and built industry quickens it. Capped at a multiple of
-// starting population. Deterministic — a function of stored pop, hp, nation GDP,
-// and dt. Feeds populationOf → industry cap / domination.
+// Cities grow faster when healthy and when their nation's GDP is above where it started (clamped between
+// gdpGrowthFloor and gdpGrowthCap), up to a multiple of their starting population.
 export const POPULATION = {
     growthPerSec: 0.0009, // fractional pop growth per game-second at full vitality
     growthCapMult: 2.0, // pop ceiling as a multiple of starting pop (1.0 disables growth)
@@ -183,20 +149,16 @@ export const POPULATION = {
     gdpGrowthCap: 1.5, // prosperity ceiling as industry lifts GDP past its baseline
 };
 
-// City reconstruction. A damaged-but-living city rebuilds hpFracPerSec of its max
-// health every game-second while its owner is still standing — alive, and not
-// inside the post-surrender window a lost war opens (see hasSurrendered in
-// sim/queries.js). A destroyed city (0 hp — its people are gone) never rebuilds.
+// A damaged city rebuilds while its owner is alive and hasn't just surrendered (hasSurrendered in
+// WorldQueries.js). A destroyed city never rebuilds.
 export const CITY_REGEN = {
     hpFracPerSec: 0.0015, // fraction of maxHp restored per game-second
 };
 
-// Opponent-AI tuning lives in sim/ai/tuning.js, organized by pipeline stage.
+// AI settings are in AITuningConstants.js.
 
-// Strategic objectives — the guided goals shown in the Objectives menu (see
-// sim/objectives.js). Counts are how many of a structure the goal wants;
-// radarLandCover is the fraction (0..1) of the nation's own land area that must sit
-// under its radar picture to clear the early-warning objective.
+// Goals in the Objectives menu (Objectives.js): how many of each building to have, and the share of the
+// nation's land its radar must cover (radarLandCover).
 export const OBJECTIVES_TUNING = {
     bunkersRequired: 1,
     airstripsRequired: 2,
@@ -211,11 +173,8 @@ export const OBJECTIVES_TUNING = {
     launchersRequired: 2,
 };
 
-// Living-world AI diplomacy + world-sim bounds. Consumed by the AI pipeline in
-// sim/ai/ (its own knobs live in sim/ai/tuning.js). These govern how wars start
-// and end, how hard distant peaceful nations are throttled, the fielding cap on
-// AI unit count, and the player's domination-victory threshold. Diplomacy rolls
-// use the seeded rand(w), so world history is reproducible from (seed, playerIso).
+// How AI wars start and end, how far-off nations slow down, and the player's win threshold. Rolls use the
+// seeded rand(w), so the same seed and nation replay the same history.
 export const DIPLOMACY = {
     // War/peace rhythm.
     thinkMin: 12,
@@ -236,9 +195,8 @@ export const DIPLOMACY = {
     allyProposeChance: 0.05, // odds per diplo tick an eligible AI proposes an alliance
     allySharedEnemyW: 2, // extra proposal weight toward a candidate that shares an enemy
     playerAllianceCooldownSec: 240, // after proposing alliance to a human (or being declined) an AI waits this long before proposing again
-    // Level-of-detail: a nation at war or within activeRangeKm of the player runs its
-    // build/attack AI (aiTick) at the normal cadence; everyone else runs on the slow
-    // idle cadence — bounding heavy AI work to the action actually on the map.
+    // Nations at war or within activeRangeKm of the player think at the normal rate; the rest think
+    // slowly, to save work.
     activeRangeKm: 4200,
     idleThinkMin: 20,
     idleThinkSpan: 20,
@@ -246,31 +204,21 @@ export const DIPLOMACY = {
     dominationPopFrac: 0.5,
 };
 
-// Bounded-match / neutral-world model. A match runs at most `maxActive`
-// participating ("active") nations; every other country stays on the map as a
-// passive, capturable NEUTRAL that never builds and never wages war.
+// At most `maxActive` nations take part in a match. Every other country is neutral: it never builds or
+// fights, but can be taken.
 export const NEUTRAL = {
     maxActive: 12, // hard cap on active (participating) nations in a match
     minActive: 2, // floor — you plus at least one rival
     defaultActive: 8, // singleplayer default active count
     scatterMinKm: 3000, // seeding target: greedy farthest-point keeps active capitals apart
-    // Annexation of neutral land. A capture-flagged ground unit (infantry/tank)
-    // that holds a passive neutral city — with one of its own nation's cities
-    // within annexBorderKm (the adjacency gate: you may only absorb neutral
-    // territory that borders your own) — takes that city's whole state after
-    // annexSec game-seconds. No war is declared; neutrals never resist. Reuses
-    // the occupation hold/contest radii (CAPTURE.holdKm / contestKm) so the same
-    // capture ring and progress HUD drive it. Annexed states flip to the
-    // conqueror exactly like a war capture, growing where they can build.
+    // Infantry or tanks holding a neutral city take its state after annexSec, without war, if one of their
+    // own cities is within annexBorderKm. It uses the same distances as CAPTURE.
     annexBorderKm: 800, // a neutral city is annexable only if you hold a city within this range of it
     annexSec: 30, // hold time (game-seconds) to annex a bordering neutral state
 };
 
-// Leadership continuity. Each nation's command is a pool of `startTokens` leader
-// tokens seeded across its top cities — the capital holds the largest share, the
-// rest spread over other major cities; Leadership% = (startTokens - lost) /
-// startTokens. Tokens are airlifted to the Leadership Bunker by transport ferries
-// when war exposes them.
+// Each nation's leaders are `startTokens` tokens spread over its biggest cities, most in the capital.
+// Leadership% is the share still alive; transports can fly them to the Leadership Bunker.
 export const LEADERSHIP = {
     startTokens: 12, // leader tokens per nation (also the Leadership% denominator)
     leaderCities: 5, // how many of a nation's cities hold leadership (capital + top others)
@@ -284,19 +232,13 @@ export const LEADERSHIP = {
     escortOffsetKm: 7, // formation stand-off the escorts hold off the ferry
     arriveKm: 12, // distance to count a ferry "arrived" at a waypoint
     commandFloor: 0.5, // national output multiplier at 0% Leadership (1.0 at 100%)
-    // The Leadership Bunker is hardened: ONLY a direct hit from one of these
-    // warheads destroys it — everything else (conventional/cluster/HGV strikes,
-    // blast waves, fallout, and ground fire) bounces off. Enemy infantry capturing
-    // the bunker also decapitates its owner (see Occupation.js). A nation whose
-    // leadership is fully wiped out (lost >= total) surrenders every war and is
-    // eliminated from the match (see warResolution.decapitationTick).
+    // Only a direct hit from these warheads, or capture by infantry (Occupation.js), destroys the bunker.
+    // A nation that loses all its leaders is out of the match (decapitationTick in WarResolution.js).
     bunkerKillWarheads: ["thermo", "thermomirv"],
 };
 
-// National Stability. Each nation's stability (0–100) eases toward a live target of
-// 100 − Σ penalties, drawn from population loss, wars beyond the first, leadership
-// killed or bunkered, and points deficits. An ambient HUD pressure readout with no
-// mechanical consequence of its own.
+// Stability (0–100) moves toward 100 minus penalties for lost people, extra wars, lost or hidden leaders
+// and debt. It is only shown on the HUD and changes nothing else.
 export const STABILITY = {
     easePerSec: 0.05, // fraction of the gap to target closed per game-second
     freeWars: 1, // simultaneous wars allowed before the "too many wars" penalty starts
@@ -305,7 +247,7 @@ export const STABILITY = {
     wLeadLoss: 40, // stability lost at total leadership loss (linear in fraction lost)
     wBunkered: 10, // stability lost while leadership is fully sheltered (small, linear)
     wDeficit: 15, // flat stability lost while running a points deficit
-    wDefeat: 30, // peak stability lost the instant a war is lost (see sim/warResolution.js)
+    wDefeat: 30, // peak stability lost the instant a war is lost (see WarResolution.js)
     defeatSec: 17520, // game-seconds the Defeat penalty decays over — one in-game year
     // (HUD clock: 1 game-sec = 30 in-game min → 365·24·60/30 = 17520)
 };
@@ -314,9 +256,7 @@ export const STABILITY = {
 // auto-resupply cadence, and the globe preview.
 export const BATTLE_PLAN = {
     maxPlans: 8, // cap on simultaneous plans a player may author
-    defaultEngagementKm: 20000, // starting dial — wide open (active nations are seeded far
-    // apart, often >12000 km, so a shorter default would leash
-    // reachable targets out of range). Players dial DOWN to leash.
+    defaultEngagementKm: 20000, // starts at the maximum, since warring nations are often over 12000 km apart
     minEngagementKm: 500, // slider floor
     maxEngagementKm: 20000, // slider ceiling — matches the silo's global reach (UnitConstants.js silo.range)
     engagementStepKm: 500, // slider granularity
@@ -324,10 +264,8 @@ export const BATTLE_PLAN = {
     // Per-plan preview arc/target colors, cycled by plan index — chosen distinct
     // from the faction hues (white/red/blue/grey) so a plan never reads as a nation.
     planColors: ["#ffffff", "#c2c2c2", "#9ecbff", "#8f8f8f", "#c9b7d9", "#a9c9b8", "#d8a8b8", "#6f6f6f"],
-    // Target categories for the Battle Planning screen. A plan selects attacker unit
-    // TYPES and these target CATEGORIES (type → type), never individual map units; the
-    // solver maps each at-war enemy entity to a category. `city` (types:null) = enemy
-    // cities.
+    // What a plan can target. Plans pick unit types and these categories, never single units;
+    // `city` (types: null) means enemy cities.
     targetCategories: [
         {id: "city", label: "Cities", types: null},
         {
@@ -362,10 +300,7 @@ export const BATTLE_PLAN = {
 // Unit registry (UNITS, UNIT_ICON, unitLabel, armamentOf).
 export * from "../units/UnitConstants.js";
 
-// Radar coverage overlay ring colors by sensor type. Dedicated ground sensors get
-// distinct hues so the warning tiers read apart; every other emitter keeps its
-// faction color. The `space` violet is the orbital-sensor tier that reconsat maps
-// onto (RADAR_RING_COLORS[unit.type]).
+// Radar ring colors for sensor types that get their own; other units use their nation's color.
 export const RADAR_RING_COLORS = {
     oth: "#e8e8e8",
     radar: "#4fc3e8",
@@ -377,10 +312,8 @@ export const RADAR_RING_COLORS = {
 // MIRV_SPLIT_AT, FALLOUT, allowedAmmo, initialWarhead, launchersForAmmo).
 export * from "../warheads/WarheadConstants.js";
 
-// Spatial audio: the viewport is the listener. A world event's cue is placed in the
-// stereo field by where it projects on screen and faded toward the edges; anything
-// outside the view (plus a small margin) is silent — combat you can't see doesn't
-// reach you. See spatialize() in hooks/games/useEventEffects.js.
+// Sounds pan and fade by where they are on screen, and anything off screen is silent (spatialize() in
+// useEventEffects.js).
 export const AUDIO_SPATIAL = {
     edgeMargin: 0.08, // fraction of the viewport past each edge still audible before the hard cut to silence
     edgeGain: 0.55, // on-screen loudness at the far corner (0..1); dead-centre is 1.0
@@ -397,9 +330,7 @@ export const HANGAR_SPEC = {
     armybase: {helo: 6, transporthelo: 2},
 };
 
-// Offensive air-strike tuning. Aircraft tasked to attack (via stance auto-engage,
-// a direct Command Attack, a Battle Plan, or an airstrip bomber sortie) fly a
-// strike mission: out to the target, release, then recover to base.
+// Air strikes: aircraft sent to attack fly to the target, fire, then return to base.
 export const STRIKE = {
     a2aRangeKm: 170, // air-to-air missile launch range (target is an aircraft)
     loiterKm: 14, // hold radius while making passes on a ground/city target
@@ -419,16 +350,8 @@ export const PATROL_FIGHTER = {airstrip: "interceptor", carrier: "carrierfighter
 // Selectable patrol strengths (aircraft the base keeps aloft); 0 stands it down.
 export const PATROL_SIZES = [0, 2, 4];
 
-// Patrol lifecycle: a jet sits in stock until launched, then rolls out along the
-// runway axis, climbs, loiters until bingo fuel, holds for the runway, flies a
-// lined-up approach, lands and rolls out, then refuels. The runway handles ONE
-// operation at a time (base.op), so departures and arrivals queue — holding
-// traffic stacks and lands in turn.
-// Default patrol endurance in game-seconds. A type may override it with its own
-// `patrolFuel` (UnitConstants.js): an airframe whose whole job is to loiter — the AEW
-// picket — has to stay on station far longer than a fighter's CAP cycle, or it
-// spends most of its life in transit and the recovery pattern instead of
-// holding the radar orbit it was launched for.
+// A patrol takes off, circles until low on fuel, then lands; the runway takes one plane at a time.
+// PATROL_FUEL is the default time aloft in seconds; radar planes set a longer `patrolFuel`.
 export const PATROL_FUEL = 45,
     LAUNCH_GAP = 3.5;
 // Patrol orbit geometry (km): AWACS holds a wide ring; fighters stack in four
@@ -443,20 +366,16 @@ export const ROLL_KM = 35,
     ROLLOUT_KM = 42,
     HOLD_PAD = 50,
     AIRSTRIP_RUNWAY = 0.95;
-// Rotary-wing (helicopter) flight: no runway. HELO_STATION_KM is the picket radius
-// each helo patrols around its base; HELO_PATROL_RATE is how fast (rad/s) its picket
-// point walks that ring, so the flight sweeps a slow circle instead of hovering in
-// place; HELO_CLIMB_T is the vertical lift-off / touchdown time constant (s to rise/settle).
+// Helicopters need no runway. They circle their base at HELO_STATION_KM, moving round it at
+// HELO_PATROL_RATE (rad/s); HELO_CLIMB_T is how long they take to rise or land (s).
 export const HELO_STATION_KM = 95,
     HELO_PATROL_RATE = 0.08,
     HELO_CLIMB_T = 1.1;
 export const TRAIL_DT = 0.4,
     TRAIL_LEN = 9;
 
-// Flight-model tuning for flyAircraft/flyFerry's per-phase state machines: climb-out
-// speed/vis ramps, orbit-hold bank geometry, localizer intercept/final-approach
-// tolerances, touchdown/rollout deceleration, and the leadership ferry's
-// point-to-point approach easing.
+// Flight settings for each phase in flyAircraft (Aircraft.js) and flyFerry (AircraftFlight.js): takeoff,
+// circling, lining up, final approach, landing, and leader transport flights.
 export const FLIGHT = {
     // Climb-out (takeoff phase)
     ROLL_SPEED_MULT: 0.5, // ground-roll speed added atop half airSpeed while rolling
@@ -484,18 +403,11 @@ export const FLIGHT = {
     // Final approach
     GO_AROUND_ALONG_KM: 10, // below this range, still off centerline → go around
     CROSS_CAPTURE_KM: 6, // on-centerline tolerance (go-around trigger and touchdown capture)
-    // The centerline tolerances above are sized for a fighter. An airframe's
-    // ability to sit on a line is bounded by its turn radius (airSpeed/turnRate),
-    // and the fleet spans a wide range of it — ~60 km for an interceptor against
-    // ~116 km for an AWACS and ~130 km for a transport. Held to a flat 6 km gate a
-    // sluggish airframe cannot null its cross-track before the go-around range and
-    // flies the pattern forever, burning the deck it is holding. These scale the
-    // gate by turn radius so every airframe is judged against a line it can
-    // actually hold; a fighter is inside the floor and keeps the tight numbers.
+    // Big planes turn wide (~130 km vs ~60 km for a fighter) and could never meet the 6 km limits above,
+    // circling forever. These widen the limits by turn radius; fighters keep the tight ones.
     CAPTURE_TURN_RADIUS_FRAC: 0.14, // cross-track tolerance as a fraction of turn radius
-    INTERCEPT_CAPTURE_RADIUS_FRAC: 0.22, // ditto for the localizer-capture gate; kept near
-    // CAPTURE_TURN_RADIUS_FRAC so a jet never commits to
-    // final from further out than final can pull back in
+    // The same for lining up; kept close to the one above so a plane never starts final approach from too far off.
+    INTERCEPT_CAPTURE_RADIUS_FRAC: 0.22,
     SHORT_FINAL_ALONG_KM: 35, // range at which the strip is claimed for landing
     FINAL_TURN_RAD: 0.6, // max cross-track turn angle on final (rad)
     FINAL_CROSS_DIV: 25, // cross-track divisor feeding the final turn
@@ -518,9 +430,8 @@ export const FLIGHT = {
     FERRY_APPROACH_TURN_MULT: 3, // turn-rate multiplier tightening the ferry's turn on approach
 };
 
-// Real-world country populations (2024 estimates). City/state populations in the
-// bundled data are metro figures; at setup NewGame.js scales them so each nation's
-// total matches reality, and each state's share becomes its economy %.
+// Real populations (2024). NewGame.js scales city figures so each nation's total matches; each state's
+// share becomes its share of the economy.
 export const REAL_POP = {
     US: 335e6,
     RU: 144e6,
