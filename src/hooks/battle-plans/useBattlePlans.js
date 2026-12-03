@@ -1,18 +1,12 @@
-// Battle Planning: React state for the player's authored attack plans. A plan is player
-// INTENT — attacker unit types, target categories, an engagement range, and a few toggles.
-// Plans can be drafted and armed in peacetime; an armed standing plan engages automatically
-// once war begins. Plans persist across save/load, seeded from the world on mount and
-// mirrored back on every change via readBattlePlans/writeBattlePlans. Attacker unit TYPES
-// are EXCLUSIVE across plans (a type serves at most one plan); target categories may
-// overlap. The reconciler (useBattlePlanReconciler) turns plans into real orders.
+// The player's battle plans, saved with the world. Each attacker unit type belongs to at most one plan;
+// target categories may overlap. useBattlePlanReconciler turns plans into orders.
 import {useCallback, useEffect, useMemo, useState} from "react";
 import {BATTLE_PLAN} from "../../constants/game/GameConstants.js";
 import {readBattlePlans, writeBattlePlans} from "../../models/worlds/World.js";
 import {byId} from "../../utils/collections/CollectionUtility.js";
 
-// Monotonic plan id source (UI-only), kept out of the state updaters so those stay pure
-// under React strict-mode double-invocation. Seeded past any restored plan id (seedSeq)
-// so a fresh session never mints an id that collides with a saved one.
+// Plan id counter, kept outside the state updaters so strict mode's double calls stay pure.
+// seedSeq moves it past saved ids.
 let SEQ = 0;
 
 // Bump SEQ past the highest numeric suffix among restored plan ids (e.g. "plan-7" → 7),
@@ -30,9 +24,9 @@ function makePlan(index) {
         id: `plan-${SEQ}`,
         name: `Plan ${index + 1}`,
         color: BATTLE_PLAN.planColors[index % BATTLE_PLAN.planColors.length],
-        attackerTypes: [], // my offensive unit types this plan commands (exclusive across plans)
+        attackerTypes: [], // the player's offensive unit types this plan commands (exclusive across plans)
         targetTypes: [], // target category ids (BATTLE_PLAN.targetCategories)
-        targetNations: [], // enemy nation slots this plan strikes; [] = every nation I'm at war with
+        targetNations: [], // enemy nation slots this plan strikes; [] = every nation at war with the player
         engagementKm: BATTLE_PLAN.defaultEngagementKm,
         mode: "standing", // "standing" (auto-manage while armed) | "oneshot" (Execute applies once)
         armed: false, // standing plans only: continuously reconciled while true
@@ -52,9 +46,8 @@ export function useBattlePlans(world) {
     });
     const [activeId, setActiveId] = useState(() => readBattlePlans(world).activeId);
 
-    // Mirror authored plans back onto the world so the next autosave / quit-save
-    // captures them. Cheap data assignment through the engine accessor; the tick never
-    // reads this slot, so it cannot affect determinism.
+    // Copy plans onto the world so the next save keeps them. The tick never reads this slot,
+    // so it can't change the simulation.
     useEffect(() => {
         writeBattlePlans(world, plans, activeId);
     }, [world, plans, activeId]);
@@ -105,10 +98,8 @@ export function useBattlePlans(world) {
 
     const renamePlan = useCallback((id, name) => patchPlan(id, {name}), [patchPlan]);
 
-    // Switch a plan's fire mode. Leaving "standing" disarms it: `armed` is a
-    // standing-only state, and one-shot mode has no Disarm control — so a plan
-    // carried into one-shot while armed would show a stuck "armed" indicator with
-    // no way to clear it (and would re-engage if switched back to standing).
+    // Leaving "standing" disarms the plan, since one-shot mode has no Disarm button and the
+    // "armed" mark would otherwise stick.
     const setPlanMode = useCallback(
         (id, mode) => patchPlan(id, mode === "standing" ? {mode} : {mode, armed: false}),
         [patchPlan],
@@ -146,9 +137,8 @@ export function useBattlePlans(world) {
         );
     }, []);
 
-    // Toggle an enemy nation (by slot) into/out of plan `id`'s target scope. Nation
-    // scopes may overlap between plans, just like target categories. An empty scope means
-    // the plan hits every nation you're at war with; adding slots narrows it to those.
+    // Add or remove an enemy nation from a plan's targets. An empty list means every nation at war
+    // with the player.
     const toggleTargetNation = useCallback((id, slot) => {
         setPlans((prev) =>
             prev.map((p) => {
