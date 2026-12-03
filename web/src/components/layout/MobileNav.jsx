@@ -2,16 +2,16 @@ import {useEffect, useState} from "react";
 import {createPortal} from "react-dom";
 import {AnimatePresence, motion, useReducedMotion} from "motion/react";
 import {Menu, X, LogIn, LogOut, ShieldCheck} from "lucide-react";
-import {scrollToId} from "../lib/nav.js";
-import {button} from "../lib/variants.js";
-import {cn} from "../lib/cn.js";
-import useReleaseVersion from "../hooks/useReleaseVersion.js";
-import {NAV_MENUS} from "../lib/navMenus.js";
-import {useAccount} from "../context/accounts/AccountStateContext.js";
-import {Wordmark} from "./Primitives.jsx";
-import GameIcon from "./GameIcon.jsx";
-import NavMenuItem from "./NavMenuItem.jsx";
-import PlayCta from "./PlayCta.jsx";
+import {scrollToId} from "../../lib/nav.js";
+import {button} from "../../lib/variants.js";
+import {cn} from "../../lib/cn.js";
+import useReleaseVersion from "../../hooks/useReleaseVersion.js";
+import {NAV_MENUS} from "../../lib/navMenus.js";
+import {useAccount} from "../../context/accounts/AccountStateContext.js";
+import {Wordmark} from "../Primitives.jsx";
+import GameIcon from "../GameIcon.jsx";
+import NavMenuItem from "../NavMenuItem.jsx";
+import PlayCta from "../PlayCta.jsx";
 
 // Mobile navigation: a hamburger that opens a full-height drawer with the same
 // grouped menus as the desktop dropdowns, the play CTA, and account actions.

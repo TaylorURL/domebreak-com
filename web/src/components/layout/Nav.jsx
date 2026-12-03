@@ -8,7 +8,7 @@ import {Wordmark} from "../Primitives.jsx";
 import GameIcon from "../GameIcon.jsx";
 import AccountMenu from "../accounts/AccountMenu.jsx";
 import NavDropdown from "../NavDropdown.jsx";
-import MobileNav from "../MobileNav.jsx";
+import MobileNav from "./MobileNav.jsx";
 import {PlayNavLink} from "../PlayCta.jsx";
 
 export default function Nav({onSignIn}) {
