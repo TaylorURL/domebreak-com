@@ -34,9 +34,8 @@ describe("/version.json", () => {
         expect(res.sent.body).toEqual({version: "2026.45.0"});
     });
 
-    // The whole point of the function: the caller gets a completed request with a
-    // status on it, never a rejection it has to tell apart from a lost
-    // connection of its own.
+    // The caller must always get a status code, never a failed request that looks like
+    // its own connection dropped.
     it("answers rather than hanging when the download host cannot be reached", async () => {
         vi.stubGlobal("fetch", async () => {
             throw new TypeError("fetch failed");
