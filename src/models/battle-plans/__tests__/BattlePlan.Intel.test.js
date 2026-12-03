@@ -1,7 +1,7 @@
 // Battle Planning intel helpers — the derived readouts the planning console shows the
 // player: per-category live target counts, the "fit" engagement suggestion, and the
 // solver's firepower / volleys-to-clear estimate. Deterministic, no RNG, no I/O; fixtures
-// carry only the fields these functions touch (mirrors plan_solver_test.js).
+// carry only the fields these functions touch (mirrors BattlePlan.Solver.test.js).
 import {describe, expect, it} from "vitest";
 import {liveTargetCounts, solvePlan, suggestEngagementKm} from "../../worlds/World.js";
 import {BATTLE_PLAN} from "../../../constants/game/GameConstants.js";
