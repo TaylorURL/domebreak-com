@@ -1,10 +1,10 @@
 import {useEffect, useRef, useState} from "react";
-import Icon from "../../components/icons/Icon.jsx";
-import Flag from "../../components/icons/Flag.jsx";
-import FriendsPanel from "../../components/friends/FriendsPanel.jsx";
-import UnitIcon from "../../components/icons/UnitIcon.jsx";
+import Icon from "../icons/Icon.jsx";
+import Flag from "../icons/Flag.jsx";
+import FriendsPanel from "../friends/FriendsPanel.jsx";
+import UnitIcon from "../icons/UnitIcon.jsx";
 import {AVATAR_ICONS} from "../../constants/avatars/AvatarIconConstants.js";
-import {useModal} from "../hooks/useModal.js";
+import {useModal} from "../../ui/hooks/useModal.js";
 import {miniButton} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {fmtMonthYear, fmtPlaytimeHours, winRatePct} from "../../utils/formatting/FormatUtility.js";

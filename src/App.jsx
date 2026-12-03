@@ -31,7 +31,7 @@ import {
 } from "./services/accounts/AccountService.js";
 import {connectMatch} from "./services/matches/GameClientService.js";
 import {supabase} from "./services/supabase/SupabaseService.js";
-import MeBadge from "./ui/common/MeBadge.jsx";
+import MeBadge from "./components/profiles/MeBadge.jsx";
 import TitleBarDrag from "./components/app-shell/TitleBarDrag.jsx";
 import SearchingScreen from "./ui/screens/SearchingScreen.jsx";
 import LobbyScreen from "./ui/screens/LobbyScreen.jsx";
