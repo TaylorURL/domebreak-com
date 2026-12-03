@@ -2,11 +2,8 @@ import {Component} from "react";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {button, ctaRow, panel} from "../../constants/styles/VariantConstants.js";
 
-// The routed pages load as their own chunks, so any one of them can fail to
-// arrive after the page around it has already rendered. React treats that as a
-// render error, and an error with no boundary over it unmounts the whole tree —
-// the reader is left on a blank page with the navigation gone too. This holds
-// the failure to the route it happened on and says what happened.
+// A page that fails to load would otherwise blank the whole site, nav included. This
+// keeps the failure to that page and explains it.
 export default class RouteErrorBoundary extends Component {
     constructor(props) {
         super(props);
