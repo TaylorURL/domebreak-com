@@ -1,10 +1,8 @@
 import {useRef, useLayoutEffect, useState} from "react";
 import {motion, useScroll, useSpring, useTransform, useMotionValue, useVelocity, useAnimationFrame} from "motion/react";
 
-// react-bits — ScrollVelocity (JS + Tailwind variant). Rows of text that drift
-// horizontally and speed up / reverse with scroll velocity. Vendored from
-// reactbits.dev; kept faithful to the upstream source (uses `motion`, already a
-// dependency).
+// Copied from reactbits.dev and kept close to the original. Text rows drift sideways and
+// speed up with scrolling.
 function useElementWidth(ref) {
     const [width, setWidth] = useState(0);
 
