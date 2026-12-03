@@ -17,7 +17,7 @@ import {
     MAX_PLAYERS,
     MIN_PLAYERS,
     QUEUE_STALE_MS,
-} from "../constants/server/ServerConfig.js";
+} from "../../constants/server/ServerConfig.js";
 
 // Liveness filter: keep only waiting rows whose owner has heartbeated within
 // staleMs. A player who queued and then went offline (app closed, crash, network
