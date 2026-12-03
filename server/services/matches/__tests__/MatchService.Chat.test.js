@@ -1,8 +1,5 @@
-// Match chat relay (server/services/matches/MatchService.js): a line broadcasts to every
-// connected socket with the sender's authenticated slot and roster username,
-// input is trimmed/capped/validated server-side, and a per-slot burst limit
-// drops floods without touching other players. Fake timers make the
-// rate-limit window deterministic.
+// Chat reaches every player with the sender's slot and name, text is trimmed and capped, and the burst limit
+// drops one player's flood without affecting the others.
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 
 // ServerConfig.js reads these at import; set before importing MatchService.js.
