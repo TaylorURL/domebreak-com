@@ -1,12 +1,7 @@
 import {useEffect} from "react";
 
-// Run an effect with a cancellation token that flips on unmount and exposes
-// an AbortSignal, so async work can bail out with `if (t.cancelled) return`
-// without hand-rolling the `let cancelled = false` flag + cleanup pair.
-//
-// The effect may return a synchronous cleanup fn (as with a normal useEffect)
-// or a Promise. The promise's own return value is ignored — cleanup happens
-// via the token.
+// An effect that gets a token marked cancelled on unmount, with an AbortSignal, so async work can stop.
+// It may return a cleanup function or a promise; a promise's result is ignored.
 export function useCancellableEffect(effect, deps) {
     useEffect(() => {
         const controller = new AbortController();
