@@ -1,8 +1,4 @@
-// Strategic objectives: structure-count goals (Leadership Bunker + 2 Airstrips)
-// and the radar land-coverage goal (80% of the nation's own land under its radar
-// picture). Exercises evaluateObjectives and the radarLandCoverage query against
-// a synthetic USA world. Deterministic — the country grid is static data, no RNG,
-// no I/O, no time dependence.
+// Checks the build goals and the radar coverage goal against a made-up USA world.
 import {describe, expect, it} from "vitest";
 import {evaluateObjectives, radarLandCoverage} from "../../worlds/World.js";
 import {OBJECTIVES} from "../Objectives.js";
@@ -10,9 +6,8 @@ import {OBJECTIVES_TUNING, UNITS} from "../../../constants/game/GameConstants.js
 import {toGid3} from "../../../constants/countries/ISO3Constants.js";
 import {countryLandCells} from "../../../utils/geo/CountryOwnerUtility.js";
 
-// Minimal world: one USA nation at slot 0, plus whatever units the test supplies.
-// USA is a wide land mass, so a single early-warning radar can't blanket it — that
-// makes it a good fixture for partial-vs-full coverage.
+// The USA is too wide for one radar to cover, which makes it good for testing
+// partial against full coverage.
 const world = (units = []) => ({
     time: 10,
     nations: [{slot: 0, iso: "US", alive: true, relations: {}}],
