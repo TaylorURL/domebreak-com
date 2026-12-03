@@ -12,16 +12,8 @@ const MAX_LEN = 240;
 
 const hhmm = (ts) => fmtClock(ts);
 
-// Multiplayer-only player chat, docked bottom right above the layer row.
-// Enter opens the input and focuses it; Enter again sends and hands control
-// straight back to the game (RTS convention); Escape blurs without reaching
-// the global pause-menu cascade. While the input is focused, every game hotkey
-// is already suppressed by the shared isTyping() guard. Collapsing to a pill
-// keeps the corner clear; messages arriving collapsed show an unread badge.
-//
-// Placement/size/opacity/hide come from the shared AdjustablePanel wrapper in
-// GameView (the `comms` HUD panel), so this renders relative content only and
-// never positions itself.
+// Enter opens chat; Enter again sends and returns to the game. Escape closes it without
+// opening the pause menu. AdjustablePanel in GameView positions it.
 export default function ChatBox({net, mySlot, overlayOpen}) {
     const [open, setOpen] = useState(true);
     const [messages, setMessages] = useState(() => [...net.chat]);
@@ -52,9 +44,7 @@ export default function ChatBox({net, mySlot, overlayOpen}) {
     }, [open, messages.length]);
     const unread = Math.max(0, messages.length - seen);
 
-    // Enter opens the chat from anywhere in the game — but never steals it from
-    // a focused control (buttons, scoreboard rows) or an open menu overlay. The
-    // map canvas holding focus still counts as "in the game".
+    // Enter opens chat unless a button or menu has focus. The map having focus is fine.
     useWindowEvent("keydown", (e) => {
         if (e.key !== "Enter" || e.metaKey || e.ctrlKey || e.altKey) return;
         if (overlayOpen || isTyping(e.target)) return;
@@ -65,11 +55,8 @@ export default function ChatBox({net, mySlot, overlayOpen}) {
         requestAnimationFrame(() => inputRef.current?.focus());
     });
 
-    // Enter sends. Wired explicitly on the input (below) rather than leaning on
-    // the form's implicit submission: with a single input and no submit button
-    // that native path is the only trigger, and a fragile one — handling the key
-    // directly guarantees the line actually goes out instead of sticking in the
-    // box. The form's onSubmit stays as a belt-and-braces fallback.
+    // Enter is handled on the input, since the form's own submit was unreliable with no
+    // submit button. onSubmit stays as a fallback.
     const send = () => {
         const text = draft.trim();
         setDraft("");
