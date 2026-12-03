@@ -1,11 +1,5 @@
-// Alliances: propose, answer, and deliberately break. Proposals form real
-// coalitions — a shared enemy, or a counterweight against a rising bloc — gated
-// on loyalty and a clean ledger; answers read the same trust signals; breaks
-// fall on freeloaders and, for the least loyal, on any ally the balance of
-// strength has left far behind.
-//
-// evaluateAllianceOffer is the AI's answer to warResolution.proposeAlliance,
-// which calls in here. Nothing in this file may import warResolution back.
+// How AI nations propose, accept and break alliances. proposeAlliance in WarResolution.js calls in here,
+// so this file must never import WarResolution.js.
 import {DIPLOMACY} from "../../../constants/game/GameConstants.js";
 import {haversine} from "../../../utils/geo/GeodesicUtility.js";
 import {nationOf} from "../../worlds/WorldState.js";
@@ -16,10 +10,8 @@ import {survivingFrac} from "../perception/PerceptionStats.js";
 import {ALLIANCE} from "../../../constants/ai/AITuningConstants.js";
 import {allyCount, sharesEnemy} from "../../diplomacy/Relations.js";
 
-// Weighted [slot, weight] candidates this nation would approach right now, or []
-// when it should not be proposing at all. The caller (diplomacyActions) rolls
-// the propose chance and draws at most one, so heavier weights mean likelier,
-// not first.
+// Nations worth asking, as [slot, weight] pairs. diplomacyActions picks at most one at random, so a
+// higher weight means more likely, not first.
 export function allianceCandidates(w, frame, posture, personality) {
     const n = frame.n;
     if (personality.loyalty < ALLIANCE.proposeLoyaltyMin) return [];
@@ -49,9 +41,8 @@ export function allianceCandidates(w, frame, posture, personality) {
     return out;
 }
 
-// Would this AI accept an alliance proposed by `from`? Shared enemy is a
-// strong yes; a proposer at least our strength is a pact worth having; loyal
-// nations lean yes on a clean record. A dirty ledger (backstabs) is a hard no.
+// Whether this AI accepts an alliance from `from`. A shared enemy or an equal partner helps; any past
+// backstab is a firm no.
 export function evaluateAllianceOffer(w, ai, from) {
     const nAi = nationOf(w, ai),
         nFrom = nationOf(w, from);
@@ -64,16 +55,13 @@ export function evaluateAllianceOffer(w, ai, from) {
     return personality.loyalty > ALLIANCE.acceptLoyaltyLean && rel(nAi, from).honored > 0;
 }
 
-// An ally this nation should walk away from right now, or null. Freeloaders
-// (allies who sat out our wars) and — for the near-disloyal — allies we now
-// dwarf are both fair game. Betrayal-driven breaks (attacking the ex-ally)
-// come from Betrayal.js instead.
+// An ally to drop now, or null: one that sat out this nation's wars, or for disloyal nations one far
+// weaker. Breaking off to attack an ally is in Betrayal.js.
 export function allyToBreak(w, frame, personality, unitsBySlot) {
     const n = frame.n;
     const d = ensureDiplo(n);
     for (const ally of frame.world.allies) {
-        // Freeloader detection: while we fight, an ally at peace with all our
-        // foes racks up strikes; enough strikes ends the pact.
+        // While this nation fights, an ally at peace with all its enemies collects strikes.
         if (frame.world.atWar) {
             const helping = frame.world.enemies.some((e) => ally.relations[e.slot] === "war");
             if (!helping) {
