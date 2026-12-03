@@ -1,14 +1,7 @@
 import {useMemo} from "react";
 
-// Shared read of the multiplayer roster the netClient hands the UI: `players` is
-// [{slot, username, iso, isBot}], one row per real seat plus any bots. A seat
-// reads as a human PLAYER when a non-bot row claims its slot; everything else on
-// the map is AI. This is the authoritative signal for the seat label — a nation's
-// `isAi` flag legitimately flips (a force-launched seat starts AI until its player
-// attaches; a drop hands the chair to AI through the reconnect grace) while the
-// seat still belongs to its human, so the label must follow the roster, not
-// `isAi`. In singleplayer `players` is undefined: no seat is human and every power
-// but you reads as AI.
+// A seat is human when a non-bot roster row claims it. Use this, not `isAi`, which flips to AI while a
+// player is still joining or reconnecting.
 export function useRoster(players) {
     return useMemo(() => {
         const usernameOf = new Map();
