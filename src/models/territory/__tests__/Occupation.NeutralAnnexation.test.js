@@ -1,18 +1,11 @@
-// Neutral annexation: a capture-flagged ground unit that holds a PASSIVE NEUTRAL
-// city bordering its own nation takes that city's state — no war declared, since
-// neutrals never resist. The adjacency gate (NEUTRAL.annexBorderKm) means only
-// neutral land touching your territory can be absorbed, so conquest spreads
-// outward from your borders. Mirrors the war-capture path (same hold/flip), and
-// tags the takeover event with `annex` so the UI words it as annexation.
-//
-// Deterministic: annexation is a pure function of positions, ownership, and dt.
+// Checks that a unit holding a neutral city within NEUTRAL.annexBorderKm of its nation
+// takes it without a war, and the event is marked `annex`.
 import {describe, expect, it} from "vitest";
 import {captureTick} from "../Occupation.js";
 import {NEUTRAL} from "../../../constants/game/GameConstants.js";
 
-// slot 0 = an active nation with a border city at the origin; slot 1 = a passive
-// neutral whose city sits `gapKm`-ish away. A lone infantry parked on the neutral
-// city is unambiguously the nearest annexer with nothing to contest it.
+// Slot 0 fights and has a city at the origin; slot 1 is neutral, about `gapKm` away.
+// One infantry unit sits on the neutral city with nothing to oppose it.
 function theatre({gapDeg = 0.3} = {}) {
     return {
         time: 0,
@@ -70,11 +63,8 @@ describe("neutral annexation", () => {
     });
 
     it("test_capture_flips_the_whole_gid1_province_the_map_recolors", () => {
-        // Two neutral cities in the SAME GID_1 province but with DIFFERENT state
-        // strings — the split (Greece/Nepal etc.) that makes state a wrong key here.
-        // Flipping by province (region) must take both: the map recolors by GID_1,
-        // so grouping ownership any other way leaves land owned in the sim still
-        // painted neutral.
+        // Two cities in one province with different state names, as in Greece or Nepal.
+        // Both must flip, or the map would still paint owned land as neutral.
         const w = theatre();
         w.cities.push({
             id: "neu2",
@@ -94,10 +84,8 @@ describe("neutral annexation", () => {
     });
 
     it("test_region_flip_leaves_a_neutral_city_in_a_different_province_untouched", () => {
-        // A neutral city in a DIFFERENT GID_1 must NOT flip when a neighbouring
-        // province is annexed — conquest still spreads province by province. Placed
-        // far from the captor so it can't be independently annexed, isolating the
-        // province-grouping: only the held province (XX.1_1) changes hands.
+        // A city in another province, too far away to be annexed itself, must stay neutral
+        // when only XX.1_1 changes hands.
         const w = theatre();
         w.cities[1].region = "XX.1_1";
         w.cities.push({
