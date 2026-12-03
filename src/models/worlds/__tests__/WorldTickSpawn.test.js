@@ -1,7 +1,5 @@
-// Production-line delivery of orbital assets: sats deploy above the surface, so the
-// ground minimum-separation rule that nudges (or refunds) a blocked ground spawn must
-// not touch them — they launch onto exactly the parallel the player picked, mirroring
-// queueUnit's placement exemption.
+// Checks that a finished satellite goes exactly where the player picked, even over
+// a city, instead of being moved or refunded like a ground unit.
 import {describe, expect, it} from "vitest";
 import {spawnQueuedUnit} from "../WorldTickSpawn.js";
 
