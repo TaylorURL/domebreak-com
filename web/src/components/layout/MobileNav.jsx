@@ -10,7 +10,7 @@ import {NAV_MENUS} from "../../lib/navMenus.js";
 import {useAccount} from "../../context/accounts/AccountStateContext.js";
 import {Wordmark} from "../Primitives.jsx";
 import GameIcon from "../GameIcon.jsx";
-import NavMenuItem from "../NavMenuItem.jsx";
+import NavMenuItem from "./NavMenuItem.jsx";
 import PlayCta from "../PlayCta.jsx";
 
 // Mobile navigation: a hamburger that opens a full-height drawer with the same
