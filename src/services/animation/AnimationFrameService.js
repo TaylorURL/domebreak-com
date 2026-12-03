@@ -1,13 +1,5 @@
-// Drive `frame(t, dt)` from requestAnimationFrame until the returned stop() is
-// called. `t` is the rAF timestamp and `dt` the milliseconds since the previous
-// delivered frame — 0 on the first frame and on the first frame after a resume,
-// so callers must tolerate a zero step.
-//
-// `minDtMs` (default 0) throttles delivery: a frame arriving sooner than
-// minDtMs after the last delivered one is skipped, and a skip does not advance
-// the clock, so the next delivered `dt` spans the whole gap.
-// `pauseWhenHidden` (default true) cancels the loop while the tab is hidden so
-// a background tab costs nothing.
+// `dt` is 0 on the first frame and after a resume. Frames closer than `minDtMs` are skipped,
+// and the loop pauses while the tab is hidden unless `pauseWhenHidden` is false.
 export function startPausableRaf(frame, options = {}) {
     const {minDtMs = 0, pauseWhenHidden = true} = options;
     let raf = 0;
@@ -43,10 +35,8 @@ export function startPausableRaf(frame, options = {}) {
     };
 }
 
-// Does this viewer ask for less motion? Every decorative loop in the app gates on
-// it, so it sits beside the loop driver rather than being re-declared next to each
-// one. `matchMedia` is missing under SSR and in the test environment, so an absent
-// implementation reads as no preference.
+// Every decorative animation checks this. Without `matchMedia`, as in tests,
+// it means no preference.
 export function prefersReducedMotion() {
     return typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
