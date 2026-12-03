@@ -3,10 +3,8 @@ import {useInViewOnce} from "../../hooks/motion/useInViewOnce.js";
 
 const prefersReduced = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// Counts from 0 to `value` the first time it scrolls into view, and, with
-// `meter`, fills a segmented track alongside it on the same easing, so the
-// figure and the bar read as one instrument coming up to its reading. Falls
-// back to the final value and a full track immediately under reduced motion.
+// Counts up to `value` when first seen; `meter` fills a bar at the same pace. With reduced
+// motion it shows the final value at once.
 export default function CountUp({value, duration = 1.4, format = (n) => Math.round(n).toString(), className, meter}) {
     const [ref, inView] = useInViewOnce();
     const reduce = prefersReduced();
