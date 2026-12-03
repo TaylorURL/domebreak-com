@@ -11,7 +11,7 @@
 // on places nobody is watching.
 import {DIPLOMACY} from "../../../constants/game/GameConstants.js";
 import {haversine} from "../../../utils/geo/GeodesicUtility.js";
-import {rand} from "../worldState.js";
+import {rand} from "../../../models/worlds/WorldState.js";
 import {ensureProd} from "../production.js";
 import {randRange} from "../../../utils/math/RandomUtility.js";
 import {ensurePersonality} from "./personality.js";

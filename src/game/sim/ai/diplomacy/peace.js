@@ -9,7 +9,7 @@
 // for any incoming offer (player or AI) — so it must never import
 // warResolution (the offers themselves are sent by the orders layer).
 import {DIPLOMACY} from "../../../../constants/game/GameConstants.js";
-import {nationOf} from "../../worldState.js";
+import {nationOf} from "../../../../models/worlds/WorldState.js";
 import {ensurePersonality} from "../personality.js";
 import {damageRatio, ensureDiplo, rel} from "./ledger.js";
 import {nearDecapKill} from "./warLifecycle.js";

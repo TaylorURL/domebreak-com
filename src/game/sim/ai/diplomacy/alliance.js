@@ -8,7 +8,7 @@
 // which calls in here. Nothing in this file may import warResolution back.
 import {DIPLOMACY} from "../../../../constants/game/GameConstants.js";
 import {haversine} from "../../../../utils/geo/GeodesicUtility.js";
-import {nationOf} from "../../worldState.js";
+import {nationOf} from "../../../../models/worlds/WorldState.js";
 import {ensurePersonality} from "../personality.js";
 import {ensureDiplo, rel} from "./ledger.js";
 import {capPositions, nationPower} from "../perception/perception.js";

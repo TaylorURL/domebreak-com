@@ -5,7 +5,7 @@
 // executes, so every world mutation still flows through one door.
 import {DIPLOMACY} from "../../../../constants/game/GameConstants.js";
 import {haversine} from "../../../../utils/geo/GeodesicUtility.js";
-import {rand} from "../../worldState.js";
+import {rand} from "../../../../models/worlds/WorldState.js";
 import {weightedPick} from "../../../../utils/math/RandomUtility.js";
 import {clamp} from "../../../../utils/math/MathUtility.js";
 import {blocPower, capPositions, warRangeFor} from "../perception/perception.js";

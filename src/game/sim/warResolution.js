@@ -6,7 +6,7 @@
 // "occupied" ≡ `slot !== owner0`. Pure/deterministic — territory moves are a
 // function of ownership only; every RNG roll stays in tick.js's seeded stream.
 import {DIPLOMACY, STABILITY} from "../../constants/game/GameConstants.js";
-import {nationOf, nextId} from "./worldState.js";
+import {nationOf, nextId} from "../../models/worlds/WorldState.js";
 import {atWar} from "./queries.js";
 import {formAlliance, makePeace} from "./production.js";
 import {countBy} from "../../utils/collections/CollectionUtility.js";

@@ -7,7 +7,7 @@
 // mechanical consequence of its own. Deterministic — no RNG; the only stateful
 // input is the timestamped defeat penalties, which decay against the clock.
 import {STABILITY} from "../../constants/game/GameConstants.js";
-import {nationOf} from "./worldState.js";
+import {nationOf} from "../../models/worlds/WorldState.js";
 import {netIncomeFromAgg, netIncomeOf, populationOf, slotEconomyAggregates} from "./queries.js";
 import {clamp, clamp01} from "../../utils/math/MathUtility.js";
 import {warCount} from "./relations.js";

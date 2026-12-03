@@ -7,7 +7,7 @@
 // All sampling uses the seeded rand(w) so placement is reproducible.
 import {COAST_KM, UNITS} from "../../../../constants/game/GameConstants.js";
 import {haversine} from "../../../../utils/geo/GeodesicUtility.js";
-import {rand} from "../../worldState.js";
+import {rand} from "../../../../models/worlds/WorldState.js";
 import {defenseRange, inControlledTerritory, inTerritory, placementBlocked, radarRangeOf} from "../../queries.js";
 import {isSea} from "../../../../utils/geo/SeaRouteUtility.js";
 import {cosLatSafe, offsetKmPolar} from "../../../../utils/geo/GeoUtility.js";

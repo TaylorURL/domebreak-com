@@ -18,7 +18,7 @@ import {
     WARHEADS,
     isAttacker,
 } from "../../constants/game/GameConstants.js";
-import {nationOf, nextId} from "./worldState.js";
+import {nationOf, nextId} from "../../models/worlds/WorldState.js";
 import {atWar, inTerritory, industryCapOf, industryCountOf, netIncomeOf, placementBlocked} from "./queries.js";
 import {recordAllianceBroken} from "./ai/diplomacy/ledger.js";
 import {findTarget, idMapInvalidate} from "./combat.js";

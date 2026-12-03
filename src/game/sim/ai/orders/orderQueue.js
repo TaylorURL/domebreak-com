@@ -4,7 +4,7 @@
 // APIs the human player does, bounded by the production line.
 import {allowedAmmo, HANGAR_SPEC, UNITS, WARHEADS, initialWarhead} from "../../../../constants/game/GameConstants.js";
 import {haversine} from "../../../../utils/geo/GeodesicUtility.js";
-import {rand} from "../../worldState.js";
+import {rand} from "../../../../models/worlds/WorldState.js";
 import {atWar, nearestAnnexTarget, netIncomeOf} from "../../queries.js";
 import {findTarget} from "../../combat.js";
 import {

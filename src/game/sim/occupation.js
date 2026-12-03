@@ -5,7 +5,7 @@
 // is a function of positions, ownership, war state, and dt.
 import {haversine, withinKm} from "../../utils/geo/GeodesicUtility.js";
 import {CAPTURE, NEUTRAL, UNITS} from "../../constants/game/GameConstants.js";
-import {nationOf, nextId} from "./worldState.js";
+import {nationOf, nextId} from "../../models/worlds/WorldState.js";
 import {atWar, bordersTerritory, neutralSlotSet} from "./queries.js";
 import {captureCityLeaders, decapitateNation} from "./leadership.js";
 

@@ -22,7 +22,7 @@ import {
     isAttacker,
 } from "../../constants/game/GameConstants.js";
 import {haversine, withinKm} from "../../utils/geo/GeodesicUtility.js";
-import {nationOf, nextId, rand} from "./worldState.js";
+import {nationOf, nextId, rand} from "../../models/worlds/WorldState.js";
 import {clamp, clamp01} from "../../utils/math/MathUtility.js";
 import {offsetKmPolar, unwrapLng} from "../../utils/geo/GeoUtility.js";
 import {
