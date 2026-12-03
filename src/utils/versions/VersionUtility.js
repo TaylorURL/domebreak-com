@@ -1,13 +1,5 @@
-// Version compatibility policy, shared by the game client and the match server
-// (server/index.js imports this file directly — keep it dependency-free and
-// runnable under plain Node).
-//
-// The server runs the same simulation code the client predicts with
-// (server/match imports src/models/worlds/World.js), so ANY version skew between the
-// two risks divergent prediction and snapshot shape. Multiplayer therefore
-// requires an EXACT version match, not a minimum: the server rejects a hello
-// whose version differs from its own, and the client treats that rejection as
-// "update required".
+// The server imports this file directly, so it must have no dependencies. Client and server
+// run the same game code, so multiplayer needs the exact same version.
 
 // Normalize a version string for comparison: trim, drop a leading "v".
 function norm(v) {
