@@ -1,7 +1,7 @@
 // Geodesic helpers shared by the sim engine and the map overlays.
 
 import {unwrapLng} from "../../utils/geo/GeoUtility.js";
-import {clamp, clampSym} from "../../lib/math.js";
+import {clamp, clampSym} from "../../utils/math/MathUtility.js";
 
 const R_EARTH_KM = 6371;
 const TWO_PI = 2 * Math.PI;

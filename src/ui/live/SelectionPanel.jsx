@@ -33,7 +33,7 @@ import {
 } from "../../game/engine.js";
 import {CAPTURE, NEUTRAL, WARHEAD_ICON} from "../../game/data/constants.js";
 import {cn} from "../lib/cn.js";
-import {clamp01} from "../../lib/math.js";
+import {clamp01} from "../../utils/math/MathUtility.js";
 import {fmtKm, fmtPct, shareOfPct} from "../lib/format.js";
 
 // How far the card will look for a place name before it reports the owner

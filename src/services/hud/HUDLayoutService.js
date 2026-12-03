@@ -4,7 +4,7 @@
 // arrangement survives across sessions and belongs to the game install rather
 // than to any account.
 import {createPersistedStore} from "../storage/PersistedStoreService.js";
-import {clamp} from "../../lib/math.js";
+import {clamp} from "../../utils/math/MathUtility.js";
 
 // The adjustable regions. Order drives the layout-menu listing. The dock and the
 // drawer it opens are fixed furniture and are not listed here: the drawer is the

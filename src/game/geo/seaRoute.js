@@ -5,7 +5,7 @@
 // complement (ground forces) — so ships path around land and armies path around
 // oceans with the same machinery.
 import {SEA_B64, SEA_H, SEA_W} from "./seaGrid.js";
-import {clamp} from "../../lib/math.js";
+import {clamp} from "../../utils/math/MathUtility.js";
 
 const STEP = 360 / SEA_W;
 const bits = (() => {

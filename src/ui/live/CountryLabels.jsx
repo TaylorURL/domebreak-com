@@ -1,6 +1,6 @@
 import {useEffect, useReducer} from "react";
 import {occludedByGlobe} from "../../game/geo/geo.js";
-import {clamp} from "../../lib/math.js";
+import {clamp} from "../../utils/math/MathUtility.js";
 import {safeMap} from "../lib/mapSafe.js";
 
 // Screen-space country name labels. The map style ships no glyphs, so these are

@@ -8,7 +8,7 @@ import {useEffect, useRef} from "react";
 import {FALLOUT, haversine} from "../../game/engine.js";
 import {AUDIO_SPATIAL} from "../../game/data/constants.js";
 import {sfx} from "../../services/audio/AudioService.js";
-import {clampSym} from "../../lib/math.js";
+import {clampSym} from "../../utils/math/MathUtility.js";
 import {byId} from "../../utils/collections/CollectionUtility.js";
 
 // Explosion marker lifetime (ms). The fireball CSS animations all finish and

@@ -5,7 +5,7 @@
 // ease-segment timer) to stay separate.
 import {isTyping, keyToken} from "../../utils/keybindings/KeybindingUtility.js";
 import {GAME_SPEEDS} from "../../game/data/constants.js";
-import {clamp} from "../../lib/math.js";
+import {clamp} from "../../utils/math/MathUtility.js";
 import {useWindowEvent} from "../../lib/hooks/useWindowEvent.js";
 
 // The six dock items, in dock order. The binding id and the drawer id are the

@@ -16,7 +16,7 @@
 //     threshold a dissonant drone) in proportion, so the mix breathes with the
 //     battle without the UI wiring anything up.
 
-import {clampSym} from "../../lib/math.js";
+import {clampSym} from "../../utils/math/MathUtility.js";
 
 let ctx = null;
 let sfxBus = null,

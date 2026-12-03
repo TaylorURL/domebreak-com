@@ -16,7 +16,7 @@ import {
     TERRITORY_RADIUS,
     UNITS,
 } from "../data/constants.js";
-import {clamp, clamp01} from "../../lib/math.js";
+import {clamp, clamp01} from "../../utils/math/MathUtility.js";
 
 // Fallout cloud intensity (0..1) for a given age in sim seconds: ramps up over
 // riseSec, holds at peak through fadeFrac of its life, then decays linearly to 0

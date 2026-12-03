@@ -8,7 +8,7 @@ import {UNITS, WARHEADS} from "../../../data/constants.js";
 import {prodCount, unitLockReason} from "../../production.js";
 import {hasAnnexTargets} from "../../queries.js";
 import {WANTS} from "../tuning.js";
-import {clamp} from "../../../../lib/math.js";
+import {clamp} from "../../../../utils/math/MathUtility.js";
 
 // Wants at or above this urgency block lower-urgency spending while
 // unaffordable. ONLY deliberate emergencies (bootstrap industry, a naked

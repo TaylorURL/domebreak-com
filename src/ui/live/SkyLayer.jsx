@@ -1,7 +1,7 @@
 import {useEffect, useLayoutEffect, useMemo, useRef} from "react";
 import {trackPoint, WARHEADS} from "../../game/engine.js";
 import {screenHeadingDeg, unwrapLng} from "../../utils/geo/GeoUtility.js";
-import {clamp, clamp01} from "../../lib/math.js";
+import {clamp, clamp01} from "../../utils/math/MathUtility.js";
 
 // Renders missiles/interceptors and their contrails in SCREEN space with a
 // ballistic altitude baked into every point, so the trail arcs up off the

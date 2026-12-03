@@ -1,5 +1,5 @@
 import {cn} from "../lib/cn.js";
-import {clamp01} from "../../lib/math.js";
+import {clamp01} from "../../utils/math/MathUtility.js";
 
 // Meter — the shared thin progress / health track used for city vitality, build
 // progress, capture, and industry readouts. `frac` (0..1) drives the fill width.

@@ -5,7 +5,7 @@
 // `aiIsos` cast (the menu attract sim's handful of great powers) runs all-active.
 import {GDP_FALLBACK_T, GDP_T, NEUTRAL, REAL_POP} from "../data/constants.js";
 import {haversine} from "../geo/geo.js";
-import {clamp} from "../../lib/math.js";
+import {clamp} from "../../utils/math/MathUtility.js";
 import {cmpStr} from "../../utils/collections/CollectionUtility.js";
 import {normalizeRules} from "./gameRules.js";
 

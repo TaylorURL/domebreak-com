@@ -1,6 +1,6 @@
 import {cloneElement, useCallback, useEffect, useId, useLayoutEffect, useRef, useState} from "react";
 import {createPortal} from "react-dom";
-import {clamp} from "../../lib/math.js";
+import {clamp} from "../../utils/math/MathUtility.js";
 import {cn} from "../lib/cn.js";
 
 // How long the pointer rests on a control before its tooltip opens. Once one

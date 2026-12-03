@@ -1,6 +1,6 @@
 // Shared display formatters for HUD/console/panel readouts. Keep these pure —
 // they render engine numbers, never compute gameplay values.
-import {norm01} from "../../lib/math.js";
+import {norm01} from "../../utils/math/MathUtility.js";
 
 // Compact population: 1.34B / 82M / 640K, plain integer below a thousand.
 export const fmtPop = (p) =>

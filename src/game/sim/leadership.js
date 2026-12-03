@@ -11,7 +11,7 @@ import {LEADERSHIP} from "../data/constants.js";
 import {nationOf, nextId} from "./worldState.js";
 import {atWar} from "./queries.js";
 import {ensureHangar, launchEscort, launchFerry} from "./aircraft.js";
-import {clamp} from "../../lib/math.js";
+import {clamp} from "../../utils/math/MathUtility.js";
 
 // One airstrip may only launch a ferry every LEADERSHIP.launchGapSec — a takeoff
 // queue, so a strip staggers its departures instead of scrambling its whole

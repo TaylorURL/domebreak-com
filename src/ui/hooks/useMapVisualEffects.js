@@ -8,7 +8,7 @@
 import {useEffect, useMemo} from "react";
 import {COUNTRY_FILL_OPACITY} from "../../constants/maps/MapPaintConstants.js";
 import {toGid3} from "../../game/data/iso3.js";
-import {norm01} from "../../lib/math.js";
+import {norm01} from "../../utils/math/MathUtility.js";
 import {safeMap} from "../lib/mapSafe.js";
 
 // Units dissolve as the camera pulls back toward the whole-earth view: fully

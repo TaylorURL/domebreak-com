@@ -9,7 +9,7 @@
 import {STABILITY} from "../data/constants.js";
 import {nationOf} from "./worldState.js";
 import {netIncomeFromAgg, netIncomeOf, populationOf, slotEconomyAggregates} from "./queries.js";
-import {clamp, clamp01} from "../../lib/math.js";
+import {clamp, clamp01} from "../../utils/math/MathUtility.js";
 import {warCount} from "./relations.js";
 
 // A nation's original total population: the sum of pop0 over ALL its cities (alive

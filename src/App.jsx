@@ -1,5 +1,5 @@
 import {useCallback, useEffect, useMemo, useRef, useState} from "react";
-import {clamp} from "./lib/math.js";
+import {clamp} from "./utils/math/MathUtility.js";
 import StartMenu from "./ui/screens/StartMenu.jsx";
 import NewGame from "./ui/screens/NewGame.jsx";
 import NewGameRules from "./ui/screens/NewGameRules.jsx";
