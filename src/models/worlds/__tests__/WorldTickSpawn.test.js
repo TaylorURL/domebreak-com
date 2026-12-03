@@ -3,7 +3,7 @@
 // not touch them — they launch onto exactly the parallel the player picked, mirroring
 // queueUnit's placement exemption.
 import {describe, expect, it} from "vitest";
-import {spawnQueuedUnit} from "../../../src/models/worlds/WorldTickSpawn.js";
+import {spawnQueuedUnit} from "../WorldTickSpawn.js";
 
 const item = (type, lng, lat) => ({kind: "unit", type, lng, lat, paid: 100});
 
