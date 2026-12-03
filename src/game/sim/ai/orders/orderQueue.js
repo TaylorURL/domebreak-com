@@ -6,7 +6,7 @@ import {allowedAmmo, HANGAR_SPEC, UNITS, WARHEADS, initialWarhead} from "../../.
 import {haversine} from "../../../../utils/geo/GeodesicUtility.js";
 import {rand} from "../../../../models/worlds/WorldState.js";
 import {atWar, nearestAnnexTarget, netIncomeOf} from "../../../../models/worlds/WorldQueries.js";
-import {findTarget} from "../../combat.js";
+import {findTarget} from "../../../../models/combat/Combat.js";
 import {
     breakAlliance,
     commandAttack,

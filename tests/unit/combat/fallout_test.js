@@ -8,7 +8,7 @@ import {
     falloutProximity,
     step,
 } from "../../../src/models/worlds/World.js";
-import {resolveHit, spawnFallout} from "../../../src/game/sim/combat.js";
+import {resolveHit, spawnFallout} from "../../../src/models/combat/Combat.js";
 import {FALLOUT} from "../../../src/constants/game/GameConstants.js";
 
 // Minimal world with a couple of cities/units and the fields resolveHit touches.

@@ -5,7 +5,7 @@
 // damage are pure functions of position, war state, and cooldown.
 import {describe, expect, it} from "vitest";
 import {stepMovement} from "../../../src/models/worlds/WorldTickPhases.js";
-import {nearestNavalContact} from "../../../src/game/sim/combat.js";
+import {nearestNavalContact} from "../../../src/models/combat/Combat.js";
 import {UNITS} from "../../../src/constants/units/UnitConstants.js";
 
 // lat 0 keeps 1 deg ~= 111 km, so separations are easy to reason about against

@@ -28,7 +28,7 @@ import {
     placementBlocked,
 } from "../../models/worlds/WorldQueries.js";
 import {recordAllianceBroken} from "./ai/diplomacy/ledger.js";
-import {findTarget, idMapInvalidate} from "./combat.js";
+import {findTarget, idMapInvalidate} from "../../models/combat/Combat.js";
 import {ensureHangar, hangarCapOf} from "./aircraft.js";
 import {landRoute, seaRoute} from "../../utils/geo/SeaRouteUtility.js";
 import {haversine} from "../../utils/geo/GeodesicUtility.js";

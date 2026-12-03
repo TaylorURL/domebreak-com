@@ -3,8 +3,8 @@
 // orders all need the same city-or-unit lookup.
 import {bearing, geoDest, haversine, interpGC, withinKm} from "../../utils/geo/GeodesicUtility.js";
 import {BLAST, FALLOUT, LEADERSHIP, MISSILE_SPEED, UNITS, WARHEADS} from "../../constants/game/GameConstants.js";
-import {nextId, rand} from "../../models/worlds/WorldState.js";
-import {atWar, sharedSensedBy} from "../../models/worlds/WorldQueries.js";
+import {nextId, rand} from "../worlds/WorldState.js";
+import {atWar, sharedSensedBy} from "../worlds/WorldQueries.js";
 import {clamp01} from "../../utils/math/MathUtility.js";
 import {byId} from "../../utils/collections/CollectionUtility.js";
 import {jitter, randRange} from "../../utils/math/RandomUtility.js";

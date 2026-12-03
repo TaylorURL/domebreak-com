@@ -54,7 +54,7 @@ import {
     resolveHit,
     targetIndexOf,
     trackPoint,
-} from "../../game/sim/combat.js";
+} from "../combat/Combat.js";
 import {flyAircraft, launchStrikeSortie, runAirbase, steamShip} from "../../game/sim/aircraft.js";
 import {stepFormations} from "../../game/sim/formation.js";
 import {ensureProd} from "../../game/sim/production.js";

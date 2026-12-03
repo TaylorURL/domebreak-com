@@ -213,7 +213,7 @@ export {formationGuideOf} from "../../game/sim/formation.js";
 
 export {shelterLeadership, releaseLeadership, leadershipStatus, leadershipPct} from "../../game/sim/leadership.js";
 
-export {trackPoint, leadInterceptPoint} from "../../game/sim/combat.js";
+export {trackPoint, leadInterceptPoint} from "../combat/Combat.js";
 
 export {
     solvePlan,

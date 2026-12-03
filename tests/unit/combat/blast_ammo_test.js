@@ -3,7 +3,7 @@
 // reverse map that drives the production UI). Deterministic, no RNG, no I/O.
 import {describe, expect, it} from "vitest";
 import {allowedAmmo, launchersForAmmo, setWarhead} from "../../../src/models/worlds/World.js";
-import {resolveHit} from "../../../src/game/sim/combat.js";
+import {resolveHit} from "../../../src/models/combat/Combat.js";
 import {BLAST, WARHEADS} from "../../../src/constants/game/GameConstants.js";
 
 // Minimal world with the fields resolveHit / setWarhead touch.

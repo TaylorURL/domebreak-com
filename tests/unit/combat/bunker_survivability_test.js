@@ -4,7 +4,7 @@
 // I/O. Regression guard for the "bunker only falls to a direct thermo hit" rule.
 import {describe, expect, it} from "vitest";
 import {createWorld, step} from "../../../src/models/worlds/World.js";
-import {directFire, findTarget, resolveHit, spawnFallout} from "../../../src/game/sim/combat.js";
+import {directFire, findTarget, resolveHit, spawnFallout} from "../../../src/models/combat/Combat.js";
 
 // Minimal world with the fields resolveHit/directFire/applyBlast touch.
 function miniWorld(cities = [], units = []) {

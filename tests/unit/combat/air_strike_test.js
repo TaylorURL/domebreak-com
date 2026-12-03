@@ -2,7 +2,7 @@
 // the strike flight mission, engagement stances, and the Battle-Plan integration
 // for sortie platforms. Deterministic — no RNG; world time is driven by hand.
 import {describe, expect, it} from "vitest";
-import {advanceHoming, nearestEnemyTarget} from "../../../src/game/sim/combat.js";
+import {advanceHoming, nearestEnemyTarget} from "../../../src/models/combat/Combat.js";
 import {launchStrikeSortie} from "../../../src/game/sim/aircraft.js";
 import {flyStrike} from "../../../src/game/sim/flight.js";
 import {setStance} from "../../../src/game/sim/production.js";
