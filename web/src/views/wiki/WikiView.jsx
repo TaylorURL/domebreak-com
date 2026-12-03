@@ -1,5 +1,5 @@
 import {useEffect, useMemo, useState} from "react";
-import Nav from "../../components/Nav.jsx";
+import Nav from "../../components/layout/Nav.jsx";
 import Footer from "../../components/layout/Footer.jsx";
 import GameIcon from "../../components/GameIcon.jsx";
 import Reveal from "../../components/Reveal.jsx";

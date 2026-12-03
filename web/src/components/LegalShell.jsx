@@ -1,5 +1,5 @@
 import {useEffect} from "react";
-import Nav from "./Nav.jsx";
+import Nav from "./layout/Nav.jsx";
 import Footer from "./layout/Footer.jsx";
 import Reveal from "./Reveal.jsx";
 import {Eyebrow} from "./Primitives.jsx";
