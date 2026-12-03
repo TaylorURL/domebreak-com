@@ -1,6 +1,4 @@
-// The per-tick simulation phases: economy and production progress, unit movement
-// and firing, projectile flight and interception, sensor sweeps, fallout, and
-// end-of-tick cleanup/victory checks. step() orchestrates these in order.
+// The phases of one tick. step() in WorldTick.js calls them in order.
 import {
     initialWarhead,
     CITY_REGEN,
@@ -61,11 +59,8 @@ import {ensureProd} from "../production/Production.js";
 import {reconcileLeadership, updateCommand} from "../leadership/Leadership.js";
 import {spawnQueuedUnit} from "./WorldTickSpawn.js";
 
-// Per-slot prosperity multiplier for population growth: the nation's effective
-// GDP (surviving economy × baseline GDP + built industry — gdpOf's formula) over
-// its baseline GDP, clamped to [gdpGrowthFloor, gdpGrowthCap]. Batched in one
-// pass over cities+units — calling gdpOf() per nation would be O(nations × world)
-// every tick. Slots without a GDP-rated nation (tests, legacy saves) grow at 1×.
+// Current GDP over starting GDP speeds up or slows down population growth. Done in one pass,
+// since calling gdpOf() per nation was too slow. Nations with no GDP grow at 1x.
 function prosperityBySlot(w) {
     const {gdpGrowthFloor, gdpGrowthCap} = POPULATION;
     const econ = new Map(),
@@ -87,13 +82,8 @@ function prosperityBySlot(w) {
     return out;
 }
 
-// Population growth: each living city's people grow toward a ceiling, scaled by
-// vitality so healthy cities repopulate over a match and battered ones barely
-// recover, and by national prosperity (prosperityBySlot above) so a wrecked or
-// conquered-away economy slows repopulation and built industry quickens it. Pure
-// and deterministic — a function of stored pop/hp, nation GDP, and dt, no RNG.
-// Raw pop is capped at pop0 * growthCapMult; pop0 falls back to current pop for
-// legacy saves.
+// Healthy cities in rich nations grow fastest; damaged ones barely recover.
+// Population stops at pop0 * growthCapMult.
 export function growCities(w, dt) {
     if (dt <= 0) return;
     const {growthPerSec, growthCapMult} = POPULATION;
@@ -108,12 +98,8 @@ export function growCities(w, dt) {
     }
 }
 
-// City reconstruction: every damaged-but-living city rebuilds toward full health
-// at CITY_REGEN.hpFracPerSec of maxHp per game-second — provided its people are
-// still there (pop > 0) and its owner is still standing: alive, and not inside
-// the post-surrender window a lost war opens (hasSurrendered). A destroyed city
-// (alive=false — its population is gone) never comes back. Flat fraction of
-// maxHp, so a battered capital rebuilds on the same timescale as a town.
+// A damaged city with people rebuilds unless its owner is dead or recently surrendered.
+// A destroyed city never comes back.
 export function healCities(w, dt) {
     if (dt <= 0) return;
     const rate = CITY_REGEN.hpFracPerSec;
@@ -128,18 +114,8 @@ export function healCities(w, dt) {
     }
 }
 
-// Instantaneous rate of change of a nation's LIVING population (populationOf, in
-// people per game-second), derived from the very model growCities/healCities apply
-// so the HUD signifiers never drift from the sim. Displayed population is
-// Σ pop·vitality, so each living city contributes two positive terms:
-//   • growth   — growCities lifts pop by pop·growthPerSec·v·prosperity; its effect
-//                on pop·v is v× that (only while below the pop cap).
-//   • recovery — healCities lifts hp→vitality by hpFracPerSec/sec; its effect on
-//                pop·v is pop·hpFracPerSec (only while damaged and the owner stands).
-// Returns ≥ 0 (this model never sheds population — that happens through discrete
-// combat, not here); ~0 means every holding is capped, wrecked, or its owner has
-// surrendered. Pure, no mutation. Feeds PopTrend; combat losses are event-driven
-// and deliberately not reflected.
+// People gained per second from growth and rebuilding, using the same math as growCities and
+// healCities so the HUD matches. Never negative; combat losses aren't counted here.
 export function populationTrendOf(w, slot) {
     const {growthPerSec, growthCapMult} = POPULATION;
     const healRate = CITY_REGEN.hpFracPerSec;
@@ -157,16 +133,12 @@ export function populationTrendOf(w, slot) {
     return rate;
 }
 
-// Phase 1: economy — leadership command factor, income accrual, then each
-// nation's production line advances and (on completion) spawns its unit.
-// (No tech tree — everything is unlocked at world creation.)
+// Phase 1: income, then each nation's production line moves forward.
 export function stepEconomy(w, dt) {
     // Refresh each nation's leadership command factor before the economy reads it
     // (the income formula scales by n.commandMult).
     updateCommand(w);
-    // One batched pass over cities+units for every nation's income figures —
-    // netIncomeOf per nation re-scans the whole world per nation, which at
-    // full-world scale (~222 nations, neutrals included) dominated the tick.
+    // One pass for every nation's income, since netIncomeOf per nation was too slow.
     const agg = slotEconomyAggregates(w);
     for (const n of w.nations)
         if (n.alive) n.points = Math.max(0, n.points + netIncomeFromAgg(n, agg.get(n.slot)) * dt);
@@ -197,11 +169,8 @@ export function stepEconomy(w, dt) {
     }
 }
 
-// Standing-order target selection shared by aircraft and airbases. A Hostile unit
-// acquires the nearest enemy it can see within `scanKm`; a Defensive one only locks
-// whoever last attacked it (still alive and at war), so it returns fire but never
-// starts a fight. Throttled by STRIKE.reacquireSec so the scan isn't paid per tick.
-// Mutates `u.targetId`; returns nothing.
+// Hostile picks the nearest visible enemy in `scanKm`; Defensive only targets its last
+// attacker. Runs every STRIKE.reacquireSec and sets `u.targetId`.
 function autoAcquireTarget(w, u, idx, now, scanKm, scanOpts) {
     if (u.targetId != null || now - (u._acqT ?? -1e9) < STRIKE.reacquireSec) return;
     u._acqT = now;
@@ -215,10 +184,8 @@ function autoAcquireTarget(w, u, idx, now, scanKm, scanOpts) {
     }
 }
 
-// Airstrip offensive posture: keep or acquire a standing sortie target, then launch
-// a bomber package at it whenever off cooldown and the target is within sortie range.
-// The target order persists (a "standing" strike) so a fresh package flies each time
-// the cooldown clears, until the target dies, leaves the war, or is stood down.
+// The airstrip keeps sending bombers at its target each time it reloads, until the target
+// dies, leaves the war, or the order is cancelled.
 function airbaseSortie(w, base, def, idx, dt, now) {
     base.sortieCd = Math.max(0, (base.sortieCd || 0) - dt);
     // Bombers strike ground and cities — a Hostile strip doesn't scramble a heavy
@@ -235,17 +202,11 @@ function airbaseSortie(w, base, def, idx, dt, now) {
     }
 }
 
-// Phase 2: unit movement and firing — naval/land march, aircraft flight
-// (sub-stepped for turn-rate stability), and ground/warhead-platform firing
-// against a locked target once in range and off cooldown.
+// Phase 2: units move, and fire at their target once it's in range and they've reloaded.
 export function stepMovement(w, dt) {
     const now = w.time;
-    // Per-tick lookups shared by every unit below: id -> entity for target and
-    // airbase resolution (kills the O(cities + units) scan per armed unit), and
-    // baseId -> based aircraft for the airbase controllers (each wing base was
-    // re-filtering the whole unit list several times per tick). Aircraft launched
-    // mid-tick aren't in these; their base's controller already ran this tick and
-    // every consumer re-checks hp at use, so nothing reads stale.
+    // Lookups built once per tick so each unit doesn't search the whole world.
+    // Planes launched mid-tick are missing, which is safe because hp is checked at use.
     const idx = targetIndexOf(w);
     const basedAircraft = new Map();
     for (const u of w.units) {
@@ -258,13 +219,8 @@ export function stepMovement(w, dt) {
         if (u.hp <= 0) continue;
         u.cooldown = Math.max(0, u.cooldown - dt);
         const def = UNITS[u.type];
-        // Orbital sats sweep their parallel of latitude: longitude advances every
-        // tick, latitude is held wherever the player placed them. That's how a
-        // reconsat's ground track walks around the globe under its orbit and how
-        // an orbital-strike platform's engagement footprint gets to any target on
-        // its parallel — you have to wait for the orbit to bring it overhead. Wrap
-        // longitude at ±180 so downstream haversine / projection code stays in the
-        // canonical range.
+        // Satellites keep their latitude and circle east, so they pass over everything on it.
+        // Longitude wraps at ±180.
         if (def.orbital && def.orbitSpeedDegPerSec) {
             let lng = u.lng + def.orbitSpeedDegPerSec * dt;
             if (lng > 180) lng -= 360;
@@ -273,24 +229,15 @@ export function stepMovement(w, dt) {
         }
         if (def.wing) runAirbase(w, u, dt, basedAircraft.get(u.id));
         if (def.sortieKm) airbaseSortie(w, u, def, idx, dt, now);
-        // A patrolling offensive aircraft handed a standing target (Command Attack, a
-        // Battle Plan, or Hostile auto-engage) breaks off onto a strike mission; a
-        // Defensive one only does so to retaliate. Runs before the flight dispatch so
-        // flyAircraft picks the mission up this same tick.
+        // A patrolling plane with a target leaves on a strike; a Defensive one only to hit back.
+        // Runs before flyAircraft so the strike starts this tick.
         if (def.airSpeed && u.baseId && isAttacker(def) && !u.mission) {
             autoAcquireTarget(w, u, idx, now, Math.max(def.radarKm || 0, STRIKE.a2aRangeKm));
             if (u.targetId != null)
                 u.mission = {role: "strike", targetId: u.targetId, homeId: u.baseId, phase: "outbound", passes: 0};
         }
-        // Troops in contact: a ground combatant (infantry/tank/artillery) with an
-        // enemy mobile ground unit inside its weapons range halts its march and
-        // engages, resuming movement only once that contact is destroyed or has
-        // left range — so two opposing columns fight where they meet instead of
-        // marching through one another. The reactive lock overrides but PRESERVES
-        // any standing Command Attack order (stashed in _orderTarget), restoring it
-        // the moment contact breaks. Runs before the movement dispatch so a halted
-        // unit skips steamShip this tick, and before the fire block so it engages
-        // the contact this same tick.
+        // Ground units stop and fight enemy ground units in range, so armies don't walk
+        // through each other. Their attack order is kept in _orderTarget and restored after.
         let contactHold = false;
         if (def.targets === "land" && isAttacker(def)) {
             const contact = nearestGroundContact(w, u, def.range);
@@ -305,12 +252,8 @@ export function stepMovement(w, dt) {
                 u._orderTarget = null;
             }
         }
-        // Ships in contact: a vessel carrying an anti-ship battery engages the
-        // nearest at-war enemy hull inside surfaceKm, on its own cooldown. Unlike
-        // troops in contact a fleet does NOT halt — warships fight while they
-        // manoeuvre, so a steaming task force trades fire without abandoning its
-        // course. The battery is independent of any strategic missile the same
-        // hull carries, so this neither reads nor clears u.targetId.
+        // Ships fire their guns at the nearest enemy ship in surfaceKm without stopping.
+        // The guns are separate from missiles, so u.targetId isn't touched.
         if (def.surfaceKm && def.surfaceDamage) {
             u.navalCd = Math.max(0, (u.navalCd || 0) - dt);
             const foe = nearestNavalContact(w, u, def.surfaceKm);
@@ -321,13 +264,8 @@ export function stepMovement(w, dt) {
         }
         if ((def.navalSpeed || def.landSpeed) && u.dest && !contactHold) steamShip(u, def, dt);
         else if (def.airSpeed && u.baseId) {
-            // Sub-step the flight physics: at 4×–10× game speed a whole tick can
-            // be a full second — one turn-rate-limited update per tick makes the
-            // heading saw-tooth around the path. Integrating in ≤80 ms slices
-            // keeps the nose on the velocity vector at any speed. The home base is
-            // resolved once for the whole tick — it cannot change between slices
-            // (only this unit advances during them), and finding it per slice was
-            // an O(units) scan multiplied by up to ~12 slices per aircraft.
+            // Flight runs in slices of 80 ms or less, so planes turn smoothly at high game
+            // speed. The home base is looked up once, not per slice.
             const home = idx.units.get(u.baseId);
             const base = home && home.hp > 0 ? home : null;
             let rem = dt;
@@ -353,10 +291,8 @@ export function stepMovement(w, dt) {
                 continue;
             }
             const n = nationOf(w, u.slot);
-            // Aircraft close on the target and release at short range — a ground/city
-            // strike from a tight overhead standoff, an air target with a longer-reach
-            // air-to-air missile. Every other platform fires out to its full hardware
-            // range. The munition tag drives the sky sprite and (a2a) homing flight.
+            // Planes fire from close in, a bit farther against other planes. Everything else
+            // fires at full range. The munition tag picks the sprite and homing.
             const tgtAir = t.kind === "unit" && !!UNITS[t.ref.type]?.airSpeed;
             const reach = def.airSpeed
                 ? tgtAir
@@ -366,22 +302,13 @@ export function stepMovement(w, dt) {
             if (haversine(u.lng, u.lat, t.lng, t.lat) <= reach) {
                 ensureProd(n);
                 if (def.targets === "land") {
-                    // Damage lands straight on the target — no interceptable projectile,
-                    // no SAM/THAAD engagement. Ground forces (infantry/tank/artillery,
-                    // targets:"land") take this path, distinct from the missile and
-                    // warhead platforms that loft the interceptable arsenal.
-                    //
-                    // One exception: a capture-flagged unit (infantry/tank) firing
-                    // on an enemy CITY it could take doesn't raze it — the assault
-                    // is converted to capture pressure (Occupation.js speeds the
-                    // flip by CAPTURE.assaultMult while u.targetId is this city).
-                    // Fire on enemy ground UNITS still lands as normal damage.
+                    // Ground fire hits at once and can't be shot down. Troops firing on a city they
+                    // could take don't damage it; Occupation.js speeds up the capture instead.
                     if (!(def.capture && t.kind === "city")) directFire(w, u, t);
                     u.cooldown = def.reload;
                 } else {
-                    // Missile units spend a warhead from the strategic arsenal (and can't
-                    // fire when it's empty). Conventional air/sea units — aircraft, ships —
-                    // fire their own munitions and never draw the arsenal.
+                    // Missile units use up warheads and can't fire when out. Planes and
+                    // ships use their own ammo.
                     const _wh = def.warheads ? u.warhead || initialWarhead(u.type) : "standard";
                     if (!def.warheads || (n.ammo[_wh] || 0) > 0) {
                         if (def.warheads) n.ammo[_wh] -= 1;
@@ -401,16 +328,10 @@ export function stepMovement(w, dt) {
     stepFormations(w, dt, idx);
 }
 
-// Phase 3: projectile flight and interception — advances every in-flight
-// projectile along its track (splitting MIRVs at their release point),
-// engages it against the target nation's air defenses within their
-// engagement annulus, and resolves impact on reaching the target.
+// Phase 3: missiles fly, split into MIRVs, get shot at by air defense, and hit.
 export function stepCombat(w, dt) {
-    // Index live defenses by the nation they protect. A battery engages ordnance
-    // inbound on its own nation or an ally's (the defendersFor gate below), so each
-    // projectile need only test that coalition's defenders — this bounds the loop by
-    // per-nation unit count instead of scanning the world's entire unit list every
-    // projectile (was O(projectiles × all units), the hot loop at full-world scale).
+    // Defenses grouped by nation, so each missile only checks the defenders of its
+    // target and their allies instead of every unit.
     const defBySlot = new Map();
     for (const d of w.units) {
         // Fighters flying a leadership escort are not air-defense batteries — skip
@@ -420,19 +341,12 @@ export function stepCombat(w, dt) {
         if (!arr) defBySlot.set(d.slot, (arr = []));
         arr.push(d);
     }
-    // Per-tick memo of each defender's engagement reach. It is invariant for a
-    // defender within a tick but was recomputed per projectile — and each
-    // defenseRange() call hides an O(units) radar-link scan, which multiplied out
-    // to the single hottest path of a saturation attack.
+    // Cached per tick, because defenseRange() is slow and was the bottleneck in big salvos.
     const idx = targetIndexOf(w);
     const reachOf = new Map(); // defender id -> outer engagement radius
 
-    // Allies share air defense: a battery also engages ordnance inbound on an
-    // ally, so a coalition's missile shield covers every member. The combined
-    // defender list for a target nation (its own batteries plus its allies') is
-    // memoized per slot — a saturation salvo aimed at one nation pays the union
-    // once, not per projectile. The d.slot === p.slot self-check below still keeps
-    // a battery from firing on its own coalition's outgoing missiles.
+    // Allies defend each other, so each nation's list includes its allies' defenses.
+    // Built once per nation, not per missile.
     const defForTarget = new Map();
     const defendersFor = (slot) => {
         if (slot == null) return null;
@@ -453,9 +367,7 @@ export function stepCombat(w, dt) {
     };
 
     for (const p of w.projectiles) {
-        // Homing air-to-air rounds chase a moving jet and resolve on their own — no
-        // ballistic arc, no MIRV split, and (being a short-range dogfight missile)
-        // no interceptor engagement.
+        // Air-to-air missiles chase their jet and can't be shot down.
         if (p.homing) {
             advanceHoming(w, p, dt, idx);
             continue;
@@ -472,9 +384,7 @@ export function stepCombat(w, dt) {
             p._dead = true;
             continue;
         }
-        // Defenses fire interceptors (gated by reload + points). Only ordnance
-        // inbound on the defender's own nation or an ally's is engaged — missiles
-        // transiting past an unaligned third party are not their problem.
+        // Defenses only fire at missiles aimed at their own nation or an ally.
         const inboundSlot = findTarget(w, p.targetId, idx)?.slot;
         const defenders = defendersFor(inboundSlot);
         if (defenders)
@@ -483,22 +393,14 @@ export function stepCombat(w, dt) {
                 // Fighters kill what flies in the air column — not ballistic reentry
                 // vehicles screaming down from space. BMD stays with ground/sea defenses.
                 if (ddef.airSpeed && UNITS[p.type]?.ballistic) continue;
-                // One interceptor per battery type per target: layered defenses fire in
-                // concert (a THAAD and an Aegis both engage the same warhead) but
-                // identical batteries don't waste a second interceptor on a track a
-                // sister site already committed to. p.tried (by id) still guards a single
-                // battery from double-firing; triedTypes widens that to the whole type.
-                // A gun (C-RAM) is the exception: a continuous-fire mount, not a one-shot
-                // battery. It keeps hosing the same track every reload until the round
-                // dies or leaves its envelope, so it's gated by cooldown alone — never by
-                // the one-shot tried/triedTypes flags.
+                // Each type of defense fires once per missile, so two of the same don't waste shots.
+                // Guns (C-RAM) are the exception and keep firing every reload.
                 const isGun = !!ddef.gun;
                 const triedTypes = p.triedTypes || (p.triedTypes = []);
                 if (d.slot === p.slot || d.cooldown > 0 || !airborne(d)) continue;
                 if (!isGun && (p.tried.includes(d.id) || triedTypes.includes(d.type))) continue;
-                // Engage only within the battery's annulus: inside defenseRange (outer
-                // reach) but outside defenseMinRange (the keep-out gap for area ABMs
-                // like THAAD, which can't kill a target that's already dived in close).
+                // Fire only between defenseMinRange and defenseRange. THAAD can't hit
+                // anything too close.
                 let reach = reachOf.get(d.id);
                 if (reach === undefined) reachOf.set(d.id, (reach = defenseRange(w, d)));
                 const dToTarget = haversine(d.lng, d.lat, p.lng, p.lat);
@@ -508,11 +410,8 @@ export function stepCombat(w, dt) {
                         triedTypes.push(d.type);
                     }
                     d.cooldown = ddef.reload || DEFAULT_RELOAD;
-                    // Hypersonic-evasion: fast boost-glide weapons (off8 / Hypersonic
-                    // Missile Battery) shave the interceptor's hit probability by the
-                    // munition's evasion. Floored to a small residual chance (derived
-                    // from INTERCEPT_CAP, no magic number) so evasion makes a strike
-                    // hard to stop but never truly un-interceptable.
+                    // Hypersonic missiles lower the hit chance, but never below a small floor
+                    // based on INTERCEPT_CAP, so they can always be stopped.
                     const baseProb = Math.min(INTERCEPT_CAP, ddef.intercept);
                     const evadeFloor = baseProb * (1 - INTERCEPT_CAP);
                     const hitProb = Math.max(evadeFloor, baseProb - (p.evasion ?? 0));
@@ -542,12 +441,8 @@ export function stepCombat(w, dt) {
     }
 }
 
-// Phase 4: radioactive fallout — each contamination cloud ages, drifts on the
-// prevailing wind, and irradiates every living city and unit inside its radius —
-// friend or foe alike — for damage over time, then decays away. Pure math (intensity /
-// proximity / drift are functions of age, position, and dt, no rng), so the
-// sim stays deterministic. A city that fallout drops to 0 hp dies exactly like
-// a direct hit — same destroy event, so the toast, explosion, and ruin fire.
+// Phase 4: fallout clouds drift and hurt everything under them, friend or foe.
+// A city killed by fallout gets the same destroy event as a direct hit.
 export function stepFallout(w, dt) {
     if (w.effects && w.effects.length) {
         for (const fx of w.effects) {
@@ -600,26 +495,18 @@ export function stepFallout(w, dt) {
     }
 }
 
-// Phase 5: sensor sweep (~4 Hz) — each nation's radars pick up missiles
-// entering their coverage. A track, once held, is never dropped. The
-// intended victim's first pickup of ordnance inbound on them raises the
-// "detected" warning — without OTH coverage of the launch site that's the
-// first they hear of it.
+// Phase 5: about 4 times a second, radars spot missiles, and a spotted missile stays spotted.
+// The target nation gets a warning the first time it sees one aimed at it.
 export function stepSensors(w, dt) {
     w._det = (w._det || 0) + dt;
     if (w._det >= 0.25) {
         w._det = 0;
-        // Sensor coverage is entirely unit-derived (sensorsOf), so only nations that
-        // actually field units can hold a track — skip the rest of the ~222-nation
-        // roster on both the build and the per-projectile test.
+        // Only nations with units have sensors, so the rest are skipped.
         const slotsWithUnits = new Set();
         for (const u of w.units) if (u.hp > 0) slotsWithUnits.add(u.slot);
         const sensors = {};
         for (const n of w.nations) if (n.alive && slotsWithUnits.has(n.slot)) sensors[n.slot] = sensorsOf(w, n.slot);
-        // Allies share their radar net: a nation's effective coverage is its own
-        // plus every ally's, so a track held by any ally is held (and warned on)
-        // by all. Combined lists are built once per pass off the own-sensor map;
-        // an ally with no fielded units simply contributes nothing.
+        // Allies share radar, so a missile one ally sees, all of them see.
         const shared = {};
         for (const slot in sensors) {
             const allies = alliedSlots(w, +slot);
@@ -654,13 +541,9 @@ export function stepSensors(w, dt) {
     }
 }
 
-// Phase 6: interceptor guidance and resolution — each in-flight interceptor
-// steers toward a lead-pursuit aim point and, once within kill radius, rolls
-// its hit probability against the tracked projectile.
+// Phase 6: interceptors steer ahead of their target and roll to hit once close enough.
 export function stepInterceptors(w, dt) {
-    // Id -> projectile once per tick: resolving each interceptor's target with a
-    // linear find was O(interceptors x projectiles) — the pairing that blows up in
-    // exactly the saturation engagements interceptors exist for.
+    // Built once per tick, since searching per interceptor was slow in big salvos.
     const projById = new Map();
     for (const p of w.projectiles) projById.set(p.id, p);
     const emitIntercept = (tgt, it) =>
@@ -682,9 +565,7 @@ export function stepInterceptors(w, dt) {
             it._dead = true;
             continue;
         }
-        // Directed-energy beam: no round flies. The emitter tracks the target and
-        // holds the beam on it for LASER_DWELL_SEC, then rolls the kill. The
-        // renderer draws a straight beam from the battery to toLng/toLat each frame.
+        // A laser holds on the target for LASER_DWELL_SEC, then rolls to hit. Nothing flies.
         if (it.beam) {
             it.toLng = tgt.lng;
             it.toLat = tgt.lat;
@@ -699,18 +580,14 @@ export function stepInterceptors(w, dt) {
             }
             continue;
         }
-        // Lead pursuit: steer toward where the target *will* be, not where it is.
-        // The kill test still measures the real separation (below), so leading only
-        // shapes the flight path — it can't teleport a hit.
+        // Aim where the target will be. The hit check still uses the real distance.
         const aim = leadInterceptPoint(it, tgt);
         it.toLng = aim[0];
         it.toLat = aim[1];
         const dist = haversine(it.lng, it.lat, tgt.lng, tgt.lat);
         const stepKm = it.speed * dt;
         it.altNorm = (tgt.altNorm ?? 0) * clamp01(1 - dist / (it.launchDist || 1));
-        // The interceptor closes far faster than its target, so lead pursuit carries
-        // it to the merge point ahead of the slower missile. Track the range so we
-        // can tell the terminal phase from the approach.
+        // Tracks the distance to tell when the interceptor has passed its closest point.
         const receding = it.prevDist != null && dist > it.prevDist;
         it.prevDist = dist;
         if (dist <= Math.max(INTERCEPT_KILL_RADIUS_KM, stepKm)) {
@@ -720,9 +597,7 @@ export function stepInterceptors(w, dt) {
                 emitIntercept(tgt, it);
             } else emitMiss(it.lng, it.lat, it.altNorm ?? 0);
         } else if (receding) {
-            // Closest approach has passed without ever reaching the kill radius, so
-            // the pass is a miss. Fuze out here rather than turning the round back
-            // around toward a target that is now behind it.
+            // It passed without getting close enough, so it misses instead of turning back.
             it._dead = true;
             emitMiss(it.lng, it.lat, it.altNorm ?? 0);
         } else {
@@ -730,12 +605,8 @@ export function stepInterceptors(w, dt) {
             // the round's real direction of travel instead of a stale aim point.
             it.pLng = it.lng;
             it.pLat = it.lat;
-            // Unwrap the aim longitude to the interceptor's side of the antimeridian
-            // before stepping. Raw interpolation toward a normalized aim (aim +179,
-            // round at -179 → delta 358°) lurched the round the LONG way around the
-            // planet — while aimDist (haversine, periodic) stayed small, so f was
-            // large and the round teleported tens of degrees in one tick. The classic
-            // "interceptors go crazy near the dateline / over the pole" bug.
+            // Without this, an interceptor near the ±180 line flew the long way around the world
+            // and jumped tens of degrees in one tick.
             const aimLng = unwrapLng(aim[0], it.lng);
             const aimDist = haversine(it.lng, it.lat, aimLng, aim[1]) || 1;
             const f = Math.min(1, stepKm / aimDist);
@@ -756,25 +627,17 @@ export function stepEventPrune(w) {
     // while a downed ferry (hp 0) still carries its cargo to be accounted for.
     reconcileLeadership(w);
 
-    // Rebuild each array only when something in it actually died — the
-    // unconditional filters re-allocated all three every tick, pure GC churn on
-    // the overwhelmingly common no-deaths tick.
+    // Only rebuild a list when something in it died, since most ticks have no deaths.
     if (w.interceptors.some((it) => it._dead)) w.interceptors = w.interceptors.filter((it) => !it._dead);
     if (w.projectiles.some((p) => p._dead)) w.projectiles = w.projectiles.filter((p) => !p._dead);
     if (w.units.some((u) => u.hp <= 0)) w.units = w.units.filter((u) => u.hp > 0);
     if (w.events.length > 60) w.events.splice(0, w.events.length - 60);
 }
 
-// Phase 8: win/loss check — tallies which slots still hold a living city and
-// the surviving world population, flips newly-eliminated nations, then resolves
-// the end state. Online (server-authoritative, no single "me") runs to the last
-// active nation or a population dominator; solo ends the moment the player is
-// eliminated (defeat) or wins by last-standing/domination.
+// Phase 8: online games run until one nation is left or holds enough of the world's people.
+// Solo games also end the moment the player is knocked out.
 export function stepVictory(w) {
-    // One pass over cities: which slots still hold a living city, plus the population
-    // tally (total and per-slot) for the domination check. O(cities), not
-    // O(nations × cities) — the naive per-nation `cities.some(...)` was 222 × ~2565
-    // every tick at full-world scale.
+    // One pass over cities, since checking per nation took about 570,000 steps a tick.
     const slotsAlive = new Set();
     const popBySlot = new Map();
     let totPop = 0;
@@ -785,23 +648,18 @@ export function stepVictory(w) {
         totPop += p;
         if (p) popBySlot.set(c.slot, (popBySlot.get(c.slot) || 0) + p);
     }
-    // A nation with no living city is eliminated — flip it once here so both the
-    // tally below and every client snapshot see it as out of the war. A player
-    // learns of their OWN elimination from this flag (GameView's spectate flow).
+    // A nation with no living city is out. GameView reads this flag to switch the
+    // player to watching.
     for (const n of w.nations) if (n.alive && !slotsAlive.has(n.slot)) n.alive = false;
 
-    // Victory: last ACTIVE nation standing, or a commanding share of surviving world
-    // population. Only participating (active) nations count toward last-standing —
-    // passive neutrals on the map never block a win. The domination denominator is
-    // the whole world's population, so capturing neutrals counts toward the win.
+    // Neutrals never block a win, but their people count toward the population share,
+    // so capturing them helps.
     const aliveActive = w.nations.filter((n) => n.alive && n.active !== false);
     const dominationFrac = w.rules?.dominationPopFrac ?? DIPLOMACY.dominationPopFrac;
 
     if (w.meta?.mode === "online") {
-        // Online has no single "me": the server world is authoritative for every
-        // slot, so one player's elimination must NOT end the match. It runs until a
-        // last active nation stands or one seizes the domination share — and THAT
-        // nation is crowned (any human or AI), never a hardcoded slot.
+        // Online, one player losing doesn't end the match. Whichever nation wins,
+        // human or AI, is the winner.
         let over = false,
             winnerSlot = null;
         if (aliveActive.length <= 1) {
@@ -822,9 +680,7 @@ export function stepVictory(w) {
         return;
     }
 
-    // Solo: the player's own elimination is an immediate defeat, regardless of the
-    // surviving world; victory is the player being last active standing or reaching
-    // the domination share.
+    // Solo, the player losing all cities ends the game at once.
     const me = nationOf(w, w.mySlot);
     if (!me || !me.alive) {
         w.over = true;
