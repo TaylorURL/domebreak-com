@@ -1,7 +1,7 @@
 // Read-only world accessors: economy (gdp/income/upkeep), territory, sensor
 // coverage, and defense-range queries. No mutation of world state.
 import {haversine, withinKm} from "../geo/geo.js";
-import {countryGidAt, countryLandCells} from "../geo/countryOwner.js";
+import {countryGidAt, countryLandCells} from "../../utils/geo/CountryOwnerUtility.js";
 import {toGid3} from "../../constants/countries/ISO3Constants.js";
 import {nationOf} from "./worldState.js";
 import {
