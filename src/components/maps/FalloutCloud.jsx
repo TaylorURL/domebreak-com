@@ -1,8 +1,5 @@
-// Animated epicenter of a radioactive fallout cloud: a pulsing grey glow,
-// expanding contamination rings, and a trefoil core. The real damage footprint is
-// the geographic haze fill in useLiveLayers; this is the living centerpiece that
-// sits on top of it. `intensity` (0..1) fades the whole thing in and out in step
-// with the cloud's lifecycle so it grows as the cloud ramps and dims as it decays.
+// The animated center of a fallout cloud; the area it damages is drawn by useLiveLayers. `intensity` (0..1)
+// fades it in and out with the cloud.
 import Icon from "../icons/Icon.jsx";
 
 export default function FalloutCloud({intensity = 1}) {
