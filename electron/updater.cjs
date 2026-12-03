@@ -1,21 +1,5 @@
-// In-app auto-updater for the packaged desktop builds. The release pipeline
-// publishes every installer under a stable per-platform name on
-// download.domebreak.com, so updating is: download the installer for this
-// platform and arch, reinstall it in place, relaunch.
-//
-//   • Windows — the NSIS installer electron-builder produces already knows how
-//     to update a live install: run it with /S (silent) plus the builder's
-//     --updated/--force-run flags and it replaces the app and relaunches it.
-//   • macOS  — no Developer ID is configured (the bundle is ad-hoc signed by
-//     build/afterPack.cjs), which rules Squirrel.Mac out: its signature check
-//     pins the exact ad-hoc seal, so any new build fails validation. Instead:
-//     mount the dmg, verify the new bundle's seal and version, swap it over
-//     the installed bundle with ditto (preserves the seal, xattrs, symlinks),
-//     and relaunch. Node's download carries no quarantine xattr, so the swap
-//     never re-triggers Gatekeeper.
-//
-// `electron` is required lazily inside registerUpdater so the pure decision
-// helpers stay importable by the vitest suite, which runs outside Electron.
+// Downloads this platform's installer from download.domebreak.com and reinstalls in place. The Mac
+// build is ad-hoc signed, which Squirrel.Mac rejects, so the new dmg's bundle is swapped in with ditto.
 const {execFile, spawn} = require("child_process");
 const fs = require("fs");
 const https = require("https");
@@ -28,11 +12,8 @@ const DOWNLOAD_BASE = "https://download.domebreak.com";
 const DOWNLOAD_TIMEOUT_MS = 30_000;
 const MAX_REDIRECTS = 5;
 
-// The stable download URL for a given build, or null when no installer is
-// published for that platform/arch (the renderer then falls back to the
-// manual website link). Names must match the artifactName templates in
-// package.json and the stable symlinks scripts/ship-dist.sh points at the
-// current release on the VPS.
+// Null when no installer is published for the platform and arch. The names must match artifactName
+// in package.json and the stable links scripts/ship-dist.sh points at.
 function installerUrl(platform, arch) {
     if (platform === "darwin" && ["arm64", "x64"].includes(arch)) {
         return `${DOWNLOAD_BASE}/DomeBreak-mac-${arch}.dmg`;
@@ -50,9 +31,8 @@ function macBundlePath(execPath) {
     return bundle.endsWith(".app") ? bundle : null;
 }
 
-// Why an in-place macOS swap cannot proceed, or null when it can. Gatekeeper
-// translocation and running straight off the mounted dmg both put the bundle
-// somewhere read-only/ephemeral where replacing it is meaningless.
+// Why an in-place macOS swap cannot run, or null. A translocated app or one run from the dmg sits
+// somewhere read-only, where replacing it does nothing.
 function macInstallBlockReason(bundlePath) {
     if (!bundlePath) return "DomeBreak is not running from an installed app bundle.";
     if (bundlePath.includes("/AppTranslocation/")) {
@@ -114,10 +94,8 @@ function updatesDir(app) {
     return path.join(app.getPath("temp"), "DomeBreak-Updates");
 }
 
-// Silent NSIS reinstall. --updated tells the installer this is an in-place
-// update; --force-run relaunches the app when it finishes. The installer
-// waits out / closes the exiting instance itself, so quit right after
-// detaching it.
+// --updated marks an in-place update and --force-run relaunches the app. The installer closes the
+// running app itself, so quit right after starting it.
 function installWindows(app, exePath) {
     const head = Buffer.alloc(2);
     const fd = fs.openSync(exePath, "r");
@@ -128,10 +106,8 @@ function installWindows(app, exePath) {
     setTimeout(() => app.quit(), 400);
 }
 
-// Mount the dmg, vet the new bundle (valid ad-hoc seal, expected version),
-// swap it over the installed bundle, relaunch. The old bundle is renamed
-// aside first so a failed copy can roll straight back; leftovers are swept on
-// the next boot (cleanupLeftovers).
+// The old bundle is renamed aside first so a failed copy can roll back; cleanupLeftovers deletes it
+// on the next boot.
 async function installMac(app, dmgPath, bundle, targetVersion, send) {
     const mnt = fs.mkdtempSync(path.join(updatesDir(app), "mnt-"));
     try {
@@ -177,9 +153,8 @@ async function installMac(app, dmgPath, bundle, targetVersion, send) {
     setTimeout(() => app.quit(), 400);
 }
 
-// Sweep artifacts a previous update left behind: the download scratch dir,
-// and on macOS the renamed-aside old bundle (its binary was still running
-// when the update finished, so it is deleted on the boot after).
+// Deletes what a past update left: the download folder and, on macOS, the old bundle, which was
+// still running when the update finished.
 function cleanupLeftovers(app) {
     try {
         fs.rmSync(updatesDir(app), {recursive: true, force: true});
@@ -241,10 +216,10 @@ async function runUpdate(app, targetVersion, send) {
     }
 }
 
-// IPC surface (preload exposes it as window.dbUpdater): update:start kicks the
-// whole flow off and resolves/rejects as its completion signal; update:progress
-// events narrate the phases so the overlay can render download percent.
+// update:start runs the whole update and settles when it ends; update:progress events feed the
+// overlay. Exposed to the page as window.dbUpdater.
 function registerUpdater() {
+    // Required here, not at the top, so the helpers above load in Node tests outside Electron.
     const {app, ipcMain} = require("electron");
     cleanupLeftovers(app);
     let updating = false;
