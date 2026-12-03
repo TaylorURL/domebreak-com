@@ -9,7 +9,7 @@ import {FALLOUT, haversine} from "../../game/engine.js";
 import {AUDIO_SPATIAL} from "../../game/data/constants.js";
 import {sfx} from "../../services/audio/AudioService.js";
 import {clampSym} from "../../lib/math.js";
-import {byId} from "../../lib/iter.js";
+import {byId} from "../../utils/collections/CollectionUtility.js";
 
 // Explosion marker lifetime (ms). The fireball CSS animations all finish and
 // hold invisible before this, so unmounting a little late is never visible.

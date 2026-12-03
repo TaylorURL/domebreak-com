@@ -19,7 +19,7 @@ import Icon from "../common/Icon.jsx";
 import UnitIcon from "../common/UnitIcon.jsx";
 import {cn} from "../lib/cn.js";
 import {button, miniButton} from "../lib/variants.js";
-import {cmpStr, countBy} from "../../lib/iter.js";
+import {cmpStr, countBy} from "../../utils/collections/CollectionUtility.js";
 import {fmtKm, plural, rangeFill} from "../lib/format.js";
 
 // Plan — the battle planning console in the dock's drawer. The player authors

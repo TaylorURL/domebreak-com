@@ -6,7 +6,7 @@ import {BLAST, FALLOUT, LEADERSHIP, MISSILE_SPEED, UNITS, WARHEADS} from "../dat
 import {nextId, rand} from "./worldState.js";
 import {atWar, sharedSensedBy} from "./queries.js";
 import {clamp01} from "../../lib/math.js";
-import {byId} from "../../lib/iter.js";
+import {byId} from "../../utils/collections/CollectionUtility.js";
 import {jitter, randRange} from "../../lib/random.js";
 
 // Id -> entity map over an entity array, cached on the array itself (WeakMap, so

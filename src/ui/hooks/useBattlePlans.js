@@ -8,7 +8,7 @@
 import {useCallback, useEffect, useMemo, useState} from "react";
 import {BATTLE_PLAN} from "../../game/data/constants.js";
 import {readBattlePlans, writeBattlePlans} from "../../game/engine.js";
-import {byId} from "../../lib/iter.js";
+import {byId} from "../../utils/collections/CollectionUtility.js";
 
 // Monotonic plan id source (UI-only), kept out of the state updaters so those stay pure
 // under React strict-mode double-invocation. Seeded past any restored plan id (seedSeq)

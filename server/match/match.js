@@ -17,7 +17,7 @@ import {
     SNAPSHOT_MS,
     TICK_MS,
 } from "../config.js";
-import {indexBy} from "../../src/lib/iter.js";
+import {indexBy} from "../../src/utils/collections/CollectionUtility.js";
 
 // Player chat is relayed, never simulated: the sender is the authenticated
 // socket's slot, text is trimmed and capped, and a small per-slot burst limit

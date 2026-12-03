@@ -9,7 +9,7 @@ import {DIPLOMACY, STABILITY} from "../data/constants.js";
 import {nationOf, nextId} from "./worldState.js";
 import {atWar} from "./queries.js";
 import {formAlliance, makePeace} from "./production.js";
-import {countBy} from "../../lib/iter.js";
+import {countBy} from "../../utils/collections/CollectionUtility.js";
 import {evaluatePeaceOffer} from "./ai/diplomacy/peace.js";
 import {evaluateAllianceOffer} from "./ai/diplomacy/alliance.js";
 import {recordAllianceFormed, recordPeaceDeclined, recordWarEnd} from "./ai/diplomacy/ledger.js";

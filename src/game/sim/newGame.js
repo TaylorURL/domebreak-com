@@ -6,7 +6,7 @@
 import {GDP_FALLBACK_T, GDP_T, NEUTRAL, REAL_POP} from "../data/constants.js";
 import {haversine} from "../geo/geo.js";
 import {clamp} from "../../lib/math.js";
-import {cmpStr} from "../../lib/iter.js";
+import {cmpStr} from "../../utils/collections/CollectionUtility.js";
 import {normalizeRules} from "./gameRules.js";
 
 let _data = null;

@@ -11,7 +11,7 @@ import {BATTLE_PLAN, STRIKE, UNITS, WARHEADS, isAttacker} from "../data/constant
 import {initialWarhead} from "../data/warheads.js";
 import {atWar} from "./queries.js";
 import {unitLockReason} from "./production.js";
-import {cmpStr} from "../../lib/iter.js";
+import {cmpStr} from "../../utils/collections/CollectionUtility.js";
 
 // The warhead an offense unit will actually fire — its loaded payload, or the
 // platform's default if it has never been set.
