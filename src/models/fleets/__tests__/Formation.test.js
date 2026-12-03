@@ -3,10 +3,10 @@
 // there when the guide is idle, and is freed the instant its guide is gone.
 // Deterministic — no RNG.
 import {describe, expect, it} from "vitest";
-import {createWorld, haversine, setFollow, setSail, stopFollow, step, UNITS} from "../../../src/models/worlds/World.js";
-import {bearing} from "../../../src/utils/geo/GeodesicUtility.js";
-import {stationRoleOf} from "../../../src/models/fleets/Formation.js";
-import {FORMATION} from "../../../src/constants/game/GameConstants.js";
+import {createWorld, haversine, setFollow, setSail, stopFollow, step, UNITS} from "../../worlds/World.js";
+import {bearing} from "../../../utils/geo/GeodesicUtility.js";
+import {stationRoleOf} from "../Formation.js";
+import {FORMATION} from "../../../constants/game/GameConstants.js";
 
 // A mid-Atlantic sandbox — every coordinate below is open ocean.
 function seaWorld() {
