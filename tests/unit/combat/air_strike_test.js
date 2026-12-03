@@ -5,7 +5,7 @@ import {describe, expect, it} from "vitest";
 import {advanceHoming, nearestEnemyTarget} from "../../../src/models/combat/Combat.js";
 import {launchStrikeSortie} from "../../../src/models/aircraft/Aircraft.js";
 import {flyStrike} from "../../../src/models/aircraft/AircraftFlight.js";
-import {setStance} from "../../../src/game/sim/production.js";
+import {setStance} from "../../../src/models/production/Production.js";
 import {reachKm, shotDamage} from "../../../src/models/battle-plans/BattlePlan.js";
 import {STRIKE, UNITS} from "../../../src/constants/game/GameConstants.js";
 import {haversine} from "../../../src/utils/geo/GeodesicUtility.js";

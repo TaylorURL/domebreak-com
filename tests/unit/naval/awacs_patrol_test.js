@@ -6,7 +6,7 @@
 // given back. Deterministic — flight is a pure function of the tick.
 import {describe, expect, it} from "vitest";
 import {createWorld, setSail, step, UNITS} from "../../../src/models/worlds/World.js";
-import {setAwacsPatrol, setPatrolSize} from "../../../src/game/sim/production.js";
+import {setAwacsPatrol, setPatrolSize} from "../../../src/models/production/Production.js";
 import {haversine} from "../../../src/utils/geo/GeodesicUtility.js";
 import {AWACS_ORBIT_KM} from "../../../src/constants/game/GameConstants.js";
 

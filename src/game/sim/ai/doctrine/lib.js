@@ -5,7 +5,7 @@
 // until it is affordable; reserve is the points cushion kept on hand past the
 // price. Doctrines compose these builders and scale their urgencies.
 import {UNITS, WARHEADS} from "../../../../constants/game/GameConstants.js";
-import {prodCount, unitLockReason} from "../../production.js";
+import {prodCount, unitLockReason} from "../../../../models/production/Production.js";
 import {hasAnnexTargets} from "../../../../models/worlds/WorldQueries.js";
 import {WANTS} from "../tuning.js";
 import {clamp} from "../../../../utils/math/MathUtility.js";

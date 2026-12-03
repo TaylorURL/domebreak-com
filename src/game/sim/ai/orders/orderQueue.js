@@ -19,7 +19,7 @@ import {
     setAwacsPatrol,
     setMarch,
     setPatrolSize,
-} from "../../production.js";
+} from "../../../../models/production/Production.js";
 import {offerPeace, proposeAlliance} from "../../warResolution.js";
 import {pickScrapCandidate} from "../economy/scrap.js";
 import {ensureDiplo, recordPeaceDeclined, rel} from "../diplomacy/ledger.js";

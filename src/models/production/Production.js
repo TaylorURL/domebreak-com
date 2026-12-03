@@ -18,7 +18,7 @@ import {
     WARHEADS,
     isAttacker,
 } from "../../constants/game/GameConstants.js";
-import {nationOf, nextId} from "../../models/worlds/WorldState.js";
+import {nationOf, nextId} from "../worlds/WorldState.js";
 import {
     atWar,
     inTerritory,
@@ -26,13 +26,13 @@ import {
     industryCountOf,
     netIncomeOf,
     placementBlocked,
-} from "../../models/worlds/WorldQueries.js";
-import {recordAllianceBroken} from "./ai/diplomacy/ledger.js";
-import {findTarget, idMapInvalidate} from "../../models/combat/Combat.js";
-import {ensureHangar, hangarCapOf} from "../../models/aircraft/Aircraft.js";
+} from "../worlds/WorldQueries.js";
+import {recordAllianceBroken} from "../../game/sim/ai/diplomacy/ledger.js";
+import {findTarget, idMapInvalidate} from "../combat/Combat.js";
+import {ensureHangar, hangarCapOf} from "../aircraft/Aircraft.js";
 import {landRoute, seaRoute} from "../../utils/geo/SeaRouteUtility.js";
 import {haversine} from "../../utils/geo/GeodesicUtility.js";
-import {clearFollow} from "../../models/fleets/Formation.js";
+import {clearFollow} from "../fleets/Formation.js";
 
 // Set the war relation between two nations and stamp the war-start time on both
 // sides so diplomacy can age the conflict regardless of which nation opened it

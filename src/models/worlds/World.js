@@ -205,7 +205,7 @@ export {
     queueAmmo,
     cancelProd,
     setWarhead,
-} from "../../game/sim/production.js";
+} from "../production/Production.js";
 
 export {hangarCapOf} from "../aircraft/Aircraft.js";
 

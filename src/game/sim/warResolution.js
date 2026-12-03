@@ -8,7 +8,7 @@
 import {DIPLOMACY, STABILITY} from "../../constants/game/GameConstants.js";
 import {nationOf, nextId} from "../../models/worlds/WorldState.js";
 import {atWar} from "../../models/worlds/WorldQueries.js";
-import {formAlliance, makePeace} from "./production.js";
+import {formAlliance, makePeace} from "../../models/production/Production.js";
 import {countBy} from "../../utils/collections/CollectionUtility.js";
 import {evaluatePeaceOffer} from "./ai/diplomacy/peace.js";
 import {evaluateAllianceOffer} from "./ai/diplomacy/alliance.js";
