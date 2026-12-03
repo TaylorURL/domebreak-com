@@ -14,7 +14,7 @@ const need = (k) => {
 // bricking multiplayer — index.js logs which mode it booted in.
 export const APP_VERSION = (() => {
     try {
-        return JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version || null;
+        return JSON.parse(readFileSync(new URL("../../../package.json", import.meta.url), "utf8")).version || null;
     } catch {
         return null;
     }

@@ -56,7 +56,7 @@ export function absorb(target, snapshot, mySlot) {
 // down until it can no longer afford anything and unit placement dies a few minutes
 // in.
 // Wall clock, deliberately NOT a snapshot count: the server's snapshot rate is
-// env-tunable (server/config.js) and degrades per client under backpressure, so
+// env-tunable (server/constants/server/ServerConfig.js) and degrades per client under backpressure, so
 // counting snapshots would stretch or crush the window with the rate. Too short
 // rubber-bands live actions before their ack lands; too long lets a dropped
 // command's optimistic apply linger.

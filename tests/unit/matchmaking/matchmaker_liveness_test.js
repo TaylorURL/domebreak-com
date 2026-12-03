@@ -6,7 +6,7 @@
 // db-lobby sweep.
 import {describe, expect, it} from "vitest";
 
-// server/config.js validates SUPABASE_* at import time; stub them so the pure
+// server/constants/server/ServerConfig.js validates SUPABASE_* at import time; stub them so the pure
 // liveWaiters helper imports in a headless unit test.
 process.env.SUPABASE_URL ||= "http://localhost";
 process.env.SUPABASE_SERVICE_ROLE_KEY ||= "test-key";

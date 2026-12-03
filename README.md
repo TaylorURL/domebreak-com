@@ -65,7 +65,7 @@ npm run electron:build:mac          # macOS .dmg, Apple Silicon and Intel
 npm run electron:build:win          # Windows installer
 ```
 
-Needs Node 22. Single-player needs no setup. For accounts and multiplayer, copy `.env.example` to `.env` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. The match server is its own package. `cd server`, `npm install`, `npm start`. It needs `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, and the `GD_*` settings override the defaults in `server/config.js`. Installers land in `release/`, and there's a Linux AppImage target if you want to build one yourself.
+Needs Node 22. Single-player needs no setup. For accounts and multiplayer, copy `.env.example` to `.env` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. The match server is its own package. `cd server`, `npm install`, `npm start`. It needs `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, and the `GD_*` settings override the defaults in `server/constants/server/ServerConfig.js`. Installers land in `release/`, and there's a Linux AppImage target if you want to build one yourself.
 
 `src/` is the game, `electron/` the desktop app and updater, `server/` the match server, `supabase/` the migrations and edge functions for accounts and lobbies, `web/` the domebreak.com site, and `tests/` the Vitest suites.
 

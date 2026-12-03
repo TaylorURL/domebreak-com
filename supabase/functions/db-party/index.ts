@@ -18,7 +18,7 @@ import {createClient} from "npm:@supabase/supabase-js@2";
 const URL = Deno.env.get("SUPABASE_URL")!;
 const ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-// Mirrors the match server's HARD_MAX_PLAYERS (server/config.js): a party may
+// Mirrors the match server's HARD_MAX_PLAYERS (server/constants/server/ServerConfig.js): a party may
 // never seat more players than a single match can hold.
 const MAX_SEATS = 12;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

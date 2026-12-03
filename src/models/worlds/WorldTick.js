@@ -27,7 +27,7 @@ export {growCities, healCities, populationTrendOf};
 // end-of-tick cleanup (dead unit/projectile pruning, win condition).
 //
 // `predict` marks a CLIENT-SIDE prediction tick in an online match. The server is
-// authoritative and streams full-world snapshots (SNAPSHOT_MS, server/config.js);
+// authoritative and streams full-world snapshots (SNAPSHOT_MS, server/constants/server/ServerConfig.js);
 // between them the client runs this to smooth continuous MOTION (units, missiles,
 // interceptors, sensors, fallout) up to 30fps. A prediction tick must NOT re-run
 // the discrete, server-owned systems — economy/production/research, opponent AI,

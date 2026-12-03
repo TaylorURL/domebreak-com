@@ -16,7 +16,7 @@ import {
     RECONNECT_GRACE_S,
     SNAPSHOT_MS,
     TICK_MS,
-} from "../config.js";
+} from "../constants/server/ServerConfig.js";
 import {indexBy} from "../../src/utils/collections/CollectionUtility.js";
 
 // Player chat is relayed, never simulated: the sender is the authenticated

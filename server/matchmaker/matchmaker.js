@@ -11,7 +11,13 @@
 // event) plus a best-effort Realtime subscription to react faster to a new
 // waiter. Every write uses the service-role `db` client passed in from the
 // server entry — never a client-supplied identity.
-import {LOBBY_READY_TIMEOUT_MS, MATCH_WINDOW_MS, MAX_PLAYERS, MIN_PLAYERS, QUEUE_STALE_MS} from "../config.js";
+import {
+    LOBBY_READY_TIMEOUT_MS,
+    MATCH_WINDOW_MS,
+    MAX_PLAYERS,
+    MIN_PLAYERS,
+    QUEUE_STALE_MS,
+} from "../constants/server/ServerConfig.js";
 
 // Liveness filter: keep only waiting rows whose owner has heartbeated within
 // staleMs. A player who queued and then went offline (app closed, crash, network
