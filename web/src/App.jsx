@@ -15,7 +15,7 @@ import {AccountProvider} from "./context/accounts/AccountContext.jsx";
 import {useAccount} from "./context/accounts/AccountStateContext.js";
 import {useHotkeys} from "./hooks/input/useHotkeys.js";
 import RouteErrorBoundary from "./components/layout/RouteErrorBoundary.jsx";
-import lazyRoute from "./lib/lazyRoute.js";
+import lazyRoute from "./services/routing/LazyRouteService.js";
 import {
     useHashRoute,
     isHomeRoute,
