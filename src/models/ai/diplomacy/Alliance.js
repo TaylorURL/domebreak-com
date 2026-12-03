@@ -6,15 +6,15 @@
 //
 // evaluateAllianceOffer is the AI's answer to warResolution.proposeAlliance,
 // which calls in here. Nothing in this file may import warResolution back.
-import {DIPLOMACY} from "../../../../constants/game/GameConstants.js";
-import {haversine} from "../../../../utils/geo/GeodesicUtility.js";
-import {nationOf} from "../../../../models/worlds/WorldState.js";
-import {ensurePersonality} from "../../../../models/ai/personality/Personality.js";
-import {ensureDiplo, rel} from "./ledger.js";
-import {capPositions, nationPower} from "../perception/perception.js";
-import {survivingFrac} from "../perception/stats.js";
-import {ALLIANCE} from "../../../../constants/ai/AITuningConstants.js";
-import {allyCount, sharesEnemy} from "../../../../models/diplomacy/Relations.js";
+import {DIPLOMACY} from "../../../constants/game/GameConstants.js";
+import {haversine} from "../../../utils/geo/GeodesicUtility.js";
+import {nationOf} from "../../worlds/WorldState.js";
+import {ensurePersonality} from "../personality/Personality.js";
+import {ensureDiplo, rel} from "../../../game/sim/ai/diplomacy/ledger.js";
+import {capPositions, nationPower} from "../../../game/sim/ai/perception/perception.js";
+import {survivingFrac} from "../../../game/sim/ai/perception/stats.js";
+import {ALLIANCE} from "../../../constants/ai/AITuningConstants.js";
+import {allyCount, sharesEnemy} from "../../diplomacy/Relations.js";
 
 // Weighted [slot, weight] candidates this nation would approach right now, or []
 // when it should not be proposing at all. The caller (diplomacyActions) rolls
