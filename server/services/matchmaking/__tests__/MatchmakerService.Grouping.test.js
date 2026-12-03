@@ -1,7 +1,7 @@
 // Matchmaker group formation (server/services/matchmaking/MatchmakerService.js buildGroup): from
 // FIFO-ordered live waiters, pick the next lobby group keeping publicly-queued
 // parties intact — never split a party across the seat cap, never seat more than
-// the cap. Pure and deterministic. Companion to matchmaker_liveness_test.js
+// the cap. Pure and deterministic. Companion to MatchmakerService.Liveness.test.js
 // (the offline-ghost filter).
 import {describe, expect, it} from "vitest";
 
