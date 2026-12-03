@@ -6,10 +6,10 @@
 // (a JSON-revived world keeps running its AI), the opening-grace ceasefire, and
 // live fire assignments + projectiles once two AIs are at war.
 import {describe, expect, it} from "vitest";
-import {UNITS, atWar, createWorld, declareWar, initialWarhead} from "../../../src/models/worlds/World.js";
-import {step} from "../../../src/models/worlds/WorldTick.js";
-import {TRAITS} from "../../../src/models/ai/personality/Personality.js";
-import {PERSONALITY} from "../../../src/constants/ai/AITuningConstants.js";
+import {UNITS, atWar, createWorld, declareWar, initialWarhead} from "../../worlds/World.js";
+import {step} from "../../worlds/WorldTick.js";
+import {TRAITS} from "../personality/Personality.js";
+import {PERSONALITY} from "../../../constants/ai/AITuningConstants.js";
 
 // Real ISO codes with cities on the right soil — AI placement rasterizes actual
 // political borders (inOwnCountry), so the geography must be genuine. Moscow and
