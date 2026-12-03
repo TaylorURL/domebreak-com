@@ -3,9 +3,9 @@
 // and rolls its kill only after LASER_DWELL_SEC of dwell. Deterministic — fixed
 // geometry, forced hit probabilities, no RNG dependence for the dwell mechanics.
 import {describe, expect, it} from "vitest";
-import {haversine} from "../../../src/models/worlds/World.js";
-import {stepCombat, stepInterceptors} from "../../../src/models/worlds/WorldTickPhases.js";
-import {LASER_DWELL_SEC} from "../../../src/constants/game/GameConstants.js";
+import {haversine} from "../World.js";
+import {stepCombat, stepInterceptors} from "../WorldTickPhases.js";
+import {LASER_DWELL_SEC} from "../../../constants/game/GameConstants.js";
 
 function engage(defenderType) {
     const dist = haversine(30, 0, 0, 0);
