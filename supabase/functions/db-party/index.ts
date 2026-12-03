@@ -1,25 +1,11 @@
-// Party writes. A party is a persistent social group a player leads and friends
-// join, distinct from a match lobby. Identity always derives from the verified
-// JWT; every write runs service-role here so a client can never forge membership.
-//
-//   {action:"create", join_mode?, iso?}   make a party (I lead it), seat me
-//   {action:"get", party_id}              full party state (members + usernames)
-//   {action:"set_join_mode", join_mode}   leader: open | invite | both
-//   {action:"set_iso", iso}               my seat's nation
-//   {action:"ready", ready}               my seat's ready flag
-//   {action:"invite", to_user}            member: invite a friend (for invite/both)
-//   {action:"join", party_id}             join if online + room + allowed by mode
-//   {action:"leave"}                      leave; leader hands off or the party closes
-//   {action:"kick", user_id}              leader: remove a member
-//   {action:"launch_private", party_id?}  leader: start a private match (party + AI)
-//   {action:"queue_public", party_id?}    leader: queue the whole party together
+// A party is a lasting group of friends, separate from a match lobby. All writes happen
+// here, so a client can't fake being a member.
 import {createClient} from "npm:@supabase/supabase-js@2";
 
 const URL = Deno.env.get("SUPABASE_URL")!;
 const ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-// Mirrors the match server's HARD_MAX_PLAYERS (server/constants/server/ServerConfig.js): a party may
-// never seat more players than a single match can hold.
+// Same as HARD_MAX_PLAYERS in ServerConfig.js, so a party never outgrows a match.
 const MAX_SEATS = 12;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -32,17 +18,15 @@ const json = (body: unknown, status = 200) =>
 
 type DB = ReturnType<typeof createClient>;
 
-// My current party membership row, if any.
+// The caller's current party membership row, if any.
 async function myParty(db: DB, uid: string) {
     const {data} = await db.from("party_members").select("party_id").eq("user_id", uid).maybeSingle();
     return data?.party_id ?? null;
 }
 
 async function areFriends(db: DB, a: string, b: string) {
-    // PostgREST parses .or() as a filter grammar, where a comma separates terms
-    // and a dot splits column.op.value, so an id carrying either would inject
-    // conditions into the friendship check. Both sides are always user ids, and
-    // anything that is not a uuid can never match one.
+    // An id with a comma or dot could inject filters into .or(), so anything that isn't a
+    // uuid is rejected.
     if (!UUID.test(a) || !UUID.test(b)) return false;
     const {data} = await db
         .from("friendships")
@@ -136,10 +120,8 @@ Deno.serve(async (req) => {
     if (action === "get") {
         const pid = body.party_id;
         if (!pid) return json({error: "party_id required"}, 400);
-        // Every other action resolves the party from the caller's own seat. This
-        // one takes an id from the body, so it has to prove the seat itself: the
-        // roster carries every member's id and username, and party ids travel in
-        // invites and join links.
+        // This action takes a party id from the request, and those ids are shared in
+        // invites, so it checks the caller is a member.
         if ((await myParty(db, uid)) !== pid) return json({error: "not in this party"}, 403);
         const state = await partyState(db, pid);
         if (!state) return json({party: null, members: []});
@@ -195,9 +177,8 @@ Deno.serve(async (req) => {
         if (!party || party.status !== "open") return json({error: "party unavailable"}, 400);
         const {count} = await db.from("party_members").select("*", {count: "exact", head: true}).eq("party_id", pid);
         if ((count ?? 0) >= (party.max_seats ?? MAX_SEATS)) return json({error: "party full"}, 400);
-        // Must know the party: an invite, or a friendship with the leader when the
-        // party allows open joins. join_mode: open = friends may click-join;
-        // invite = invite required; both = either.
+        // Joining needs an invite, or friendship with the leader when join_mode allows
+        // open joins.
         const {data: invite} = await db
             .from("party_invites")
             .select("party_id")
