@@ -39,7 +39,7 @@ export function liveWaiters(rows, nowMs, staleMs = QUEUE_STALE_MS) {
 // takes the match to itself (truncated to maxPlayers) only when it anchors the
 // group; otherwise a party that wouldn't fit the remaining seats is passed over and
 // held for a fresh group, while later, smaller groups may still slot in. Pure — no
-// DB — so the grouping rules unit-test directly (see tests/unit/net).
+// DB — so the grouping rules unit-test directly (see __tests__/MatchmakerService.Grouping.test.js).
 export function buildGroup(rows, maxPlayers = MAX_PLAYERS) {
     const players = [];
     const usedParties = new Set();
