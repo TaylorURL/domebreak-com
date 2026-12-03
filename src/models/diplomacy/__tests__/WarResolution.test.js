@@ -1,7 +1,5 @@
-// War resolution: the three war outcomes — Victory, Defeat, White Peace — plus the
-// auto-surrender trigger, the decaying Defeat stability penalty, and the white-peace
-// offer/response flow. Deterministic — territory moves are a pure function of ownership;
-// diplomacy RNG lives in WorldTick.js.
+// Checks victory, defeat and white peace, auto-surrender, the defeat penalty, and the
+// peace and alliance offer flows.
 import {describe, expect, it} from "vitest";
 import {
     atWar,
@@ -129,9 +127,8 @@ describe("warTick — auto-surrender through the live tick", () => {
         expect(w.nations[1].active).toBe(false); // knocked out → passive neutral
         expect(w.nations[1].wipedOut).toBe(true);
         expect(w.nations[1].alive).toBe(true); // still on the map — it kept b2
-        // Stray fallout / a new declaration can't drag a neutralized nation back into a
-        // war and re-surrender it: warTick skips inactive nations. Force a fresh war
-        // relation on and confirm no second capitulation fires.
+        // Even with a new war forced on, warTick skips the now-neutral nation,
+        // so it doesn't surrender a second time.
         const surrenders = () => w.events.filter((e) => e.type === "conquest" && e.loser === 1).length;
         const before = surrenders();
         w.nations[0].relations[1] = "war";
@@ -228,13 +225,8 @@ describe("White-peace offer / response", () => {
     });
 });
 
-// Alliance proposal / response, and the solo-vs-online split of the offer popup.
-// A proposal to a human is a pending offer that only resolves when the recipient
-// answers — the same shape as the white-peace flow above. In both cases the
-// recipient here is the local player (slot 0 = mySlot); the only difference is
-// online suppresses the seat-addressed modal popup (the server can't address one
-// seat — mySlot is a shared placeholder), so clients drive their own prompt off
-// the broadcast pendingAlliance queue instead.
+// A proposal to a human waits for an answer. Online games skip the popup, because
+// clients build their own prompt from pendingAlliance.
 describe("Alliance offer / response", () => {
     // slot 1 flipped off AI so both ends of the pact are human seats.
     function humans(online) {
