@@ -39,7 +39,7 @@ const DownloadLocked = lazyRoute(() => import("./components/DownloadLocked.jsx")
 const AdminPanel = lazyRoute(() => import("./components/AdminPanel.jsx"));
 const PrivacyPage = lazyRoute(() => import("./components/PrivacyPage.jsx"));
 const TermsPage = lazyRoute(() => import("./components/TermsPage.jsx"));
-const ContactPage = lazyRoute(() => import("./components/ContactPage.jsx"));
+const ContactPage = lazyRoute(() => import("./views/contact/ContactView.jsx"));
 const NotFoundPage = lazyRoute(() => import("./components/NotFoundPage.jsx"));
 
 function Landing({onSignIn, onShowShortcuts}) {
