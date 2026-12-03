@@ -1,7 +1,7 @@
 // User preferences persisted to localStorage — display, audio, and default
 // match options. Any setting the saved blob does not carry falls back to
 // DEFAULT_SETTINGS, so loadSettings always returns a complete object.
-import {createPersistedStore} from "../../lib/storage.js";
+import {createPersistedStore} from "../../services/storage/PersistedStoreService.js";
 import {DEFAULT_KEYS} from "./keybindings.js";
 
 const DEFAULT_SETTINGS = {
