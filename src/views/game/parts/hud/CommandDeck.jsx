@@ -7,10 +7,8 @@ import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 import {HOTBAR} from "../../../../constants/hotbar/HotbarConstants.js";
 import {unitPhrase} from "../../../../utils/news/NewsHeadlineUtility.js";
 
-// One stockpile cell: the round, how many are held, and what it is called. A
-// stockpile of none drops to the faint ink so a glance skips it. The cell's
-// own label is a short code, and a narrow window drops even that, so the
-// tooltip carries the full name.
+// An empty stock is dimmed. The cell shows a short code, or nothing on narrow windows, so
+// the tooltip has the full name.
 function Round({type, count}) {
     const wh = WARHEADS[type];
     return (
@@ -38,9 +36,8 @@ function Round({type, count}) {
     );
 }
 
-// The command deck: the national stockpile, the build hotbar keyed 1-8, and what
-// the line is turning out right now. A slot shows a short name, so its tooltip
-// gives the full one and, while the slot is locked, what it is waiting on.
+// A hotbar slot shows a short name, so its tooltip gives the full name and, if locked,
+// what it needs.
 export default function CommandDeck({world, mySlot, myNation, placing, onPlace}) {
     const ammo = myNation?.ammo || {};
     const cur = myNation?.prod?.current || null;
