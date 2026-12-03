@@ -9,7 +9,7 @@
    in the air. A detonation burns white-hot and falls away through grey, and
    fallout is grey. Red is reserved for what is hostile and what has died.
 
-   Imported by src/index.css, which owns the tokens, the shared chrome
+   Imported by src/styles/index.css, which owns the tokens, the shared chrome
    utilities and the shared keyframes these rules read. Anything added here
    belongs inside the @layer vfx block below so it keeps sitting above
    Tailwind's utilities. */

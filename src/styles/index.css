@@ -36,11 +36,11 @@
 
 /* One file per region of the UI. Each carries its own @layer vfx wrapper and
    reads the tokens, utilities and keyframes below. */
-@import "./styles/menus.css";
-@import "./styles/ingame.css";
-@import "./styles/hud.css";
-@import "./styles/instruments.css";
-@import "./styles/vfx.css";
+@import "./menus.css";
+@import "./ingame.css";
+@import "./hud.css";
+@import "./instruments.css";
+@import "./vfx.css";
 
 @plugin "tailwindcss-animate";
 

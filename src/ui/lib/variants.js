@@ -1,5 +1,5 @@
 import {cva} from "class-variance-authority";
-// The .db-card surface rule lives in src/styles/menus.css, which src/index.css
+// The .db-card surface rule lives in src/styles/menus.css, which src/styles/index.css
 // imports, so it is globally present; no per-module CSS import here.
 
 /**

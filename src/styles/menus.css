@@ -3,7 +3,7 @@
    row is built from, the splash boot bar, the matchmaking radar, and the
    keyframes those use.
 
-   Imported by src/index.css, which owns the tokens, the shared chrome
+   Imported by src/styles/index.css, which owns the tokens, the shared chrome
    utilities and the shared keyframes these rules read. Everything here sits
    inside the @layer vfx block so it keeps sitting above Tailwind's utilities. */
 

@@ -24,7 +24,7 @@
    primary action, the selected state, the focus ring, the progress fill and
    the marker lamp. Every other colour appears only where it means
    something: red for danger, green for ready, pale blue for an interceptor or
-   a sensor ring. Tokens match the game's src/index.css so the marketing
+   a sensor ring. Tokens match the game's src/styles/index.css so the marketing
    surface reads as the same product. */
 
 :root,
@@ -413,7 +413,7 @@ body {
 }
 
 /* Shared chrome — the vocabulary both surfaces are assembled from. Identical to
-   the block in the game's src/index.css, so a component that moves between them
+   the block in the game's src/styles/index.css, so a component that moves between them
    keeps its frame. In @layer vfx, which is declared after Tailwind's utilities,
    so these sit above them. */
 @layer vfx {
