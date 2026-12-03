@@ -6,7 +6,7 @@
 // and applied by MapLayers, so the colour a country wears and the territory
 // overlay over it are derived in one place.
 import {useEffect, useMemo} from "react";
-import {COUNTRY_FILL_OPACITY} from "../../map/lib/mapPaint.js";
+import {COUNTRY_FILL_OPACITY} from "../../constants/maps/MapPaintConstants.js";
 import {toGid3} from "../../game/data/iso3.js";
 import {norm01} from "../../lib/math.js";
 import {safeMap} from "../lib/mapSafe.js";
