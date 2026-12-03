@@ -5,10 +5,8 @@ import {nextId} from "./WorldState.js";
 import {placementBlocked} from "./WorldQueries.js";
 import {ensureHangar, polarFrom} from "../aircraft/Aircraft.js";
 
-// Delivers one finished production-line item into the world: a replacement
-// aircraft goes straight into its ordering base's hangar stock; a new unit
-// gets placed near its reserved spot (nudged if it's since been taken, or
-// refunded if nothing nearby fits).
+// A replacement plane goes into its base's hangar. A new unit is placed near its reserved
+// spot, or refunded if nothing nearby fits.
 export function spawnQueuedUnit(w, n, it) {
     const def = UNITS[it.type];
     // Replacement aircraft: delivered straight into the ordering base's hangar
@@ -23,10 +21,8 @@ export function spawnQueuedUnit(w, n, it) {
         base.hangar[it.type] = (base.hangar[it.type] || 0) + 1;
         return;
     }
-    // The reserved spot may have been taken while the unit was on the line — nudge
-    // around it, and refund if nowhere nearby fits. Orbital assets are exempt (as at
-    // queue time): sats deploy above the surface, so ground separation can't block
-    // them — they launch onto exactly the parallel the player picked.
+    // The spot may have been taken while the unit was being built. Satellites skip
+    // this and go exactly where the player picked.
     let spot = def.orbital ? {lng: it.lng, lat: it.lat} : null;
     for (let k = 0; k < 9 && !spot; k++) {
         const lng = it.lng + (k ? Math.cos(k) * 0.5 * k * 0.35 : 0),
