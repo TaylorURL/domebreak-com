@@ -10,7 +10,7 @@ import {describe, expect, it} from "vitest";
 // liveWaiters helper imports in a headless unit test.
 process.env.SUPABASE_URL ||= "http://localhost";
 process.env.SUPABASE_SERVICE_ROLE_KEY ||= "test-key";
-const {liveWaiters} = await import("../../../server/services/matchmaking/MatchmakerService.js");
+const {liveWaiters} = await import("../MatchmakerService.js");
 
 const now = 1_000_000_000_000;
 const STALE = 20_000;
