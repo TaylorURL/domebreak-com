@@ -1,13 +1,9 @@
-// Match lifecycle (server/services/matches/MatchService.js): the authoritative per-match runner —
-// roster to world, opening freeze, command gating, reconnect grace with AI
-// stewardship, the abandon reaper that frees a capacity slot, and result
-// recording. Fake timers make the timing deterministic. Companion to
-// server/services/matches/__tests__/MatchService.Reaper.test.js (reaper focus).
+// A match from start to finish: building the world, the opening pause, commands, reconnects, closing empty
+// matches and saving results.
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 
-// ServerConfig.js reads these at import; set before importing MatchService.js. Short-ish windows
-// keep the freeze paused through the quick tests (so no full-world stepping) while
-// staying long enough to advance past deliberately.
+// ServerConfig.js reads these on import. The windows keep quick tests inside the opening pause, so the
+// world never steps, but are short enough to skip past on purpose.
 process.env.SUPABASE_URL ||= "http://localhost";
 process.env.SUPABASE_SERVICE_ROLE_KEY ||= "test-key";
 process.env.GD_MATCH_START_PAUSE_S ||= "30";
@@ -122,10 +118,8 @@ describe("recordAck — prediction reconciliation acks", () => {
 
 describe("broadcastSnapshot — per-socket backpressure", () => {
     it("test_a_socket_that_cannot_drain_is_skipped_but_others_still_receive", () => {
-        // A slow link (or deflate outrunning the CPU) must never queue snapshots
-        // without bound — that is the heap OOM that killed live matches. The
-        // congested socket just misses sweeps until it drains; the healthy one
-        // keeps receiving, and chat still reaches everyone (not superseded).
+        // Queuing snapshots for a slow socket once ran live matches out of memory. The slow socket now skips
+        // snapshots until it catches up, the fast one keeps getting them, and chat reaches both.
         const m = mk();
         const fast = fakeWs(),
             slow = fakeWs();
@@ -260,10 +254,8 @@ describe("result rows — the server is the authority on outcomes", () => {
     });
 });
 
-// The snapshot is the server's per-frame push to every client (~900 KB at 20 Hz),
-// so what rides on it is a bandwidth decision. The AI's memo caches are derived
-// server state no client reads; they must not be on the wire, and blanking them
-// for the serialise must leave the server's own copies intact.
+// The AI's caches must be left out of the snapshot sent to players (no client reads them), and the server
+// must keep its own copies.
 describe("snapshot payload", () => {
     const CACHES = ["_aiStats", "_aiStatsAt", "_capPos", "_capPosAt", "_startOwner"];
 
