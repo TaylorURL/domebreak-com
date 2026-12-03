@@ -3,18 +3,13 @@ import Icon from "../../../../components/icons/Icon.jsx";
 import {evaluateObjectives} from "../../../../models/worlds/World.js";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 
-// The objective tracker: the one goal in front of you, its tasks, and how far
-// through it you are. The whole list, the queue and the completed log live in
-// the Goals drawer, which the foot opens.
-//
-// The land-coverage objective runs a full country-grid scan, so evaluation is
-// memoized on the whole-second game clock rather than every animation frame — a
-// checkmark can lag reaching a goal by at most one game-second, imperceptible here.
+// One goal scans the whole map, so goals are checked once per game second, not every
+// frame. The full list is in the Goals drawer.
 export default function ObjectiveTracker({world, mySlot, onOpenGoals}) {
     const second = Math.floor(world.time);
     const objectives = useMemo(
         () => evaluateObjectives(world, mySlot),
-        // eslint-disable-next-line react-hooks/exhaustive-deps -- throttled to the game-second clock; world/mySlot read inside
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per game second
         [second, mySlot],
     );
     if (!objectives.length) return null;
