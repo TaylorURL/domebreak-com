@@ -1,11 +1,8 @@
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 import {standingOf} from "../../../../utils/formatting/FormatUtility.js";
 
-// A power's standing toward you, as a lamp and a word, in the colours standingOf
-// gives every surface. The Talks drawer, the dossier and the scoreboard all set
-// it through here, so the three can never drift apart. `rel` is "self" | "ally" |
-// "war" | "peace", or "eliminated" | "neutral" for a power out of the war, which
-// carries no lamp.
+// Used by every screen that shows a relation, so they always match. "eliminated" and
+// "neutral" get no dot.
 export default function Standing({rel, className}) {
     const s = standingOf(rel);
     return (
