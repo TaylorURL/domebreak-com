@@ -1,14 +1,10 @@
-// Battle Planning attacker-type availability — the options the screen's picker offers.
-// A plan is intent, so availability is broader than ownership: owned live platforms,
-// platforms on the production line, and types whose build prerequisites are met all
-// count; individual aircraft never do (they're commanded through their airbase).
-// Regression coverage for orbital strike platforms, which are planned around long
-// before the first one reaches orbit.
+// Checks which attacker types the plan picker offers: owned, being built, or buildable, never single
+// planes. Includes orbital strike, which players plan before building one.
 import {describe, expect, it} from "vitest";
 import {planAttackerTypeOptions} from "../../worlds/World.js";
 import {TECHS} from "../../../constants/techs/TechConstants.js";
 
-// Nation 0 = me, with every tech done (matching createWorld's all-unlocked baseline).
+// Nation 0 is the player, with every tech done (matching createWorld's all-unlocked baseline).
 // Fixtures only carry what unitLockReason and the option scan read.
 function world(over = {}) {
     return {
@@ -55,9 +51,8 @@ describe("battle-plan attacker-type options", () => {
     });
 
     it("test_options_exclude_individual_aircraft_and_offer_the_airstrip", () => {
-        // Aircraft are commanded through their airbase, never as standalone plan
-        // units: even an airborne jet is left out, while the airstrip (which sorties
-        // the bombers) is the offensive air platform a plan actually controls.
+        // Even a jet in the air is left out; the airstrip, which sends the bombers, is what a plan
+        // controls.
         const flying = world({units: [unit("base", "airstrip"), unit("j1", "multirole", {baseId: "base", alt: 1})]});
         const opts = planAttackerTypeOptions(flying, 0);
         expect(opts).not.toContain("multirole");
