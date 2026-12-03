@@ -1,8 +1,7 @@
 import {useEffect} from "react";
 
-// Global keyboard shortcuts. `handlers` maps a single lowercase key (or "?") to
-// a callback. Ignores keystrokes while typing in a field or holding a modifier,
-// so it never fights browser/OS shortcuts or form input.
+// `handlers` maps a lowercase key (or "?") to a function. Keys are ignored while typing or
+// holding a modifier, so browser shortcuts still work.
 export function useHotkeys(handlers) {
     useEffect(() => {
         const onKey = (e) => {
