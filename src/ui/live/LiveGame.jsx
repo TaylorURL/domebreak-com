@@ -31,7 +31,7 @@ import {useEventEffects} from "../../hooks/games/useEventEffects.js";
 import {useWarAlerts} from "../../hooks/games/useWarAlerts.js";
 import {useKeyboardControls} from "../hooks/useKeyboardControls.js";
 import {usePanControls} from "../../hooks/maps/usePanControls.js";
-import {useUnitStats} from "../hooks/useUnitStats.js";
+import {useUnitStats} from "../../hooks/games/useUnitStats.js";
 import {useUnitHeading} from "../../hooks/maps/useUnitHeading.js";
 import {usePlacementChecks} from "../../hooks/games/usePlacementChecks.js";
 import {useContextMenus} from "../hooks/useContextMenus.js";
