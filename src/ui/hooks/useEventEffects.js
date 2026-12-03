@@ -7,7 +7,7 @@
 import {useEffect, useRef} from "react";
 import {FALLOUT, haversine} from "../../game/engine.js";
 import {AUDIO_SPATIAL} from "../../game/data/constants.js";
-import {sfx} from "../../game/platform/audio.js";
+import {sfx} from "../../services/audio/AudioService.js";
 import {clampSym} from "../../lib/math.js";
 import {byId} from "../../lib/iter.js";
 

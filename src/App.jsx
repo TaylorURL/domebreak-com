@@ -16,7 +16,7 @@ import {buildSetup, loadGameData} from "./game/sim/newGame.js";
 import {DEFAULT_RULES, normalizeRules} from "./game/sim/gameRules.js";
 import {loadSettings, saveSettings} from "./services/settings/SettingsService.js";
 import {resolveKeys} from "./game/platform/keybindings.js";
-import {applyAudioSettings, initAudio} from "./game/platform/audio.js";
+import {applyAudioSettings, initAudio} from "./services/audio/AudioService.js";
 import {AUTOSAVE, hasContinue, listSaves, loadGame, saveGame} from "./services/saves/SaveService.js";
 import {
     fetchAvatar,

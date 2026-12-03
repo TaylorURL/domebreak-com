@@ -63,7 +63,7 @@ import {
 import {toGid3} from "../../game/data/iso3.js";
 import {WORLD_ZOOM} from "../../game/data/constants.js";
 import {resolveKeys} from "../../game/platform/keybindings.js";
-import {sfx} from "../../game/platform/audio.js";
+import {sfx} from "../../services/audio/AudioService.js";
 import {useLiveLayers} from "../hooks/useLiveLayers.js";
 import {useOwnershipLayer} from "../hooks/useOwnershipLayer.js";
 import {useDiplomacyLayer} from "../hooks/useDiplomacyLayer.js";
