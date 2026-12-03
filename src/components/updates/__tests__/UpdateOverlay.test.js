@@ -7,7 +7,7 @@
 import {afterEach, describe, expect, it} from "vitest";
 import React from "react";
 import {renderToStaticMarkup} from "react-dom/server";
-import UpdateOverlay from "../../../src/components/updates/UpdateOverlay.jsx";
+import UpdateOverlay from "../UpdateOverlay.jsx";
 
 const render = (props) =>
     renderToStaticMarkup(
