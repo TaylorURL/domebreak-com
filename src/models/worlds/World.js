@@ -239,4 +239,4 @@ export {
     proposeAlliance,
     respondAlliance,
     dismissWarPopup,
-} from "../../game/sim/warResolution.js";
+} from "../diplomacy/WarResolution.js";

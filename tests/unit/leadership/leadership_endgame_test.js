@@ -5,7 +5,7 @@
 // functions of positions, ownership, war state, and dt (no RNG, no I/O).
 import {describe, expect, it} from "vitest";
 import {captureTick} from "../../../src/models/territory/Occupation.js";
-import {decapitationTick} from "../../../src/game/sim/warResolution.js";
+import {decapitationTick} from "../../../src/models/diplomacy/WarResolution.js";
 import {atWar} from "../../../src/models/worlds/WorldQueries.js";
 
 // Two belligerents at war. slot 0 is the player (loser), slot 1 the invader. A big dt

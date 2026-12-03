@@ -5,7 +5,7 @@ import {evacTick} from "../leadership/Leadership.js";
 import {updateStability} from "../stability/Stability.js";
 import {captureTick} from "../territory/Occupation.js";
 import {aiTick} from "../../game/sim/ai/index.js";
-import {decapitationTick, warTick} from "../../game/sim/warResolution.js";
+import {decapitationTick, warTick} from "../diplomacy/WarResolution.js";
 import {
     growCities,
     healCities,

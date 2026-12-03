@@ -6,14 +6,14 @@
 // "occupied" ≡ `slot !== owner0`. Pure/deterministic — territory moves are a
 // function of ownership only; every RNG roll stays in WorldTick.js's seeded stream.
 import {DIPLOMACY, STABILITY} from "../../constants/game/GameConstants.js";
-import {nationOf, nextId} from "../../models/worlds/WorldState.js";
-import {atWar} from "../../models/worlds/WorldQueries.js";
-import {formAlliance, makePeace} from "../../models/production/Production.js";
+import {nationOf, nextId} from "../worlds/WorldState.js";
+import {atWar} from "../worlds/WorldQueries.js";
+import {formAlliance, makePeace} from "../production/Production.js";
 import {countBy} from "../../utils/collections/CollectionUtility.js";
-import {evaluatePeaceOffer} from "./ai/diplomacy/peace.js";
-import {evaluateAllianceOffer} from "./ai/diplomacy/alliance.js";
-import {recordAllianceFormed, recordPeaceDeclined, recordWarEnd} from "./ai/diplomacy/ledger.js";
-import {allyCount} from "../../models/diplomacy/Relations.js";
+import {evaluatePeaceOffer} from "../../game/sim/ai/diplomacy/peace.js";
+import {evaluateAllianceOffer} from "../../game/sim/ai/diplomacy/alliance.js";
+import {recordAllianceFormed, recordPeaceDeclined, recordWarEnd} from "../../game/sim/ai/diplomacy/ledger.js";
+import {allyCount} from "./Relations.js";
 
 // A city's original owner (falls back to the current slot for saves without owner0).
 const origin = (c) => c.owner0 ?? c.slot;
