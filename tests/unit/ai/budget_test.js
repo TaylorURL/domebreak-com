@@ -7,7 +7,7 @@
 // only the deliberate emergencies (bootstrap industry, a naked wartime capital)
 // above it. Deterministic — hand-built frames plus one real buildFrame world.
 import {describe, expect, it} from "vitest";
-import {buildBuyPlan} from "../../../src/game/sim/ai/economy/budget.js";
+import {buildBuyPlan} from "../../../src/models/ai/economy/Budget.js";
 import {
     BLOCK_URGENCY,
     defenseWants,
