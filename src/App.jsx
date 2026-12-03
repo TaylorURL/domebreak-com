@@ -14,7 +14,7 @@ import AttractSim from "./ui/live/AttractSim.jsx";
 import {createWorld} from "./game/engine.js";
 import {buildSetup, loadGameData} from "./game/sim/newGame.js";
 import {DEFAULT_RULES, normalizeRules} from "./game/sim/gameRules.js";
-import {loadSettings, saveSettings} from "./game/platform/settings.js";
+import {loadSettings, saveSettings} from "./services/settings/SettingsService.js";
 import {resolveKeys} from "./game/platform/keybindings.js";
 import {applyAudioSettings, initAudio} from "./game/platform/audio.js";
 import {AUTOSAVE, hasContinue, listSaves, loadGame, saveGame} from "./services/saves/SaveService.js";
