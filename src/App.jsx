@@ -7,7 +7,7 @@ import LiveGame from "./views/game/GameView.jsx";
 import ErrorBoundary from "./components/app-shell/ErrorBoundary.jsx";
 import PauseMenu from "./components/menus/PauseMenu.jsx";
 import SettingsPanel from "./ui/screens/SettingsPanel.jsx";
-import SaveLoadPanel from "./ui/screens/SaveLoadPanel.jsx";
+import SaveLoadPanel from "./components/menus/SaveLoadPanel.jsx";
 import LoginScreen from "./views/accounts/LoginView.jsx";
 import SplashSequence from "./views/menus/SplashView.jsx";
 import AttractSim from "./components/menus/AttractSim.jsx";
