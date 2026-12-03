@@ -1,9 +1,9 @@
 // Production-line delivery: spawnQueuedUnit, used only by stepEconomy in
 // tickPhases.js.
 import {AIRSTRIP_RUNWAY, HANGAR_SPEC, initialWarhead, UNITS} from "../../constants/game/GameConstants.js";
-import {nextId} from "../../models/worlds/WorldState.js";
-import {placementBlocked} from "./queries.js";
-import {ensureHangar, polarFrom} from "./aircraft.js";
+import {nextId} from "./WorldState.js";
+import {placementBlocked} from "../../game/sim/queries.js";
+import {ensureHangar, polarFrom} from "../../game/sim/aircraft.js";
 
 // Delivers one finished production-line item into the world: a replacement
 // aircraft goes straight into its ordering base's hangar stock; a new unit

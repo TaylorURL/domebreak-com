@@ -59,7 +59,7 @@ import {flyAircraft, launchStrikeSortie, runAirbase, steamShip} from "../../game
 import {stepFormations} from "../../game/sim/formation.js";
 import {ensureProd} from "../../game/sim/production.js";
 import {reconcileLeadership, updateCommand} from "../../game/sim/leadership.js";
-import {spawnQueuedUnit} from "../../game/sim/tickSpawn.js";
+import {spawnQueuedUnit} from "./WorldTickSpawn.js";
 
 // Per-slot prosperity multiplier for population growth: the nation's effective
 // GDP (surviving economy × baseline GDP + built industry — gdpOf's formula) over
