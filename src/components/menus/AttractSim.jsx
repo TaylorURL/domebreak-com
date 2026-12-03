@@ -1,15 +1,5 @@
-// Attract mode: a real engine world where every nation is AI, fought silently
-// on the globe behind the menu and login screens. A small "director" ignites
-// staggered wars so missiles, intercepts and strikes keep the sky busy; when a
-// war ends, a fresh cast is drafted and the next one begins. The camera slowly
-// spins the globe on its axis and breathes in and out over the action, and the
-// map carries the same political tint, unit sprites and dying cities the live
-// game shows — the same black and white, with pale blue and red only where they
-// mean something — so the backdrop reads as an actual match in progress. Pointer
-// events are disabled — this layer is scenery, never a control surface.
-//
-// Runs a real engine world mutated in place and re-rendered on its own tick, so
-// its effects/memos key off w.time — a trigger exhaustive-deps can't model; off here.
+// A real AI-only game on the slowly spinning globe behind the menu and login screens. Wars keep starting;
+// when one ends, a new set of nations takes over. Effects re-run on w.time, which exhaustive-deps can't see.
 /* eslint-disable react-hooks/exhaustive-deps */
 import {useEffect, useMemo, useRef, useState} from "react";
 import {Layer, Marker, Source} from "react-map-gl/maplibre";
@@ -42,9 +32,7 @@ const OPENING_FRONTS = 6; // wars lit immediately so the whole globe is alight
 const ESCALATE_MS = 7000; // a new front roughly every 7s of wall time
 const RAIL_PAD = 340; // left projection padding (px) that recenters the globe beside the menu rail
 
-// Camera choreography. The globe turns steadily on its axis while the zoom
-// breathes in toward the fighting and back out to the full sphere, and the view
-// wanders north/south so different theaters roll through frame.
+// Camera: the globe spins steadily while the view slowly zooms in and out and drifts north and south.
 const SPIN_DEG_PER_S = 360 / 90; // one revolution every ~90s — clearly turning, still calm
 const ZOOM_MIN = 1.9; // pulled all the way out: the whole planet as a war-room globe
 const ZOOM_MAX = 3.2; // pushed in: continents, borders and missile arcs read clearly
@@ -68,10 +56,8 @@ const EMPTY_FC = {type: "FeatureCollection", features: []};
 // falling back to the Mercator disc past a hemisphere. Attract is always globe.
 const falloutRing = (lng, lat, km, steps) => (km <= GEODESIC_MAX_KM ? geoCircle : circle)(lng, lat, km, steps);
 
-// Belligerent pool grouped by region. The engine caps at 16 active nations
-// (MAX_SLOTS), so we can't literally arm all ~220 countries — instead we draft
-// across every continent so a fresh cast always lights wars worldwide, not just
-// among the northern great powers.
+// Nations to pick from, by region. Only 16 can fight (MAX_SLOTS), so picks are spread over every
+// continent to put wars all over the globe.
 const DEMO_REGIONS = {
     americas: ["US", "CA", "BR", "AR", "MX", "CO"],
     europe: ["GB", "FR", "DE", "IT", "ES", "PL", "UA"],
@@ -130,10 +116,8 @@ function AttractWorld({data, onOver, framed, onReady}) {
     const [explosions, setExplosions] = useState([]);
     const seen = useRef(new Set());
 
-    // One ink per slot, exactly as a live match reads it: the seat the world
-    // belongs to is white, a power at war with it red, an ally pale blue and
-    // everyone else grey. Shared by each nation's land tint, its city dots and
-    // its unit sprites, so a faction reads in one colour across the whole globe.
+    // One color per nation, as in a real match, used for its land, cities and units: the player's nation
+    // white, enemies red, allies pale blue, others grey.
     const relSig = w.nations.reduce((acc, n) => {
         const me = w.nations.find((x) => x.slot === w.mySlot);
         return `${acc}${me?.relations?.[n.slot] ?? ""}${n.active === false ? 0 : 1}${n.wipedOut ? 1 : 0}`;
@@ -163,9 +147,8 @@ function AttractWorld({data, onOver, framed, onReady}) {
             if (e.type === "intercept") {
                 fresh.push({id: e.id, lng: e.lng, lat: e.lat, kind: "intercept", alt: e.alt || 0});
             } else if (e.type === "hit" || e.type === "destroy" || e.type === "mirv" || e.type === "miss") {
-                // Air detonations (a MIRV split, an interceptor miss) carry an
-                // altitude so their fireball lifts off the deck like the live map;
-                // surface hits and kills sit on the ground.
+                // Blasts in the air (a MIRV split, a missed interception) are drawn at their height;
+                // the rest sit on the ground.
                 const alt = e.type === "mirv" || e.type === "miss" ? e.alt || 0 : 0;
                 fresh.push({id: e.id, lng: e.lng, lat: e.lat, kind: e.type, alt});
                 // Confirmed unit kill: the "target eliminated" reticle over the fireball.
@@ -182,11 +165,8 @@ function AttractWorld({data, onOver, framed, onReady}) {
         }
     }, [w.time]);
 
-    // Political tint, the exact model the live map uses (see politicalTint): a
-    // country's fill says where the seat this world belongs to stands with it,
-    // nations wiped out in war fall darker still, and every country outside the
-    // cast is neutral scenery — so the attract world reads as a real bounded
-    // match. Re-applied when a standing shifts or the style reloads.
+    // Country colors, worked out the same way as in a real match. Re-applied when a relation changes or
+    // the map style reloads.
     useEffect(() => {
         const m = mapRef.current;
         if (!m) return;
@@ -222,9 +202,8 @@ function AttractWorld({data, onOver, framed, onReady}) {
         }
     }, [framed]);
 
-    // Single camera loop: steady axial spin + a slow zoom breath + a north/south
-    // wander, plus the zoom-driven unit fade. Time-based so speed is frame-rate
-    // independent; jumpTo leaves padding (the rail offset) untouched.
+    // The camera loop, based on time so it moves at the same speed at any frame rate. It also fades units
+    // by zoom, and leaves the menu padding alone.
     const cam = useRef({lng: 24, started: null, last: 0, paintAcc: 0});
     useEffect(() => {
         let raf;
@@ -237,9 +216,8 @@ function AttractWorld({data, onOver, framed, onReady}) {
                 const dt = Math.min((t - st.last) / 1000, 0.05); // clamp long frames (tab defocus)
                 st.last = t;
 
-                // Perf: when the globe is off screen or the tab is hidden, pause the
-                // whole simulation and stop repainting MapLibre — so scrolling the
-                // rest of the page (and background tabs) stay smooth. Resumes on return.
+                // Pause the game and stop drawing while the globe is off screen or the tab is hidden,
+                // so the rest of the page stays smooth.
                 const c = m.getContainer();
                 const r = c.getBoundingClientRect();
                 const vh = window.innerHeight || 0,
@@ -278,9 +256,7 @@ function AttractWorld({data, onOver, framed, onReady}) {
         return () => cancelAnimationFrame(raf);
     }, []);
 
-    // Per-slot heading from the unit's facing point, projected to screen so ground
-    // silhouettes point the right way in both globe and flat. No unwrap memo — at
-    // attract scale the occasional short spin is imperceptible.
+    // Which way a unit faces on screen, worked out from the point it faces.
     const unitHeading = (u) => {
         const m = mapRef.current;
         let deg = ROT_STATIC[u.type] ?? null;
@@ -316,10 +292,7 @@ function AttractWorld({data, onOver, framed, onReady}) {
         [w.cities, w.time, slotColors],
     );
 
-    // Radioactive fallout footprints — the grey contamination haze the live map
-    // draws over a nuclear strike. One polygon per active cloud, its opacity
-    // tracking the cloud's live intensity; rebuilt each tick as clouds grow,
-    // drift and decay. A stable empty FC when there are none costs nothing.
+    // The grey fallout haze over nuclear strikes: one shape per cloud, as strong as the cloud is.
     const falloutFC = useMemo(() => {
         const clouds = (w.effects || []).filter((fx) => fx.type === "fallout");
         if (!clouds.length) return EMPTY_FC;
@@ -352,9 +325,8 @@ function AttractWorld({data, onOver, framed, onReady}) {
                         /* map tearing down */
                     }
                     setMapReady((x) => x + 1);
-                    // Signal the host once the first tiles have actually painted, so a
-                    // consumer (e.g. the marketing site) can fade the globe in only when
-                    // it's real, not on a blind timer. One-shot; the spin never idles.
+                    // Tell the host (such as the website) once the first tiles are drawn, so it can fade the
+                    // globe in at the right moment.
                     if (onReady) {
                         let done = false;
                         const check = () => {
