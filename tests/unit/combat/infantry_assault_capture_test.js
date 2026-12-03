@@ -4,7 +4,7 @@
 // contract at the sim level — the city stays alive/full-HP while being taken.
 // Deterministic: capture is a pure function of positions, war state, and dt.
 import {describe, expect, it} from "vitest";
-import {captureTick} from "../../../src/game/sim/occupation.js";
+import {captureTick} from "../../../src/models/territory/Occupation.js";
 import {CAPTURE} from "../../../src/constants/game/GameConstants.js";
 
 // Minimal theatre: nation 0 (attacker) at war with nation 1 (city owner), a lone

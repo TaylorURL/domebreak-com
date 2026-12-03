@@ -3,7 +3,7 @@
 // diplomacy) lives in ./ai/ — step() below is a thin orchestrator over both.
 import {evacTick} from "../leadership/Leadership.js";
 import {updateStability} from "../../game/sim/stability.js";
-import {captureTick} from "../../game/sim/occupation.js";
+import {captureTick} from "../territory/Occupation.js";
 import {aiTick} from "../../game/sim/ai/index.js";
 import {decapitationTick, warTick} from "../../game/sim/warResolution.js";
 import {

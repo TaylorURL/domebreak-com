@@ -4,7 +4,7 @@
 // eliminated from the match. Deterministic — capture and decapitation are pure
 // functions of positions, ownership, war state, and dt (no RNG, no I/O).
 import {describe, expect, it} from "vitest";
-import {captureTick} from "../../../src/game/sim/occupation.js";
+import {captureTick} from "../../../src/models/territory/Occupation.js";
 import {decapitationTick} from "../../../src/game/sim/warResolution.js";
 import {atWar} from "../../../src/models/worlds/WorldQueries.js";
 
