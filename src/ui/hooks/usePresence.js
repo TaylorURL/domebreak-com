@@ -11,7 +11,7 @@
 //           a friend can see and join an open party with room.
 import {useEffect, useRef, useState} from "react";
 import {supabase} from "../../account/client.js";
-import {heartbeat} from "../../account/api.js";
+import {heartbeat} from "../../services/accounts/AccountService.js";
 import {currentUserId} from "../../lib/database.js";
 
 const HEARTBEAT_MS = 90_000;

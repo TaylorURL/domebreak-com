@@ -1,5 +1,5 @@
 import {useState} from "react";
-import {signIn, signUp} from "../../account/api.js";
+import {signIn, signUp} from "../../services/accounts/AccountService.js";
 import {button, input, label, segment, segmentItem} from "../lib/variants.js";
 import {cn} from "../lib/cn.js";
 

@@ -28,7 +28,7 @@ import {
     setAvatar,
     signOut,
     touch,
-} from "./account/api.js";
+} from "./services/accounts/AccountService.js";
 import {connectMatch} from "./net/gameClient.js";
 import {supabase} from "./account/client.js";
 import MeBadge from "./ui/common/MeBadge.jsx";
