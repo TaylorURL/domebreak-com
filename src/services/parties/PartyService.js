@@ -1,6 +1,5 @@
-// Party surface: all writes go through the db-party edge function; reads of my
-// own party are watched live under RLS. A party is a social group I lead and
-// friends join, separate from a match lobby.
+// A party is a group of friends, separate from a match lobby. All writes go through
+// the db-party edge function.
 import {createEdgeInvoker, currentUserId, readRow, watchRows} from "../supabase/DatabaseService.js";
 
 const invoke = createEdgeInvoker("db-party");
@@ -17,7 +16,7 @@ export const kickFromParty = (user_id) => invoke({action: "kick", user_id});
 export const launchPartyPrivate = () => invoke({action: "launch_private"});
 export const queuePartyPublic = () => invoke({action: "queue_public"});
 
-// My current party id (or null) — the seat row is readable under RLS.
+// The user's current party id, or null.
 export async function fetchMyPartyId() {
     const uid = await currentUserId();
     if (!uid) return null;
