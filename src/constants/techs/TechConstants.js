@@ -1,13 +1,5 @@
-// Tech registry — unit-unlock gates only.
-//
-// A tech carries no stat effect of its own. UNITS[type].requiresTech is the
-// authoritative gate (checked in sim/production.js), and what a tech supplies at
-// runtime is its `name`, which the gate's rejection message quotes. `unlocks`
-// annotates the tech with the unit it was written for; it is not read by the sim
-// and does not enumerate every unit sharing that tech id.
-//
-// Nations start with every tech id in `research.done`, so every gated unit is
-// buildable from the first tick.
+// Techs only gate units (UNITS[type].requiresTech, checked in Production.js), and only `name` is used, in the
+// error message. Every nation starts with all techs, so every unit can be built from the start.
 
 const ERAS = [
     {id: "coldwar", name: "Cold War", tierRange: [1, 4], years: "1947-1991", color: "#4fc3e8"},
