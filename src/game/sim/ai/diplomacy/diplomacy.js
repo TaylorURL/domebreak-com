@@ -13,7 +13,7 @@ import {defenderCount, have} from "../doctrine/lib.js";
 import {ensureDiplo, rel} from "./ledger.js";
 import {foesToSue} from "./peace.js";
 import {allianceCandidates, allyToBreak} from "../../../../models/ai/diplomacy/Alliance.js";
-import {betrayalTarget} from "./betrayal.js";
+import {betrayalTarget} from "../../../../models/ai/diplomacy/Betrayal.js";
 import {DECLARE, PEACE, POSTURE, WANTS} from "../../../../constants/ai/AITuningConstants.js";
 import {sharesEnemy, warCount} from "../../../../models/diplomacy/Relations.js";
 

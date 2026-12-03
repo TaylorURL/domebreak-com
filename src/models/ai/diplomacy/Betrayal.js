@@ -4,12 +4,12 @@
 // command. Deciding here is all this module does; the returned strike becomes
 // declare-war (preceded by a break, when the target is an ally) actions for the
 // orders layer to carry out.
-import {DIPLOMACY} from "../../../../constants/game/GameConstants.js";
-import {haversine} from "../../../../utils/geo/GeodesicUtility.js";
-import {capPositions, warRangeFor} from "../perception/perception.js";
-import {ensureDiplo, rel} from "./ledger.js";
-import {BETRAYAL, PEACE, POSTURE} from "../../../../constants/ai/AITuningConstants.js";
-import {warCount} from "../../../../models/diplomacy/Relations.js";
+import {DIPLOMACY} from "../../../constants/game/GameConstants.js";
+import {haversine} from "../../../utils/geo/GeodesicUtility.js";
+import {capPositions, warRangeFor} from "../../../game/sim/ai/perception/perception.js";
+import {ensureDiplo, rel} from "../../../game/sim/ai/diplomacy/ledger.js";
+import {BETRAYAL, PEACE, POSTURE} from "../../../constants/ai/AITuningConstants.js";
+import {warCount} from "../../diplomacy/Relations.js";
 
 // Is `m` visibly staggering — losing a war it is already in, or led by a
 // broken command?
