@@ -12,9 +12,7 @@ const PERKS = [
     "Cross-play across macOS and Windows",
 ];
 
-// Featured "play free" band on the landing page. Left rail pitches the launch;
-// right card is the create-account / download call to action. Anchored at #play
-// so the nav, hero, and footer can jump to it.
+// The "play free" section. Its #play anchor lets the nav, hero and footer link to it.
 export default function PlayBand({onSignIn}) {
     return (
         <section id="play" className="relative scroll-mt-16 overflow-hidden border-y border-line bg-bg">
