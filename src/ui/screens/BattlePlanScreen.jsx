@@ -14,7 +14,7 @@ import {
 } from "../../models/worlds/World.js";
 import {BATTLE_PLAN, colorForSlot} from "../../constants/game/GameConstants.js";
 import {DrawerScreen} from "./ScreenFrame.jsx";
-import Flag from "../common/Flag.jsx";
+import Flag from "../../components/icons/Flag.jsx";
 import Icon from "../common/Icon.jsx";
 import UnitIcon from "../common/UnitIcon.jsx";
 import {cn} from "../../utils/styles/ClassNameUtility.js";

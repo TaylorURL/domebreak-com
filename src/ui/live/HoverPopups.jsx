@@ -3,7 +3,7 @@
 // its pre-filtered hoverEnt lookup. `pos` is LiveGame's mutated cursor-position
 // ref value ({x, y}) — read fresh on every render rather than carried in hover
 // state, so cursor motion alone never re-renders the tree.
-import Flag from "../common/Flag.jsx";
+import Flag from "../../components/icons/Flag.jsx";
 import Icon from "../common/Icon.jsx";
 import Meter from "../common/Meter.jsx";
 import UnitIcon from "../common/UnitIcon.jsx";

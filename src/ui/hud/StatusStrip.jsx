@@ -18,7 +18,7 @@ import {GAME_SPEEDS} from "../../constants/game/GameConstants.js";
 import {keyLabel, resolveKeys} from "../../utils/keybindings/KeybindingUtility.js";
 import {fmtGdp, fmtNet, fmtPop} from "../../utils/formatting/FormatUtility.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
-import Flag from "../common/Flag.jsx";
+import Flag from "../../components/icons/Flag.jsx";
 import Icon from "../common/Icon.jsx";
 import PopTrend from "../common/PopTrend.jsx";
 import HudTooltip, {HudFloat} from "./HudTooltip.jsx";

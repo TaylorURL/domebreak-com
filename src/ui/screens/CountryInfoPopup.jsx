@@ -7,7 +7,7 @@
 // uses.
 import ScreenFrame from "./ScreenFrame.jsx";
 import Standing from "./Standing.jsx";
-import Flag from "../common/Flag.jsx";
+import Flag from "../../components/icons/Flag.jsx";
 import {DIPLOMACY} from "../../constants/game/GameConstants.js";
 import {miniButton} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";

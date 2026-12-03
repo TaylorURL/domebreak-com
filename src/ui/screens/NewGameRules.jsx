@@ -1,5 +1,5 @@
 import {useState} from "react";
-import Flag from "../common/Flag.jsx";
+import Flag from "../../components/icons/Flag.jsx";
 import Icon from "../common/Icon.jsx";
 import GameRulesForm from "./GameRulesForm.jsx";
 import AiNationPicker from "./AiNationPicker.jsx";

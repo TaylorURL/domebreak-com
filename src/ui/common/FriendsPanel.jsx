@@ -12,7 +12,7 @@ import {
     menuTitle,
 } from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
-import Flag from "./Flag.jsx";
+import Flag from "../../components/icons/Flag.jsx";
 
 // The three join modes a party leader can set, in display order.
 const JOIN_MODES = ["open", "invite", "both"];

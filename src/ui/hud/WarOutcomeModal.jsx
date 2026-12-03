@@ -11,7 +11,7 @@ import {nationName} from "../../models/worlds/World.js";
 import {useModal} from "../hooks/useModal.js";
 import {button, overlay} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
-import Flag from "../common/Flag.jsx";
+import Flag from "../../components/icons/Flag.jsx";
 
 // Per-kind copy. `foe` is the other belligerent's display name. `danger` marks
 // the cards that announce a war against you or the loss of one: those carry the

@@ -1,5 +1,5 @@
 import {useEffect, useMemo, useRef, useState} from "react";
-import Flag from "../common/Flag.jsx";
+import Flag from "../../components/icons/Flag.jsx";
 import Icon from "../common/Icon.jsx";
 import WorldMap from "../../components/maps/WorldMap.jsx";
 import {
