@@ -34,7 +34,7 @@ import {supabase} from "./services/supabase/SupabaseService.js";
 import MeBadge from "./components/profiles/MeBadge.jsx";
 import TitleBarDrag from "./components/app-shell/TitleBarDrag.jsx";
 import SearchingScreen from "./ui/screens/SearchingScreen.jsx";
-import LobbyScreen from "./ui/screens/LobbyScreen.jsx";
+import LobbyScreen from "./views/lobbies/LobbyView.jsx";
 import NetErrorOverlay from "./ui/screens/NetErrorOverlay.jsx";
 import UpdateOverlay from "./ui/screens/UpdateOverlay.jsx";
 import {usePresence} from "./hooks/presence/usePresence.js";
