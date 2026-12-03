@@ -6,7 +6,7 @@ import PlayCta from "./PlayCTA.jsx";
 import {Eyebrow, Wordmark} from "../brand/Primitives.jsx";
 import {button, ctaRow} from "../../lib/variants.js";
 import {scrollToId} from "../../lib/nav.js";
-import {FRAME_BOX_STYLE, FRAME_STYLE} from "../../lib/heroFrame.js";
+import {FRAME_BOX_STYLE, FRAME_STYLE} from "../../utils/landing/HeroFrameUtility.js";
 
 // The stat strip under the rule: an accent marker and a reading on each line.
 const SPECS = [
