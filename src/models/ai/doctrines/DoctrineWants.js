@@ -1,20 +1,13 @@
-// Shared wants builders. A "want" is one desired purchase the budget can price:
-//   {kind: "unit"|"ammo", type, target, urgency, reserve, minNet?}
-// target is the desired standing count (live + on the production line); urgency
-// orders the buy plan, and a want at or above BLOCK_URGENCY holds the treasury
-// until it is affordable; reserve is the points cushion kept on hand past the
-// price. Doctrines compose these builders and scale their urgencies.
+// A want is one purchase the budget can price: {kind, type, target, urgency, reserve, minNet?}. target
+// counts built plus queued units; reserve is the points kept on hand after paying.
 import {UNITS, WARHEADS} from "../../../constants/game/GameConstants.js";
 import {prodCount, unitLockReason} from "../../production/Production.js";
 import {hasAnnexTargets} from "../../worlds/WorldQueries.js";
 import {WANTS} from "../../../constants/ai/AITuningConstants.js";
 import {clamp} from "../../../utils/math/MathUtility.js";
 
-// Wants at or above this urgency block lower-urgency spending while
-// unaffordable. ONLY deliberate emergencies (bootstrap industry, a naked
-// wartime capital) may sit in the block band — every routine want is clamped
-// under it in push(), no matter how hot the focus multipliers run, so a deep
-// defense wall can never hold the treasury hostage against the economy.
+// A want at or above this urgency stops cheaper spending until it can be paid for. Only emergencies get
+// here; push() keeps routine wants below it.
 export const BLOCK_URGENCY = 9;
 
 // Live + on-the-line count of a type. The live tally is memoized on the frame,
@@ -36,9 +29,7 @@ function push(list, kind, type, target, urgency, reserve = 0, extra = {}) {
     if (target <= 0 || urgency <= 0) return;
     const short = kind === "unit" ? target - have(list.frame, type) : target - haveAmmo(list.frame, type);
     if (short <= 0) return;
-    // Block items always sit in the block band no matter what multiplier the
-    // caller ran (a cold economy axis must not quietly demote the bootstrap
-    // gate); routine items never reach it no matter how hot.
+    // Emergencies stay at blocking urgency, and routine wants stay below it, whatever multiplier was used.
     const {block, ...rest} = extra;
     const u = block ? Math.max(urgency, BLOCK_URGENCY) : Math.min(urgency, BLOCK_URGENCY - 0.5);
     list.items.push({kind, type, target, urgency: u, reserve, ...rest});
@@ -56,18 +47,15 @@ function industryTotal(frame) {
     return k;
 }
 
-// The industry ladder: one factory unlocks the tree, then top-heavy fill
-// (techpark > refinery > port > factory) up to the nation's industry cap, which
-// grows with its population. Below the bootstrap floor every rung sits in the
-// block band, so the treasury holds for economy before military spend competes.
+// Builds a factory first, then the best industry up to a cap that grows with population. Early on,
+// industry blocks military spending.
 export function industryWants(list, eco) {
     const frame = list.frame;
     const total = industryTotal(frame);
     const cap = frame.me.indCap;
     if (total >= cap) return;
-    // Bootstrap wants take FLAT urgencies in the block band — the economy axis
-    // must neither demote them below it nor lift them past the naked-wartime-
-    // capital emergency (BLOCK_URGENCY + 2), which always outranks industry.
+    // Early industry gets a fixed blocking urgency, always below an undefended capital at war
+    // (BLOCK_URGENCY + 2).
     const boot = total < Math.min(cap, WANTS.industryBootstrap);
     const scale = boot ? 1 : Math.max(0.5, eco);
     const base = boot ? BLOCK_URGENCY : 4 * scale;
@@ -99,15 +87,11 @@ export function radarWants(list, radarAxis) {
     if (radars > 0 && have(frame, "oth") === 0) push(list, "unit", "oth", 1, 3 * radarAxis, WANTS.othReserve);
 }
 
-// Layered defense: cycle the least-built buildable tier so the wall ends up a
-// real mix instead of a battery farm. Two candidates are emitted per think;
-// standing at war with zero defenders is an emergency that blocks all other
-// spending until the first one is bought.
+// Builds whichever defense type there is least of, so defenses stay mixed. At war with no defenders,
+// this blocks all other spending.
 const DEFENSE_TYPES = ["battery", "patriot", "aegis", "thaad"];
 
-// Everything that can shoot an inbound down, counted toward the wall target.
-// Cruisers and destroyers carry interceptors, so a fleet genuinely substitutes
-// for ground-based tiers here.
+// Everything that can shoot down incoming fire, warships included.
 export function defenderCount(frame) {
     let k = 0;
     for (const t of [...DEFENSE_TYPES, "cruiser", "destroyer"]) k += have(frame, t);
@@ -117,9 +101,7 @@ export function defenderCount(frame) {
 export function defenseWants(list, defAxis, targetMult = 1) {
     const frame = list.frame,
         w = frame._w;
-    // The wall is bounded by the protect-point demand and by WANTS.defenseMax —
-    // a superpower must never spend its whole line on interceptors and have
-    // nothing left to shoot back with.
+    // WANTS.defenseMax caps defense so a big nation still builds weapons to fire back.
     const target = Math.min(
         WANTS.defenseMax,
         Math.max(1, Math.round(frame.me.protect.length * WANTS.defensePerPoint * targetMult)),
@@ -142,9 +124,8 @@ export function defenseWants(list, defAxis, targetMult = 1) {
 export function offenseWants(list, offAxis, {siloMult = 1, launcherMult = 1, hyperMult = 1} = {}) {
     const frame = list.frame,
         w = frame._w;
-    // Deterrent scaling: the fewer strike platforms stand, the harder the next
-    // one is wanted — the first few outrank mid-tier wall expansion, so the
-    // defense race to the unit cap can't leave a nation with nothing to shoot.
+    // The fewer strike weapons a nation has, the more it wants the next one, so defense can't use up
+    // every slot.
     const strikers =
         have(frame, "silo") +
         have(frame, "launcher") +
@@ -180,9 +161,7 @@ export function ammoWants(list, whAxis, depthMult = 1) {
         push(list, "ammo", type, target, (atWarNow ? 4.2 : 2.5) * whAxis, reserve);
     };
     stock("standard", silos + boomers, atWarNow ? 1.5 : 2, WANTS.stdReserve);
-    // Cluster is situational (area saturation), so keep only a light seed magazine
-    // on hand — enough that the fires layer can load it when a dense pocket appears.
-    // Actual use feeds back through wanted.cluster and deepens the buy from there.
+    // Keep only a few cluster rounds; if the fires layer uses them, wanted.cluster raises the stock.
     stock("cluster", strategic, 0.5, WANTS.clusterReserve);
     stock("thermo", strategic, 1, WANTS.thermoReserve);
     if (atWarNow) stock("thermomirv", strategic, 0.5, WANTS.thermomirvReserve);
@@ -216,13 +195,8 @@ export function groundWants(list, groundAxis, {targetMult = 1, artilleryShare = 
     push(list, "unit", mix[0][0], have(frame, mix[0][0]) + 1, 4.5 * groundAxis, WANTS.armyReserve);
 }
 
-// Expansion: a peaceful nation running positive net income that borders neutral
-// land raises a small capture force (an army base plus a few infantry) to march
-// out and annex it, growing its territory — and its room to build — before it
-// runs out of space at home. These wants sit outside the doctrine stack and
-// merge into every doctrine's list. Silent at war (ground belongs on the front)
-// and while income is not positive (the upkeep is unaffordable), and it never
-// fires when nothing bordering is there to take.
+// A nation at peace with positive income that borders neutral land builds an army base and some
+// infantry to take it. Every doctrine gets these wants.
 export function expansionWants(list) {
     const frame = list.frame,
         w = frame._w;
