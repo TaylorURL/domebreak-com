@@ -16,7 +16,7 @@ import {Marker} from "react-map-gl/maplibre";
 import UnitIcon from "../../../../components/icons/UnitIcon.jsx";
 import Explosion from "../../../../components/maps/Explosion.jsx";
 import KillMark from "../../../../ui/live/KillMark.jsx";
-import FalloutCloud from "../../../../ui/live/FalloutCloud.jsx";
+import FalloutCloud from "../../../../components/maps/FalloutCloud.jsx";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 import {falloutIntensity, UNIT_ICON, UNITS} from "../../../../models/worlds/World.js";
 import {fmtPct} from "../../../../utils/formatting/FormatUtility.js";

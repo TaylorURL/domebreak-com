@@ -17,7 +17,7 @@ import WorldMap from "../../components/maps/WorldMap.jsx";
 import SkyLayer from "./SkyLayer.jsx";
 import Explosion from "../../components/maps/Explosion.jsx";
 import KillMark from "./KillMark.jsx";
-import FalloutCloud from "./FalloutCloud.jsx";
+import FalloutCloud from "../../components/maps/FalloutCloud.jsx";
 import UnitIcon from "../../components/icons/UnitIcon.jsx";
 import {
     atWar,
