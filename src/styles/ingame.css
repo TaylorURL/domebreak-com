@@ -1,18 +1,8 @@
-/* The drawer screens: the shared shell (.db-drawer-screen) that Build, Plan,
-   Talks, Nation, Goals and Log render inside the dock's drawer, the tab row
-   they share, the build tile, the key badge and the few controls the drawer
-   sets at a smaller size than the shared button family does. The modal shell
-   (.db-screen) that the country dossier floats in is here too.
-
-   Imported by src/styles/index.css, which owns the tokens, the shared chrome
-   utilities and the shared keyframes these rules read. Anything added here
-   belongs inside an @layer vfx block so it keeps sitting above Tailwind's
-   utilities. */
+/* The drawer screens and the country dossier's modal. Imported by index.css.
+   New rules go inside an @layer vfx block so they win over Tailwind's utilities. */
 
 @layer vfx {
-    /* The modal shell. The heavier --panel-2 glass a dialog needs over a live
-       map, one hairline, square corners. The drawer is not a modal and does not
-       use this. */
+    /* The modal shell, with darker glass so it reads over the map. The drawer doesn't use it. */
     .db-screen {
         background: var(--panel-2);
         border: 1px solid var(--line);
@@ -33,10 +23,8 @@
         font-variant-numeric: tabular-nums;
     }
 
-    /* Tab row. The label never shifts: the rule under a tab is always there and
-       only its colour changes. The row wraps onto a second line rather than
-       running past the drawer's edge, so a screen carrying more tabs than the
-       drawer is wide still shows every one of them. */
+    /* The line under a tab is always there and only changes color, so labels never shift.
+       The row wraps so every tab stays visible. */
     .db-tabs {
         display: flex;
         flex-wrap: wrap;
