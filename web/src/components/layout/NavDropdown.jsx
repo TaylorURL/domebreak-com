@@ -7,10 +7,8 @@ import NavMenuItem from "./NavMenuItem.jsx";
 
 const HOVER_QUERY = "(hover: hover) and (pointer: fine)";
 
-// Desktop nav dropdown. Opens on hover for pointers that hover (with a small
-// close-delay so the pointer can travel to the panel) and on click for every
-// pointer; closes on outside press, Escape, or selecting an item. The panel is
-// a compact "mega menu" of NavMenuItems.
+// Opens on hover (with a short close delay so the mouse can reach the panel) or on click.
+// Closes on an outside click, Escape, or picking an item.
 export default function NavDropdown({label, items}) {
     const reduce = useReducedMotion();
     const [open, setOpen] = useState(false);
@@ -18,17 +16,8 @@ export default function NavDropdown({label, items}) {
     const closeTimer = useRef(null);
     const id = useId();
 
-    // Anything from md up gets these dropdowns rather than the mobile drawer,
-    // and that includes tablets and phones held in landscape. A tap there
-    // synthesizes a mouseenter immediately before the click, so hover-to-open
-    // would raise the panel and the click would toggle it straight back shut —
-    // the menu never opens. Wire the hover handlers only where hover is real
-    // and leave touch on the click toggle.
-    // The prerender has no window to ask, and a pointer is not a property of a
-    // document anyway. It renders the touch answer, which wires no handlers; the
-    // browser then runs this initialiser for itself, because main.jsx mounts a
-    // fresh render over the prerendered markup rather than hydrating it. The
-    // effect below only follows the query once that answer is in.
+    // Hover opening is only for real mice: on touch, a tap fires hover then click, which
+    // would open and close the menu at once. The prerender assumes touch.
     const [canHover, setCanHover] = useState(
         () => typeof window !== "undefined" && window.matchMedia(HOVER_QUERY).matches,
     );
@@ -46,9 +35,7 @@ export default function NavDropdown({label, items}) {
 
     useEffect(() => {
         if (!open) return;
-        // pointerdown, not mousedown: iOS only synthesizes mouse events over
-        // elements it treats as clickable, so a tap on the page behind the panel
-        // would otherwise leave it open with no way to dismiss it.
+        // pointerdown, because on iOS a tap outside the panel may not fire mousedown.
         const onDoc = (e) => ref.current && !ref.current.contains(e.target) && setOpen(false);
         const onKey = (e) => e.key === "Escape" && setOpen(false);
         document.addEventListener("pointerdown", onDoc);
@@ -89,9 +76,7 @@ export default function NavDropdown({label, items}) {
                 aria-controls={id}
                 className={cn(
                     "relative inline-flex items-center gap-2 px-3 py-2 text-[12.5px] font-medium transition-colors duration-[var(--dur-fast)] ease-out-db cursor-pointer",
-                    // Open is an active state, so it takes the white text and
-                    // the 2px accent rule the tab strips use; resting labels
-                    // stay dim.
+                    // An open menu gets white text and a blue underline, like an active tab.
                     open
                         ? "text-text after:absolute after:inset-x-2 after:bottom-0 after:h-[2px] after:bg-accent after:content-['']"
                         : "text-dim hover:text-text",
@@ -109,10 +94,7 @@ export default function NavDropdown({label, items}) {
 
             <AnimatePresence>
                 {open && (
-                    // The space between the trigger and the panel is padding
-                    // on this wrapper rather than an offset on the panel, so
-                    // the pointer crossing it is still inside the element that
-                    // holds the menu open.
+                    // The gap is padding, so the mouse stays inside the menu while crossing it.
                     <motion.div
                         initial={reduce ? {opacity: 0} : {opacity: 0, transform: "translateY(-6px) scale(0.98)"}}
                         animate={reduce ? {opacity: 1} : {opacity: 1, transform: "translateY(0px) scale(1)"}}
