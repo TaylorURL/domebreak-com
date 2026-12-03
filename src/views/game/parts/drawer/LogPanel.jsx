@@ -4,13 +4,8 @@ import {EVENT_KINDS, feedRows} from "../../../../utils/news/NewsHeadlineUtility.
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 import {plural} from "../../../../utils/formatting/FormatUtility.js";
 
-// Log — the whole event feed in the dock's drawer, newest first: a mono stamp,
-// a square marker (red for a war event, faint otherwise) and the headline.
-// Chips filter the feed by kind; a row that happened somewhere flies the camera
-// there. The map's log panel carries the latest few; this is the rest.
-//
-// The sim keeps a rolling window of events, so this list is as long as the
-// world's own memory rather than the whole match.
+// The full event log, newest first. The game keeps only recent events, so older ones from
+// the match are gone.
 export default function LogPanel({world, mySlot, onFocus, onClose}) {
     const [kind, setKind] = useState("all");
     const rows = feedRows(world, mySlot);
