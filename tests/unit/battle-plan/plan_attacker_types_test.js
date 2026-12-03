@@ -6,7 +6,7 @@
 // before the first one reaches orbit.
 import {describe, expect, it} from "vitest";
 import {planAttackerTypeOptions} from "../../../src/game/engine.js";
-import {TECHS} from "../../../src/game/data/techs.js";
+import {TECHS} from "../../../src/constants/techs/TechConstants.js";
 
 // Nation 0 = me, with every tech done (matching createWorld's all-unlocked baseline).
 // Fixtures only carry what unitLockReason and the option scan read.

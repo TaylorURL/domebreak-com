@@ -387,7 +387,7 @@ export const AUDIO_SPATIAL = {
     minGain: 0.3, // floor under the radial rolloff so visible-but-edge cues stay present
 };
 
-export * from "../../game/data/techs.js";
+export * from "../techs/TechConstants.js";
 
 // Hangar complement per base type — aircraft live as STOCK (counts), not units,
 // until they launch. Caps double as the max you can restock to via production.
