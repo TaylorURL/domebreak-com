@@ -1,7 +1,4 @@
-// DomeBreak waitlist capture (public, unauthenticated). The landing page posts
-// an email here; we validate it and insert one row with the service role. The
-// `waitlist` table is not client-readable — only this function (service role)
-// touches it. Mirrors the write-server-side discipline of db-account.
+// Public waitlist sign-up. Only this function can touch the `waitlist` table.
 import {createClient} from "npm:@supabase/supabase-js@2";
 
 const URL = Deno.env.get("SUPABASE_URL")!;
