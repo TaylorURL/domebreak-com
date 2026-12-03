@@ -1,10 +1,5 @@
-// War resolution: the three ways a war ends — Victory, Defeat, White Peace.
-//
-// Occupation (sim/occupation.js) flips a city's `slot` to whoever holds it the
-// moment it's captured, mid-war. This module decides whether those flips STICK or
-// REVERT when the war ends. Each city carries `owner0` (its match-start owner), so
-// "occupied" ≡ `slot !== owner0`. Pure/deterministic — territory moves are a
-// function of ownership only; every RNG roll stays in WorldTick.js's seeded stream.
+// Decides whether cities captured in a war (see Occupation.js) stay taken or go back when it ends.
+// A city is occupied when `slot !== owner0`, its owner at match start.
 import {DIPLOMACY, STABILITY} from "../../constants/game/GameConstants.js";
 import {nationOf, nextId} from "../worlds/WorldState.js";
 import {atWar} from "../worlds/WorldQueries.js";
@@ -18,24 +13,19 @@ import {allyCount} from "./Relations.js";
 // A city's original owner (falls back to the current slot for saves without owner0).
 const origin = (c) => c.owner0 ?? c.slot;
 
-// Solo vs online. The `w.mySlot`-keyed modal popups below identify "the one local
-// player" — meaningful in single-player, but on the authoritative server every
-// human shares one world whose mySlot is a fixed placeholder (0). Online clients
-// therefore drive their own offer prompts off the broadcast pendingAlliance queue
-// (each filters by its real slot); the server skips the popup push entirely so the
-// shared world never carries a popup addressed to the wrong seat.
+// Online, mySlot is a placeholder on the server, so popups would reach the wrong player.
+// Online clients build their own prompts from pendingAlliance instead.
 const solo = (w) => w.meta?.mode !== "online";
 
-// Legacy saves may not carry the queues; make sure they exist before we touch them.
+// Old saves may not have these queues.
 function ensureWar(w) {
     if (!w.warPopups) w.warPopups = [];
     if (!w.pendingPeace) w.pendingPeace = [];
     if (!w.pendingAlliance) w.pendingAlliance = [];
 }
 
-// Cities each slot counts as its baseline (by owner0). Cached until the next war
-// settlement — endWar invalidates on Victory so ceded cities move to the new owner's
-// baseline instead of leaving the loser's denominator permanently inflated.
+// Cities each slot started with, by owner0. endWar clears the cache on a victory
+// so ceded cities count for the new owner.
 function startCounts(w) {
     if (w._startOwner) return w._startOwner;
     const m = {};
@@ -44,13 +34,8 @@ function startCounts(w) {
     return m;
 }
 
-// Move every city contested BETWEEN a and b: winner != null → to the winner (Victory —
-// the winner keeps all it occupied and the loser cedes); winner == null → back to its
-// origin owner (White Peace — both give back what they took from each other). Only
-// occupied cities whose {origin, holder} pair is exactly {a, b} are touched — homeland
-// and third-party occupations are left alone. On Victory the ceded city's owner0 is
-// rewritten to the winner so it counts toward the winner's post-war baseline (and no
-// longer against the loser's), keeping surrender math honest across future wars.
+// Only cities taken between a and b move: to the winner, or back home on white peace.
+// A won city's owner0 becomes the winner so later surrender math counts it right.
 function settleTerritory(w, a, b, winner) {
     for (const c of w.cities) {
         if (!c.alive) continue;
@@ -64,9 +49,8 @@ function settleTerritory(w, a, b, winner) {
     }
 }
 
-// Record a war loss on the loser — a decaying stability penalty read by
-// sim/stability.js. Only the timestamp is stored; the magnitude/duration come from
-// STABILITY at eval time so no tuning number is baked into saved state.
+// Stability.js turns this into a fading penalty. Only the time is saved, so
+// tuning STABILITY later still applies to old saves.
 function applyDefeat(w, slot) {
     const n = nationOf(w, slot);
     if (!n) return;
@@ -93,11 +77,8 @@ function dropOffers(w, a, b) {
     w.warPopups = w.warPopups.filter((p) => !(p.kind === "offer" && (p.foe === a || p.foe === b)));
 }
 
-// End the war between a and b. winner == null → White Peace (territory reverts, no
-// penalty). winner == slot → Victory for that side / Defeat for the other (winner takes
-// all it occupied, loser cedes and eats the Defeat penalty). opts.popup=false suppresses
-// the outcome popup (used when the player just chose the outcome themselves). No-op if
-// they aren't actually at war.
+// winner null means white peace; otherwise the loser cedes and takes the defeat penalty.
+// opts.popup=false skips the popup when the player just chose the outcome.
 export function endWar(w, a, b, winner = null, opts = {}) {
     ensureWar(w);
     if (!atWar(w, a, b)) return {error: "Not at war."};
@@ -117,14 +98,10 @@ export function endWar(w, a, b, winner = null, opts = {}) {
     return {ok: true};
 }
 
-// Would this AI accept a white peace with `foe` right now? The decision lives
-// in the AI's diplomacy layer (war-lifecycle state, damage ledger, personality)
-// — see ai/diplomacy/peace.js.
+// The AI's choice lives in ai/diplomacy/Peace.js.
 const aiAcceptsPeace = (w, ai, foe) => evaluatePeaceOffer(w, ai, foe);
 
-// A white-peace offer from `from` to `to`. If `to` is an AI it decides immediately; if
-// `to` is the player, a pending offer is recorded and (when it's the local player) an
-// Accept/Decline popup is raised.
+// An AI answers at once; a human gets a pending offer and, if local, a popup.
 export function offerPeace(w, from, to) {
     ensureWar(w);
     if (!atWar(w, from, to)) return {error: "Not at war."};
@@ -166,14 +143,10 @@ export function respondPeace(w, player, foe, accept) {
 
 // Alliances: proposal / answer flow, mirroring the white-peace one above.
 
-// Would this AI accept an alliance proposed by `from`? The decision lives in
-// the AI's diplomacy layer (shared enemies, strength, loyalty, the backstab
-// ledger) — see ai/diplomacy/alliance.js.
+// The AI's choice lives in ai/diplomacy/Alliance.js.
 const aiAcceptsAlliance = (w, ai, from) => evaluateAllianceOffer(w, ai, from);
 
-// An alliance proposal from `from` to `to`. If `to` is an AI it decides immediately
-// (forming the pact or refusing); if `to` is the player, a pending offer is recorded
-// and (for the local player) an Accept/Decline popup is raised.
+// An AI answers at once; a human gets a pending offer and, if local, a popup.
 export function proposeAlliance(w, from, to) {
     ensureWar(w);
     const a = nationOf(w, from),
@@ -223,28 +196,16 @@ export function respondAlliance(w, player, from, accept) {
     return r;
 }
 
-// Knock a routed belligerent out of the match. It becomes a passive NEUTRAL
-// (active = false — exactly like a non-participant) but stays on the map as
-// capturable territory, and carries a `wipedOut` flag so it reads as defeated-in-war
-// rather than a born neutral (the map tints its remnant land a darker wipeout grey).
-// Neutralizing it is what stops the "keeps surrendering" loop: nobody targets an
-// inactive nation (perception excludes them) and warTick skips it, so stray fallout
-// or in-flight strikes that keep it below the floor can't drag it into a new war and
-// re-surrender it. Idempotent.
+// A routed nation turns neutral so stray strikes can't drag it back into war and make
+// it surrender again. wipedOut makes the map tint its land darker than a born neutral.
 function wipeOut(w, n) {
     if (n.active === false && n.wipedOut) return;
     n.active = false;
     n.wipedOut = true;
 }
 
-// Auto-surrender pass (every tick): any belligerent — AI or player — whose surviving-
-// city fraction has dropped below DIPLOMACY.surrenderThreshold capitulates in every war
-// it's fighting; the foe wins. One O(cities) alive-count pass, then a scan of each
-// nation's ≤maxWars relations. atWar is re-checked before each resolution so a single
-// tick can't double-end the same war. A routed AI that actually capitulates is then
-// neutralized (wipeOut) so it's out of the war game for good; the human commander is
-// never auto-neutralized — they keep fighting their remnant (and the victory check
-// assumes the local player stays an active belligerent).
+// A nation below DIPLOMACY.surrenderThreshold of its cities loses every war it's in.
+// Only an AI is then wiped out; the victory check expects the player to stay active.
 export function warTick(w) {
     ensureWar(w);
     const start = startCounts(w);
@@ -265,13 +226,8 @@ export function warTick(w) {
     }
 }
 
-// Decapitation defeat (every tick): a nation whose entire leadership pool has been
-// wiped out (lost >= total — killed in its cities/transports, its bunker destroyed
-// by a thermonuclear strike, or the bunker captured) can no longer command. It
-// capitulates in every war it's fighting (each foe scores a Victory and takes what
-// it occupied) and is eliminated from the match. Runs AFTER reconcileLeadership has
-// finalized this tick's losses and after warTick, before the win check. Neutrals
-// (never belligerents) and nations without a leadership pool are skipped.
+// A nation that has lost all its leaders loses every war and is out of the match.
+// Runs after reconcileLeadership and warTick, before the win check.
 export function decapitationTick(w) {
     ensureWar(w);
     for (const n of w.nations) {
