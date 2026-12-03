@@ -29,10 +29,8 @@ import {
 import useDocumentMeta from "./hooks/seo/useDocumentMeta.js";
 import {SHORTCUTS, scrollToId} from "./utils/navigation/NavigationUtility.js";
 
-// One chunk per route. The landing page is what a first visit loads, and the
-// wiki's unit tables, the installer list and the admin queue are each a page
-// most visits never open — shipping them in the same bundle makes every visit
-// pay for all four.
+// Each page loads as its own file, so a visit to the home page doesn't download the
+// pages most visitors never open.
 const WikiView = lazyRoute(() => import("./views/wiki/WikiView.jsx"));
 const DownloadView = lazyRoute(() => import("./views/downloads/DownloadView.jsx"));
 const DownloadLockedView = lazyRoute(() => import("./views/downloads/DownloadLockedView.jsx"));
@@ -145,9 +143,7 @@ function Shell() {
     const [authMode, setAuthMode] = useState("signin");
     const [shortcutsOpen, setShortcutsOpen] = useState(false);
     const [hash] = useHashRoute();
-    // First match wins, home last. A chain of ternaries got a branch longer with
-    // every route and put the same test in two places — here and in the metadata
-    // call below, which is how a route ends up rendering under another's title.
+    // First match wins, home last. One list keeps each page and its title in step.
     const route =
         [
             ["wiki", isWikiRoute],
@@ -156,10 +152,8 @@ function Shell() {
             ["privacy", isPrivacyRoute],
             ["terms", isTermsRoute],
             ["contact", isContactRoute],
-            // The home page answers for the bare hash, for in-page anchors
-            // (#doctrine, #play) and for #/ itself; a hash naming a route nobody
-            // serves is a dead address and gets told so rather than being shown
-            // the home page.
+            // Home covers no hash, #/ and in-page anchors like #play. Any other unknown
+            // route gets the not-found page, not home.
             ["home", isHomeRoute],
         ].find(([, matches]) => matches(hash))?.[0] ?? "notFound";
     useDocumentMeta(route);
@@ -173,9 +167,7 @@ function Shell() {
     }, [signedIn]);
     useHotkeys(handlers);
 
-    // Accepts an optional mode ("signin" | "signup"); anything else (e.g. a click
-    // event passed as the handler) coerces to "signin", so no-arg call sites stay
-    // valid. Sign-up CTAs pass "signup" to open the modal on the create tab.
+    // Anything but "signup", such as a click event, opens the sign-in tab.
     const openSignIn = (mode) => {
         setAuthMode(mode === "signup" ? "signup" : "signin");
         setAuthOpen(true);
@@ -184,10 +176,8 @@ function Shell() {
 
     return (
         <>
-            {/* The routed pages arrive as their own chunks; the placeholder holds
-                the page's background so the swap is not a white flash, and the
-                boundary keeps a chunk that never arrives from taking the whole
-                page down with it. */}
+            {/* The placeholder keeps the background so there's no white flash. The error
+                boundary stops a page that fails to load from breaking the site. */}
             <RouteErrorBoundary resetKey={route}>
                 <Suspense fallback={<div className="min-h-dvh bg-bg" />}>
                     {route === "wiki" && <WikiView onSignIn={openSignIn} onShowShortcuts={openShortcuts} />}
@@ -210,12 +200,8 @@ function Shell() {
                 </Suspense>
             </RouteErrorBoundary>
 
-            {/* The shared TaylorURL bar, mounted here rather than inside Footer so
-                every route carries it whether or not it remembered the footer.
-                The bar paints no ground of its own and mixes its tones from the
-                colour it is mounted in, so it is given the footer's band here —
-                at the bare document root it would inherit the body and hang under
-                a dark footer as a pale strip. */}
+            {/* Here so every page has it. It takes its colors from its container, so it gets
+                the footer's background or it shows as a pale strip. */}
             <div className="border-t border-hair bg-bg text-text">
                 <SplitRail />
             </div>
