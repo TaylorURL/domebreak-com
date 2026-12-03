@@ -1,6 +1,6 @@
 import {lazy, Suspense, useEffect, useState} from "react";
 import {useReducedMotion} from "motion/react";
-import {canAffordScene} from "../lib/sceneBudget.js";
+import {canAffordScene} from "../../lib/sceneBudget.js";
 
 // Animated hero background: a pre-made, looping "defense of the United States"
 // scene on the game's real flat command map (see HeroDefenseScene). Incoming
@@ -27,7 +27,7 @@ const TILES_BASE = "https://pc9hvrpdxxi66b3t.public.blob.vercel-storage.com";
 const MIN_HOLD_MS = 1400;
 const FALLBACK_MS = 9000;
 
-const HeroDefenseScene = lazy(() => import("./landing/HeroDefenseScene.jsx"));
+const HeroDefenseScene = lazy(() => import("./HeroDefenseScene.jsx"));
 
 const LARGEST_PAINT = "largest-contentful-paint";
 
