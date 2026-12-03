@@ -1,11 +1,5 @@
-// Headless AI soak: run full matches with every nation AI-driven at fixed
-// seeds and report what the living world actually did — wars, calls to arms,
-// conquests and white peaces, alliances made and broken, who survived with how
-// much territory, how often each economy ran a deficit, force composition, and
-// step cost. Used to validate the AI pipeline and to sweep tuning knobs.
-//
-//   node scripts/ai-soak.mjs [--seeds 1,2,3] [--gameSec 3600] [--active 8] [--json]
-//                            [--set "PEACE.losingRetrySec=30;WAR_STATE.stallAfterSec=120"]
+// Plays AI-only matches at fixed seeds and reports wars, alliances, survivors and step cost, to check AI tuning.
+// node scripts/ai-soak.mjs [--seeds 1,2,3] [--gameSec 3600] [--active 8] [--json] [--set "GROUP.key=value;..."]
 import {readFileSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 import {dirname, join} from "node:path";
@@ -28,9 +22,7 @@ const gameSec = Number(arg("gameSec", 3600));
 const active = Number(arg("active", 8));
 const asJson = process.argv.includes("--json");
 
-// Tuning overrides for sweep runs: "GROUP.key=value;GROUP.key=value". The
-// tuning module's exports are live objects, so assigning properties reshapes
-// the AI for this process only.
+// --set changes the tuning for this run only: the tuning exports are live objects.
 const overrides = arg("set", "");
 for (const pair of overrides.split(";").filter(Boolean)) {
     const [path, value] = pair.split("=");
