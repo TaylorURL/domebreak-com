@@ -28,7 +28,15 @@ import {
 } from "../../models/worlds/World.js";
 import {FALLOUT, INTERCEPT_CAP, WARHEAD_ICON} from "../../constants/game/GameConstants.js";
 import {fmtGdp, fmtKm, fmtNet} from "../../utils/formatting/FormatUtility.js";
-import {prodEta, prodGroups, prodIcon, prodLabel, prodSite, prodTime, PROD_CATEGORIES} from "../lib/prod.js";
+import {
+    prodEta,
+    prodGroups,
+    prodIcon,
+    prodLabel,
+    prodSite,
+    prodTime,
+    PROD_CATEGORIES,
+} from "../../utils/production/ProductionLabelUtility.js";
 import {hotbarKeyOf} from "../../constants/hotbar/HotbarConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {miniButton} from "../lib/variants.js";

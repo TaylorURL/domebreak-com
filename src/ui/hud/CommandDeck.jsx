@@ -2,7 +2,7 @@ import {UNIT_ICON, unitLabel, unitLockReason, WARHEAD_ORDER, WARHEADS} from "../
 import {WARHEAD_ICON} from "../../constants/game/GameConstants.js";
 import UnitIcon from "../common/UnitIcon.jsx";
 import HudTooltip from "./HudTooltip.jsx";
-import {prodLabel, prodTime} from "../lib/prod.js";
+import {prodLabel, prodTime} from "../../utils/production/ProductionLabelUtility.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {HOTBAR} from "../../constants/hotbar/HotbarConstants.js";
 import {unitPhrase} from "../../utils/news/NewsHeadlineUtility.js";
