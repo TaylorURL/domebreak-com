@@ -4,10 +4,8 @@ import {button, card, iconButton, overlay, menuTitle} from "../../../../constant
 import Icon from "../../../../components/icons/Icon.jsx";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 
-// In-game command reference. Reads the live key bindings so rebinds show through,
-// and lays out every control the map surface responds to — including the ones
-// nothing else advertises, like camera pan and shift-click to bulk-order or
-// place several. Toggle with the ? key; Esc or ? closes it.
+// Lists every control, including hidden ones like Shift-click. It reads the player's own
+// key bindings, so changed keys show up here.
 
 // A single keycap. `mouse` renders a wider pill for pointer actions (L-Click,
 // Scroll) so they read apart from keyboard keys.
