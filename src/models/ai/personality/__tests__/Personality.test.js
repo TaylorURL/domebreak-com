@@ -4,9 +4,9 @@
 // divergence across slots/isos/seeds, trait bounds, serialization onto the
 // nation, and the no-reseed guarantee for an existing vector.
 import {describe, expect, it} from "vitest";
-import {createWorld} from "../../../src/models/worlds/World.js";
-import {TRAITS, ensurePersonality} from "../../../src/models/ai/personality/Personality.js";
-import {PERSONALITY} from "../../../src/constants/ai/AITuningConstants.js";
+import {createWorld} from "../../../worlds/World.js";
+import {TRAITS, ensurePersonality} from "../Personality.js";
+import {PERSONALITY} from "../../../../constants/ai/AITuningConstants.js";
 
 // Two nations on their real soil (placement never matters for personality, but
 // the roster mirrors a normal match). isoB/seed vary per test.
