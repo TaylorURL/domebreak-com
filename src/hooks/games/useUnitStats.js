@@ -51,9 +51,8 @@ export function useUnitStats({w, mySlot, armOf}) {
             rows.push(["Status", u.dest ? "On the March" : "Holding"]);
         }
         if (def.airSpeed) rows.push(["Air Speed", `${def.airSpeed} kn`]);
-        // Your own warhead platforms surface their loadout through the PAYLOAD picker
-        // (the source of truth), so don't also print a fixed one-round "Armament" line
-        // that would contradict it. Enemy platforms keep the flavor readout.
+        // The player's own launchers show their load in the payload picker, so a fixed "Armament" line
+        // would contradict it. Enemy launchers keep that line.
         const arm = def.warheads && u.slot === mySlot ? null : armOf(u.type, u.slot);
         if (arm) rows.push(["Armament", arm]);
         rows.push(["Upkeep", `${def.upkeep}/s`]);
