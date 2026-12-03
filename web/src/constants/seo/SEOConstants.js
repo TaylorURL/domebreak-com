@@ -1,18 +1,11 @@
-// Head metadata per route. The site is one document with hash routes, so a
-// crawler that renders JavaScript sees whichever head the route left behind —
-// which means the title, description and canonical have to be set on every
-// route change rather than baked once into index.html.
-//
-// SITE_URL is the origin every absolute URL on the page is built from: the
-// canonical, the share-card image, and the @id of every structured-data node.
-// A relative path in any of those resolves against nothing, because they are
-// all read away from the page they came from.
+// Titles and descriptions are set on every route change, since the site is one page. URLs
+// here must be absolute, so they start from SITE_URL.
 export const SITE_URL = "https://domebreak.com";
 
 export const abs = (path) => new URL(path, SITE_URL).href;
 
-// Each route names itself. Titles run 30-60 characters and descriptions 120-160
-// so neither is truncated in a result, and no two routes share either.
+// Titles are 30-60 characters and descriptions 120-160, so search results don't cut them
+// off. Each must be unique.
 export const ROUTES = {
     home: {
         path: "/",
