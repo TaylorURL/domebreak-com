@@ -1,9 +1,5 @@
-// Deliberate divestment. When the budget flags a structural deficit the AI
-// sheds the redundant hull costing it the most upkeep (a battered one ranks
-// slightly ahead of a fresh one) — never a defender covering the capital or the
-// bunker, never an engaged unit, never the last of a kind, never industry
-// (industry is the way OUT of deficit), and biased by the current doctrine's
-// scrapBias so a projection navy is the last thing a projection nation sells.
+// In deficit, scraps the spare unit with the highest upkeep. It never scraps capital or bunker defenders,
+// fighting units, the last of a type, or industry, and follows the doctrine's scrapBias.
 import {UNITS} from "../../../constants/game/GameConstants.js";
 import {haversine} from "../../../utils/geo/GeodesicUtility.js";
 import {PLACE} from "../../../constants/ai/AITuningConstants.js";
