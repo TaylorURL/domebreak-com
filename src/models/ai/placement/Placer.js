@@ -1,9 +1,5 @@
-// Role-aware placement, threat-map informed. Takes a unit type and answers with
-// {lng, lat}, or null to skip the build. Siting reads the frame:
-// defense goes to the worst uncovered threat gap its intercept class answers,
-// offense points at the priority war axis, industry hides in the quietest
-// ground, command maximizes distance from enemy reach, sensors fan out the
-// radar picture toward the inbound bearings.
+// Picks a spot {lng, lat} for a unit type, or null to skip the build. Defense covers the biggest threat
+// gap, offense faces the main war, and industry and command hide in quiet ground.
 import {UNITS} from "../../../constants/game/GameConstants.js";
 import {haversine} from "../../../utils/geo/GeodesicUtility.js";
 import {topGaps} from "../perception/ThreatMap.js";
@@ -33,9 +29,8 @@ function pressureAt(threats, lng, lat) {
     return best;
 }
 
-// The war front placement orients to: the highest-priority war's foe capital
-// (decap outranks capture outranks counter-value outranks attrition — the same
-// order the fires layer prosecutes), else the peacetime front.
+// The front to face: the enemy capital in the top-priority war (same order as the fires layer), or
+// the peacetime front.
 const FRONT_RANK = {decap: 0, capture: 1, cityStrike: 2, attritional: 3};
 
 function placementFront(frame, warPlans) {
@@ -58,10 +53,8 @@ export function makePlacer(w, frame, warPlans) {
 
     const defenseSpot = (type) => {
         const def = UNITS[type];
-        // Anti-ballistic batteries (and Aegis) answer ballistic pressure; every
-        // other layer answers total pressure over value. Anchor on the worst
-        // matching gap cell not already covered, falling back to the most
-        // valuable uncovered protect-point when no gap cell yields a spot.
+        // Anti-ballistic defenses look at ballistic pressure, others at all of it. Use the worst uncovered
+        // gap, or else the most valuable uncovered city.
         const wantBallistic = !!def.antiBallistic || type === "aegis";
         const gaps = topGaps(frame.threats, PLACE.gapTopK, wantBallistic ? (c) => c.ballistic > 0 : null);
         for (const cell of gaps) {
@@ -79,9 +72,7 @@ export function makePlacer(w, frame, warPlans) {
         // wherever the interior has room.
         const forward = (def.range || 0) < 12000;
         const anchors = forward ? citiesByDistance(cities, front, true) : citiesByDistance(cities, front, false);
-        // Bounded anchor walk: trying several anchors keeps a saturated city from
-        // stalling the build, but each candidate spot pays a world-wide separation
-        // check, so a 50-city nation must not exhaust its whole map per build.
+        // Try a few cities, not all: each try runs a slow spacing check over the whole world.
         for (const anchor of anchors.slice(0, 6)) {
             const spot = spotAround(w, slot, anchor, forward ? front : null, "offense", false, myUnits);
             if (spot) return spot;
@@ -90,9 +81,7 @@ export function makePlacer(w, frame, warPlans) {
     };
 
     const industrySpot = () => {
-        // Quietest ground first: order anchors by live threat pressure, so a
-        // battered frontier city never anchors a factory while a calm one
-        // stands. The spot itself is then biased away from the front.
+        // Try the calmest cities first, and lean the spot away from the front.
         const anchors = cities
             .map((c) => [c, pressureAt(frame.threats, c.lng, c.lat)])
             .sort((a, b) => a[1] - b[1] || 0)
@@ -105,8 +94,7 @@ export function makePlacer(w, frame, warPlans) {
     };
 
     const commandSpot = () => {
-        // Deep interior, low pressure, and existing defense density all count —
-        // the bunker hides where enemy reach is thinnest and friends are thick.
+        // The bunker goes deep inland, where threats are low and defenses are many.
         let best = null,
             bestScore = -Infinity;
         for (const c of cities) {
