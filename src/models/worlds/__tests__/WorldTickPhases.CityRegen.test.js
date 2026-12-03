@@ -1,7 +1,5 @@
-// City reconstruction: a damaged-but-living city with people still in it rebuilds
-// hp toward maxHp every tick, provided its owner is still standing — alive and not
-// inside the post-surrender defeat window. Destroyed cities (their population is
-// gone) and 0-pop cities never rebuild. Deterministic, no RNG, no I/O.
+// Checks that a damaged city with people rebuilds unless its owner is dead or recently
+// surrendered, and that destroyed or empty cities never do.
 import {describe, expect, it} from "vitest";
 import {healCities} from "../World.js";
 import {CITY_REGEN, STABILITY} from "../../../constants/game/GameConstants.js";
