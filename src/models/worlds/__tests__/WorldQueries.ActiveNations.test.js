@@ -1,7 +1,4 @@
-// Bounded-match / neutral-world model: victory resolves against the
-// ACTIVE set (passive neutrals never block a win), and active nations are seeded
-// scattered across the globe. Neutrals are non-interactable scenery — never targeted
-// or captured. Deterministic, no RNG, no I/O.
+// Checks that neutrals never block a win and that fighting nations are spread across the globe.
 import {describe, expect, it} from "vitest";
 import {stepVictory} from "../WorldTickPhases.js";
 import {isActive} from "../WorldQueries.js";
@@ -17,8 +14,8 @@ const city = (slot, pop, alive = true) => ({slot, pop, alive});
 
 describe("victory resolves against the active set", () => {
     it("test_victory_last_active_standing_wins_ignoring_neutrals", () => {
-        // Me (active) holds a city; my only rival (active) holds none → eliminated;
-        // a populous neutral still stands but must NOT keep the game going.
+        // The player holds a city and the only rival holds none. A big neutral
+        // still stands but must not keep the game going.
         const nations = [nat(0, true), nat(1, true), nat(2, false)];
         const w = world(nations, [city(0, 100), city(2, 300)]); // rival (1) holds nothing
         stepVictory(w);
@@ -44,14 +41,14 @@ describe("victory resolves against the active set", () => {
 
     it("test_player_elimination_is_defeat", () => {
         const nations = [nat(0, true), nat(1, true)];
-        const w = world(nations, [city(1, 100)]); // I hold nothing
+        const w = world(nations, [city(1, 100)]); // the player holds nothing
         stepVictory(w);
         expect(w.over).toBe(true);
         expect(w.winnerSlot).toBe(null);
     });
 
     it("test_domination_over_world_population_wins_with_rival_alive", () => {
-        // Captured neutrals count toward my share of the WHOLE world's population.
+        // Captured neutrals count toward the player's share of the whole world's population.
         const nations = [nat(0, true), nat(1, true), nat(2, false)];
         const w = world(nations, [city(0, 600), city(1, 100), city(2, 300)]); // 600/1000 = 0.6 ≥ 0.5
         stepVictory(w);
@@ -87,9 +84,8 @@ describe("online victory has no single 'me' — one player's death never ends th
     });
 
     it("test_an_eliminated_player_does_not_end_the_match_for_the_survivors", () => {
-        // Slot 0 (the "me" the setup happened to pick) is wiped out, but two active
-        // nations fight on — the war must continue, not end in a false Annihilation.
-        // A populous neutral (slot 3) keeps either survivor's share below domination.
+        // Slot 0 is wiped out but two nations fight on, so the game must go on.
+        // The big neutral in slot 3 keeps both survivors below the winning share.
         const nations = [nat(0, true), nat(1, true), nat(2, true), nat(3, false)];
         const w = online(nations, [city(1, 100), city(2, 100), city(3, 300)]); // slot 0 holds nothing
         stepVictory(w);
@@ -154,9 +150,8 @@ describe("active-nation seeding is scattered", () => {
     });
 
     it("test_a_full_twelve_human_lobby_keeps_every_participant_active", () => {
-        // Every human claims an active belligerent slot: a 12-participant roster
-        // must field all 12 as active even when the scatter count is left at the
-        // singleplayer default (participants are never dropped to hit the count).
+        // All 12 human players must fight, even when the count is left at the
+        // single-player default.
         const isos = ["US", "CN", "RU", "DE", "IN", "GB", "FR", "JP", "KR", "IT", "BR", "CA"];
         const cities = Object.fromEntries(isos.map((iso, i) => [iso, [{lng: i * 30 - 165, lat: 0, cap: true}]]));
         const picked = pickActiveIsos({cities}, isos, [], NEUTRAL.defaultActive);
