@@ -13,7 +13,7 @@ import {
 import {SLOT_COLOR} from "../../constants/game/GameConstants.js";
 import {fromGid3, toGid3} from "../../constants/countries/ISO3Constants.js";
 import {DEFAULT_RULES, normalizeRules} from "../../models/games/GameRules.js";
-import GameRulesForm from "../../ui/screens/GameRulesForm.jsx";
+import GameRulesForm from "../../components/rules/GameRulesForm.jsx";
 import {menuScreen, menuBg, menuInner, menuTitle, menuButton} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 

@@ -1,7 +1,7 @@
 import {useState} from "react";
 import Flag from "../../components/icons/Flag.jsx";
 import Icon from "../../components/icons/Icon.jsx";
-import GameRulesForm from "../../ui/screens/GameRulesForm.jsx";
+import GameRulesForm from "../../components/rules/GameRulesForm.jsx";
 import AiNationPicker from "./parts/AINationPicker.jsx";
 import {DEFAULT_RULES, normalizeRules} from "../../models/games/GameRules.js";
 import {button, card, chip, menuTitle, row} from "../../constants/styles/VariantConstants.js";
