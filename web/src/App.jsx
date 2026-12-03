@@ -5,7 +5,7 @@ import Hero from "./components/landing/Hero.jsx";
 import Manifesto from "./components/landing/Manifesto.jsx";
 import PlayBand from "./components/landing/PlayBand.jsx";
 import ShowcaseSection from "./components/landing/ShowcaseSection.jsx";
-import StatBand from "./components/StatBand.jsx";
+import StatBand from "./components/landing/StatBand.jsx";
 import FeatureGrid from "./components/landing/FeatureGrid.jsx";
 import CtaBand from "./components/CtaBand.jsx";
 import Footer from "./components/layout/Footer.jsx";
