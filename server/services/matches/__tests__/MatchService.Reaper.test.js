@@ -1,6 +1,5 @@
-// A match with no connected human must free its capacity slot after the abandon
-// grace; a match with a live socket must not. Guards against an AI-vs-AI game
-// that never ends holding a MAX_MATCHES slot forever.
+// A match with nobody connected must close after the grace period, so an AI-only game can't hold a slot
+// forever; a match with a player connected must not.
 import {describe, expect, it} from "vitest";
 
 // MatchService.js pulls in ServerConfig.js, which reads these at import time. A 1s grace keeps
