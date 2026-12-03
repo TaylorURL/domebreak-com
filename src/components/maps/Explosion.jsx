@@ -1,14 +1,7 @@
-// Compact detonation, played in four beats: the flash blows out, the burn
-// billows, three shock rings expand and thin while the sparks fan out under
-// them, and two grey wisps drift off it. It burns white-hot at the core and
-// falls away through grey; kinds differ only in scale and in the shock ring's
-// accent (set in CSS). Pure transform/opacity animation so many can play at once
-// without jank. Lifetime stays under the 850ms unmount timeout in
-// GameView/AttractSim.
+// An explosion animation. It uses only transform and opacity so many can play at once, and it must finish
+// within the 850ms after which GameView and AttractSim remove it.
 
-// Eight sparks on an even fan (golden-angle offset) with per-spark distance and
-// size variance, precomputed so the spread is lively but stable per mount. They
-// ride out with the shock rings, so the stagger starts where that beat does.
+// Eight sparks with set distances and sizes, worked out once so they look the same every time.
 const SPARKS = Array.from({length: 8}, (_, i) => ({
     a: Math.round(i * 137.5) % 360,
     dist: 7 + (i % 3) * 3, // 7 / 10 / 13 px throw
