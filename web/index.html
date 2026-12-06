@@ -339,6 +339,105 @@
                 }
             })();
         </script>
+        <!-- Globals the built chunks name outright, defined here for browsers that do not have
+             them. The build target only rewrites syntax; a missing global is still missing, so
+             motion's frame loop reading a bare `queueMicrotask` at the top of its module killed
+             the whole bundle before React mounted on older Android browsers. These are the four
+             the live chunks use without a guard, each written in ES5 so this script itself parses
+             everywhere, and each defined only when the browser has none of its own. -->
+        <script>
+            (function () {
+                var root = window;
+
+                // @supabase/supabase-js and maplibre-gl read `globalThis` with no guard.
+                if (typeof globalThis === "undefined") {
+                    try {
+                        root.globalThis = root;
+                    } catch (ignored) {}
+                }
+
+                // A resolved promise's callback runs in a microtask, same as the real thing. An
+                // error inside it has to stay uncaught, so it is rethrown from a timer instead of
+                // becoming a rejection nobody handles.
+                if (typeof root.queueMicrotask !== "function") {
+                    root.queueMicrotask =
+                        typeof Promise === "function"
+                            ? function (callback) {
+                                  Promise.resolve()
+                                      .then(callback)
+                                      .catch(function (error) {
+                                          setTimeout(function () {
+                                              throw error;
+                                          }, 0);
+                                      });
+                              }
+                            : function (callback) {
+                                  setTimeout(callback, 0);
+                              };
+                }
+
+                // motion's pointer gestures and the release-version fetch both construct an
+                // AbortController outright. `fetch` on a browser this old ignores the signal, so
+                // the request itself still runs to the end; what this gives back is the state the
+                // site's own code reads, so a cancelled request is treated as cancelled.
+                if (typeof root.AbortController !== "function") {
+                    var Signal = function () {
+                        this.aborted = false;
+                        this.reason = undefined;
+                        this.onabort = null;
+                        this.listeners = [];
+                    };
+                    Signal.prototype.addEventListener = function (type, listener) {
+                        if (type === "abort" && listener) this.listeners.push(listener);
+                    };
+                    Signal.prototype.removeEventListener = function (type, listener) {
+                        for (var i = this.listeners.length - 1; i >= 0; i -= 1)
+                            if (this.listeners[i] === listener) this.listeners.splice(i, 1);
+                    };
+                    Signal.prototype.throwIfAborted = function () {
+                        if (this.aborted) throw this.reason;
+                    };
+                    var Controller = function () {
+                        this.signal = new Signal();
+                    };
+                    Controller.prototype.abort = function (reason) {
+                        var signal = this.signal;
+                        if (signal.aborted) return;
+                        signal.aborted = true;
+                        if (reason === undefined) {
+                            // Callers tell a cancelled request from a failed one by this name.
+                            reason = new Error("The operation was aborted.");
+                            reason.name = "AbortError";
+                        }
+                        signal.reason = reason;
+                        var event = {type: "abort", target: signal};
+                        if (typeof signal.onabort === "function") signal.onabort(event);
+                        var waiting = signal.listeners.slice();
+                        for (var i = 0; i < waiting.length; i += 1) waiting[i](event);
+                    };
+                    root.AbortController = Controller;
+                }
+
+                // The wiki, the admin view and the account code all call Object.fromEntries.
+                if (typeof Object.fromEntries !== "function") {
+                    Object.fromEntries = function (entries) {
+                        if (entries === null || entries === undefined)
+                            throw new TypeError("Object.fromEntries needs a list of entries");
+                        var out = {};
+                        var i;
+                        if (typeof entries.length === "number") {
+                            for (i = 0; i < entries.length; i += 1) out[entries[i][0]] = entries[i][1];
+                            return out;
+                        }
+                        // Map and URLSearchParams hand forEach the value first and the key second.
+                        entries.forEach(function (value, key) {
+                            out[key] = value;
+                        });
+                        return out;
+                    };
+                }
+            })();
+        </script>
         <!-- Analytics. The site key is meant to be public; the collector accepts it only from
              this site. -->
         <script
@@ -371,6 +470,41 @@
                 var MARK = "domebreak:boot-retry";
                 var root = document.getElementById("root");
                 var settled = false;
+
+                // Whether this address already carries a reload's parameter. Read by field rather
+                // than by substring, so a parameter merely ending in "retry" is not mistaken for it.
+                function fields() {
+                    return location.href.split("#")[0].split("?").slice(1).join("?").split("&");
+                }
+
+                function reloaded() {
+                    var parts = fields();
+                    for (var i = 0; i < parts.length; i += 1) if (parts[i].split("=")[0] === "retry") return true;
+                    return false;
+                }
+
+                // This address with any reload parameter taken out, so a second one replaces the
+                // first instead of being added to it and the address cannot grow without end.
+                function withoutRetry() {
+                    var parts = fields();
+                    var kept = [];
+                    for (var i = 0; i < parts.length; i += 1) {
+                        if (parts[i] && parts[i].split("=")[0] !== "retry") kept.push(parts[i]);
+                    }
+                    return location.href.split("#")[0].split("?")[0] + (kept.length ? "?" + kept.join("&") : "");
+                }
+
+                // One reload is all a visitor gets. The address is asked as well as session
+                // storage, because a browser that drops session storage between navigations would
+                // otherwise reload for ever and never finish.
+                function alreadyTried() {
+                    if (reloaded()) return true;
+                    try {
+                        return !!sessionStorage.getItem(MARK);
+                    } catch (e) {
+                        return false;
+                    }
+                }
 
                 function booted() {
                     if (window.__domebreakBooted) return true;
@@ -412,22 +546,14 @@
                 function recover() {
                     if (settled || booted()) return;
                     settled = true;
-                    var spent;
-                    try {
-                        spent = sessionStorage.getItem(MARK);
-                    } catch (e) {
-                        // Without session storage the reload can't be counted, which could
-                        // loop forever.
-                        return notice();
-                    }
-                    if (spent) return notice();
+                    if (alreadyTried()) return notice();
                     try {
                         sessionStorage.setItem(MARK, "1");
                     } catch (e) {
-                        return notice();
+                        // Session storage is unavailable, so the address carries the count alone.
                     }
                     // A fresh query parameter skips any cache that served the broken page.
-                    var base = location.href.split("#")[0];
+                    var base = withoutRetry();
                     base += (base.indexOf("?") < 0 ? "?" : "&") + "retry=" + Date.now().toString(36);
                     location.replace(base + location.hash);
                 }
@@ -448,11 +574,17 @@
                 setTimeout(recover, 9000);
 
                 // Hand the reload back once the page is working, so a failure later
-                // in this tab is recovered too rather than going straight to notice.
+                // in this tab is recovered too rather than going straight to notice. The
+                // parameter goes off the address at the same time, for the same reason and
+                // because the visitor should not be left looking at it.
                 setTimeout(function () {
                     if (!booted()) return;
                     try {
                         sessionStorage.removeItem(MARK);
+                    } catch (e) {}
+                    if (!reloaded()) return;
+                    try {
+                        history.replaceState(null, "", withoutRetry() + location.hash);
                     } catch (e) {}
                 }, 1500);
             })();
