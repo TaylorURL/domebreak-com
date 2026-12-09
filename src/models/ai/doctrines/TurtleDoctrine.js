@@ -12,7 +12,7 @@ import {
     wantList,
 } from "./DoctrineWants.js";
 
-export default {
+const TurtleDoctrine = {
     id: "turtle",
     score(frame, personality, posture) {
         let s = 0.2 + personality.paranoia * 0.3;
@@ -35,3 +35,5 @@ export default {
     patrols: () => ({size: WANTS.patrolSize, awacs: true}),
     scrapBias: {offense: 1.4, naval: 1.3, ground: 1.2, defense: 0.6},
 };
+
+export default TurtleDoctrine;

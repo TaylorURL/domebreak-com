@@ -3,7 +3,7 @@ import {ArrowLeft} from "lucide-react";
 import Nav from "../../components/layout/Nav.jsx";
 import Footer from "../../components/layout/Footer.jsx";
 import Reveal from "../../components/landing/Reveal.jsx";
-import {Eyebrow} from "../../components/brand/Primitives.jsx";
+import {Eyebrow} from "../../components/brand/Eyebrow.jsx";
 import PlayCTA from "../../components/landing/PlayCTA.jsx";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {button, ctaRow} from "../../constants/styles/VariantConstants.js";

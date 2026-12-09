@@ -14,7 +14,7 @@ import {
     wantList,
 } from "./DoctrineWants.js";
 
-export default {
+const SteamrollerDoctrine = {
     id: "steamroller",
     score(frame, personality) {
         let best = 0;
@@ -45,3 +45,5 @@ export default {
     patrols: (frame) => ({size: frame.world.atWar ? WANTS.patrolSize : 0, awacs: frame.world.atWar}),
     scrapBias: {naval: 1.4, offense: 1.1, ground: 0.6},
 };
+
+export default SteamrollerDoctrine;

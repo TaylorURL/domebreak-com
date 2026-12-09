@@ -1,5 +1,5 @@
 import Reveal from "./Reveal.jsx";
-import {Eyebrow} from "../brand/Primitives.jsx";
+import {Eyebrow} from "../brand/Eyebrow.jsx";
 import GameIcon from "../icons/GameIcon.jsx";
 
 // Icons are the game's own unit/asset art (from /icons), tinted to match.

@@ -2,7 +2,7 @@ import {useEffect} from "react";
 import Nav from "./Nav.jsx";
 import Footer from "./Footer.jsx";
 import Reveal from "../landing/Reveal.jsx";
-import {Eyebrow} from "../brand/Primitives.jsx";
+import {Eyebrow} from "../brand/Eyebrow.jsx";
 
 // Shared by Privacy and Terms, which differ only in their heading and sections.
 export default function LegalShell({eyebrow, title, intro, updated, sections, onSignIn, onShowShortcuts}) {

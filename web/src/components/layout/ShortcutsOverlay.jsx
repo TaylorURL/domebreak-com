@@ -2,7 +2,7 @@ import {useEffect} from "react";
 import {AnimatePresence, motion, useReducedMotion} from "motion/react";
 import {X} from "lucide-react";
 import {SHORTCUTS} from "../../utils/navigation/NavigationUtility.js";
-import {Eyebrow} from "../brand/Primitives.jsx";
+import {Eyebrow} from "../brand/Eyebrow.jsx";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {panel} from "../../constants/styles/VariantConstants.js";
 

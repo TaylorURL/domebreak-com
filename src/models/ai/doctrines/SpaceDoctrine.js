@@ -12,7 +12,7 @@ import {
     wantList,
 } from "./DoctrineWants.js";
 
-export default {
+const SpaceDoctrine = {
     id: "space",
     score(frame, personality) {
         if (frame.me.gdp < DOCTRINE.spaceGdpMin || personality.spaceRush < DOCTRINE.spaceRushMin) return 0;
@@ -32,3 +32,5 @@ export default {
     patrols: (frame) => ({size: frame.world.atWar ? WANTS.patrolSize : 0, awacs: frame.world.atWar}),
     scrapBias: {ground: 1.3, naval: 1.2},
 };
+
+export default SpaceDoctrine;

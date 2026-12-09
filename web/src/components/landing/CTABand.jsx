@@ -2,7 +2,7 @@ import {useRef} from "react";
 import {motion, useReducedMotion, useScroll, useTransform} from "motion/react";
 import Reveal from "./Reveal.jsx";
 import PlayCTA from "./PlayCTA.jsx";
-import {Eyebrow} from "../brand/Primitives.jsx";
+import {Eyebrow} from "../brand/Eyebrow.jsx";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {button, ctaRow} from "../../constants/styles/VariantConstants.js";
 

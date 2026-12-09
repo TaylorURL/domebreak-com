@@ -3,7 +3,7 @@ import {Lock, Loader2, LogIn, ShieldAlert, RotateCw, Inbox} from "lucide-react";
 import Nav from "../../components/layout/Nav.jsx";
 import Footer from "../../components/layout/Footer.jsx";
 import Reveal from "../../components/landing/Reveal.jsx";
-import {Eyebrow} from "../../components/brand/Primitives.jsx";
+import {Eyebrow} from "../../components/brand/Eyebrow.jsx";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {button, chip, panel} from "../../constants/styles/VariantConstants.js";
 import {useAccount} from "../../hooks/accounts/useAccount.js";

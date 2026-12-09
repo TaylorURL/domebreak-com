@@ -12,7 +12,7 @@ import {
     wantList,
 } from "./DoctrineWants.js";
 
-export default {
+const FirstStrikeDoctrine = {
     id: "firstStrike",
     score(frame, personality, posture) {
         let s = personality.decapFocus >= DOCTRINE.firstStrikeDecap ? 0.45 + personality.decapFocus * 0.4 : 0.15;
@@ -34,3 +34,5 @@ export default {
     patrols: (frame) => ({size: frame.world.atWar ? WANTS.patrolSize : 0, awacs: frame.world.atWar}),
     scrapBias: {ground: 1.4, naval: 1.3, offense: 0.6},
 };
+
+export default FirstStrikeDoctrine;

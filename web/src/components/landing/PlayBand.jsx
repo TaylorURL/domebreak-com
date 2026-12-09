@@ -2,7 +2,7 @@ import {Check} from "lucide-react";
 import Reveal from "./Reveal.jsx";
 import GameIcon from "../icons/GameIcon.jsx";
 import PlayCTA from "./PlayCTA.jsx";
-import {Eyebrow} from "../brand/Primitives.jsx";
+import {Eyebrow} from "../brand/Eyebrow.jsx";
 import {button, panel} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 
