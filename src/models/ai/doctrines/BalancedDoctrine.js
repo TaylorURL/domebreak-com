@@ -14,7 +14,7 @@ import {
     wantList,
 } from "./DoctrineWants.js";
 
-export default {
+const BalancedDoctrine = {
     id: "balanced",
     score: () => 0.5,
     wants(frame, focus) {
@@ -33,3 +33,5 @@ export default {
     patrols: (frame) => ({size: frame.world.atWar ? WANTS.patrolSize : 0, awacs: frame.world.atWar}),
     scrapBias: {},
 };
+
+export default BalancedDoctrine;

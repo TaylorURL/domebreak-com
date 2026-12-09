@@ -339,12 +339,8 @@
                 }
             })();
         </script>
-        <!-- Globals the built chunks name outright, defined here for browsers that do not have
-             them. The build target only rewrites syntax; a missing global is still missing, so
-             motion's frame loop reading a bare `queueMicrotask` at the top of its module killed
-             the whole bundle before React mounted on older Android browsers. These are the four
-             the live chunks use without a guard, each written in ES5 so this script itself parses
-             everywhere, and each defined only when the browser has none of its own. -->
+        <!-- Globals the chunks use bare, set only if missing, in ES5 so it parses anywhere. The build adds no globals:
+             motion's frame loop's bare queueMicrotask killed the bundle before React mounted on old Android. -->
         <script>
             (function () {
                 var root = window;
@@ -356,9 +352,8 @@
                     } catch (ignored) {}
                 }
 
-                // A resolved promise's callback runs in a microtask, same as the real thing. An
-                // error inside it has to stay uncaught, so it is rethrown from a timer instead of
-                // becoming a rejection nobody handles.
+                // Runs in a microtask like the real one; an error is rethrown from a timer so it stays uncaught instead
+                // of becoming a rejection nobody handles.
                 if (typeof root.queueMicrotask !== "function") {
                     root.queueMicrotask =
                         typeof Promise === "function"
@@ -376,10 +371,8 @@
                               };
                 }
 
-                // motion's pointer gestures and the release-version fetch both construct an
-                // AbortController outright. `fetch` on a browser this old ignores the signal, so
-                // the request itself still runs to the end; what this gives back is the state the
-                // site's own code reads, so a cancelled request is treated as cancelled.
+                // motion's gestures and the release-version fetch construct AbortController. Old fetch ignores the
+                // signal and runs on; this gives the site's code the right aborted state for a cancel.
                 if (typeof root.AbortController !== "function") {
                     var Signal = function () {
                         this.aborted = false;
@@ -494,9 +487,8 @@
                     return location.href.split("#")[0].split("?")[0] + (kept.length ? "?" + kept.join("&") : "");
                 }
 
-                // One reload is all a visitor gets. The address is asked as well as session
-                // storage, because a browser that drops session storage between navigations would
-                // otherwise reload for ever and never finish.
+                // One reload per visitor. The address is checked as well as sessionStorage: a browser that drops
+                // sessionStorage between navigations would otherwise reload forever.
                 function alreadyTried() {
                     if (reloaded()) return true;
                     try {
@@ -573,10 +565,8 @@
                 // a timeout is the backstop behind the one above.
                 setTimeout(recover, 9000);
 
-                // Hand the reload back once the page is working, so a failure later
-                // in this tab is recovered too rather than going straight to notice. The
-                // parameter goes off the address at the same time, for the same reason and
-                // because the visitor should not be left looking at it.
+                // Once booted, clear the reload mark and the retry parameter: either left would send a later failure
+                // in this tab to the notice, and the visitor isn't left looking at the parameter.
                 setTimeout(function () {
                     if (!booted()) return;
                     try {

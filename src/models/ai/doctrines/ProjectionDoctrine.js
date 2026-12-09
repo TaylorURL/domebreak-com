@@ -13,7 +13,7 @@ import {
     wantList,
 } from "./DoctrineWants.js";
 
-export default {
+const ProjectionDoctrine = {
     id: "projection",
     score(frame, personality) {
         if (!frame.me.coastal) return 0;
@@ -36,3 +36,5 @@ export default {
     patrols: () => ({size: WANTS.patrolSize, awacs: true}),
     scrapBias: {ground: 1.4, offense: 1.1, naval: 0.6},
 };
+
+export default ProjectionDoctrine;
