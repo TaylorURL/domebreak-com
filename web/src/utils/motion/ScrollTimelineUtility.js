@@ -22,18 +22,22 @@
  * @returns {boolean} Whether native scroll-driven timelines are left in place.
  */
 export function keepWorkingScrollTimelines() {
-    if (typeof window === "undefined" || typeof document === "undefined") return false;
-    if (typeof window.ViewTimeline !== "function") return false;
-    const subject = document.createElement("div");
     try {
-        new window.ViewTimeline({subject, axis: "y"});
-        return true;
-    } catch {
+        if (typeof window === "undefined" || typeof document === "undefined") return false;
+        if (typeof window.ViewTimeline !== "function") return false;
+        const subject = document.createElement("div");
         try {
-            delete window.ViewTimeline;
+            new window.ViewTimeline({subject, axis: "y"});
+            return true;
         } catch {
-            window.ViewTimeline = undefined;
+            try {
+                delete window.ViewTimeline;
+            } catch {
+                window.ViewTimeline = undefined;
+            }
+            return typeof window.ViewTimeline === "function";
         }
+    } catch {
         return false;
     }
 }
