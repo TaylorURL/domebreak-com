@@ -54,7 +54,7 @@ export default function PlayBand({onSignIn}) {
                             </span>
                             <span className="flex items-center gap-2">
                                 <span className="db-led db-led-ok" />
-                                Servers live
+                                Peer-to-peer multiplayer
                             </span>
                         </div>
                     </Reveal>

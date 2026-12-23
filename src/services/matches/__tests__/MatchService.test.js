@@ -1,21 +1,18 @@
 // A match from start to finish: building the world, the opening pause, commands, reconnects, closing empty
 // matches and saving results.
+import {readFileSync} from "node:fs";
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
+import {Match} from "../MatchService.js";
+import {unpack} from "../../../models/matches/Snapshot.js";
 
-// ServerConfig.js reads these on import. The windows keep quick tests inside the opening pause, so the
-// world never steps, but are short enough to skip past on purpose.
-process.env.SUPABASE_URL ||= "http://localhost";
-process.env.SUPABASE_SERVICE_ROLE_KEY ||= "test-key";
-process.env.GD_MATCH_START_PAUSE_S ||= "30";
-process.env.GD_ABANDON_GRACE_S ||= "2";
-process.env.GD_RECONNECT_GRACE_S ||= "1";
-const {Match} = await import("../MatchService.js");
+const readJSON = (path) => JSON.parse(readFileSync(new URL(`../../../../public/${path}`, import.meta.url), "utf8"));
+const data = {cities: readJSON("data/cities.json"), countries: readJSON("data/countries.json"), cityRegion: null};
 
 const roster = () => [
     {userId: "u0", username: "P0", iso: "US", ready: true},
     {userId: "u1", username: "P1", iso: "RU", ready: false},
 ];
-const fakeWs = () => ({
+const fakeLink = () => ({
     readyState: 1,
     OPEN: 1,
     bufferedAmount: 0,
@@ -30,7 +27,16 @@ let live = [];
 const mk = (onFinished) => {
     // Opening grace is on by default (playerGraceSec: 45); these tests declare war
     // at t=0 to exercise routing/gating, so switch it off for the fixture world.
-    const m = new Match({lobbyId: "L", roster: roster(), rules: {playerGraceSec: 0}, onFinished});
+    const m = new Match({
+        lobbyId: "L",
+        roster: roster(),
+        rules: {playerGraceSec: 0},
+        data,
+        onFinished,
+        // Short enough to skip past while the opening pause still holds the world still.
+        reconnectGraceS: 1,
+        abandonGraceS: 2,
+    });
     live.push(m);
     return m;
 };
@@ -96,13 +102,13 @@ describe("Match.command gating", () => {
 describe("recordAck — prediction reconciliation acks", () => {
     it("test_snapshot_carries_the_last_acked_seq_per_slot", () => {
         const m = mk();
-        const ws = fakeWs();
-        m.attach("u0", ws);
+        const link = fakeLink();
+        m.attach("u0", link);
         const slot = m.players[0].slot;
         m.recordAck(slot, 7);
-        ws.sent.length = 0;
+        link.sent.length = 0;
         m.broadcastSnapshot();
-        const snap = JSON.parse(ws.sent.at(-1));
+        const snap = JSON.parse(link.sent.at(-1));
         expect(snap.t).toBe("snap");
         expect(snap.acks[slot]).toBe(7);
     });
@@ -116,13 +122,12 @@ describe("recordAck — prediction reconciliation acks", () => {
     });
 });
 
-describe("broadcastSnapshot — per-socket backpressure", () => {
-    it("test_a_socket_that_cannot_drain_is_skipped_but_others_still_receive", () => {
-        // Queuing snapshots for a slow socket once ran live matches out of memory. The slow socket now skips
-        // snapshots until it catches up, the fast one keeps getting them, and chat reaches both.
+describe("broadcastSnapshot — per-link backpressure", () => {
+    it("test_a_link_that_cannot_drain_is_skipped_but_others_still_receive", () => {
+        // A slow link skips snapshots until it catches up, the fast one keeps getting them, and chat reaches both.
         const m = mk();
-        const fast = fakeWs(),
-            slow = fakeWs();
+        const fast = fakeLink(),
+            slow = fakeLink();
         m.attach("u0", fast);
         m.attach("u1", slow);
         slow.bufferedAmount = 64 * 1024 * 1024; // hopelessly backed up
@@ -142,15 +147,15 @@ describe("attach / detach — reconnect grace and AI stewardship", () => {
     it("test_attach_takes_the_nation_back_from_the_ai", () => {
         const m = mk();
         const p = m.players[1]; // started AI (unready)
-        const ws = fakeWs();
-        expect(m.attach("u1", ws)).toBeTruthy();
+        const link = fakeLink();
+        expect(m.attach("u1", link)).toBeTruthy();
         expect(m.world.nations.find((n) => n.slot === p.slot).isAi).toBe(false);
     });
 
     it("test_detach_hands_the_nation_to_the_ai_after_the_grace_window_and_records_a_quit", () => {
         const m = mk();
         const p = m.players[0];
-        m.attach("u0", fakeWs());
+        m.attach("u0", fakeLink());
         m.detach(p.slot);
         vi.advanceTimersByTime(1100); // past RECONNECT_GRACE_S (1s) — world stays frozen, no stepping
         expect(m.world.nations.find((n) => n.slot === p.slot).isAi).toBe(true);
@@ -161,9 +166,9 @@ describe("attach / detach — reconnect grace and AI stewardship", () => {
 describe("walkover — a PvP match ends when only one human is left connected", () => {
     it("test_the_reaper_stays_armed_until_both_humans_are_connected", () => {
         const m = mk();
-        m.attach("u0", fakeWs());
+        m.attach("u0", fakeLink());
         expect(m.reapTimer).not.toBeNull(); // one short — armed for the walkover
-        m.attach("u1", fakeWs());
+        m.attach("u1", fakeLink());
         expect(m.reapTimer).toBeNull(); // both present — nothing to reap
     });
 
@@ -172,8 +177,8 @@ describe("walkover — a PvP match ends when only one human is left connected", 
         const m = mk((x) => {
             finished = x;
         });
-        m.attach("u0", fakeWs());
-        m.attach("u1", fakeWs());
+        m.attach("u0", fakeLink());
+        m.attach("u1", fakeLink());
         m.detach(m.players[1].slot); // u1 leaves; u0 is the sole survivor
         vi.advanceTimersByTime(2100); // past ABANDON_GRACE_S (2s)
         expect(m.reported).toBe(true);
@@ -186,17 +191,17 @@ describe("walkover — a PvP match ends when only one human is left connected", 
 
     it("test_a_reconnect_within_grace_keeps_the_match_alive", () => {
         const m = mk();
-        m.attach("u0", fakeWs());
-        m.attach("u1", fakeWs());
+        m.attach("u0", fakeLink());
+        m.attach("u1", fakeLink());
         m.detach(m.players[1].slot);
         vi.advanceTimersByTime(1000); // within ABANDON_GRACE_S
-        m.attach("u1", fakeWs()); // u1 returns before the walkover fires
+        m.attach("u1", fakeLink()); // u1 returns before the walkover fires
         vi.advanceTimersByTime(2100); // past the original grace
         expect(m.reported).toBe(false); // both present again — never reaped
     });
 });
 
-describe("abandon reaper — frees the capacity slot when nobody connects", () => {
+describe("abandon reaper — closes the match when nobody connects", () => {
     it("test_a_match_no_one_dials_into_is_reaped_and_its_humans_recorded_as_quit", () => {
         let finished = null;
         const m = mk((x) => {
@@ -221,7 +226,7 @@ describe("abandon reaper — frees the capacity slot when nobody connects", () =
     });
 });
 
-describe("result rows — the server is the authority on outcomes", () => {
+describe("result rows — the host is the authority on outcomes", () => {
     it("test_quit_players_are_recorded_as_quit", () => {
         const m = mk();
         vi.advanceTimersByTime(2100); // reaped -> both quit
@@ -254,19 +259,19 @@ describe("result rows — the server is the authority on outcomes", () => {
     });
 });
 
-// The AI's caches must be left out of the snapshot sent to players (no client reads them), and the server
+// The AI's caches must be left out of the snapshot sent to players (no client reads them), and the host
 // must keep its own copies.
 describe("snapshot payload", () => {
     const CACHES = ["_aiStats", "_aiStatsAt", "_capPos", "_capPosAt", "_startOwner"];
 
-    it("test_omits_the_servers_own_memo_caches_without_disturbing_them", () => {
+    it("test_omits_the_hosts_own_memo_caches_without_disturbing_them", () => {
         const m = mk();
-        const ws = fakeWs();
-        m.attach("u0", ws);
+        const link = fakeLink();
+        m.attach("u0", link);
         // Stand in for a tick having populated the caches.
         for (const k of CACHES) m.world[k] = {marker: k};
         m.broadcastSnapshot();
-        const sent = ws.sent.map((p) => JSON.parse(p)).filter((x) => x.t === "snap");
+        const sent = link.sent.map((p) => JSON.parse(p)).filter((x) => x.t === "snap");
         expect(sent.length).toBeGreaterThan(0);
         const world = sent[sent.length - 1].world;
         for (const k of CACHES) expect(world[k]).toBeUndefined();
@@ -276,11 +281,12 @@ describe("snapshot payload", () => {
 
     it("test_still_ships_the_state_clients_actually_render", () => {
         const m = mk();
-        const ws = fakeWs();
-        m.attach("u0", ws);
+        const link = fakeLink();
+        m.attach("u0", link);
         m.broadcastSnapshot();
-        const world = JSON.parse(ws.sent.filter((p) => p.includes('"t":"snap"')).pop()).world;
-        expect(Array.isArray(world.cities)).toBe(true);
+        const snap = JSON.parse(link.sent.filter((p) => p.includes('"t":"snap"')).pop());
+        const world = unpack(snap, {});
+        expect(world.cities).toHaveLength(m.world.cities.length);
         expect(Array.isArray(world.units)).toBe(true);
         expect(Array.isArray(world.nations)).toBe(true);
         expect(typeof world.time).toBe("number");

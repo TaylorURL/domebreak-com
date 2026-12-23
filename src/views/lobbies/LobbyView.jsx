@@ -5,6 +5,7 @@ import WorldMap from "../../components/maps/WorldMap.jsx";
 import {
     fetchLobby,
     leaveLobby,
+    lobbyBeat,
     setLobbyIso,
     setLobbyRules,
     setReady,
@@ -17,8 +18,9 @@ import GameRulesForm from "../../components/rules/GameRulesForm.jsx";
 import {menuScreen, menuBg, menuInner, menuTitle, menuButton} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 
-// Players pick a nation by clicking the globe. There is no host: the server starts the
-// match once everyone is ready, or when its timer runs out.
+// Players pick a nation by clicking the globe. The match starts once everyone is ready, or when db-lobby's timer
+// runs out, and runs on the computer of the player named as the lobby's host.
+const LOBBY_BEAT_MS = 3000; // each beat lets db-lobby check whether to launch
 
 const RAIL_PAD = 360; // left projection padding so the globe clears the rail
 const MINE_COLOR = "#ffffff"; // white for YOUR own claimed nation — unmistakable against the grey map
@@ -41,12 +43,11 @@ export default function LobbyView({lobbyId, me, connecting, onLaunch, onLeft, da
     // undefined while loading, null once the lobby is gone. Treating undefined as gone
     // would send the player back to the menu on mount.
     const [lobby, setLobby] = useState(undefined);
-    const [revertErr, setRevertErr] = useState(false);
     const [leaving, setLeaving] = useState(false);
-    // The pick shows at once, before the server confirms it. Cleared once the server agrees.
+    // The pick shows at once, before the lobby row confirms it. Cleared once the row agrees.
     const [optimisticIso, setOptimisticIso] = useState(null);
-    // Ready shows at once, since waiting for the server made clicks look broken. null
-    // follows the server.
+    // Ready shows at once, since waiting on the round trip made clicks look broken. null
+    // follows the lobby row.
     const [readyOpt, setReadyOpt] = useState(null);
     const mapRef = useRef(null);
     const [mapReady, setMapReady] = useState(0);
@@ -54,12 +55,16 @@ export default function LobbyView({lobbyId, me, connecting, onLaunch, onLeft, da
     // handoff to the game client or the return-to-menu callback.
     const launchedRef = useRef(false);
     const leftRef = useRef(false);
-    const prevStatusRef = useRef(null);
 
     useEffect(() => {
         const refresh = () => fetchLobby(lobbyId).then((l) => setLobby(l ?? null));
         refresh();
-        return watchLobby(lobbyId, refresh);
+        const beat = setInterval(lobbyBeat, LOBBY_BEAT_MS);
+        const unwatch = watchLobby(lobbyId, refresh);
+        return () => {
+            clearInterval(beat);
+            unwatch();
+        };
     }, [lobbyId]);
 
     useEffect(() => {
@@ -76,17 +81,14 @@ export default function LobbyView({lobbyId, me, connecting, onLaunch, onLeft, da
             onLeft?.();
             return;
         }
-        // Backend couldn't reach a claim in time and reported failure.
-        if (prevStatusRef.current === "starting" && lobby.status !== "starting" && lobby.status !== "active") {
-            setRevertErr(true);
-        }
-        prevStatusRef.current = lobby.status;
-
-        if (lobby.status === "active" && lobby.match_id && lobby.server_url && !launchedRef.current) {
+        // The host starts the match; everyone else joins once it is running.
+        const mine = me?.id && lobby.host === me.id;
+        const canLaunch = mine ? lobby.status === "starting" && data : lobby.status === "active" && lobby.match_id;
+        if (canLaunch && !launchedRef.current) {
             launchedRef.current = true;
             onLaunch?.(lobby);
         }
-    }, [lobby, onLaunch, onLeft]);
+    }, [lobby, me?.id, data, onLaunch, onLeft]);
 
     const members = useMemo(() => (lobby?.members ? [...lobby.members].sort((a, b) => a.slot - b.slot) : []), [lobby]);
     const myMember = members.find((m) => me?.id === m.userId);
@@ -96,7 +98,7 @@ export default function LobbyView({lobbyId, me, connecting, onLaunch, onLeft, da
     useEffect(() => {
         if (optimisticIso && myMember?.iso === optimisticIso) setOptimisticIso(null);
     }, [myMember?.iso, optimisticIso]);
-    // Drop the optimistic ready state once the server row agrees.
+    // Drop the optimistic ready state once the lobby row agrees.
     useEffect(() => {
         if (readyOpt != null && myMember && !!myMember.ready === readyOpt) setReadyOpt(null);
     }, [myMember?.ready, myMember, readyOpt]);
@@ -147,7 +149,7 @@ export default function LobbyView({lobbyId, me, connecting, onLaunch, onLeft, da
         if (msgs.length) setFeed((f) => [...f, ...msgs.map((t) => ({id: ++feedIdRef.current, t}))].slice(-6));
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [members]);
-    // A launch line the moment the server flips the lobby to starting/active.
+    // A launch line the moment the lobby flips to starting/active.
     useEffect(() => {
         if (starting)
             setFeed((f) => [...f, {id: ++feedIdRef.current, t: "Deploying, establishing theater command…"}].slice(-6));
@@ -168,7 +170,7 @@ export default function LobbyView({lobbyId, me, connecting, onLaunch, onLeft, da
                 // Your own pick is white; opponents keep their slot colour.
                 picks[gid] = me?.id === mem.userId ? MINE_COLOR : SLOT_COLOR[mem.slot] || "#8ecae6";
             }
-            // Paint the optimistic pick immediately, before the server echo lands.
+            // Paint the optimistic pick immediately, before the lobby echo lands.
             if (optimisticIso && myMember) {
                 const gid = toGid3(optimisticIso);
                 if (gid) picks[gid] = MINE_COLOR;
@@ -317,7 +319,7 @@ export default function LobbyView({lobbyId, me, connecting, onLaunch, onLeft, da
             <div className={menuScreen()}>
                 <div className={menuBg()} />
                 <div className={menuInner()}>
-                    <h1 className={menuTitle({sm: true})}>Contacting War Server…</h1>
+                    <h1 className={menuTitle({sm: true})}>Connecting Commanders…</h1>
                 </div>
             </div>
         );
@@ -357,12 +359,6 @@ export default function LobbyView({lobbyId, me, connecting, onLaunch, onLeft, da
                         {humans !== 1 ? "s" : ""} in the war room
                     </p>
                 </div>
-
-                {revertErr && (
-                    <p className="text-danger bg-[rgba(224,87,79,0.12)] border border-danger py-2 px-3 text-[12.5px] mt-2.5 pointer-events-auto">
-                        War server unreachable. Try again.
-                    </p>
-                )}
 
                 <div className="pointer-events-none flex flex-col gap-[5px] mb-4">
                     <span className="text-[11px] font-medium text-faint">Your Nation</span>

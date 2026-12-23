@@ -118,10 +118,6 @@ mac_phase() {
   log "mac: vite build"
   ( cd "$REPO" && npm run build )
 
-  # Stage the match-server payload to the VPS now, in the background, so the
-  # later server deploy has nothing left to transfer (overlap the tail).
-  stage_server_payload &
-
   local a dmg
   for a in arm64 x64; do
     dmg="DomeBreak-mac-$a.dmg"
@@ -137,20 +133,6 @@ mac_phase() {
   done
 }
 
-# Stages the server payload as /root/gd-ship.tgz stamped with this version; deploy-server.sh uses it
-# when the stamp matches.
-stage_server_payload() {
-  {
-    local tgz; tgz="$(mktemp -t gd-server).tgz"
-    tar czf "$tgz" -C "$REPO" --exclude=server/node_modules dist server src public/data package.json
-    if "${SCP_VPS[@]}" "$tgz" "$VPS:/root/gd-ship.tgz"; then
-      ssh "${K[@]}" "$VPS" "echo $V > /root/gd-ship.version" || true
-    fi
-    rm -f "$tgz"
-    printf '\033[1;32m[stage] match-server payload staged on VPS (/root/gd-ship.tgz)\033[0m\n'
-  } >>"$LOGS/server-stage.log" 2>&1
-}
-
 mkdir -p "$OUT"
 log "Preflight: VPS reachable + versioned dir"
 ssh "${K[@]}" "$VPS" "mkdir -p $DL_ROOT/v$V"
@@ -162,7 +144,7 @@ mac_phase
 
 log "Waiting for all builds + uploads to finish"
 wait "$WIN_PID" || true
-wait   # any remaining background publishes / staging
+wait   # any remaining background publishes
 
 # Gate: every artifact must have verified OK before the stable links move, so a
 # partial release is never visible to players.

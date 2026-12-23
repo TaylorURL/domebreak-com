@@ -61,7 +61,7 @@ function rgba(hex, a) {
     return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
 }
 
-// A missile's whole path as TRACK_N+1 points, kept continuous across the dateline. Online, a server snapshot
+// A missile's whole path as TRACK_N+1 points, kept continuous across the dateline. Online, a snapshot
 // can reuse an id for a different missile, so trackFor rebuilds the path when its endpoints change.
 function buildTrack(p) {
     const arr = new Float64Array((TRACK_N + 1) * 2);

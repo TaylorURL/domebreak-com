@@ -5,7 +5,7 @@ import {createClient} from "npm:@supabase/supabase-js@2";
 const URL = Deno.env.get("SUPABASE_URL")!;
 const ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-// Same as HARD_MAX_PLAYERS in ServerConfig.js, so a party never outgrows a match.
+// Same as HARD_MAX_PLAYERS in src/constants/matches/MatchConstants.js, so a party never outgrows a match.
 const MAX_SEATS = 12;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -211,6 +211,8 @@ Deno.serve(async (req) => {
     }
 
     if (action === "launch_private" || action === "queue_public") {
+        // A build that sends no version cannot link to other players.
+        if (typeof body.v !== "string") return json({error: "update required"}, 426);
         const pid = await myParty(db, uid);
         const party = pid && (await leaderOf(pid));
         if (!pid || !party || party.leader !== uid) return json({error: "not the party leader"}, 403);
@@ -223,8 +225,8 @@ Deno.serve(async (req) => {
         if (seated.length === 0) return json({error: "empty party"}, 400);
 
         if (action === "launch_private") {
-            // Mirror the matchmaker's formLobby: open lobby -> seat members ->
-            // flip to 'starting'. The game server claims it and AI-fills the rest.
+            // Mirror formLobby in db-lobby: open lobby -> seat members -> flip to 'starting'.
+            // The leader's game hosts the match and AI fills the rest.
             const {data: lobby, error: lErr} = await db
                 .from("lobbies")
                 .insert({host: uid, name: "Party", status: "open", max_players: seated.length})
@@ -260,11 +262,13 @@ Deno.serve(async (req) => {
 
         // queue_public: enroll every member as a waiting queue row tagged with the
         // party id so the matchmaker seats them into the same match.
+        const now = new Date().toISOString();
         const rows = seated.map((m: Record<string, unknown>) => ({
             user_id: m.user_id,
             iso: m.iso ?? null,
             status: "waiting",
-            enqueued_at: new Date().toISOString(),
+            enqueued_at: now,
+            last_seen: now,
             party_id: pid,
             lobby_id: null,
         }));

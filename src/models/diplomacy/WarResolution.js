@@ -13,7 +13,7 @@ import {allyCount} from "./Relations.js";
 // A city's original owner (falls back to the current slot for saves without owner0).
 const origin = (c) => c.owner0 ?? c.slot;
 
-// Online, mySlot is a placeholder on the server, so popups would reach the wrong player.
+// Online, mySlot is a placeholder in the hosted world, so popups would reach the wrong player.
 // Online clients build their own prompts from pendingAlliance instead.
 const solo = (w) => w.meta?.mode !== "online";
 

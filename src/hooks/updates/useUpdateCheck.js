@@ -1,7 +1,7 @@
 import {useEffect, useState} from "react";
 import {isUpdateAvailable} from "../../utils/versions/VersionUtility.js";
 
-// Checks the released version and tells UpdateOverlay when this build is behind. The server's hello
+// Checks the released version and tells UpdateOverlay when this build is behind. The match host's hello
 // check is what actually blocks an old client from a match.
 const CLIENT_VERSION = typeof __APP_VERSION__ !== "undefined" ? __APP_VERSION__ : null;
 const UPDATE_URL = import.meta.env.VITE_UPDATE_URL || "https://domebreak.com/version.json";

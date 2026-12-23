@@ -311,7 +311,7 @@ export default function GameView({
     // single-player.
     const {alerts: warAlerts, dismiss: dismissWarAlert} = useWarAlerts({w, mySlot});
     const warAlert = warAlerts[0];
-    // Online alliance offers go to everyone in pendingAlliance, since the server can't
+    // Online alliance offers go to everyone in pendingAlliance, since the match host can't
     // message one player. Each client shows only the offer meant for it.
     const allyOffer = net ? w.pendingAlliance?.find((o) => o.to === mySlot) : null;
     const allyOfferPop = allyOffer

@@ -53,9 +53,10 @@ export default function TermsView(props) {
                 {
                     heading: "Availability",
                     body: [
-                        "DomeBreak is offered as it is. Matches run on a single server and it may be down " +
-                            "for maintenance, for a release, or for a fault. No uptime is promised and no " +
-                            "match result is guaranteed to survive a server restart.",
+                        "DomeBreak is offered as it is. Online matches run on the players' own computers and " +
+                            "depend on their connections, and the account and matchmaking services may be " +
+                            "down for maintenance or a fault. No uptime is promised, and no match or match " +
+                            "result is guaranteed to survive a lost connection.",
                     ],
                 },
                 {

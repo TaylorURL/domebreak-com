@@ -1,11 +1,7 @@
 // buildGroup picks the next group in queue order. It never splits a party and never seats more
 // players than the cap.
 import {describe, expect, it} from "vitest";
-
-// server/constants/servers/ServerConfig.js validates SUPABASE_* at import; stub before importing.
-process.env.SUPABASE_URL ||= "http://localhost";
-process.env.SUPABASE_SERVICE_ROLE_KEY ||= "test-key";
-const {buildGroup} = await import("../MatchmakerService.js");
+import {buildGroup} from "../matchmaking.ts";
 
 const solo = (id) => ({user_id: id, party_id: null});
 const party = (id, pid) => ({user_id: id, party_id: pid});

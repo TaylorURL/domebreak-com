@@ -10,7 +10,7 @@ import {button, row, menuScreen, menuBg, menuInner, menuTitle} from "../../const
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 
 const SEARCH_TIMEOUT_S = 120;
-const HEARTBEAT_QUEUE_MS = 5000; // liveness ping cadence while searching (server stale window is 20s)
+const HEARTBEAT_QUEUE_MS = 5000; // liveness ping cadence while searching (db-lobby stale window is 20s)
 
 // Joins quick match itself, so App only switches screens. It watches the player's queue
 // row, with a poll as backup, until it says 'matched'.
@@ -44,14 +44,14 @@ export default function SearchingView({onMatched, onCancel, reduceMotion, preQue
     useEffect(() => {
         enroll();
         const unsub = watchQueue(() => fetchMyQueue().then(handleQueueRow));
-        // Tells the server the player is still waiting, so their row isn't removed as stale.
+        // Tells db-lobby the player is still waiting, so their row isn't removed as stale.
         const beat = setInterval(() => {
             if (!matchedRef.current) heartbeatQueue();
         }, HEARTBEAT_QUEUE_MS);
         return () => {
             clearInterval(beat);
             unsub();
-            // Leaving removes the player's row; the server cleans up after a crash. Party
+            // Leaving removes the player's row; db-lobby cleans up after a crash. Party
             // rows belong to the party flow, so they are left alone.
             if (!matchedRef.current && !preQueued) cancelMatch();
         };

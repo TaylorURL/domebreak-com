@@ -1,14 +1,20 @@
-// MatchmakerService.js on the game server forms and starts lobbies. This function only
-// joins or leaves the queue and changes the caller's own seat.
+// The queue, the lobbies, and the match each lobby plays. A match runs on one player's computer; this function
+// says whose, passes the messages players need to connect to each other, and saves the result.
 import {createClient} from "npm:@supabase/supabase-js@2";
+import {advanceLobby, groupWaiters, markAlive, release, seatOf, takeOver} from "./matchmaking.ts";
 
 const URL = Deno.env.get("SUPABASE_URL")!;
 const ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
-// A waiting row with no heartbeat for this long is deleted. It is longer than the
-// matchmaker's 20s QUEUE_STALE_MS, which is the main check.
+// A waiting row with no heartbeat for this long is deleted. It is longer than
+// QUEUE_STALE_MS in matchmaking.ts, which is the main check.
 const QUEUE_EXPIRE_MS = 30_000;
+// A running match nobody has marked alive for this long has no players left.
+const MATCH_EXPIRE_MS = 5 * 60_000;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// An offer or answer is a few kilobytes.
+const MAX_SIGNAL = 32_000;
 
 const CORS = {
     "Access-Control-Allow-Origin": "*",
@@ -21,19 +27,34 @@ const json = (body: unknown, status = 200) =>
 const touch = (db: ReturnType<typeof createClient>, lobbyId: string) =>
     db.from("lobbies").update({updated_at: new Date().toISOString()}).eq("id", lobbyId);
 
-// Housekeeping on every call: un-stick lobbies the server never claimed and
-// close abandoned rooms so the browser stays clean.
+// Housekeeping: closes rooms and matches everyone has left.
 async function sweep(db: ReturnType<typeof createClient>) {
-    const cutoff = new Date(Date.now() - 45_000).toISOString();
-    await db.from("lobbies").update({status: "open"}).eq("status", "starting").lt("updated_at", cutoff);
-    const stale = new Date(Date.now() - 2 * 3600_000).toISOString();
-    await db.from("lobbies").update({status: "closed"}).eq("status", "open").lt("updated_at", stale);
+    const close = (status: string, ms: number) =>
+        db
+            .from("lobbies")
+            .update({status: "closed"})
+            .eq("status", status)
+            .lt("updated_at", new Date(Date.now() - ms).toISOString());
+    await close("open", 2 * 3600_000);
+    await close("starting", MATCH_EXPIRE_MS);
+    await close("active", MATCH_EXPIRE_MS);
     // Removes queue rows from players who left without cancelling.
     const qExpire = new Date(Date.now() - QUEUE_EXPIRE_MS).toISOString();
     await db.from("matchmaking_queue").delete().eq("status", "waiting").lt("last_seen", qExpire);
 }
 
-// Removes the caller from any open or starting lobby. Old lobbies with a host still work.
+// A player's private channel name. Only this function and the player can work it out, so a message arriving there
+// came through here, from the sender it names.
+async function inboxTopic(lobbyId: string, userId: string) {
+    const enc = new TextEncoder();
+    const key = await crypto.subtle.importKey("raw", enc.encode(SERVICE), {name: "HMAC", hash: "SHA-256"}, false, [
+        "sign",
+    ]);
+    const mac = await crypto.subtle.sign("HMAC", key, enc.encode(`inbox:${lobbyId}:${userId}`));
+    return "inbox-" + [...new Uint8Array(mac)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+// Removes the caller from any open or starting lobby, passing on the host's part if it was theirs.
 async function leaveAll(db: ReturnType<typeof createClient>, userId: string) {
     const {data: mine} = await db
         .from("lobby_members")
@@ -51,12 +72,31 @@ async function leaveAll(db: ReturnType<typeof createClient>, userId: string) {
         if (!rest?.length) {
             await db.from("lobbies").update({status: "closed"}).eq("id", m.lobby_id);
         } else if (lob?.host && lob.host === userId) {
-            // Only legacy hosted lobbies have a host to reassign; quick-match
-            // lobbies never do (host is null), so this branch is inert for them.
             await db.from("lobbies").update({host: rest[0].user_id}).eq("id", m.lobby_id);
         }
         await touch(db, m.lobby_id);
     }
+}
+
+// One matches row per player, as the host scored it. Only rows for this lobby's own members are kept.
+async function saveResults(db: ReturnType<typeof createClient>, lobbyId: string, matchId: string, rows: unknown) {
+    const {data: members} = await db.from("lobby_members").select("user_id").eq("lobby_id", lobbyId);
+    const seated = new Set((members ?? []).map((m) => m.user_id));
+    const clean = (Array.isArray(rows) ? rows : []).flatMap((r) => {
+        if (!seated.delete(r?.user_id) || !["win", "loss", "quit"].includes(r.result)) return [];
+        return {
+            user_id: r.user_id,
+            started_at: Number.isFinite(Date.parse(r.started_at)) ? r.started_at : null,
+            result: r.result,
+            nation_iso: typeof r.nation_iso === "string" ? r.nation_iso.slice(0, 3).toUpperCase() : null,
+            opponents: Number.isInteger(r.opponents) ? r.opponents : null,
+            duration_s: Number.isFinite(r.duration_s) ? Math.max(0, r.duration_s) : null,
+            mode: "online",
+            match_id: matchId,
+            stats: {},
+        };
+    });
+    return clean.length ? await db.from("matches").insert(clean) : {error: null};
 }
 
 Deno.serve(async (req) => {
@@ -69,7 +109,6 @@ Deno.serve(async (req) => {
 
     const db = createClient(URL, SERVICE);
     const body = await req.json().catch(() => ({}));
-    await sweep(db);
 
     // Resolve the caller's current open/starting lobby + row once for the
     // member-scoped actions below (set_iso, ready, leave).
@@ -86,6 +125,9 @@ Deno.serve(async (req) => {
     };
 
     if (body.action === "quick_match") {
+        await sweep(db);
+        // A build that sends no version cannot link to other players.
+        if (typeof body.v !== "string") return json({error: "update required"}, 426);
         // Leaves any old lobby first, then joins the queue. Joining twice is fine and keeps
         // the caller's place in line.
         await leaveAll(db, user.id);
@@ -123,6 +165,7 @@ Deno.serve(async (req) => {
             .update({last_seen: new Date().toISOString()})
             .eq("user_id", user.id)
             .eq("status", "waiting");
+        await groupWaiters(db);
         return json({ok: true});
     }
 
@@ -138,9 +181,96 @@ Deno.serve(async (req) => {
         return json({ok: true});
     }
 
+    // Everything about a running match names its lobby, and the caller must be seated in it.
+    if (typeof body.lobby_id === "string") {
+        const lobbyId = body.lobby_id;
+        const seated = async (userId: unknown) => {
+            if (typeof userId !== "string" || !UUID.test(userId) || !UUID.test(lobbyId)) return false;
+            const {data} = await db
+                .from("lobby_members")
+                .select("user_id")
+                .eq("lobby_id", lobbyId)
+                .eq("user_id", userId)
+                .maybeSingle();
+            return !!data;
+        };
+        if (!(await seated(user.id))) return json({error: "not in this lobby"}, 403);
+
+        if (body.action === "inbox") return json({topic: await inboxTopic(lobbyId, user.id)});
+
+        if (body.action === "signal") {
+            if (JSON.stringify(body.data ?? null).length > MAX_SIGNAL) return json({error: "too large"}, 413);
+            if (!(await seated(body.to))) return json({error: "not in this lobby"}, 403);
+            const res = await fetch(`${URL}/realtime/v1/api/broadcast`, {
+                method: "POST",
+                headers: {apikey: SERVICE, Authorization: `Bearer ${SERVICE}`, "Content-Type": "application/json"},
+                body: JSON.stringify({
+                    messages: [
+                        {
+                            topic: await inboxTopic(lobbyId, body.to),
+                            event: "signal",
+                            payload: {from: user.id, data: body.data},
+                        },
+                    ],
+                }),
+            });
+            await res.body?.cancel();
+            return res.ok ? json({ok: true}) : json({error: `broadcast ${res.status}`}, 502);
+        }
+
+        if (body.action === "claim_match") {
+            if (typeof body.match_id !== "string" || !UUID.test(body.match_id)) return json({error: "bad match"}, 400);
+            // Updating only where the caller is still the host means one claim wins if the lobby was passed on.
+            const {data} = await db
+                .from("lobbies")
+                .update({status: "active", match_id: body.match_id, updated_at: new Date().toISOString()})
+                .eq("id", lobbyId)
+                .eq("status", "starting")
+                .eq("host", user.id)
+                .select("id");
+            return data?.length ? json({ok: true}) : json({error: "another player is hosting"}, 409);
+        }
+
+        if (body.action === "host_beat") {
+            await markAlive(db, lobbyId, user.id);
+            return json(await seatOf(db, lobbyId));
+        }
+
+        if (body.action === "take_over") {
+            await takeOver(db, lobbyId, user.id);
+            return json(await seatOf(db, lobbyId));
+        }
+
+        if (body.action === "release_match") {
+            await release(db, lobbyId, user.id);
+            return json({ok: true});
+        }
+
+        if (body.action === "finish_match") {
+            // Only the update that closes the lobby saves results, so they are saved once.
+            const {data} = await db
+                .from("lobbies")
+                .update({status: "closed", updated_at: new Date().toISOString()})
+                .eq("id", lobbyId)
+                .eq("status", "active")
+                .eq("host", user.id)
+                .select("match_id");
+            if (!data?.length) return json({error: "not hosting this match"}, 409);
+            const {error} = await saveResults(db, lobbyId, data[0].match_id, body.rows);
+            return error ? json({error: error.message}, 500) : json({ok: true});
+        }
+
+        return json({error: "unknown action"}, 400);
+    }
+
     const ctx = await myLobby();
     if (!ctx) return json({error: "not in a lobby"}, 409);
     const {lobby} = ctx;
+
+    if (body.action === "lobby_beat") {
+        await advanceLobby(db, lobby.id);
+        return json({ok: true});
+    }
 
     if (body.action === "set_iso") {
         const iso = typeof body.iso === "string" ? body.iso.trim().toUpperCase().slice(0, 3) : "";
@@ -152,13 +282,14 @@ Deno.serve(async (req) => {
 
     if (body.action === "ready") {
         await db.from("lobby_members").update({ready: !!body.ready}).eq("lobby_id", lobby.id).eq("user_id", user.id);
-        await touch(db, lobby.id);
+        if (lobby.status === "open") await touch(db, lobby.id);
+        await advanceLobby(db, lobby.id);
         return json({ok: true});
     }
 
     if (body.action === "set_rules") {
         // Any member can change the rules; the last change wins. The rules are saved as sent,
-        // and the game server checks them before use.
+        // and the match checks them before use.
         if (typeof body.rules !== "object" || body.rules === null) return json({error: "bad rules"}, 400);
         const {error} = await db.from("lobbies").update({rules: body.rules}).eq("id", lobby.id);
         if (error) return json({error: error.message}, 500);

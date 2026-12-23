@@ -1,5 +1,5 @@
 // Shows a notice when a nation declares war on the player or an ally pulls them in. It reads the shared
-// event stream, not warPopups, because online the server can't send a popup to one seat.
+// event stream, not warPopups, because online the match host can't send a popup to one seat.
 import {useEffect, useRef, useState} from "react";
 
 export function useWarAlerts({w, mySlot}) {

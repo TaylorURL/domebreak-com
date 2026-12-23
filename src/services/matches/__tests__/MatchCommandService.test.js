@@ -2,10 +2,10 @@
 // and clean its arguments.
 import {describe, expect, it} from "vitest";
 import {COMMANDS} from "../MatchCommandService.js";
-import {createWorld} from "../../../../src/models/worlds/World.js";
+import {createWorld} from "../../../models/worlds/World.js";
 
 // Every command the online client sends: useEngine.js's api minus the LOCAL_ONLY controls. Keep it in step
-// with useEngine.js, since each one needs a server handler.
+// with useEngine.js, since each one needs a handler on the host.
 const CLIENT_COMMANDS = [
     "buyPlace",
     "commandAttack",
@@ -54,13 +54,13 @@ function w2() {
 const unit = (o) => ({id: "u", slot: 0, type: "tank", hp: 100, lng: 0, lat: 0, cooldown: 0, ...o});
 
 describe("command whitelist — completeness (the Shelter-Leadership regression guard)", () => {
-    it("test_every_client_command_has_a_server_handler", () => {
+    it("test_every_client_command_has_a_handler_on_the_host", () => {
         const missing = CLIENT_COMMANDS.filter((c) => typeof COMMANDS[c] !== "function");
         expect(missing).toEqual([]);
     });
 
     it("test_shelter_and_release_leadership_are_whitelisted", () => {
-        // The exact bug: these existed on the client but not the server, so online
+        // The exact bug: these existed on the client but not the host, so online
         // Shelter/Release were rejected as "unknown command".
         expect(typeof COMMANDS.shelterLeadership).toBe("function");
         expect(typeof COMMANDS.releaseLeadership).toBe("function");
@@ -89,7 +89,7 @@ describe("command routing — acts only for the sender", () => {
     });
 
     it("test_diplomacy_commands_route_into_the_engine_for_the_sender", () => {
-        // Online peace and alliance commands were once missing from the server list, so they failed as
+        // Online peace and alliance commands were once missing from the host's list, so they failed as
         // "unknown command". An alliance offer must reach the engine under the sender's slot.
         const w = w2();
         w.nations[1].isAi = false; // proposing to a human → deterministic pending offer

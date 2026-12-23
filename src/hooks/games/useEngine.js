@@ -32,7 +32,7 @@ import {
 } from "../../models/worlds/World.js";
 
 // Runs the world in place and re-renders on a throttled tick. Online, step() only predicts motion
-// between server snapshots and leaves the rest to the server.
+// between the match host's snapshots and leaves the rest to the host.
 export function useEngine(world, online = false) {
     const ref = useRef(world);
     const onlineRef = useLatestRef(online);

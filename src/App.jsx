@@ -30,7 +30,6 @@ import {
     touch,
 } from "./services/accounts/AccountService.js";
 import {connectMatch} from "./services/matches/GameClientService.js";
-import {supabase} from "./services/supabase/SupabaseService.js";
 import MeBadge from "./components/profiles/MeBadge.jsx";
 import TitleBarDrag from "./components/app-shell/TitleBarDrag.jsx";
 import SearchingView from "./views/lobbies/SearchingView.jsx";
@@ -70,18 +69,20 @@ export default function App() {
     // is already enrolled by db-party, so the search screen must not re-enqueue).
     const [partySearch, setPartySearch] = useState(false);
     const [netClient, setNetClient] = useState(null);
-    const [netStatus, setNetStatus] = useState(null); // null | "connecting" | "failed" | "lost"
+    const [netStatus, setNetStatus] = useState(null); // null | "connecting" | "rejoining" | "failed" | "lost"
     // The technical details NetErrorOverlay shows when a connection fails or drops, so a player can copy them
     // into a bug report.
     const [netError, setNetError] = useState(null);
+    // What NetErrorOverlay tells the player to do about a failed join.
+    const [netMessage, setNetMessage] = useState(null);
     // The lobby the last join attempt targeted — held so the failure overlay's
-    // Retry button can re-invoke joinMatch with the same match_id + server_url.
+    // Retry button can re-invoke joinMatch with the same lobby.
     const retryLobbyRef = useRef(null);
-    // An outdated build is asked to update once, and again on each multiplayer attempt, which the server
+    // An outdated build is asked to update once, and again on each multiplayer attempt, which the host
     // refuses. Single player is never blocked.
     const {updateAvailable, latestVersion, currentVersion} = useUpdateCheck();
     const [updatePrompt, setUpdatePrompt] = useState(false);
-    // The version the server asked for when it turned this client away; used when version.json
+    // The version the host asked for when it turned this client away; used when version.json
     // couldn't be fetched.
     const [requiredVersion, setRequiredVersion] = useState(null);
     // Only the desktop app can install updates itself, so only there is an update required.
@@ -354,8 +355,8 @@ export default function App() {
         [world, profile, belligerents],
     );
     const pause = () => {
-        // Online matches never pause — the server is authoritative and would just
-        // overwrite it on the next snapshot; only the menu overlay opens.
+        // Online matches never pause — the next snapshot would just overwrite it;
+        // only the menu overlay opens.
         if (world && !netClient) world.paused = true;
         setOverlay("pause");
     };
@@ -374,7 +375,7 @@ export default function App() {
     // render before the insert resolves, and stale numbers read as a bug.
     const reportAndRefresh = (match) => reportMatch(match).then(() => fetchStats().then(setAccountStats));
     const onGameEnd = ({result}) => {
-        if (netClient) return; // online results are recorded by the server
+        if (netClient) return; // online results are recorded by the match host
         if (!world || reportedRef.current) return;
         reportedRef.current = true;
         reportAndRefresh({
@@ -388,8 +389,8 @@ export default function App() {
     };
     const quitToMenu = () => {
         if (netClient) {
-            // Online: the server owns saves and results — just hang up.
-            netClient.close();
+            // Online there is no save. Closing hands a hosted match to another player.
+            void netClient.close();
             setNetClient(null);
             setNetStatus(null);
         } else {
@@ -414,7 +415,7 @@ export default function App() {
         setWorld(null);
     };
 
-    // Connects to the game server the lobby names. A failure stays on screen in NetErrorOverlay with its
+    // Starts the match when this player hosts it, and otherwise connects to the host. A failure stays on screen in NetErrorOverlay with its
     // details, instead of quietly returning to the menu.
     const joinMatch = async (lobby) => {
         if (netClient || netStatus === "connecting") return;
@@ -423,13 +424,10 @@ export default function App() {
         setNetError(null);
         try {
             const client = await connectMatch({
-                urls: (lobby.server_url || "")
-                    .split(",")
-                    .map((s) => s.trim())
-                    .filter(Boolean),
-                matchId: lobby.match_id,
-                // The match server checks this token itself, so the saved session is fine to send.
-                getJwt: async () => (await supabase.auth.getSession()).data.session?.access_token ?? "",
+                lobby,
+                meId: accountProfile?.id,
+                data,
+                onRejoin: (trying) => setNetStatus(trying ? "rejoining" : null),
                 onOver: () => fetchStats().then(setAccountStats),
                 onClose: (why, details) => {
                     if (why === "lost") {
@@ -466,12 +464,19 @@ export default function App() {
             console.warn("match connect failed", e);
             const detail = [
                 e?.details,
-                `matchId: ${lobby?.match_id || "(none)"}`,
-                `serverUrls: ${lobby?.server_url || "(none advertised)"}`,
+                `lobby: ${lobby?.id || "(none)"}`,
+                `hosting: ${lobby?.host === accountProfile?.id ? "yes" : "no"}`,
                 `error: ${e?.message || String(e)}`,
             ]
                 .filter(Boolean)
                 .join("\n");
+            setNetMessage(
+                lobby?.host === accountProfile?.id
+                    ? "This match could not be started on your computer."
+                    : e?.code === "host-version"
+                      ? `The player hosting this match is on v${e.required}. Everyone needs the same version.`
+                      : "Couldn't reach the player hosting this match. A strict router or firewall on either side can block the connection.",
+            );
             setNetStatus("failed");
             setNetError(detail);
         }
@@ -489,7 +494,7 @@ export default function App() {
     // Closes the error overlay and returns to the menu with all online match state cleared.
     const dismissNetError = () => {
         if (netClient) {
-            netClient.close();
+            void netClient.close();
             setNetClient(null);
         }
         retryLobbyRef.current = null;
@@ -502,7 +507,7 @@ export default function App() {
     };
 
     useEffect(() => {
-        if (screen !== "playing" || netClient) return; // online worlds live on the server
+        if (screen !== "playing" || netClient) return; // online matches are not saved
         const t = setInterval(() => {
             if (world && !world.over) doSave(AUTOSAVE);
         }, 60000);
@@ -677,16 +682,25 @@ export default function App() {
             {netStatus === "failed" && (
                 <NetErrorOverlay
                     title="Match Connect Failed"
-                    message="Couldn't hand off from the war room to the game server."
+                    message={netMessage}
                     details={netError}
                     onRetry={retryJoinMatch}
                     onDismiss={dismissNetError}
                 />
             )}
+            {netStatus === "rejoining" && screen === "playing" && (
+                <div
+                    className="fixed top-16 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2.5 px-4 py-2 border border-line bg-panel-2 text-[13px] text-text"
+                    role="status"
+                >
+                    <span className="db-led db-led-warn" />
+                    Reconnecting to the match…
+                </div>
+            )}
             {netStatus === "lost" && screen === "playing" && (
                 <NetErrorOverlay
                     title="Connection Lost"
-                    message="Your link to the war server dropped. The war goes on without you."
+                    message="Your link to the match dropped and could not be restored."
                     details={netError}
                     onDismiss={quitToMenu}
                 />
