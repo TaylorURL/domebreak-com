@@ -65,7 +65,7 @@ export default function ControlsOverlay({keys, onClose}) {
             rows: [
                 {label: "Pause / resume", combo: [cap(keyLabel(K.pause))]},
                 {label: "Slow down · speed up", combo: [cap(keyLabel(K.speedDown)), cap(keyLabel(K.speedUp))]},
-                {label: "Set a speed directly", combo: [mouse("Status Strip")]},
+                {label: "Set a speed directly", combo: [mouse("Clock & Speed")]},
             ],
         },
         {

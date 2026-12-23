@@ -29,7 +29,7 @@ function nameList(names) {
 
 // The button is blue only when it's the suggested move on a non-danger alert and can be
 // done now. Otherwise it's an outline button.
-function Alert({tone, icon, title, body, action, onDismiss, dismissLabel, pager}) {
+function Alert({tone, icon, title, body, flags, action, onDismiss, dismissLabel, pager}) {
     const danger = tone === "danger";
     return (
         <div
@@ -46,6 +46,7 @@ function Alert({tone, icon, title, body, action, onDismiss, dismissLabel, pager}
                 <b className="mr-2 font-cond text-[15px] font-semibold">{title}</b>
                 <span className="text-dim">{body}</span>
             </div>
+            {flags}
             {action}
             {pager}
             <button
@@ -61,8 +62,8 @@ function Alert({tone, icon, title, body, action, onDismiss, dismissLabel, pager}
     );
 }
 
-// One alert at a time, the most serious first, with a count of the rest. An alert leaves when its problem ends or
-// the player dismisses it.
+// One alert at a time with a count of the rest. Exposed leaders keep a line of their own above it, since that is
+// the one alert with something to do right now. An alert leaves when its problem ends or the player dismisses it.
 export default function AlertStack({world, api, mySlot, onOpenPanel, onOpenCountry, flash}) {
     const [dismissed, setDismissed] = useState({});
     const [at, setAt] = useState(0);
@@ -98,6 +99,7 @@ export default function AlertStack({world, api, mySlot, onOpenPanel, onOpenCount
     };
 
     const cards = [];
+    let urgent = null;
 
     // War. Keyed on the enemy roll, so a fresh declaration raises the card again
     // after the last one was dismissed.
@@ -112,25 +114,22 @@ export default function AlertStack({world, api, mySlot, onOpenPanel, onOpenCount
                 tone="danger"
                 icon="alert"
                 title="War declared"
-                body={
-                    <>
-                        {nameList(enemies.map((n) => n.name))}{" "}
-                        {enemies.length === 1 ? "is at war with you." : "are at war with you."}
-                        <span className="inline-flex align-middle gap-1 ml-[6px]">
-                            {enemies.slice(0, 6).map((n) => (
-                                <button
-                                    type="button"
-                                    key={n.slot}
-                                    className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--accent)]"
-                                    onClick={() => onOpenCountry?.(n.slot)}
-                                    title={`Open the ${n.name} dossier`}
-                                    aria-label={`Open the ${n.name} dossier`}
-                                >
-                                    <Flag iso={n.iso} className="w-[18px] h-[12px] block" />
-                                </button>
-                            ))}
-                        </span>
-                    </>
+                body={`${nameList(enemies.map((n) => n.name))} ${enemies.length === 1 ? "is" : "are"} at war with you.`}
+                flags={
+                    <span className="flex-none flex gap-[6px]">
+                        {enemies.slice(0, 6).map((n) => (
+                            <button
+                                type="button"
+                                key={n.slot}
+                                className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--accent)]"
+                                onClick={() => onOpenCountry?.(n.slot)}
+                                title={`Open the ${n.name} dossier`}
+                                aria-label={`Open the ${n.name} dossier`}
+                            >
+                                <Flag iso={n.iso} className="w-[18px] h-[12px] block" />
+                            </button>
+                        ))}
+                    </span>
                 }
                 action={
                     <button
@@ -168,7 +167,7 @@ export default function AlertStack({world, api, mySlot, onOpenPanel, onOpenCount
         const canShelter = !infra && lead.exposed;
         const leadKey = exposed ? "lead:exposed" : homeable ? "lead:home" : null;
         if (leadKey && !dismissed[leadKey]) {
-            cards.push(
+            const card = (
                 <Alert
                     key={leadKey}
                     tone="warn"
@@ -207,8 +206,10 @@ export default function AlertStack({world, api, mySlot, onOpenPanel, onOpenCount
                     }
                     dismissLabel="Dismiss the leadership alert"
                     onDismiss={() => drop(leadKey)}
-                />,
+                />
             );
+            if (exposed) urgent = card;
+            else cards.push(card);
         }
     }
 
@@ -245,8 +246,8 @@ export default function AlertStack({world, api, mySlot, onOpenPanel, onOpenCount
         );
     }
 
-    if (!cards.length || !me) return null;
-    const shown = at % cards.length;
+    if ((!cards.length && !urgent) || !me) return null;
+    const shown = cards.length ? at % cards.length : 0;
     const pager = cards.length > 1 && (
         <button
             type="button"
@@ -258,5 +259,10 @@ export default function AlertStack({world, api, mySlot, onOpenPanel, onOpenCount
             <Icon name="chevron-down" size={14} className="-rotate-90" />
         </button>
     );
-    return <div aria-label="Alerts">{cloneElement(cards[shown], {pager})}</div>;
+    return (
+        <div aria-label="Alerts">
+            {urgent}
+            {cards.length > 0 && cloneElement(cards[shown], {pager})}
+        </div>
+    );
 }

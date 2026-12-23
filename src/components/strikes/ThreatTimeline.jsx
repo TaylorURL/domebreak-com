@@ -1,30 +1,18 @@
 // Every strike in flight on one clock: marks slide left toward now, the inbound over the outbound. A click flies
-// to the target.
-import {useLayoutEffect, useRef, useState} from "react";
+// to the target. With `quiet` it folds to one line.
+import {useEffect, useLayoutEffect, useRef, useState} from "react";
 import {HORIZON_SEC, timelinePosition} from "../../utils/strikes/StrikeUtility.js";
+import {seatStrikes} from "../../utils/strikes/TimelineSeatUtility.js";
 import {plural} from "../../utils/formatting/FormatUtility.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
+import {useDisclosure} from "../../hooks/disclosures/useDisclosure.js";
 import Icon from "../icons/Icon.jsx";
 
 const TICKS = [5, 10, 20, 30, 45, 60, 90, HORIZON_SEC];
-const ROWS = 2;
 const ROW_PX = 23;
-const TAG_PX = {inbound: 216, outbound: 164};
-
-// Puts each group on the first row with room, soonest first, and keeps it on the row it already had while that
-// row is free. A group with no room keeps only its stem.
-function seat(groups, span, tagPx, last) {
-    const ends = Array(ROWS).fill(-Infinity);
-    return groups.map((g) => {
-        const x = timelinePosition(g.eta) * span;
-        const was = last.get(g.key);
-        const order = was == null || was < 0 ? [0, 1] : [was, 1 - was];
-        const row = order.find((r) => ends[r] <= x) ?? -1;
-        if (row >= 0) ends[row] = x + tagPx + 6;
-        last.set(g.key, row);
-        return {g, x, row};
-    });
-}
+const TAG_PX = {inbound: 208, outbound: 156};
+const MORE_PX = 104;
+const FOCUS = "focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--accent)]";
 
 // What stands between an inbound strike and its target, in the fewest words.
 function Answer({g}) {
@@ -33,21 +21,127 @@ function Answer({g}) {
     return <span className="text-red">No cover</span>;
 }
 
-function Lane({lane, groups, width, nameOf, onFocus}) {
+// Seconds, name, count and, inbound, the answer: the same words on a tag and in the full list.
+function StrikeText({g, inbound, name}) {
+    return (
+        <>
+            <b
+                className={cn(
+                    "flex-none min-w-[3ch] font-mono font-semibold tabular-nums",
+                    inbound ? "text-[#ff9a92]" : "text-[#a9c4ff]",
+                )}
+            >
+                {Math.ceil(g.eta)}s
+            </b>
+            <span className="min-w-0 truncate leading-[20px] font-cond font-semibold text-text">{name}</span>
+            {g.ids.length > 1 && <span className="flex-none font-mono text-[12px] text-dim">×{g.ids.length}</span>}
+            {inbound && (
+                <span className="flex-none ml-auto font-cond text-[12px] font-medium">
+                    <Answer g={g} />
+                </span>
+            )}
+        </>
+    );
+}
+
+function helpFor(g, name) {
+    const sec = Math.ceil(g.eta);
+    return `${name}${g.ids.length > 1 ? ` ×${g.ids.length}` : ""}, ${sec} ${plural(sec, "second")} to impact`;
+}
+
+// Every strike on one lane, listed over the timeline, for when there are more than it has room for.
+function StrikeList({lane, groups, below, nameOf, onFocus, onClose}) {
+    const ref = useRef(null);
+    useEffect(() => {
+        const onDown = (e) => {
+            if (!ref.current?.contains(e.target) && !e.target.closest?.("[data-strike-more]")) onClose();
+        };
+        const onKey = (e) => {
+            if (e.key !== "Escape") return;
+            e.stopPropagation();
+            onClose();
+        };
+        window.addEventListener("pointerdown", onDown, true);
+        window.addEventListener("keydown", onKey, true);
+        return () => {
+            window.removeEventListener("pointerdown", onDown, true);
+            window.removeEventListener("keydown", onKey, true);
+        };
+    }, [onClose]);
+    const inbound = lane === "inbound";
+    return (
+        <div
+            ref={ref}
+            className={cn(
+                "db-scroll absolute right-0 z-40 w-[300px] max-h-[min(300px,40vh)] overflow-y-auto bg-panel-solid border border-line",
+                below ? "top-full" : "bottom-full",
+            )}
+            role="list"
+            aria-label={`All ${lane} strikes`}
+        >
+            {groups.map((g) => {
+                const name = nameOf(g);
+                return (
+                    <button
+                        type="button"
+                        role="listitem"
+                        key={g.key}
+                        aria-label={`Fly to ${helpFor(g, name)}`}
+                        onClick={() => {
+                            onFocus({lng: g.lng, lat: g.lat});
+                            onClose();
+                        }}
+                        className={cn(
+                            "flex items-center gap-2 w-full h-[28px] px-3 border-l-2 border-b border-b-line text-left text-[13px] whitespace-nowrap hover:bg-bg-2",
+                            FOCUS,
+                            inbound ? "border-l-red" : "border-l-accent",
+                        )}
+                    >
+                        <StrikeText g={g} inbound={inbound} name={name} />
+                    </button>
+                );
+            })}
+        </div>
+    );
+}
+
+function Lane({lane, groups, width, nameOf, onFocus, onMore}) {
     const rowsRef = useRef(new Map());
     const inbound = lane === "inbound";
-    const seats = width > 0 ? seat(groups, width - TAG_PX.inbound, TAG_PX[lane], rowsRef.current) : [];
+    const {seated, rest} =
+        width > 0
+            ? seatStrikes(groups, {
+                  span: width - TAG_PX.inbound,
+                  width: width - 4,
+                  tagPx: TAG_PX[lane],
+                  morePx: MORE_PX,
+                  rowOf: rowsRef.current,
+              })
+            : {seated: [], rest: []};
     return (
         <div
             className="relative flex-1 border-t border-line"
             role="list"
             aria-label={`${inbound ? "Inbound" : "Outbound"} strikes`}
         >
-            {seats.map(({g, x, row}) => {
-                const sec = Math.ceil(g.eta);
+            {/* The true moment of each tag that had to move aside. */}
+            {seated.map(
+                ({g, at, x}) =>
+                    Math.abs(at - x) > 3 && (
+                        <i
+                            key={g.key}
+                            className={cn(
+                                "absolute left-0 inset-y-0 w-[2px] opacity-60",
+                                inbound ? "bg-red" : "bg-accent",
+                            )}
+                            style={{transform: `translateX(${at.toFixed(1)}px)`}}
+                            aria-hidden="true"
+                        />
+                    ),
+            )}
+            {seated.map(({g, x, row}) => {
                 const name = nameOf(g);
-                const many = g.ids.length > 1 ? ` ×${g.ids.length}` : "";
-                const help = `${name}${many}, ${sec} ${plural(sec, "second")} to impact`;
+                const help = helpFor(g, name);
                 return (
                     <button
                         type="button"
@@ -57,46 +151,38 @@ function Lane({lane, groups, width, nameOf, onFocus}) {
                         aria-label={`Fly to ${help}`}
                         onClick={() => onFocus({lng: g.lng, lat: g.lat})}
                         style={{
-                            transform: `translate(${x.toFixed(1)}px, ${Math.max(row, 0) * ROW_PX + 1}px)`,
-                            width: row < 0 ? 5 : TAG_PX[lane],
-                            height: row < 0 ? ROWS * ROW_PX : ROW_PX - 1,
+                            transform: `translate(${x.toFixed(1)}px, ${row * ROW_PX + 1}px)`,
+                            width: TAG_PX[lane],
+                            height: ROW_PX - 1,
                         }}
                         className={cn(
-                            "absolute left-0 top-0 flex items-center gap-2 border-l-2 text-left text-[13px] leading-none whitespace-nowrap overflow-hidden focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--accent)]",
-                            inbound ? "border-red" : "border-accent",
-                            row < 0
-                                ? "z-0 opacity-60"
-                                : inbound
-                                  ? "z-1 px-2 bg-[#23171c] hover:bg-[#33201f]"
-                                  : "z-1 px-2 bg-[#111d33] hover:bg-[#182947]",
+                            "absolute left-0 top-0 z-1 flex items-center gap-2 px-2 border-l-2 text-left text-[13px] leading-none whitespace-nowrap overflow-hidden",
+                            FOCUS,
+                            inbound
+                                ? "border-red bg-[#23171c] hover:bg-[#33201f]"
+                                : "border-accent bg-[#111d33] hover:bg-[#182947]",
                         )}
                     >
-                        {row >= 0 && (
-                            <>
-                                <b
-                                    className={cn(
-                                        "flex-none min-w-[3ch] font-mono font-semibold tabular-nums",
-                                        inbound ? "text-[#ff9a92]" : "text-[#a9c4ff]",
-                                    )}
-                                >
-                                    {sec}s
-                                </b>
-                                <span className="min-w-0 truncate leading-[20px] font-cond font-semibold text-text">
-                                    {name}
-                                </span>
-                                {many && (
-                                    <span className="flex-none font-mono text-[12px] text-dim">{many.trim()}</span>
-                                )}
-                                {inbound && (
-                                    <span className="flex-none ml-auto font-cond text-[12px] font-medium">
-                                        <Answer g={g} />
-                                    </span>
-                                )}
-                            </>
-                        )}
+                        <StrikeText g={g} inbound={inbound} name={name} />
                     </button>
                 );
             })}
+            {rest.length > 0 && (
+                <button
+                    type="button"
+                    data-strike-more
+                    className={cn(
+                        "absolute right-0 bottom-0 z-1 flex items-center justify-center gap-[6px] font-cond text-[13px] font-semibold text-text bg-bg-2 border-l border-t border-line hover:bg-accent-soft",
+                        FOCUS,
+                    )}
+                    style={{width: MORE_PX, height: ROW_PX}}
+                    onClick={() => onMore(lane)}
+                    aria-label={`${rest.length} more ${lane} ${plural(rest.length, "target")}. List them all`}
+                >
+                    and {rest.length} more
+                    <Icon name="chevron-down" size={13} className="rotate-180" />
+                </button>
+            )}
         </div>
     );
 }
@@ -136,20 +222,47 @@ function LaneHead({lane, groups}) {
     );
 }
 
-export default function ThreatTimeline({inbound, outbound, nameOf, onFocus, title = "Time to Impact"}) {
+export default function ThreatTimeline({inbound, outbound, nameOf, onFocus, title = "Time to Impact", quiet = false}) {
     const trackRef = useRef(null);
     const [width, setWidth] = useState(0);
+    const more = useDisclosure(false);
+    const [moreLane, setMoreLane] = useState("inbound");
+    const [below, setBelow] = useState(false);
     useLayoutEffect(() => {
         const el = trackRef.current;
+        if (!el) return;
         const ro = new ResizeObserver(() => setWidth(el.clientWidth));
         ro.observe(el);
         return () => ro.disconnect();
-    }, []);
+    }, [quiet]);
+
+    if (quiet)
+        return (
+            <section
+                className="flex items-center gap-4 h-[var(--time)] px-3 bg-panel border-t border-line pointer-events-auto font-cond text-[13px] leading-none"
+                aria-label="Threat timeline"
+            >
+                <b className="font-semibold text-dim">{title}</b>
+                <span className="text-faint">Nothing inbound, nothing in flight</span>
+            </section>
+        );
+
     const span = width - TAG_PX.inbound;
+    const lanes = {inbound, outbound};
+    const openMore = (lane) => {
+        if (more.open && lane === moreLane) return more.hide();
+        setMoreLane(lane);
+        // A timeline moved to the top of the screen opens its list downward.
+        setBelow(trackRef.current.getBoundingClientRect().top < window.innerHeight / 2);
+        more.show();
+    };
+    const lane = (id) => (
+        <Lane lane={id} groups={lanes[id]} width={width} nameOf={nameOf} onFocus={onFocus} onMore={openMore} />
+    );
 
     return (
         <section
-            className="flex h-[var(--time)] bg-panel border-t border-line pointer-events-auto"
+            className="relative flex h-[var(--time)] bg-panel border-t border-line pointer-events-auto"
             aria-label="Threat timeline"
         >
             <div className="flex-none flex flex-col w-[var(--col)] border-r border-line">
@@ -178,10 +291,20 @@ export default function ThreatTimeline({inbound, outbound, nameOf, onFocus, titl
                         </>
                     )}
                 </div>
-                <Lane lane="inbound" groups={inbound} width={width} nameOf={nameOf} onFocus={onFocus} />
-                <Lane lane="outbound" groups={outbound} width={width} nameOf={nameOf} onFocus={onFocus} />
+                {lane("inbound")}
+                {lane("outbound")}
                 <i className="absolute left-0 inset-y-0 w-[2px] bg-text" aria-hidden="true" />
             </div>
+            {more.open && (
+                <StrikeList
+                    lane={moreLane}
+                    groups={lanes[moreLane]}
+                    below={below}
+                    nameOf={nameOf}
+                    onFocus={onFocus}
+                    onClose={more.hide}
+                />
+            )}
         </section>
     );
 }

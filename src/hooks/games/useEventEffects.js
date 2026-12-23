@@ -2,18 +2,22 @@
 // world changes in place, which exhaustive-deps can't follow.
 /* eslint-disable react-hooks/exhaustive-deps */
 import {useEffect, useRef} from "react";
-import {FALLOUT, haversine} from "../../models/worlds/World.js";
+import {FALLOUT, haversine, unitLabel} from "../../models/worlds/World.js";
 import {AUDIO_SPATIAL} from "../../constants/games/GameConstants.js";
 import {sfx} from "../../services/audio/AudioService.js";
 import {clampSym} from "../../utils/math/MathUtility.js";
-import {BLASTS, KILL_MARK_MS} from "../../constants/maps/BlastConstants.js";
-import {sideOfSlot} from "../../utils/strikes/StrikeUtility.js";
+import {BLASTS, blastSpec, KILL_MARK_MS, WARHEAD_BLASTS} from "../../constants/maps/BlastConstants.js";
+import {blastInView, createImpactTracker} from "../../services/maps/ImpactService.js";
+import {warmBlastSprites} from "../../services/maps/BlastSpriteService.js";
+import {secondsToImpact, sideOfSlot} from "../../utils/strikes/StrikeUtility.js";
+import {plural} from "../../utils/formatting/FormatUtility.js";
 import {byId} from "../../utils/collections/CollectionUtility.js";
 
 // Explosions clear their own canvas when they finish, so unmounting a little late is never visible.
 const LINGER_MS = 80;
-const lifeOf = (kind) => (kind === "kill" ? KILL_MARK_MS : BLASTS[kind].life) + LINGER_MS;
-const LONGEST_MS = Math.max(...Object.keys(BLASTS).map(lifeOf));
+const lifeOf = (kind, warhead) => (kind === "kill" ? KILL_MARK_MS : blastSpec(kind, warhead).life) + LINGER_MS;
+const LONGEST_MS =
+    Math.max(...[...Object.values(BLASTS), ...Object.values(WARHEAD_BLASTS)].map((b) => b.life)) + LINGER_MS;
 // Most sounds of one map event type per tick, so a 200-hit salvo can't play 200 booms.
 // Normal play never reaches it.
 const SFX_PER_TYPE = 4;
@@ -23,6 +27,20 @@ const CAPPED_SFX = new Set(["hit", "destroy", "miss", "fizzle", "launch", "mirv"
 // expired so the setState it feeds bails out without a re-render.
 const pruneExplosions = (list, now) => (list.some((x) => x.until <= now) ? list.filter((x) => x.until > now) : list);
 
+// Where the soonest missile the player can see is headed, and when it lands.
+function launchNotice(w, mySlot) {
+    let first = null;
+    for (const p of w.projectiles) {
+        if (p.slot === mySlot || !p.seenBy?.includes(mySlot)) continue;
+        const target = byId(w.cities, p.targetId) || byId(w.units, p.targetId);
+        const sec = secondsToImpact(p);
+        if (target?.slot === mySlot && sec != null && (!first || sec < first.sec)) first = {target, sec};
+    }
+    if (!first) return "Launch detected. Missile inbound.";
+    const sec = Math.ceil(first.sec);
+    return `Launch detected. ${first.target.name || unitLabel(first.target.type)} in ${sec} ${plural(sec, "second")}.`;
+}
+
 export function useEventEffects({w, mySlot, mapRef, setErr, setExplosions, onGameEnd}) {
     // Seed with whatever the world already carries (loaded saves keep their last
     // 60 events) so mount doesn't replay a backlog of explosions and sounds.
@@ -31,6 +49,14 @@ export function useEventEffects({w, mySlot, mapRef, setErr, setExplosions, onGam
         seen.current = new Set(w.events.map((e) => e.id));
         if (w.over) seen.current.add("over");
     }
+
+    const impacts = useRef(null);
+    impacts.current ??= createImpactTracker();
+    useEffect(() => {
+        impacts.current.remember(w);
+        const idle = window.requestIdleCallback?.(warmBlastSprites);
+        return () => idle != null && window.cancelIdleCallback(idle);
+    }, []);
 
     // Pans and fades a sound by where it lands on screen. Returns undefined for no position (play at full),
     // null when off-screen (stay silent), or {pan, gain}.
@@ -88,6 +114,7 @@ export function useEventEffects({w, mySlot, mapRef, setErr, setExplosions, onGam
         const relations = w.nations.find((n) => n.slot === mySlot)?.relations;
         const fresh = [];
         const cityDeaths = [];
+        let warned = false;
         // Per-type sound budget for this drain (see CAPPED_SFX above).
         const sfxCount = {};
         for (const e of w.events) {
@@ -104,8 +131,7 @@ export function useEventEffects({w, mySlot, mapRef, setErr, setExplosions, onGam
                 (e.type === "launch" && e.tgtSlot === mySlot && e.seen?.includes(mySlot)) ||
                 (e.type === "detected" && e.slot === mySlot)
             ) {
-                setErr({msg: "Launch detected. Missile inbound.", kind: "err"});
-                setTimeout(() => setErr(null), 2600);
+                warned = true;
             }
             // A new fallout cloud over one of the player's cities warns once, even from the player's own strike.
             if (
@@ -125,6 +151,7 @@ export function useEventEffects({w, mySlot, mapRef, setErr, setExplosions, onGam
                     lng: e.lng,
                     lat: e.lat,
                     kind: "intercept",
+                    ...impacts.current.cause(w, e, mapRef.current),
                     alt: e.alt || 0,
                     until: now + lifeOf("intercept"),
                 });
@@ -147,14 +174,16 @@ export function useEventEffects({w, mySlot, mapRef, setErr, setExplosions, onGam
                     until: now + lifeOf("mirv"),
                 });
             else if (e.type === "hit" || e.type === "destroy") {
+                const cause = impacts.current.cause(w, e, mapRef.current);
                 fresh.push({
                     id: e.id,
                     lng: e.lng,
                     lat: e.lat,
                     kind: e.type,
+                    ...cause,
                     side: sideOfSlot(e.slot, mySlot, relations),
                     alt: 0,
-                    until: now + lifeOf(e.type),
+                    until: now + lifeOf(e.type, cause.warhead),
                 });
                 // A kill mark over the fireball sets a kill apart from a hit. Cities have their own toast.
                 if (e.type === "destroy" && e.kind === "unit")
@@ -167,6 +196,10 @@ export function useEventEffects({w, mySlot, mapRef, setErr, setExplosions, onGam
                         until: now + lifeOf("kill"),
                     });
             }
+        }
+        if (warned) {
+            setErr({msg: launchNotice(w, mySlot), kind: "err"});
+            setTimeout(() => setErr(null), 3200);
         }
         // One city-death toast per tick, so a MIRV raises one notice. The player's own losses win the slot.
         if (cityDeaths.length) {
@@ -190,13 +223,15 @@ export function useEventEffects({w, mySlot, mapRef, setErr, setExplosions, onGam
         }
         // Prune finished explosions here, once per tick: a timer per explosion would turn a barrage into
         // hundreds of full renders.
+        impacts.current.remember(w);
+        const shown = fresh.filter((x) => blastInView(mapRef.current, x));
         setExplosions((list) => {
             const live = pruneExplosions(list, now);
-            return fresh.length ? [...live, ...fresh] : live;
+            return shown.length ? [...live, ...shown] : live;
         });
         // The drain stalls with the tick (pause, game over), so one coarse
         // fallback per batch sweeps the stragglers once their animations end.
-        if (fresh.length)
+        if (shown.length)
             setTimeout(() => setExplosions((list) => pruneExplosions(list, performance.now())), LONGEST_MS + 100);
     }, [w.time]);
 }

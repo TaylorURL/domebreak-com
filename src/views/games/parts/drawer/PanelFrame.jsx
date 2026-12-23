@@ -3,6 +3,7 @@
 import {useModal} from "../../../../hooks/modals/useModal.js";
 import {iconButton} from "../../../../constants/styles/VariantConstants.js";
 import Icon from "../../../../components/icons/Icon.jsx";
+import UnitIcon from "../../../../components/icons/UnitIcon.jsx";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 
 // The header every drawer screen carries. `caption` is the dim line at the
@@ -36,20 +37,23 @@ function DrawerHead({title, caption, onClose, id}) {
     );
 }
 
-// The drawer's tab row. `items` is [{id, label}]; the active one takes the
-// accent's blue rule underneath.
+// The drawer's tab row. `items` is [{id, label, icon}]; the active one takes the accent's blue rule underneath.
+// Tabs with icons stay on one line: only the active one spells out its name.
 export function DrawerTabs({items, value, onChange, label}) {
     return (
         <div className="db-tabs flex-none" role="tablist" aria-label={label}>
             {items.map((t) => (
                 <button
                     key={t.id}
-                    className="db-tab"
+                    className={cn("db-tab", t.icon && "with-icon")}
                     role="tab"
                     aria-selected={value === t.id}
+                    aria-label={t.label}
+                    title={t.icon ? t.label : undefined}
                     onClick={() => onChange(t.id)}
                 >
-                    {t.label}
+                    {t.icon && <UnitIcon name={t.icon} size={20} />}
+                    {(!t.icon || value === t.id) && t.label}
                 </button>
             ))}
         </div>

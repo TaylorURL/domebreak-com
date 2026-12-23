@@ -47,6 +47,8 @@
 
     .db-war-time {
         grid-area: 3 / 1 / 4 / 4;
+        /* Over the side column, so the list it opens isn't covered. */
+        z-index: 3;
     }
 
     .db-war-deck {

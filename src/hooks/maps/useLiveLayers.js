@@ -43,6 +43,23 @@ const foldStr = (sig, s) => {
 const EMPTY_FC = {type: "FeatureCollection", features: []};
 const EMPTY_RADAR = {radarFC: EMPTY_FC, radarEmitters: []};
 
+// A city of this many people is drawn at full size.
+const CITY_FULL_SIZE_POP = 12e6;
+const NAMED_PER_NATION = 5;
+
+// The five largest cities of the player and of each nation they are at war with, which are named from far out.
+function largestCities(w, mySlot, me) {
+    const bySlot = new Map([[mySlot, []]]);
+    for (const n of w.nations) if (n.active !== false && me?.relations?.[n.slot] === "war") bySlot.set(n.slot, []);
+    for (const c of w.cities) if (c.alive) bySlot.get(c.slot)?.push(c);
+    const ids = new Set();
+    for (const list of bySlot.values()) {
+        list.sort((a, b) => b.pop - a.pop);
+        for (const c of list.slice(0, NAMED_PER_NATION)) ids.add(c.id);
+    }
+    return ids;
+}
+
 export function useLiveLayers({w, mySlot, backdrop, layers, selUnit, teamColor, globe, battlePreview}) {
     const backdropFC = useMemo(
         () => ({
@@ -94,6 +111,7 @@ export function useLiveLayers({w, mySlot, backdrop, layers, selUnit, teamColor, 
         }
         if (liveFCRef.current && sig === liveSigRef.current) return liveFCRef.current;
         liveSigRef.current = sig;
+        const named = largestCities(w, mySlot, me);
         liveFCRef.current = {
             type: "FeatureCollection",
             features: w.cities.reduce((acc, c) => {
@@ -111,7 +129,9 @@ export function useLiveLayers({w, mySlot, backdrop, layers, selUnit, teamColor, 
                         vit: c.alive ? vitalityOf(c) : 1,
                         color: c.alive ? teamColor(c.slot) : "#4b5c70",
                         name: c.name || "",
-                        tier: c.cap ? 0 : c.pop >= 3e6 ? 1 : c.pop >= 8e5 ? 2 : 3,
+                        // 0 to 1 by population, on a square root so area follows the number of people.
+                        size: Math.min(1, Math.sqrt((c.pop || 0) / CITY_FULL_SIZE_POP)),
+                        tier: c.cap || named.has(c.id) ? 0 : c.pop >= 3e6 ? 1 : c.pop >= 8e5 ? 2 : 3,
                     },
                     geometry: {type: "Point", coordinates: [c.lng, c.lat]},
                 });

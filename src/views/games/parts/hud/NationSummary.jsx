@@ -34,7 +34,10 @@ function leadWord(lead) {
     return "Secure";
 }
 
-const CELL = "relative min-w-0 px-3 py-2 border-l border-t border-line";
+// In a short window an open tab squeezes the figures: each cell keeps its label and number and drops the rest.
+const CELL =
+    "relative min-w-0 px-3 py-2 [@media(max-height:800px)]:group-data-[tight]/sum:py-[5px] border-l border-t border-line";
+const TIGHT_HIDE = "[@media(max-height:800px)]:group-data-[tight]/sum:hidden";
 
 // One figure: its label, the number, and how it is moving.
 function Stat({label, value, delta, lead, children, className, ...rest}) {
@@ -43,13 +46,17 @@ function Stat({label, value, delta, lead, children, className, ...rest}) {
             <div className="text-[12px] leading-none text-faint">{label}</div>
             <div
                 className={cn(
-                    "mt-[6px] font-mono font-semibold tabular-nums leading-none truncate",
+                    "mt-[6px] [@media(max-height:800px)]:group-data-[tight]/sum:mt-[3px] font-mono font-semibold tabular-nums leading-none truncate",
                     lead ? "text-[20px] text-accent-hi" : "text-[16px] leading-[20px] text-text",
                 )}
             >
                 {value}
             </div>
-            <div className="mt-[4px] font-mono text-[12px] leading-none tabular-nums text-dim truncate">{delta}</div>
+            <div
+                className={cn("mt-[4px] font-mono text-[12px] leading-none tabular-nums text-dim truncate", TIGHT_HIDE)}
+            >
+                {delta}
+            </div>
             {children}
         </div>
     );
@@ -62,14 +69,14 @@ function Gauge({label, read, frac, warn, children, ...rest}) {
             <div className="text-[12px] leading-none text-faint">{label}</div>
             <b
                 className={cn(
-                    "block mt-[6px] font-mono text-[13px] font-semibold leading-none tabular-nums truncate",
+                    "block mt-[6px] [@media(max-height:800px)]:group-data-[tight]/sum:mt-[4px] font-mono text-[13px] font-semibold leading-none tabular-nums truncate",
                     warn ? "text-red" : "text-text",
                 )}
             >
                 {read}
             </b>
             <div
-                className="h-[3px] mt-[7px] bg-line"
+                className={cn("h-[3px] mt-[7px] bg-line", TIGHT_HIDE)}
                 role="progressbar"
                 aria-label={label}
                 aria-valuemin={0}
@@ -120,8 +127,8 @@ function Line({label, detail, value, tone}) {
     );
 }
 
-// On desktop the name row is part of the window's drag area. With `compact`, a short window drops the second row so
-// the open tab has room.
+// On desktop the name row is part of the window's drag area. With `compact`, a short window drops the
+// trends and meters so the open tab has room.
 export default function NationSummary({world, myNation, mySlot, compact}) {
     const inset = useWindowInsets();
     const [info, setInfo] = useState(null); // "gdp" | "lead" | "stab" | null
@@ -149,7 +156,12 @@ export default function NationSummary({world, myNation, mySlot, compact}) {
     const exposed = !!lead && lead.exposed && lead.atWar;
 
     return (
-        <section ref={columnRef} className="flex-none" aria-label="National status">
+        <section
+            ref={columnRef}
+            className="group/sum flex-none"
+            data-tight={compact || undefined}
+            aria-label="National status"
+        >
             <div
                 className="flex items-center gap-3 h-[var(--top)] px-3 [-webkit-app-region:drag]"
                 style={inset.left ? {paddingLeft: inset.left} : undefined}
@@ -202,12 +214,7 @@ export default function NationSummary({world, myNation, mySlot, compact}) {
                     delta={indOut > 0 ? `+${indOut.toFixed(1)}/s` : "Idle"}
                 />
             </div>
-            <div
-                className={cn(
-                    "grid grid-cols-3 -ml-px border-b border-line",
-                    compact && "[@media(max-height:800px)]:hidden",
-                )}
-            >
+            <div className="grid grid-cols-3 -ml-px border-b border-line">
                 {lead && (
                     <Gauge
                         ref={leadRef}
@@ -279,7 +286,7 @@ export default function NationSummary({world, myNation, mySlot, compact}) {
                 )}
                 <div className={CELL}>
                     <div className="text-[12px] leading-none text-faint">Population</div>
-                    <div className="flex items-baseline gap-2 mt-[6px] font-mono text-[13px] font-semibold leading-none tabular-nums">
+                    <div className="flex items-baseline gap-2 mt-[6px] [@media(max-height:800px)]:group-data-[tight]/sum:mt-[4px] font-mono text-[13px] font-semibold leading-none tabular-nums">
                         {fmtPop(pop)}
                         <PopTrend rate={populationTrendOf(world, slot)} base={pop} className="text-[12px]" />
                     </div>

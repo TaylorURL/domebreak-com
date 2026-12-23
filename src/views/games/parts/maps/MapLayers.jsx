@@ -23,11 +23,12 @@ const DIM = "#a9b6c5";
 const RED = "#e0574f";
 // The ground everything is drawn over.
 const INK = "#05080c";
-// Names appear by importance as the camera closes in: capitals, then large cities, then the rest.
+// Names appear by importance as the camera closes in: capitals and each warring power's
+// five largest cities, then other large ones, then the rest. Whole zooms, since a filter only sees those.
 const LABEL_FILTER = [
     "all",
     ["==", ["get", "dead"], 0],
-    [">=", ["zoom"], ["match", ["get", "tier"], 0, 3.4, 1, 4, 2, 4.7, 5.4]],
+    [">=", ["zoom"], ["match", ["get", "tier"], 0, 3, 1, 4, 2, 5, 6]],
 ];
 
 export default function MapLayers({
@@ -391,18 +392,8 @@ export default function MapLayers({
                         "circle-color": "rgba(0,0,0,0)",
                         "circle-stroke-color": ["get", "color"],
                         "circle-stroke-width": 1.6,
-                        "circle-stroke-opacity": ["*", 0.95, ["-", 1, ["get", "age"]]],
-                    }}
-                />
-                <Layer
-                    id="impact-ring-inner"
-                    type="circle"
-                    paint={{
-                        "circle-radius": ["interpolate", ["linear"], ["zoom"], 2.5, 5, 6, 13],
-                        "circle-color": "rgba(0,0,0,0)",
-                        "circle-stroke-color": ["get", "color"],
-                        "circle-stroke-width": 1,
-                        "circle-stroke-opacity": ["*", 0.6, ["-", 1, ["get", "age"]]],
+                        // Comes up as the smoke over it clears.
+                        "circle-stroke-opacity": ["interpolate", ["linear"], ["get", "age"], 0.02, 0, 0.09, 0.85, 1, 0],
                     }}
                 />
             </Source>
@@ -457,7 +448,8 @@ export default function MapLayers({
                         "circle-stroke-opacity": ["interpolate", ["linear"], ["get", "vit"], 0, 0.95, 0.9, 0.85, 1, 0],
                     }}
                 />
-                {/* A pale core in a ring of the owner's color, so a city shows on land of any tint. */}
+                {/* A pale core in a ring of the owner's color, sized by population, so a city shows on land of
+                    any tint and the largest stand out. */}
                 <Layer
                     id="live-cities"
                     type="circle"
@@ -467,21 +459,34 @@ export default function MapLayers({
                             ["linear"],
                             ["zoom"],
                             2.5,
-                            ["case", ["==", ["get", "cap"], 1], 2.6, 1.3],
+                            ["+", 1.1, ["*", 1.9, ["get", "size"]]],
                             5,
-                            ["case", ["==", ["get", "cap"], 1], 4.4, 2.6],
+                            ["+", 2, ["*", 5, ["get", "size"]]],
                         ],
                         "circle-color": ["case", ["==", ["get", "dead"], 1], INK, "#f2f7ff"],
                         "circle-stroke-color": ["case", ["==", ["get", "neutral"], 1], DIM, ["get", "color"]],
-                        "circle-stroke-width": [
+                        "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 2.5, 0.9, 5, 1.7],
+                    }}
+                />
+                {/* The capital's second ring. */}
+                <Layer
+                    id="live-city-capital"
+                    type="circle"
+                    filter={["all", ["==", ["get", "cap"], 1], ["==", ["get", "dead"], 0]]}
+                    paint={{
+                        "circle-radius": [
                             "interpolate",
                             ["linear"],
                             ["zoom"],
                             2.5,
-                            ["case", ["==", ["get", "cap"], 1], 1.6, 0.9],
+                            ["+", 4, ["*", 1.9, ["get", "size"]]],
                             5,
-                            ["case", ["==", ["get", "cap"], 1], 2.6, 1.7],
+                            ["+", 6.4, ["*", 5, ["get", "size"]]],
                         ],
+                        "circle-color": "rgba(0,0,0,0)",
+                        "circle-stroke-color": "#ffffff",
+                        "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 2.5, 1, 5, 1.5],
+                        "circle-stroke-opacity": 0.92,
                     }}
                 />
                 <Layer
