@@ -37,7 +37,7 @@ export default function AINationPicker({data, selected, excludeIso, onChange}) {
     // A row on the dark card: the hover wash lifts off the surface rather than
     // sinking into it, and a hairline appears where the pointer rests.
     const pickRow =
-        "flex items-center gap-2.5 px-2.5 py-2 rounded-none border border-transparent bg-transparent transition-colors duration-[var(--dur-fast)] hover:border-line hover:bg-[rgba(255,255,255,0.04)] text-left text-text";
+        "flex items-center gap-2.5 px-2.5 py-2 rounded-sm border border-transparent bg-transparent transition-colors duration-[var(--dur-fast)] hover:border-line hover:bg-[rgba(255,255,255,0.04)] text-left text-text";
     return (
         <div className="flex flex-col gap-2.5">
             {selected.length > 0 ? (
@@ -73,7 +73,7 @@ export default function AINationPicker({data, selected, excludeIso, onChange}) {
                         <button
                             key={c.iso}
                             type="button"
-                            className="inline-flex items-center gap-1.5 text-[11px] font-medium text-dim border border-line rounded-none px-2 py-1 transition-colors duration-[var(--dur-fast)] hover:text-text hover:border-line-2"
+                            className="inline-flex items-center gap-1.5 text-[12px] font-medium text-dim border border-line rounded-sm px-2 py-1 transition-colors duration-[var(--dur-fast)] hover:text-text hover:border-line-2"
                             onClick={() => toggle(c.iso)}
                             aria-label={`Pin ${c.name}`}
                         >

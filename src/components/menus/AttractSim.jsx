@@ -4,33 +4,48 @@
 import {useEffect, useMemo, useRef, useState} from "react";
 import {Layer, Marker, Source} from "react-map-gl/maplibre";
 import WorldMap from "../maps/WorldMap.jsx";
+import ThreatTimeline from "../strikes/ThreatTimeline.jsx";
 import SkyLayer from "../maps/SkyLayer.jsx";
 import Explosion from "../maps/Explosion.jsx";
 import KillMark from "../maps/KillMark.jsx";
 import FalloutCloud from "../maps/FalloutCloud.jsx";
-import UnitIcon from "../icons/UnitIcon.jsx";
+import UnitMark from "../icons/UnitMark.jsx";
 import {
     atWar,
     createWorld,
     declareWar,
     falloutIntensity,
-    UNIT_ICON,
+    step,
+    unitLabel,
     UNITS,
     vitalityOf,
 } from "../../models/worlds/World.js";
 import {buildSetup} from "../../models/games/NewGame.js";
 import {circle, geoCircle, GEODESIC_MAX_KM} from "../../utils/geo/GeodesicUtility.js";
 import {norm01} from "../../utils/math/MathUtility.js";
+import {BLASTS, KILL_MARK_MS} from "../../constants/maps/BlastConstants.js";
 import {MAX_SLOTS} from "../../constants/games/GameConstants.js";
+import {useStrikes} from "../../hooks/games/useStrikes.js";
 import {useEngine} from "../../hooks/games/useEngine.js";
+import {useLatestRef} from "../../hooks/lifecycle/useLatestRef.js";
 import {vitPaint} from "../../utils/vitality/VitalityUtility.js";
+import {STIPPLE_PATTERN} from "../../services/maps/MapPatternService.js";
 import {buildPoliticalTint, SOLID, standingInk} from "../../utils/maps/PoliticalTintUtility.js";
 
 const CAST_SIZE = MAX_SLOTS; // fill every belligerent slot the engine supports (16)
 const SIM_SPEED = 4; // wall-clock drama without the 10× blur
+// Beside a menu the build-up before the featured nation's first strike is played ahead a little in every frame, so
+// there is a war to watch within seconds. It gives up after this much game time.
+const OPENING_MAX_SEC = 420;
+const OPENING_STEP_SEC = 0.1;
+const OPENING_BUDGET_MS = 6;
+const LULL_SPEED = 12; // later quiet spells pass at this speed
 const OPENING_FRONTS = 6; // wars lit immediately so the whole globe is alight
+const LEAD_FRONTS = 4; // how many of those the featured nation is in, so its colors and timeline have a war to show
 const ESCALATE_MS = 7000; // a new front roughly every 7s of wall time
-const RAIL_PAD = 340; // left projection padding (px) that recenters the globe beside the menu rail
+// What the menu's column and timeline cover, so the globe is centered in the rest. They match --menu and --time.
+const MENU_PAD = {top: 0, right: 0, bottom: 118, left: 400};
+const NO_PAD = {top: 0, right: 0, bottom: 0, left: 0};
 
 // Camera: the globe spins steadily while the view slowly zooms in and out and drifts north and south.
 const SPIN_DEG_PER_S = 360 / 90; // one revolution every ~90s — clearly turning, still calm
@@ -45,12 +60,16 @@ const LAT_PERIOD_S = 74;
 // Unit sprites fade in as the camera pushes past the whole-earth view and fade
 // out as it pulls back, so the wide end of the breath stays clean.
 const UNIT_FADE = [2.05, 2.75];
+// Beside a menu the globe swings to and fro over the featured nation, so its war stays in view.
+const SWING_DEG = 26;
+const SWING_PERIOD_S = 80;
+const SWING_ZOOM_MIN = 2.2;
 
-const ROT_STATIC = {airstrip: 42}; // static sprites read at a fixed cant
 const ORBIT_LIFT_PX = 34; // screen lift per unit of orbitLift, matching the live map
 
 // Stable empty FeatureCollection for "no fallout this tick" — same identity every
 // idle tick so the <Source> deep-equal never runs.
+const SIDE_OF_COLOR = {[SOLID.mine]: "own", [SOLID.ally]: "ally", [SOLID.war]: "hostile"};
 const EMPTY_FC = {type: "FeatureCollection", features: []};
 // Fallout footprint ring, matching the live map: a geodesic cap on the globe,
 // falling back to the Mercator disc past a hemisphere. Attract is always globe.
@@ -96,11 +115,13 @@ function demoWorld(data) {
     return w;
 }
 
-function igniteFront(w) {
+// With `lead`, only wars the featured nation is in.
+function igniteFront(w, lead = false) {
     const live = w.nations.filter((n) => n.alive);
     const pairs = [];
     for (const a of live)
         for (const b of live) {
+            if (lead && a.slot !== w.mySlot && b.slot !== w.mySlot) continue;
             if (a.slot < b.slot && !atWar(w, a.slot, b.slot)) pairs.push([a.slot, b.slot]);
         }
     if (!pairs.length) return;
@@ -115,9 +136,27 @@ function AttractWorld({data, onOver, framed, onReady}) {
     const [mapReady, setMapReady] = useState(0);
     const [explosions, setExplosions] = useState([]);
     const seen = useRef(new Set());
+    const ended = useRef(false);
+    const lead = w.nations.find((n) => n.slot === w.mySlot);
+    const strikes = useStrikes({w, mySlot: w.mySlot, projectiles: w.projectiles});
+
+    const underway = strikes.inbound.length > 0 || strikes.outbound.length > 0;
+    useEffect(() => {
+        w.speed = framed && !underway ? LULL_SPEED : SIM_SPEED;
+        if (!framed || underway) return;
+        let raf;
+        const ahead = () => {
+            const end = performance.now() + OPENING_BUDGET_MS;
+            const quiet = () => !w.projectiles.some((p) => p.slot === w.mySlot) && w.time < OPENING_MAX_SEC;
+            while (!w.paused && !w.over && quiet() && performance.now() < end) step(w, OPENING_STEP_SEC);
+            if (w.time < OPENING_MAX_SEC) raf = requestAnimationFrame(ahead);
+        };
+        raf = requestAnimationFrame(ahead);
+        return () => cancelAnimationFrame(raf);
+    }, [w, framed, underway]);
 
     // One color per nation, as in a real match, used for its land, cities and units: the player's nation
-    // white, enemies red, allies pale blue, others grey.
+    // blue, enemies red, allies pale blue, others slate.
     const relSig = w.nations.reduce((acc, n) => {
         const me = w.nations.find((x) => x.slot === w.mySlot);
         return `${acc}${me?.relations?.[n.slot] ?? ""}${n.active === false ? 0 : 1}${n.wipedOut ? 1 : 0}`;
@@ -128,11 +167,12 @@ function AttractWorld({data, onOver, framed, onReady}) {
         for (const n of w.nations) out[n.slot] = standingInk(n, w.mySlot, me);
         return out;
     }, [relSig, w.nations]);
+    const sideOf = (slot) => SIDE_OF_COLOR[slotColors[slot]] || "peace";
     const slotColor = (slot) => slotColors[slot] || SOLID.neutral;
 
     // War director: open with several fronts, then keep escalating.
     useEffect(() => {
-        for (let i = 0; i < OPENING_FRONTS; i++) igniteFront(w);
+        for (let i = 0; i < OPENING_FRONTS; i++) igniteFront(w, i < LEAD_FRONTS);
         const t = setInterval(() => igniteFront(w), ESCALATE_MS);
         return () => clearInterval(t);
     }, [w]);
@@ -150,18 +190,29 @@ function AttractWorld({data, onOver, framed, onReady}) {
                 // Blasts in the air (a MIRV split, a missed interception) are drawn at their height;
                 // the rest sit on the ground.
                 const alt = e.type === "mirv" || e.type === "miss" ? e.alt || 0 : 0;
-                fresh.push({id: e.id, lng: e.lng, lat: e.lat, kind: e.type, alt});
+                fresh.push({
+                    id: e.id,
+                    lng: e.lng,
+                    lat: e.lat,
+                    kind: e.type,
+                    side: e.slot === w.mySlot ? "own" : "hostile",
+                    alt,
+                });
                 // Confirmed unit kill: the "target eliminated" reticle over the fireball.
                 if (e.type === "destroy" && e.kind === "unit")
                     fresh.push({id: `${e.id}-kill`, lng: e.lng, lat: e.lat, kind: "kill", alt: 0});
             }
         }
         if (seen.current.size > 500) seen.current = new Set(w.events.map((e) => e.id));
-        if (w.over) onOver?.();
+        if ((w.over || lead?.alive === false) && !ended.current) {
+            ended.current = true;
+            onOver?.();
+        }
         if (!fresh.length) return;
         setExplosions((list) => [...list, ...fresh]);
         for (const e of fresh) {
-            setTimeout(() => setExplosions((list) => list.filter((x) => x.id !== e.id)), 850);
+            const life = e.kind === "kill" ? KILL_MARK_MS : BLASTS[e.kind].life;
+            setTimeout(() => setExplosions((list) => list.filter((x) => x.id !== e.id)), life + 50);
         }
     }, [w.time]);
 
@@ -173,17 +224,6 @@ function AttractWorld({data, onOver, framed, onReady}) {
         const {tint, line} = buildPoliticalTint({nations: w.nations, mySlot: w.mySlot});
         try {
             m.setPaintProperty("country-tint", "fill-color", tint);
-            m.setPaintProperty("country-tint", "fill-opacity", [
-                "interpolate",
-                ["linear"],
-                ["zoom"],
-                1.6,
-                1,
-                3.2,
-                0.8,
-                5,
-                0.3,
-            ]);
             m.setPaintProperty("country-line", "line-color", line);
         } catch {
             /* style not ready yet — retry keyed on mapReady below */
@@ -196,7 +236,7 @@ function AttractWorld({data, onOver, framed, onReady}) {
         const m = mapRef.current;
         if (!m) return;
         try {
-            m.easeTo({padding: {top: 0, right: 0, bottom: 0, left: framed ? RAIL_PAD : 0}, duration: 600});
+            m.easeTo({padding: framed ? MENU_PAD : NO_PAD, duration: 600});
         } catch {
             /* map tearing down */
         }
@@ -204,11 +244,23 @@ function AttractWorld({data, onOver, framed, onReady}) {
 
     // The camera loop, based on time so it moves at the same speed at any frame rate. It also fades units
     // by zoom, and leaves the menu padding alone.
-    const cam = useRef({lng: 24, started: null, last: 0, paintAcc: 0});
+    // Unframed, it opens over the featured nation, which the spin then carries slowly out of view.
+    const home = useMemo(() => {
+        const own = w.cities.filter((c) => c.slot === w.mySlot);
+        const c = own.find((x) => x.cap) || own[0];
+        return {lng: c?.lng ?? 24, lat: c?.lat ?? LAT_BASE};
+    }, [w]);
+    const framedRef = useLatestRef(framed);
+    const cam = useRef({
+        lng: home.lng - 12,
+        started: null,
+        last: 0,
+        paintAcc: 0,
+    });
     useEffect(() => {
         let raf;
         const RENDER_HZ = 30; // MapLibre repaint cap — cheaper than repainting every rAF frame
-        const step = (t) => {
+        const frame = (t) => {
             const m = mapRef.current;
             if (m) {
                 const st = cam.current;
@@ -226,7 +278,7 @@ function AttractWorld({data, onOver, framed, onReady}) {
                     document.visibilityState !== "hidden" && r.bottom > 0 && r.top < vh && r.right > 0 && r.left < vw;
                 if (!onScreen) {
                     w.paused = true;
-                    raf = requestAnimationFrame(step);
+                    raf = requestAnimationFrame(frame);
                     return;
                 }
                 if (w.paused) w.paused = false;
@@ -236,9 +288,13 @@ function AttractWorld({data, onOver, framed, onReady}) {
                 st.paintAcc += dt;
                 if (st.paintAcc >= 1 / RENDER_HZ) {
                     st.paintAcc = 0;
-                    const zoom =
-                        ZOOM_MID + ZOOM_AMP * Math.sin(elapsed * ((2 * Math.PI) / ZOOM_PERIOD_S) - Math.PI / 2);
-                    const lat = LAT_BASE + LAT_AMP * Math.sin(elapsed * ((2 * Math.PI) / LAT_PERIOD_S));
+                    let zoom = ZOOM_MID + ZOOM_AMP * Math.sin(elapsed * ((2 * Math.PI) / ZOOM_PERIOD_S) - Math.PI / 2);
+                    let lat = LAT_BASE + LAT_AMP * Math.sin(elapsed * ((2 * Math.PI) / LAT_PERIOD_S));
+                    if (framedRef.current) {
+                        st.lng = home.lng - SWING_DEG * Math.cos(elapsed * ((2 * Math.PI) / SWING_PERIOD_S));
+                        lat = home.lat * 0.75 + (lat - LAT_BASE) * 0.4;
+                        zoom = Math.max(zoom, SWING_ZOOM_MIN);
+                    }
                     try {
                         m.jumpTo({center: [st.lng, lat], zoom});
                         const [lo, hi] = UNIT_FADE;
@@ -250,28 +306,11 @@ function AttractWorld({data, onOver, framed, onReady}) {
                     }
                 }
             }
-            raf = requestAnimationFrame(step);
+            raf = requestAnimationFrame(frame);
         };
-        raf = requestAnimationFrame(step);
+        raf = requestAnimationFrame(frame);
         return () => cancelAnimationFrame(raf);
     }, []);
-
-    // Which way a unit faces on screen, worked out from the point it faces.
-    const unitHeading = (u) => {
-        const m = mapRef.current;
-        let deg = ROT_STATIC[u.type] ?? null;
-        if (m && u.face) {
-            try {
-                const a = m.project([u.lng, u.lat]);
-                const b = m.project([u.face.lng, u.face.lat]);
-                if (Math.hypot(b.x - a.x, b.y - a.y) >= 0.6)
-                    deg = (Math.atan2(b.x - a.x, -(b.y - a.y)) * 180) / Math.PI;
-            } catch {
-                /* projection not ready */
-            }
-        }
-        return deg;
-    };
 
     // Cities as standing-colored dots that scar into craters as they die — the
     // same three-layer treatment (ruin / damage halo / live dot) GameView uses.
@@ -284,7 +323,7 @@ function AttractWorld({data, onOver, framed, onReady}) {
                     cap: c.cap ? 1 : 0,
                     dead: c.alive ? 0 : 1,
                     vit: c.alive ? vitalityOf(c) : 1,
-                    color: c.alive ? slotColor(c.slot) : "#3a3a3a",
+                    color: c.alive ? slotColor(c.slot) : "#4b5c70",
                 },
                 geometry: {type: "Point", coordinates: [c.lng, c.lat]},
             })),
@@ -319,7 +358,7 @@ function AttractWorld({data, onOver, framed, onReady}) {
                         m.jumpTo({
                             center: [cam.current.lng, LAT_BASE],
                             zoom: ZOOM_MIN,
-                            padding: {top: 0, right: 0, bottom: 0, left: framed ? RAIL_PAD : 0},
+                            padding: framed ? MENU_PAD : NO_PAD,
                         });
                     } catch {
                         /* map tearing down */
@@ -353,15 +392,15 @@ function AttractWorld({data, onOver, framed, onReady}) {
                         id="attract-fallout-haze"
                         type="fill"
                         paint={{
-                            "fill-color": "#8a8a8a",
-                            "fill-opacity": ["*", ["get", "intensity"], 0.16],
+                            "fill-pattern": STIPPLE_PATTERN,
+                            "fill-opacity": ["*", ["get", "intensity"], 0.5],
                         }}
                     />
                     <Layer
                         id="attract-fallout-edge"
                         type="line"
                         paint={{
-                            "line-color": "#a3a3a3",
+                            "line-color": "#dce6f1",
                             "line-width": 1,
                             "line-dasharray": [2, 2],
                             "line-opacity": ["*", ["get", "intensity"], 0.5],
@@ -377,7 +416,7 @@ function AttractWorld({data, onOver, framed, onReady}) {
                         filter={["==", ["get", "dead"], 1]}
                         paint={{
                             "circle-radius": ["case", ["==", ["get", "cap"], 1], 9, 7],
-                            "circle-color": "#0a0a0a",
+                            "circle-color": "#05080c",
                             "circle-opacity": 0.88,
                             "circle-stroke-color": "#e0574f",
                             "circle-stroke-width": 1.6,
@@ -411,10 +450,10 @@ function AttractWorld({data, onOver, framed, onReady}) {
                         id="attract-cities"
                         type="circle"
                         paint={{
-                            "circle-radius": ["case", ["==", ["get", "cap"], 1], 5, 3],
-                            "circle-color": ["get", "color"],
-                            "circle-stroke-color": "#000000",
-                            "circle-stroke-width": 0.6,
+                            "circle-radius": ["case", ["==", ["get", "cap"], 1], 2.8, 1.5],
+                            "circle-color": ["case", ["==", ["get", "dead"], 1], "#05080c", "#f2f7ff"],
+                            "circle-stroke-color": ["get", "color"],
+                            "circle-stroke-width": ["case", ["==", ["get", "cap"], 1], 1.8, 1],
                         }}
                     />
                 </Source>
@@ -428,14 +467,6 @@ function AttractWorld({data, onOver, framed, onReady}) {
                         if (air && (!u.phase || u.phase === "ground")) return null; // housed in the base — not on the map
                         const orbital = !!def.orbital;
                         const alt = air ? u.alt || 0 : 0;
-                        const heading = unitHeading(u);
-                        const iconStyle = {};
-                        if (heading != null) iconStyle.transform = `rotate(${heading}deg)`;
-                        if (air) {
-                            iconStyle.opacity = u.vis ?? 1; // engine drives fade-in on takeoff / out on landing
-                            iconStyle.transform =
-                                `${iconStyle.transform || ""} scale(${(0.7 + alt * 0.3).toFixed(3)})`.trim();
-                        }
                         // Orbital assets float above the surface (like the live map) so a
                         // satellite reads as being in orbit rather than sitting on land.
                         const offset = orbital
@@ -452,17 +483,15 @@ function AttractWorld({data, onOver, framed, onReady}) {
                                 opacityWhenCovered="0"
                                 offset={offset}
                             >
-                                <div className="grid place-items-center [filter:drop-shadow(0_0_3px_rgba(0,0,0,0.9))_drop-shadow(0_1px_2px_#000)] opacity-(--db-unit-opacity,1)">
-                                    <span
-                                        className={`inline-flex transition-transform duration-[170ms] ease-linear${orbital ? " db-orbital" : ""}`}
-                                        style={Object.keys(iconStyle).length ? iconStyle : undefined}
-                                    >
-                                        <UnitIcon
-                                            name={UNIT_ICON[u.type]}
-                                            color={slotColor(u.slot)}
-                                            size={air ? 16 : orbital ? 18 : 22}
-                                        />
-                                    </span>
+                                <div
+                                    className={`opacity-(--db-unit-opacity,1)${orbital ? " db-orbital" : ""}`}
+                                    style={
+                                        air
+                                            ? {opacity: u.vis ?? 1, transform: `scale(${(0.7 + alt * 0.3).toFixed(3)})`}
+                                            : undefined
+                                    }
+                                >
+                                    <UnitMark type={u.type} side={sideOf(u.slot)} size={air ? 15 : 18} />
                                 </div>
                             </Marker>
                         );
@@ -487,7 +516,7 @@ function AttractWorld({data, onOver, framed, onReady}) {
                         opacityWhenCovered="0"
                         offset={[0, -(e.alt || 0) * 70]}
                     >
-                        {e.kind === "kill" ? <KillMark /> : <Explosion kind={e.kind} />}
+                        {e.kind === "kill" ? <KillMark /> : <Explosion kind={e.kind} side={e.side} />}
                     </Marker>
                 ))}
             </WorldMap>
@@ -499,6 +528,17 @@ function AttractWorld({data, onOver, framed, onReady}) {
                 aircraft={w.units.filter((u) => u.baseId && u.hp > 0 && (u.alt || 0) > 0.02)}
                 tick={w.time}
             />
+            {framed && (
+                <div className="absolute bottom-0 right-0 left-[var(--menu)]">
+                    <ThreatTimeline
+                        title={`Time to Impact, ${lead?.name}`}
+                        inbound={strikes.inbound}
+                        outbound={strikes.outbound}
+                        nameOf={(g) => g.target?.name || (g.target ? unitLabel(g.target.type) : "Open Ground")}
+                        onFocus={() => {}}
+                    />
+                </div>
+            )}
         </>
     );
 }
@@ -516,7 +556,6 @@ export default function AttractSim({data, framed, onReady}) {
                 onReady={gen === 0 ? onReady : undefined}
                 onOver={() => setTimeout(() => setGen((g) => g + 1), 4000)}
             />
-            <div className="absolute inset-0 bg-[rgba(0,0,0,0.26)]" />
         </div>
     );
 }

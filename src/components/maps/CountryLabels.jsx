@@ -46,12 +46,12 @@ export default function CountryLabels({map, labels}) {
         if (occludedByGlobe(map, L.lng, L.lat)) continue;
         const p = map.project([L.lng, L.lat]);
         if (p.x < -80 || p.y < -24 || p.x > W + 80 || p.y > H + 24) continue;
-        const size = clamp((10 + L.w * 6) * (0.72 + (z - 1) * 0.13), 9, 30);
+        const size = clamp((10 + L.w * 3) * (0.8 + (z - 1) * 0.1), 12, 19);
         out.push(
             <div
                 key={L.iso}
-                className={`absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap tracking-[-0.01em] [text-shadow:0_1px_2px_rgba(0,0,0,0.9)] ${L.mine ? "font-semibold text-text" : "font-medium text-dim"}`}
-                style={{left: p.x, top: p.y, fontSize: size, opacity: fade * (L.mine ? 1 : 0.85)}}
+                className={`absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap font-cond tracking-[0.06em] [text-shadow:0_0_3px_#05080c,0_0_3px_#05080c] ${L.mine ? "font-semibold text-text" : "font-medium text-dim"}`}
+                style={{left: p.x, top: p.y, fontSize: size, opacity: fade * 0.85}}
             >
                 {L.name}
             </div>,

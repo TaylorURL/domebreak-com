@@ -4,11 +4,10 @@ import {EVENT_KINDS, feedRows} from "../../../../utils/news/NewsHeadlineUtility.
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 import {plural} from "../../../../utils/formatting/FormatUtility.js";
 
-// The full event log, newest first. The game keeps only recent events, so older ones from
-// the match are gone.
-export default function LogPanel({world, mySlot, onFocus, onClose}) {
+// The full event log, newest first.
+export default function LogPanel({world, events, mySlot, onFocus, onClose}) {
     const [kind, setKind] = useState("all");
-    const rows = feedRows(world, mySlot);
+    const rows = feedRows(world, mySlot, 0, events);
     const shown = kind === "all" ? rows : rows.filter((r) => r.kind === kind);
 
     return (
@@ -22,14 +21,14 @@ export default function LogPanel({world, mySlot, onFocus, onClose}) {
             }
             onClose={onClose}
             tabs={
-                <div className="flex flex-wrap gap-[6px] flex-none px-4 py-3 border-b border-line">
+                <div className="flex flex-wrap gap-1 flex-none px-3 py-[10px] border-b border-line">
                     {EVENT_KINDS.map((k) => (
                         <button
                             key={k.id}
                             onClick={() => setKind(k.id)}
                             aria-pressed={kind === k.id}
                             className={cn(
-                                "px-[10px] py-[3px] border text-[11.5px] font-medium transition-[border-color,background-color,color] duration-[var(--dur-fast)] ease-out-db",
+                                "px-2 py-[3px] border font-cond text-[13px] font-medium transition-[border-color,background-color,color] duration-[var(--dur-fast)] ease-out-db",
                                 kind === k.id
                                     ? "border-accent bg-accent-soft text-text"
                                     : "border-line text-dim hover:border-line-2 hover:text-text",
@@ -51,7 +50,7 @@ export default function LogPanel({world, mySlot, onFocus, onClose}) {
                         const war = r.tone === "danger";
                         const row = (
                             <>
-                                <span className="flex-none min-w-[40px] font-mono text-[11px] font-medium tabular-nums text-faint">
+                                <span className="flex-none min-w-[40px] font-mono text-[12px] font-medium tabular-nums text-faint">
                                     {r.clock}
                                 </span>
                                 <i className={cn("db-mark", war && "war")} aria-hidden="true" />

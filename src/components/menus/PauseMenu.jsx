@@ -57,7 +57,7 @@ export default function PauseMenu({onResume, onSave, onLoad, onSettings, onQuit,
                     </button>
                 </div>
                 {!over && (
-                    <div className="mt-3.5 text-[11px] text-dim">
+                    <div className="mt-3.5 text-[12px] text-dim">
                         {hints.map(([code, label]) => (
                             <Fragment key={label}>
                                 <span className="font-mono">{keyLabel(code)}</span> {label} ·{" "}

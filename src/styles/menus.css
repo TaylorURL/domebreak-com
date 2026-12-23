@@ -2,11 +2,10 @@
    Imported by index.css; everything sits inside @layer vfx to win over Tailwind. */
 
 @layer vfx {
-    /* Like .db-hud-panel with darker glass so it reads over the globe. Only the thin
-       border sets it apart from the map. */
+    /* Like .db-hud-panel. Only the thin border sets it apart from the map. */
     .db-card {
         background: var(--panel-2);
-        backdrop-filter: blur(14px);
+        border-radius: var(--radius);
     }
 
     /* The card's header strip: the title and its sentence-case subtitle over a

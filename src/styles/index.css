@@ -1,17 +1,17 @@
-/* Black and white with one blue accent; other colors only where they mean something.
+/* Slate chart colors with one blue accent; other colors only where they mean something.
    Reduced motion is turned off twice: by media query and by the in-game data-reduce-motion. */
 
 @import "tailwindcss";
 
 /* Fonts are bundled because the desktop build runs offline. Only Latin and only
    the weights in use. */
-@import "@fontsource/inter/latin-400.css";
-@import "@fontsource/inter/latin-500.css";
-@import "@fontsource/inter/latin-600.css";
-@import "@fontsource/inter/latin-700.css";
-@import "@fontsource/jetbrains-mono/latin-500.css";
-@import "@fontsource/jetbrains-mono/latin-600.css";
-@import "@fontsource/jetbrains-mono/latin-700.css";
+@import "@fontsource/ibm-plex-sans/latin-400.css";
+@import "@fontsource/ibm-plex-sans/latin-500.css";
+@import "@fontsource/ibm-plex-sans/latin-600.css";
+@import "@fontsource/ibm-plex-sans-condensed/latin-500.css";
+@import "@fontsource/ibm-plex-sans-condensed/latin-600.css";
+@import "@fontsource/ibm-plex-mono/latin-500.css";
+@import "@fontsource/ibm-plex-mono/latin-600.css";
 
 /* One file per region of the UI. Each carries its own @layer vfx wrapper and
    reads the tokens, utilities and keyframes below. */
@@ -85,21 +85,21 @@
 /* Design tokens. Every var(--x) in the styles and in inline styles set from JS reads
    from here. */
 :root {
-    --bg: #000000;
-    --bg-2: #0a0a0a;
-    --panel: rgba(6, 6, 6, 0.9);
-    --panel-2: rgba(8, 8, 8, 0.96);
-    --panel-solid: #080808;
-    --sunk: #000000;
-    --line: rgba(255, 255, 255, 0.12);
-    --line-2: rgba(255, 255, 255, 0.24);
-    --line-soft: rgba(255, 255, 255, 0.08);
-    --hair: rgba(255, 255, 255, 0.07);
-    --text: #f4f4f4;
-    --dim: #a3a3a3;
-    --faint: #5e5e5e;
-    /* Two blues: --accent for lines and text on black, and the darker --accent-fill for
-       filled buttons, since white text only meets AA contrast on that one. */
+    --bg: #05080c;
+    --bg-2: #0e151e;
+    --panel: #0b1017;
+    --panel-2: #0b1017;
+    --panel-solid: #0b1017;
+    --sunk: #070b10;
+    --line: #1f2a3a;
+    --line-2: #35465c;
+    --line-soft: #18212e;
+    --hair: #18212e;
+    --text: #eef3f8;
+    --dim: #a9b6c5;
+    --faint: #8494a7;
+    /* Two blues: --accent for lines and text on the dark panels, and the darker --accent-fill
+       for filled buttons, since white text only meets AA contrast on that one. */
     --accent: #3d76ff;
     --accent-hi: #4f86ff;
     --accent-fill: #2b64f0;
@@ -109,29 +109,52 @@
     --accent-line: rgba(61, 118, 255, 0.5);
     /* --cyan is only for interceptors and radar rings; --ally is only for allies
        on the map. */
-    --blue: #9a9a9a;
+    --blue: #a9b6c5;
     --cyan: #9ecbff;
     --red: #e0574f;
     --ally: #5fa8ff;
     --good: #5fe39a;
     --danger: #e0574f;
-    --radius: 0px;
-    --radius-sm: 0px;
-    --radius-lg: 0px;
+    --radius: 2px;
+    --radius-sm: 2px;
+    --radius-lg: 2px;
     --shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.66);
     --shadow-sm: 0 10px 26px -12px rgba(0, 0, 0, 0.6);
-    --btn-bg: #0f0f0f;
-    --btn-bg-2: #0a0a0a;
-    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
-    --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --btn-bg: #121a25;
+    --btn-bg-2: #0e151e;
+    --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --cond: "IBM Plex Sans Condensed", "IBM Plex Sans", system-ui, sans-serif;
     /* Three speeds, so a hover, a state change and an entrance are not timed by
        hand at each call site. --dur-fast is the one a pointer feels. */
     --dur-fast: 120ms;
     --dur: 200ms;
     --dur-slow: 360ms;
+    /* The war screen's docks: the command column, the selection column, the top row, the timeline and the
+       bottom row. */
+    --col: 348px;
+    --side: 320px;
+    --top: 48px;
+    --time: 118px;
+    --deck: 46px;
+    --menu: 400px;
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
     --ease-io: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+@media (max-width: 1360px) {
+    :root {
+        --col: 324px;
+        --side: 304px;
+    }
+}
+
+@media (min-width: 1800px) {
+    :root {
+        --col: 400px;
+        --side: 360px;
+    }
 }
 
 /* Gives Tailwind classes like bg-panel. `inline` is needed so a block that overrides the
@@ -168,6 +191,7 @@
 
     --font-mono: var(--mono);
     --font-sans: var(--sans);
+    --font-cond: var(--cond);
 
     --radius-DEFAULT: var(--radius);
     --radius-sm: var(--radius-sm);
@@ -233,19 +257,19 @@
         background: repeating-linear-gradient(90deg, transparent 0 6px, var(--db-seg-gap, var(--sunk)) 6px 8px);
     }
 
-    /* Every panel and menu: dark glass over the map. Use .db-hud-solid in hud.css
-       for a solid one. */
+    /* Every panel and menu: a solid slab over the map, so nothing behind it has to be
+       redrawn through a blur. */
     .db-hud-panel {
         background: var(--panel);
         border: 1px solid var(--line);
-        backdrop-filter: blur(10px);
+        border-radius: var(--radius);
     }
 
-    /* The panel's header strip: the title in Inter over a hairline that
-       separates it from the readout below. */
+    /* The panel's header strip: the title over a hairline that separates it from the
+       readout below. */
     .db-hud-panel > header {
-        font-family: var(--sans);
-        font-size: 13px;
+        font-family: var(--cond);
+        font-size: 14px;
         font-weight: 600;
         color: var(--text);
         border-bottom: 1px solid var(--hair);

@@ -109,7 +109,9 @@ export function useLiveLayers({w, mySlot, backdrop, layers, selUnit, teamColor, 
                         neutral: active ? 0 : 1, // a bordering neutral the player can annex
                         dead: c.alive ? 0 : 1,
                         vit: c.alive ? vitalityOf(c) : 1,
-                        color: c.alive ? teamColor(c.slot) : "#3a3a3a",
+                        color: c.alive ? teamColor(c.slot) : "#4b5c70",
+                        name: c.name || "",
+                        tier: c.cap ? 0 : c.pop >= 3e6 ? 1 : c.pop >= 8e5 ? 2 : 3,
                     },
                     geometry: {type: "Point", coordinates: [c.lng, c.lat]},
                 });

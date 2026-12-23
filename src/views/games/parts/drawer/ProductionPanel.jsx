@@ -45,10 +45,10 @@ const TABS = [...PROD_CATEGORIES.map((id) => ({id, label: id})), {id: "Munitions
 function Readout({label, value, tone}) {
     return (
         <div className="flex flex-col gap-[3px] min-w-0 px-3 py-2 border-r border-line last:border-r-0">
-            <b className={cn("font-mono tabular-nums text-[12.5px] font-semibold leading-none truncate", tone)}>
+            <b className={cn("font-mono tabular-nums text-[13px] font-semibold leading-none truncate", tone)}>
                 {value}
             </b>
-            <span className="text-[10px] leading-none text-faint truncate">{label}</span>
+            <span className="text-[12px] leading-none text-faint truncate">{label}</span>
         </div>
     );
 }
@@ -136,16 +136,18 @@ export default function ProductionPanel({world, api, mySlot, placing, setPlacing
             >
                 {slotKey && !lock && <span className="db-kbd absolute right-[6px] top-[6px]">{slotKey}</span>}
                 <UnitIcon name={UNIT_ICON[key]} size={26} className={placing === key ? "text-text" : "text-dim"} />
-                <b className="font-semibold text-[12.5px] leading-[1.2]">{unitLabel(key, me?.iso)}</b>
+                <b className="font-semibold text-[13px] leading-[1.2]">{unitLabel(key, me?.iso)}</b>
                 {lock ? (
-                    <span className="font-mono text-[11px] leading-[1.3] text-faint">{lock}</span>
+                    <span className="font-mono text-[12px] leading-[1.3] text-faint">{lock}</span>
                 ) : (
-                    <span className="flex items-center justify-between gap-1 font-mono text-[11px] font-medium text-faint">
+                    <span className="flex items-center justify-between gap-1 font-mono text-[12px] font-medium text-faint">
                         <Points value={u.cost} size={10} />
                         <span>{u.buildTime}s</span>
                     </span>
                 )}
-                {qn > 0 && !lock && <span className="mt-auto font-mono text-[10px] text-dim">{qn} on the line</span>}
+                {qn > 0 && !lock && (
+                    <span className="mt-auto font-mono text-[12px] text-dim whitespace-nowrap">{qn} queued</span>
+                )}
             </button>
         );
     };
@@ -175,12 +177,12 @@ export default function ProductionPanel({world, api, mySlot, placing, setPlacing
                     .join(" · ")}
             >
                 <UnitIcon name={WARHEAD_ICON[key]} size={26} className="text-dim" />
-                <b className="font-semibold text-[12.5px] leading-[1.2]">{wh.name}</b>
-                <span className="flex items-center justify-between gap-1 font-mono text-[11px] font-medium text-faint">
+                <b className="font-semibold text-[13px] leading-[1.2]">{wh.name}</b>
+                <span className="flex items-center justify-between gap-1 font-mono text-[12px] font-medium text-faint">
                     <Points value={wh.prodCost} size={10} />
                     <span>{wh.prodTime}s</span>
                 </span>
-                <span className="mt-auto font-mono text-[10px] text-dim">
+                <span className="mt-auto font-mono text-[12px] text-dim">
                     {stock} in stock{qn > 0 ? ` · ${qn} on the line` : ""}
                 </span>
             </button>
@@ -205,10 +207,10 @@ export default function ProductionPanel({world, api, mySlot, placing, setPlacing
             onClose={onClose}
             tabs={<DrawerTabs items={TABS} value={tab} onChange={setTab} label="Arsenal categories" />}
             foot={
-                <div className="db-scroll max-h-[172px] overflow-y-auto px-4 pt-3 pb-[14px]">
+                <div className="db-scroll max-h-[132px] [@media(max-height:940px)]:max-h-[84px] [@media(max-height:800px)]:max-h-[70px] overflow-y-auto px-3 pt-[10px] pb-3">
                     <h4 className="db-sec m-0 mb-2">Queue{queueCount > 0 ? ` · ${queueCount}` : ""}</h4>
                     {queueCount === 0 && (
-                        <p className="m-0 text-[11.5px] leading-[1.4] text-faint">
+                        <p className="m-0 text-[12px] leading-[1.4] text-faint">
                             The line sits idle. Pick a system to put it to work.
                         </p>
                     )}
@@ -219,7 +221,7 @@ export default function ProductionPanel({world, api, mySlot, placing, setPlacing
                             title="Building. Click to cancel for a refund"
                         >
                             <UnitIcon name={prodIcon(cur.item)} size={16} className="text-text" />
-                            <b className="font-semibold text-[12.5px] whitespace-nowrap overflow-hidden text-ellipsis max-w-[120px]">
+                            <b className="font-semibold text-[13px] whitespace-nowrap overflow-hidden text-ellipsis max-w-[120px]">
                                 {label(cur.item)}
                             </b>
                             <Meter
@@ -227,7 +229,7 @@ export default function ProductionPanel({world, api, mySlot, placing, setPlacing
                                 className="flex-1 min-w-[40px]"
                                 ariaLabel={`${label(cur.item)} progress`}
                             />
-                            <span className="font-mono text-[11.5px] font-medium text-dim whitespace-nowrap">
+                            <span className="font-mono text-[12px] font-medium text-dim whitespace-nowrap">
                                 {prodEta(cur)}s{site ? ` · ${site}` : ""}
                             </span>
                         </button>
@@ -239,33 +241,31 @@ export default function ProductionPanel({world, api, mySlot, placing, setPlacing
                             onClick={() => api.cancelProd(i)}
                             title={`${label(it)}, ${prodTime(it)}s. Click to cancel`}
                         >
-                            <span className="w-4 font-mono text-[10px] text-faint">{i + 2}</span>
+                            <span className="w-4 font-mono text-[12px] text-faint">{i + 2}</span>
                             <UnitIcon name={prodIcon(it)} size={16} className="text-dim" />
                             <span className="flex-1 min-w-0 text-[12px] text-dim whitespace-nowrap overflow-hidden text-ellipsis">
                                 {label(it)}
                             </span>
-                            <span className="font-mono text-[11.5px] text-faint whitespace-nowrap">
-                                {prodTime(it)}s
-                            </span>
+                            <span className="font-mono text-[12px] text-faint whitespace-nowrap">{prodTime(it)}s</span>
                             <Icon name="close" size={11} className="text-faint group-hover:text-danger" />
                         </button>
                     ))}
                 </div>
             }
         >
-            <div className="grid grid-cols-4 border-b border-line">
+            <div className="grid grid-cols-4 border-b border-line [@media(max-height:940px)]:hidden">
                 <Readout label="Income" value={`+${income.toFixed(1)}`} />
                 <Readout label="Upkeep" value={upkeep > 0 ? `−${upkeep.toFixed(1)}` : upkeep.toFixed(1)} />
                 <Readout label="GDP" value={fmtGdp(gdpOf(world, mySlot), 1)} />
                 <Readout label="Fielded" value={mine.length} />
             </div>
             {net < 0 && (
-                <p className="m-0 mx-3 mt-3 px-3 py-2 text-[11.5px] leading-[1.4] text-text border-l-[3px] border-danger bg-[rgba(224,87,79,0.08)]">
+                <p className="m-0 mx-3 mt-3 px-3 py-2 text-[12px] leading-[1.4] text-text border-l-[3px] border-danger bg-[rgba(224,87,79,0.08)]">
                     In deficit at {fmtNet(net, 1)}/s. Build industry or scrap units to recover.
                 </p>
             )}
             {placing && (
-                <div className="mx-3 mt-3 px-3 py-2 text-[11.5px] leading-[1.4] text-text border-l-[3px] border-accent bg-accent-soft">
+                <div className="mx-3 mt-3 px-3 py-2 text-[12px] leading-[1.4] text-text border-l-[3px] border-accent bg-accent-soft">
                     Placing <b className="font-semibold">{unitLabel(placing, me?.iso)}</b>. Click{" "}
                     {UNITS[placing].coastal
                         ? "your coastline"
@@ -278,7 +278,7 @@ export default function ProductionPanel({world, api, mySlot, placing, setPlacing
                     </button>
                 </div>
             )}
-            <div className="grid grid-cols-3 gap-2 p-3 items-start">
+            <div className="grid grid-cols-3 gap-2 p-3 items-stretch">
                 {tab === "Munitions"
                     ? WARHEAD_ORDER.map(ammoTile)
                     : (groups[tab] || []).map(([k, u]) => unitTile(k, u))}

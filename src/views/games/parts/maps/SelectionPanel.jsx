@@ -2,6 +2,7 @@
 // stays short and the map under it stays readable.
 import {useMemo, useState} from "react";
 import UnitIcon from "../../../../components/icons/UnitIcon.jsx";
+import UnitMark from "../../../../components/icons/UnitMark.jsx";
 import Icon from "../../../../components/icons/Icon.jsx";
 import Meter from "../../../../components/stats/Meter.jsx";
 import {
@@ -31,15 +32,15 @@ import {fmtKm, fmtPct, shareOfPct} from "../../../../utils/formatting/FormatUtil
 // Past this distance the nearest city says nothing useful, so only the owner is shown.
 const PLACE_KM = 600;
 
-// Two-column label/value sheet: Inter labels over mono figures, the readout
+// Two-column label/value sheet: labels over mono figures, the readout
 // every instrument in the HUD shares.
 function StatRows({rows, className}) {
     return (
         <div className={cn("grid grid-cols-2 gap-x-[14px] gap-y-[7px]", className)}>
             {rows.map(([label, value, valueClass], i) => (
                 <div key={i} className="flex flex-col min-w-0">
-                    <span className="text-[11px] text-faint leading-[1.3]">{label}</span>
-                    <b className="font-mono tabular-nums text-[12.5px] font-semibold leading-[1.3] truncate">
+                    <span className="text-[12px] text-faint leading-[1.3]">{label}</span>
+                    <b className="font-mono tabular-nums text-[13px] font-semibold leading-[1.3] truncate">
                         <span className={cn("font-mono", valueClass)}>{value}</span>
                     </b>
                 </div>
@@ -122,7 +123,7 @@ export default function SelectionPanel({
     const cell = `${selectedUnit.id}:${Math.round(selectedUnit.lng * 20)}:${Math.round(selectedUnit.lat * 20)}`;
     // eslint-disable-next-line react-hooks/exhaustive-deps
     const place = useMemo(() => placeOf(w, selectedUnit), [cell]);
-    const sub = [place, mine ? "yours" : owner?.name].filter(Boolean).join(" · ");
+    const sub = [place, mine ? "Yours" : owner?.name].filter(Boolean).join(" · ");
     const boxes = statBoxes(w, selectedUnit, def, myNation);
     const blurb = def.desc || def.hint;
     const detailRows = unitStats(selectedUnit) || [];
@@ -194,16 +195,20 @@ export default function SelectionPanel({
         <div
             role="region"
             aria-label="Selected unit"
-            className="absolute left-[480px] bottom-[128px] z-5 w-[360px] pointer-events-auto motion-safe:animate-[dbPop_180ms_var(--ease-out)]"
+            className="min-h-0 flex flex-col pointer-events-auto motion-safe:animate-[dbRowIn_160ms_var(--ease-out)]"
         >
-            <div className="db-hud-panel db-scroll max-h-[min(640px,calc(100vh-260px))] overflow-y-auto px-[14px] pt-3 pb-[14px]">
+            <div className="db-scroll min-h-0 overflow-y-auto px-4 pt-3 pb-4 bg-panel border-l border-b border-line">
                 <div className="flex items-center gap-[10px]">
-                    <UnitIcon name={UNIT_ICON[selectedUnit.type]} color={teamColor(selectedUnit.slot)} size={26} />
+                    <UnitMark
+                        type={selectedUnit.type}
+                        side={mine ? "own" : atWar(w, mySlot, selectedUnit.slot) ? "hostile" : "peace"}
+                        size={42}
+                    />
                     <div className="min-w-0">
-                        <b className="block text-[15px] font-semibold leading-[1.25] truncate">
+                        <b className="block font-cond text-[19px] font-semibold leading-[1.2] truncate">
                             {labelOf(selectedUnit.type, selectedUnit.slot)}
                         </b>
-                        <small className="block text-[11.5px] text-faint leading-[1.3] truncate">{sub}</small>
+                        <small className="block text-[12px] text-dim leading-[1.4] truncate">{sub}</small>
                     </div>
                 </div>
 
@@ -232,7 +237,7 @@ export default function SelectionPanel({
                 ))}
 
                 {selectedUnit.followId && (
-                    <p className="mt-1 mb-0 text-[11px] leading-[1.45] text-faint">
+                    <p className="mt-1 mb-0 text-[12px] leading-[1.45] text-faint">
                         {guide ? (
                             <>
                                 Keeping station on <span className="text-text">{labelOf(guide.type, guide.slot)}</span>.
@@ -246,8 +251,8 @@ export default function SelectionPanel({
                 {!!def.warheads && (
                     <div className="mt-3">
                         <div className="flex items-baseline justify-between">
-                            <span className="text-[11px] font-medium text-faint">Integrity</span>
-                            <b className="font-mono tabular-nums text-[11.5px] font-semibold">
+                            <span className="text-[12px] font-medium text-faint">Integrity</span>
+                            <b className="font-mono tabular-nums text-[12px] font-semibold">
                                 {Math.round(selectedUnit.hp)}/{def.hp}
                             </b>
                         </div>
@@ -273,7 +278,7 @@ export default function SelectionPanel({
                         </button>
                         {details && (
                             <>
-                                {blurb && <p className="text-[11.5px] leading-[1.5] text-dim mt-2 mb-0">{blurb}</p>}
+                                {blurb && <p className="text-[12px] leading-[1.5] text-dim mt-2 mb-0">{blurb}</p>}
                                 {detailRows.length > 0 && <StatRows rows={detailRows} className="mt-2" />}
                             </>
                         )}
@@ -345,8 +350,8 @@ function PayloadPicker({unit, def, myNation, api}) {
     return (
         <div className="mt-3">
             <div className="flex items-baseline justify-between mb-1.5">
-                <span className="text-[11px] font-medium text-faint">Payload</span>
-                <span className="font-mono text-[10.5px] text-text">
+                <span className="text-[12px] font-medium text-faint">Payload</span>
+                <span className="font-mono text-[12px] text-text">
                     {lw.name}
                     {sig === loaded && <span className="text-faint"> · signature</span>}
                 </span>
@@ -384,16 +389,16 @@ function PayloadPicker({unit, def, myNation, api}) {
                                 />
                             )}
                             <UnitIcon name={WARHEAD_ICON[k]} size={20} />
-                            <span className="font-mono text-[10.5px] font-semibold">{wh.short}</span>
-                            <span className="text-[9.5px] text-faint">{wh.role}</span>
-                            <span className={cn("font-mono tabular-nums text-[10px]", empty ? "text-red" : "text-dim")}>
+                            <span className="font-mono text-[12px] font-semibold">{wh.short}</span>
+                            <span className="text-[12px] text-faint">{wh.role}</span>
+                            <span className={cn("font-mono tabular-nums text-[12px]", empty ? "text-red" : "text-dim")}>
                                 {stock}
                             </span>
                         </button>
                     );
                 })}
             </div>
-            <p className="text-[10.5px] leading-[1.45] text-dim mt-1.5 mb-0">
+            <p className="text-[12px] leading-[1.45] text-dim mt-1.5 mb-0">
                 {lw.desc}
                 {loadedFallout && <span className="text-red"> Leaves radioactive fallout.</span>}
             </p>
@@ -432,22 +437,22 @@ function Hangar({unit, w, myNation, mySlot, api, labelOf, teamColor, flash}) {
                             }`}
                         >
                             <UnitIcon name={UNIT_ICON[at]} color={teamColor(mySlot)} size={14} />
-                            <span className="flex-1 min-w-0 text-[11.5px] truncate">{labelOf(at, mySlot)}</span>
+                            <span className="flex-1 min-w-0 text-[12px] truncate">{labelOf(at, mySlot)}</span>
                             {airborne > 0 && (
                                 <span
-                                    className="inline-flex items-center gap-0.5 font-mono tabular-nums text-[10px] text-text"
+                                    className="inline-flex items-center gap-0.5 font-mono tabular-nums text-[12px] text-text"
                                     title={`${airborne} airborne`}
                                 >
                                     {airborne}
                                     <Icon name="trend-up" size={7} />
                                 </span>
                             )}
-                            <span className="font-mono tabular-nums text-[11px] text-dim">
+                            <span className="font-mono tabular-nums text-[12px] text-dim">
                                 {stock}/{cap}
                             </span>
                             {!full && (
                                 <span
-                                    className="inline-flex items-center gap-0.5 font-mono text-[9px] text-faint opacity-60 transition-opacity duration-[140ms] ease-out-db group-hover:opacity-100"
+                                    className="inline-flex items-center gap-0.5 font-mono text-[12px] text-faint opacity-60 transition-opacity duration-[140ms] ease-out-db group-hover:opacity-100"
                                     aria-hidden="true"
                                 >
                                     <Icon name="shift" size={8} />
@@ -498,7 +503,7 @@ function Hangar({unit, w, myNation, mySlot, api, labelOf, teamColor, flash}) {
                 <div className="mt-2 pt-2 border-t border-hair flex flex-col gap-1.5">
                     {curHere && (
                         <>
-                            <div className="flex items-center justify-between text-[11px] text-text">
+                            <div className="flex items-center justify-between text-[12px] text-text">
                                 <span>Building {labelOf(curHere.item.type, mySlot)}</span>
                                 <b className="font-mono tabular-nums font-semibold">
                                     {fmtPct(curHere.progress, {suffix: true})}
@@ -508,7 +513,7 @@ function Hangar({unit, w, myNation, mySlot, api, labelOf, teamColor, flash}) {
                         </>
                     )}
                     {queuedHere.length > 0 && (
-                        <div className="flex items-center justify-between gap-3 text-[11px] text-dim">
+                        <div className="flex items-center justify-between gap-3 text-[12px] text-dim">
                             <span>In queue</span>
                             <b className="font-mono font-semibold truncate">
                                 {queuedHere.map((it) => labelOf(it.type, mySlot)).join(", ")}
@@ -520,7 +525,7 @@ function Hangar({unit, w, myNation, mySlot, api, labelOf, teamColor, flash}) {
 
             <div className="mt-3">
                 <span className="db-kicker">{patrolTitle}</span>
-                <p className="mt-0 mb-1.5 text-[11px] text-dim">
+                <p className="mt-0 mb-1.5 text-[12px] text-dim">
                     {(unit.patrolSize || 0) === 0
                         ? "Patrol stood down"
                         : `${unit.patrolSize}-${craftWord.toLowerCase()} ${patrolTerm}`}
@@ -623,7 +628,7 @@ function Leadership({w, mySlot, api, flash}) {
                     {releasing ? "Releasing…" : "Release"}
                 </button>
             </div>
-            <p className="mt-2 mb-0 text-[11px] leading-[1.45] text-faint">
+            <p className="mt-2 mb-0 text-[12px] leading-[1.45] text-faint">
                 Immune to all fire except a <span className="text-text">direct Thermonuclear strike</span>. Enemy
                 infantry that capture the bunker decapitate you outright.
             </p>
@@ -652,7 +657,7 @@ function GroundCapture({unit, w, mySlot, api, teamColor}) {
         return (
             <div className="mt-3">
                 <span className="db-kicker">Ground Capture</span>
-                <p className="m-0 text-[11px] leading-[1.45] text-dim">
+                <p className="m-0 text-[12px] leading-[1.45] text-dim">
                     Move within {CAPTURE.holdKm} km of an enemy city to take its state, or a bordering neutral city to
                     annex it. Clear any garrison first. A nearby defender freezes it.
                 </p>
@@ -664,10 +669,10 @@ function GroundCapture({unit, w, mySlot, api, teamColor}) {
     return (
         <div className="mt-3">
             <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[11px] font-medium text-faint">
+                <span className="text-[12px] font-medium text-faint">
                     {annex ? "Annexing" : "Capturing"} {city.state || city.name}
                 </span>
-                <b className="font-mono tabular-nums text-[11.5px] font-semibold">{pct}%</b>
+                <b className="font-mono tabular-nums text-[12px] font-semibold">{pct}%</b>
             </div>
             <Meter
                 frac={holding ? city.capture.progress : 0}
@@ -676,7 +681,7 @@ function GroundCapture({unit, w, mySlot, api, teamColor}) {
                 className="mb-2"
             />
             {annex ? (
-                <p className="m-0 text-[11px] leading-[1.45] text-dim">
+                <p className="m-0 text-[12px] leading-[1.45] text-dim">
                     Hold this neutral city to annex its state, and its land becomes yours to build on. You don't need to
                     assault it; neutrals don't resist.
                 </p>

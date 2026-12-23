@@ -3,10 +3,11 @@
 import {createPersistedStore} from "../storage/PersistedStoreService.js";
 import {clamp} from "../../utils/math/MathUtility.js";
 
-// Listed in menu order. The dock and its drawer can't be moved, since the drawer is the
-// only way into most command screens.
+// Listed in menu order. The command column can't be moved, since its tabs are the only way into most command
+// screens.
 export const HUD_PANELS = [
-    {id: "strip", label: "Status Strip"},
+    {id: "strip", label: "Clock & Speed"},
+    {id: "timeline", label: "Threat Timeline"},
     {id: "tracker", label: "Objective Tracker"},
     {id: "deck", label: "Command Deck"},
     {id: "log", label: "Event Log"},
@@ -43,7 +44,8 @@ export function normalizePanel(p) {
 
 // Every known panel is always present and in-bounds after load. Corrupt or
 // missing blobs fall back to defaults automatically.
-const store = createPersistedStore("domebreak.hudLayout", DEFAULT_HUD_LAYOUT, {
+// Offsets count from where each panel docks, so different docks need a different name.
+const store = createPersistedStore("domebreak.hudLayout.docked", DEFAULT_HUD_LAYOUT, {
     normalize: (saved) => {
         const out = {};
         for (const p of HUD_PANELS) out[p.id] = normalizePanel(saved?.[p.id]);

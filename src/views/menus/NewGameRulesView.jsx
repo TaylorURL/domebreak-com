@@ -65,7 +65,7 @@ export default function NewGameRulesView({data, iso, initialRules, onStart, onBa
                     </button>
                     {aiOpen && (
                         <div id="db-newgame-ai-nations" className="border border-line bg-sunk p-3">
-                            <p className="mt-0 mb-2.5 text-[11.5px] leading-snug text-faint">
+                            <p className="mt-0 mb-2.5 text-[12px] leading-snug text-faint">
                                 Pin the nations you want to fight. Pinned nations always join the war; any remaining
                                 Active Nations slots are filled at random. Leave empty for a fully random cast.
                             </p>

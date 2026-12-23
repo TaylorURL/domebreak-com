@@ -24,9 +24,10 @@ export function headline(e, world, mySlot) {
                 const c = world.cities.find((x) => x.id === e.cityId);
                 const name = c?.name || "A city";
                 const mine = c && c.slot === mySlot;
+                const cause = e.fallout ? "fallout" : "a strike";
                 return {
                     tone: "danger",
-                    text: mine ? `${name} lost to a nuclear strike` : `${name} destroyed in a nuclear strike`,
+                    text: mine ? `${name} lost to ${cause}` : `${name} destroyed by ${cause}`,
                 };
             }
             return {tone: "alert", text: `${nn(e.slot)} destroys a hostile unit`};
@@ -155,11 +156,12 @@ export function eventFocus(e, world) {
 }
 
 // Events that have a headline, newest first, with time, filter kind and place. `limit`
-// caps the rows for views that show only the latest few.
-export function feedRows(world, mySlot, limit) {
+// caps the rows for views that show only the latest few, and `events` can stand in for the short list the
+// world keeps.
+export function feedRows(world, mySlot, limit, events = world.events) {
     const rows = [];
-    for (let i = world.events.length - 1; i >= 0; i--) {
-        const e = world.events[i];
+    for (let i = events.length - 1; i >= 0; i--) {
+        const e = events[i];
         const h = headline(e, world, mySlot);
         if (!h) continue;
         rows.push({

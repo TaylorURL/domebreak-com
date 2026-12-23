@@ -22,23 +22,20 @@ export default function ObjectiveTracker({world, mySlot, onOpenGoals}) {
 
     return (
         <div
-            className="db-hud-panel relative w-[340px] px-[14px] py-3 pointer-events-auto"
+            className="relative px-3 pt-3 pb-[10px] bg-panel border-b border-line pointer-events-auto"
             role="region"
             aria-label="Objective tracker"
         >
-            <div className="flex items-center gap-2 text-[11.5px] leading-none text-faint">
-                <Icon name="target" size={15} className="text-text" />
-                <b className="font-medium text-dim">
-                    {current ? `Objective ${objectives.indexOf(current) + 1} of ${objectives.length}` : "Objectives"}
-                </b>
+            <div className="flex items-center gap-2 text-[12px] leading-none text-faint">
+                <span>{current ? "Current Objective" : "Objectives"}</span>
                 <span className="ml-auto" aria-live="polite">
-                    {doneCount} done
+                    {doneCount} of {objectives.length} done
                 </span>
             </div>
 
             {current ? (
                 <>
-                    <h3 className="mt-1 mb-2 text-[15px] font-semibold leading-tight">{current.title}</h3>
+                    <h3 className="mt-[6px] mb-2 font-cond text-[17px] font-semibold leading-tight">{current.title}</h3>
                     {current.tasks.map((t, i) => (
                         <div key={t.id} className={cn("flex items-center gap-[10px] text-[13px]", i > 0 && "mt-[6px]")}>
                             <span
@@ -57,7 +54,7 @@ export default function ObjectiveTracker({world, mySlot, onOpenGoals}) {
                         </div>
                     ))}
                     <div
-                        className="h-[4px] mt-[10px] bg-line"
+                        className="h-[3px] mt-[10px] bg-line"
                         role="progressbar"
                         aria-label={`${current.title} progress`}
                         aria-valuemin={0}

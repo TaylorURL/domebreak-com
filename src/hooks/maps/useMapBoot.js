@@ -35,7 +35,11 @@ export function useMapBoot({w, mySlot, mapRef, setMapReady, setBooting}) {
                     [cap.lng - dLng, cap.lat - dLat],
                     [cap.lng + dLng, cap.lat + dLat],
                 ],
-                {padding: START_CAM.padPx, maxZoom: START_CAM.maxZoom, duration: 0},
+                {
+                    padding: Math.min(START_CAM.padPx, m.getContainer().clientHeight * 0.05),
+                    maxZoom: START_CAM.maxZoom,
+                    duration: 0,
+                },
             ),
         );
     };
