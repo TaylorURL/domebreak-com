@@ -275,12 +275,11 @@ export function paintStrike(ctx, chart, camera, frame, time, rings) {
         [x + side * gap, y, side],
         [x - side * gap, y, -side],
     ];
-    // A moving round's clock may also sit a line lower, clear of whatever is beside the round.
+    // A moving round's clock may also sit a line lower or higher, clear of whatever is beside the round.
     const trailing = (x, y, side) =>
-        [side, -side].flatMap((to) => [
-            [x + to * 14, y, to],
-            [x + to * 14, y + 24, to],
-        ]);
+        [side, -side].flatMap((to) =>
+            [0, 24, -24, -30, 36, -36, -48, 48, 60].map((drop) => [x + to * 14, y + drop, to]),
+        );
     const placeNames = () => {
         ctx.textBaseline = "middle";
         ctx.textAlign = "left";

@@ -24,7 +24,7 @@ const SCREENS = [
     {
         id: "wartime-command",
         name: "War And Budget",
-        words: "Your economy pays for every silo and battery. Each war after the first lowers stability at home.",
+        words: "Your economy pays for every silo and battery. Fighting more than one war at once lowers stability at home.",
         alt: "The game at war, with a missile inbound and the nation's budget along the top",
     },
 ];

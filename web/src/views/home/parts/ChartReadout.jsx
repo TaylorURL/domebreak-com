@@ -110,7 +110,7 @@ function Tracks({clock, eachFrame}) {
                     <div className="absolute inset-y-0 left-0 w-full bg-[rgba(5,8,12,0.62)]" />
                     <div className="absolute -top-1 bottom-0 left-0 w-px bg-text" />
                 </div>
-                <div className="relative h-4 font-mono text-[11px] leading-none text-dim">
+                <div className="relative h-4 font-mono text-[12px] leading-none text-dim">
                     {AXIS.map((time) => (
                         <span
                             key={time}

@@ -1,8 +1,5 @@
-// The attack, step by step. `from` and `to` are clock seconds, with the hypersonic round's impact at zero: scrolling
-// through a step runs the clock between them, starting where its tab lands. `still` is the one moment shown to visitors
-// who ask for less motion. `view` is the ground the chart must show, in kilometers from the target: left, top, right, bottom. A step with
-// `viewEnd` moves there as its clock runs. One with `done` reaches `to` that far through the step, so what its text
-// reports happens while that text is on screen.
+// `from` and `to` are clock seconds, zero at the hypersonic hit; `done` reaches `to` early. `still` is for less motion.
+// `view` (left, top, right, bottom) is in km from the target; `viewEnd` is where it moves, `phoneView` a phone's own.
 export const HERO_STEP = {
     id: "hero",
     still: -14,
@@ -12,7 +9,15 @@ export const HERO_STEP = {
 };
 
 export const STEPS = [
-    {id: "launch", tab: "Launch", from: null, to: -45, still: -60, view: [-4200, -11400, 2600, -6000]},
+    {
+        id: "launch",
+        tab: "Launch",
+        from: null,
+        to: -45,
+        still: -60,
+        view: [-4200, -11400, 2600, -6000],
+        phoneView: [-3550, -11400, 3250, -6000],
+    },
     {
         id: "track",
         tab: "Track",

@@ -107,7 +107,7 @@ export default function MatchGuide() {
                     <p className="max-w-[34rem] text-[17px] leading-[1.55] text-dim lg:pt-2">
                         You take one of 222 nations, and its production line builds one thing at a time. The goals start
                         with a bunker and end with missile silos. The bars show build time only: you also have to pay
-                        for each one, and some need research first.
+                        for each one.
                     </p>
                 </div>
 

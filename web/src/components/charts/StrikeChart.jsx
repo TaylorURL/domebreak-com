@@ -11,9 +11,11 @@ import {
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 
 const CHART_URL = "/assets/strike-chart.json";
-const VIEWS = Object.fromEntries([HERO_STEP, ...STEPS].map(({id, view, viewEnd = view}) => [id, [view, viewEnd]]));
-const viewAt = (step, progress) => {
-    const [from, to] = VIEWS[step];
+const VIEWS = Object.fromEntries([HERO_STEP, ...STEPS].map((step) => [step.id, step]));
+const viewAt = (step, progress, beside) => {
+    const {view, phoneView = view, viewEnd} = VIEWS[step];
+    const from = beside ? view : phoneView;
+    const to = viewEnd ?? from;
     return from.map((edge, i) => edge + (to[i] - edge) * progress);
 };
 // The share of the way the camera and the rings move toward where they are going, per second.
@@ -77,7 +79,7 @@ function startStage(canvas, chart, clock, onFrame) {
         let moving = clock.advance(seconds);
         drawing = false;
 
-        const goal = fitCamera(viewAt(clock.step, clock.progress), frame);
+        const goal = fitCamera(viewAt(clock.step, clock.progress, frame.edgeLabels), frame);
         const share = clock.still || !camera ? 1 : 1 - Math.exp(-CAMERA_RATE * seconds);
         const from = camera ?? goal;
         camera = {
