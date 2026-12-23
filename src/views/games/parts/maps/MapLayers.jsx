@@ -89,7 +89,7 @@ export default function MapLayers({
                         paint={{"line-color": INK, "line-width": REGION_OWNER_LINE_WIDTH}}
                     />
                 )}
-                {/* Diplomacy filter: whole countries in the base colors but stronger, drawn
+                {/* Diplomacy filter: whole countries lit by their standing, drawn
                     under the borders. */}
                 {layers.diplomacy && (
                     <Layer

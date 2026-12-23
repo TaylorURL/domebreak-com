@@ -2,7 +2,7 @@
 // of relations and who is alive changes.
 import {useEffect, useRef, useState} from "react";
 import {toGid3} from "../../constants/countries/ISO3Constants.js";
-import {SOLID, standingInk} from "../../utils/maps/PoliticalTintUtility.js";
+import {LIT, standingKey} from "../../utils/maps/PoliticalTintUtility.js";
 
 const EMPTY = "rgba(0,0,0,0)";
 
@@ -27,9 +27,9 @@ export function useDiplomacyLayer(w, mySlot) {
         for (const n of w.nations) {
             const gid0 = toGid3(n.iso);
             if (!gid0) continue;
-            pairs.push(gid0, standingInk(n, mySlot, me));
+            pairs.push(gid0, LIT[standingKey(n, mySlot, me)]);
         }
-        setFill(pairs.length ? ["match", ["get", "GID_0"], ...pairs, SOLID.neutral] : EMPTY);
+        setFill(pairs.length ? ["match", ["get", "GID_0"], ...pairs, LIT.neutral] : EMPTY);
     }, [w, w.time, mySlot]);
 
     return {fill};

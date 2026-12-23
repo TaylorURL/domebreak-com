@@ -19,6 +19,7 @@ import {
 } from "../../models/worlds/World.js";
 import {CAPTURE, NEUTRAL} from "../../constants/games/GameConstants.js";
 import {inboundMissiles} from "../../utils/alerts/InboundMissileUtility.js";
+import {foldNum, foldStr} from "../../utils/math/ChecksumUtility.js";
 import {clamp} from "../../utils/math/MathUtility.js";
 import {circle, gcTrail, geoCircle, GEODESIC_MAX_KM, withinKm} from "../../utils/geo/GeodesicUtility.js";
 
@@ -31,14 +32,6 @@ const coverageRing = (globe, lng, lat, km, steps, innerKm = 0) =>
 // MapLibre paint runs in its own worker, which can't read CSS variables.
 const SENSOR_INK = "#9ecbff";
 const STRIKE_INK = "#ffffff";
-
-// Checksums of what each layer draws, so on a tick where nothing moved a memo returns its old object
-// and the map skips its deep compare.
-const foldNum = (sig, n) => (Math.imul(sig, 31) + n) | 0;
-const foldStr = (sig, s) => {
-    for (let i = 0; i < s.length; i++) sig = (Math.imul(sig, 31) + s.charCodeAt(i)) | 0;
-    return sig;
-};
 
 // Shared empty FeatureCollection: a stable identity for "nothing to draw", so
 // idle overlays hand the map the same object every tick. Never mutated.

@@ -6,14 +6,15 @@ import Icon from "../../../../components/icons/Icon.jsx";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 import {button} from "../../../../constants/styles/VariantConstants.js";
 import {inboundMissiles} from "../../../../utils/alerts/InboundMissileUtility.js";
+import {useMediaQuery} from "../../../../hooks/lifecycle/useMediaQuery.js";
 import {plural} from "../../../../utils/formatting/FormatUtility.js";
 
 // How long the end-of-grace card stays up before it retires itself.
 const GRACE_END_MS = 6000;
-// The stack never grows past three cards; anything further down waits.
-const MAX_CARDS = 3;
-// With missiles on the way in, the map under the stack matters more.
-const MAX_UNDER_FIRE = 2;
+// How many cards show before the rest fold behind a count. A window under this size keeps the map to itself, so it
+// gets one.
+const OPEN_CARDS = 2;
+const ROOMY = "(min-width: 1800px) and (min-height: 1000px)";
 
 // hh:mm:ss countdown, fixed width so the seconds tick without the label moving.
 function formatHms(sec) {
@@ -37,7 +38,7 @@ function nameList(names) {
 
 // The button is blue only when it's the suggested move on a non-danger alert and can be
 // done now. Otherwise it's an outline button.
-function Alert({tone, icon, title, body, action, onDismiss, dismissLabel, live}) {
+function Alert({tone, icon, title, body, action, onDismiss, dismissLabel, live, more}) {
     return (
         <div
             className={cn(
@@ -57,28 +58,41 @@ function Alert({tone, icon, title, body, action, onDismiss, dismissLabel, live})
             <Icon name={icon} size={24} className={cn("flex-none", tone === "danger" ? "text-red" : "text-text")} />
             <div className="flex-1 min-w-0">
                 <b className="block font-display text-[16px] font-semibold leading-tight">{title}</b>
-                <span className="block mt-px text-[13px] leading-snug text-dim">{body}</span>
+                <span className={cn("block mt-px text-[13px] leading-snug text-dim", live && "truncate")}>{body}</span>
             </div>
             {action}
-            <button
-                type="button"
-                className="flex-none grid place-items-center w-6 h-6 text-faint transition-colors duration-[var(--dur-fast)] hover:text-text"
-                onClick={onDismiss}
-                title={dismissLabel}
-                aria-label={dismissLabel}
-            >
-                <Icon name="close" size={13} />
-            </button>
+            {more}
+            {onDismiss && (
+                <button
+                    type="button"
+                    className="flex-none grid place-items-center w-6 h-6 text-faint transition-colors duration-[var(--dur-fast)] hover:text-text"
+                    onClick={onDismiss}
+                    title={dismissLabel}
+                    aria-label={dismissLabel}
+                >
+                    <Icon name="close" size={13} />
+                </button>
+            )}
         </div>
     );
 }
 
+const ACTION = "flex-none h-7 px-[10px] text-[12px] whitespace-nowrap";
+
+// "Dallas, Denver, Omaha and 2 more cities"
+const placeList = (names) =>
+    names.length > 3
+        ? `${names.slice(0, 3).join(", ")} and ${names.length - 3} more ${plural(names.length - 3, "city", "cities")}`
+        : names.join(", ") || "the field";
+
 const targetName = (t) => t.name || unitLabel(t.type);
 
 // A card leaves when its problem ends or the player dismisses it.
-export default function AlertStack({world, api, mySlot, onOpenPanel, onOpenCountry, onShow, flash, max = MAX_CARDS}) {
+export default function AlertStack({world, api, mySlot, onOpenPanel, onOpenCountry, onShow, flash, max = OPEN_CARDS}) {
     const [dismissed, setDismissed] = useState({});
     const drop = (key) => setDismissed((d) => ({...d, [key]: true}));
+    const roomy = useMediaQuery(ROOMY);
+    const [unfolded, setUnfolded] = useState(false);
 
     const lead = leadershipStatus(world, mySlot);
     const me = world.nations.find((n) => n.slot === mySlot);
@@ -109,45 +123,84 @@ export default function AlertStack({world, api, mySlot, onOpenPanel, onOpenCount
         if (r?.error) flash?.(r.error, "err");
     };
 
+    // Every card as [key, props], most pressing first.
     const cards = [];
 
-    // Missiles on their way in, with what they will hit and when. Dismissed until the sky is clear again.
+    const sheltering = lead?.mode === "shelter";
+    const exposed = !!lead?.atWar && lead.exposed && !sheltering;
+    const infra = !lead?.hasBunker
+        ? "Build a Leadership Bunker to shelter your leaders."
+        : !lead.hasAirstrip
+          ? "Build an Airstrip to fly the airlift."
+          : null;
+    const shelterButton = (
+        <button
+            key="shelter"
+            type="button"
+            className={cn(button({variant: infra ? "default" : "primary"}), ACTION)}
+            disabled={!!infra}
+            onClick={() => act(api.shelterLeadership)}
+            title={infra || "Airlift exposed leaders into the bunker."}
+        >
+            Shelter
+        </button>
+    );
+
+    // Missiles on their way in, with what they will hit and when. Dismissing the card covers the missiles seen so
+    // far, so a new one brings it back, and one on its way to a city with leaders in it can't be dismissed.
     const inbound = inboundMissiles(world, mySlot);
-    const clear = !inbound.length;
-    useEffect(() => {
-        if (clear) setDismissed((d) => (d.inbound ? {...d, inbound: false} : d));
-    }, [clear]);
-    if (!clear && !dismissed.inbound) {
+    const underFire = inbound.length > 0;
+    const atLeaders = inbound.some((m) => m.target.leaders > 0);
+    const showInbound = atLeaders || inbound.some((m) => !dismissed[m.id]);
+    // With room for one card, the inbound card carries the Shelter button.
+    const joined = showInbound && exposed && (!roomy || max < 2);
+    if (showInbound) {
         const first = inbound[0].target;
         const named = [...new Map(inbound.map((m) => [m.target.id, m])).values()].slice(0, 3);
-        cards.push(
-            <Alert
-                key="inbound"
-                tone="danger"
-                live
-                icon="alert"
-                title={`${inbound.length} ${plural(inbound.length, "missile")} inbound`}
-                body={named.map((m, i) => (
+        cards.push([
+            "inbound",
+            {
+                tone: "danger",
+                live: true,
+                icon: "alert",
+                title: `${inbound.length} ${plural(inbound.length, "missile")} inbound`,
+                body: named.map((m, i) => (
                     <span key={m.target.id} className="whitespace-nowrap">
                         {i > 0 && " · "}
                         {targetName(m.target)}{" "}
                         <span className="font-mono font-semibold text-text">{formatEta(m.eta)}</span>
                     </span>
-                ))}
-                action={
-                    <button
-                        type="button"
-                        className={cn(button(), "flex-none h-7 px-[10px] text-[12px]")}
-                        onClick={() => onShow?.(first)}
-                    >
-                        Show Target
-                    </button>
-                }
-                dismissLabel="Dismiss the inbound alert"
-                onDismiss={() => drop("inbound")}
-            />,
-        );
+                )),
+                action: (
+                    <>
+                        <button type="button" className={cn(button(), ACTION)} onClick={() => onShow?.(first)}>
+                            Show Target
+                        </button>
+                        {joined && shelterButton}
+                    </>
+                ),
+                dismissLabel: "Dismiss the inbound alert",
+                onDismiss: atLeaders
+                    ? null
+                    : () => setDismissed((d) => ({...d, ...Object.fromEntries(inbound.map((m) => [m.id, true]))})),
+            },
+        ]);
     }
+
+    // Leaders in the open during a war. It stays up while missiles are on the way.
+    if (exposed && !joined && (underFire || !dismissed["lead:exposed"]))
+        cards.push([
+            "lead:exposed",
+            {
+                tone: "warn",
+                icon: "crown",
+                title: "Leadership is exposed",
+                body: infra || `Your leaders sit in ${placeList(lead.sites)}. A strike there decapitates you.`,
+                action: shelterButton,
+                dismissLabel: "Dismiss the leadership alert",
+                onDismiss: underFire ? null : () => drop("lead:exposed"),
+            },
+        ]);
 
     // War. Keyed on the enemy roll, so a fresh declaration raises the card again
     // after the last one was dismissed.
@@ -156,13 +209,13 @@ export default function AlertStack({world, api, mySlot, onOpenPanel, onOpenCount
         .sort((a, b) => a - b)
         .join(",")}`;
     if (enemies.length && !dismissed[warKey]) {
-        cards.push(
-            <Alert
-                key={warKey}
-                tone="danger"
-                icon="alert"
-                title="War declared"
-                body={
+        cards.push([
+            warKey,
+            {
+                tone: "danger",
+                icon: "alert",
+                title: "War declared",
+                body: (
                     <>
                         {nameList(enemies.map((n) => n.name))}{" "}
                         {enemies.length === 1 ? "is at war with you." : "are at war with you."}
@@ -181,125 +234,102 @@ export default function AlertStack({world, api, mySlot, onOpenPanel, onOpenCount
                             ))}
                         </span>
                     </>
-                }
-                action={
-                    <button
-                        type="button"
-                        className={cn(button(), "flex-none h-7 px-[10px] text-[12px]")}
-                        onClick={() => onOpenPanel?.("diplomacy")}
-                    >
+                ),
+                action: (
+                    <button type="button" className={cn(button(), ACTION)} onClick={() => onOpenPanel?.("diplomacy")}>
                         War Board
                     </button>
-                }
-                dismissLabel="Dismiss the war alert"
-                onDismiss={() => drop(warKey)}
-            />,
-        );
+                ),
+                dismissLabel: "Dismiss the war alert",
+                onDismiss: () => drop(warKey),
+            },
+        ]);
     }
 
-    // Leadership. Exposed during a war is the alarm; sheltered in peacetime is
-    // the standing offer to bring them home.
-    if (lead) {
-        const sheltering = lead.mode === "shelter";
-        const releasing = lead.mode === "release";
-        const exposed = lead.atWar && lead.exposed && !sheltering;
-        const homeable = !lead.atWar && lead.sheltered > 0 && !releasing;
-        const where = lead.sites.length
-            ? lead.sites.slice(0, 3).join(", ") +
-              (lead.sites.length > 3
-                  ? ` and ${lead.sites.length - 3} more ${plural(lead.sites.length - 3, "city", "cities")}`
-                  : "")
-            : "the field";
-        const infra = !lead.hasBunker
-            ? "Build a Leadership Bunker to shelter your leaders."
-            : !lead.hasAirstrip
-              ? "Build an Airstrip to fly the airlift."
-              : null;
-        const canShelter = !infra && lead.exposed;
-        const leadKey = exposed ? "lead:exposed" : homeable ? "lead:home" : null;
-        if (leadKey && !dismissed[leadKey]) {
-            cards.push(
-                <Alert
-                    key={leadKey}
-                    tone="warn"
-                    icon="crown"
-                    title={exposed ? "Leadership is exposed" : "Leadership is sheltered"}
-                    body={
-                        exposed
-                            ? infra || `Your leaders sit in ${where}. A strike there decapitates you.`
-                            : "Your leaders are buttoned up in the bunker. Release them to restore full command."
-                    }
-                    action={
-                        exposed ? (
-                            <button
-                                type="button"
-                                className={cn(
-                                    button({variant: canShelter ? "primary" : "default"}),
-                                    "flex-none h-7 px-[10px] text-[12px]",
-                                )}
-                                disabled={!canShelter}
-                                onClick={() => act(api.shelterLeadership)}
-                                title="Airlift exposed leaders into the bunker."
-                            >
-                                Shelter
-                            </button>
-                        ) : (
-                            <button
-                                type="button"
-                                className={cn(button(), "flex-none h-7 px-[10px] text-[12px]")}
-                                disabled={!lead.hasAirstrip}
-                                onClick={() => act(api.releaseLeadership)}
-                                title="Fly sheltered leaders back out to your cities."
-                            >
-                                Release
-                            </button>
-                        )
-                    }
-                    dismissLabel="Dismiss the leadership alert"
-                    onDismiss={() => drop(leadKey)}
-                />,
-            );
-        }
-    }
+    // Leaders still in the bunker once the war is over: the standing offer to bring them home.
+    if (lead && !lead.atWar && lead.sheltered > 0 && lead.mode !== "release" && !dismissed["lead:home"])
+        cards.push([
+            "lead:home",
+            {
+                tone: "warn",
+                icon: "crown",
+                title: "Leadership is sheltered",
+                body: "Your leaders are buttoned up in the bunker. Release them to restore full command.",
+                action: (
+                    <button
+                        type="button"
+                        className={cn(button(), ACTION)}
+                        disabled={!lead.hasAirstrip}
+                        onClick={() => act(api.releaseLeadership)}
+                        title="Fly sheltered leaders back out to your cities."
+                    >
+                        Release
+                    </button>
+                ),
+                dismissLabel: "Dismiss the leadership alert",
+                onDismiss: () => drop("lead:home"),
+            },
+        ]);
 
     // Grace: the opening ceasefire counting down, then the one notice that it is over.
-    if (graceOn && !dismissed["grace"]) {
-        cards.push(
-            <Alert
-                key="grace"
-                tone="warn"
-                icon="shield"
-                title="Grace period"
-                body={
+    if (graceOn && !dismissed["grace"])
+        cards.push([
+            "grace",
+            {
+                tone: "warn",
+                icon: "shield",
+                title: "Grace period",
+                body: (
                     <>
                         No power can declare war yet.{" "}
                         <span className="font-mono tabular-nums text-text">{formatHms(graceLeft)}</span> left to build
                         in peace.
                     </>
-                }
-                dismissLabel="Dismiss the grace countdown"
-                onDismiss={() => drop("grace")}
-            />,
-        );
-    } else if (graceEnded && !dismissed["grace-end"]) {
-        cards.push(
-            <Alert
-                key="grace-end"
-                tone="warn"
-                icon="shield"
-                title="Grace period ended"
-                body="Any power can now declare war."
-                dismissLabel="Dismiss the grace notice"
-                onDismiss={() => drop("grace-end")}
-            />,
-        );
-    }
+                ),
+                dismissLabel: "Dismiss the grace countdown",
+                onDismiss: () => drop("grace"),
+            },
+        ]);
+    else if (graceEnded && !dismissed["grace-end"])
+        cards.push([
+            "grace-end",
+            {
+                tone: "warn",
+                icon: "shield",
+                title: "Grace period ended",
+                body: "Any power can now declare war.",
+                dismissLabel: "Dismiss the grace notice",
+                onDismiss: () => drop("grace-end"),
+            },
+        ]);
 
     if (!cards.length || !me) return null;
+    const room = roomy ? max : 1;
+    const folded = cards.length - room;
+    const shown = unfolded ? cards : cards.slice(0, room);
     // GameView owns the lane this sits in, so the stack only sizes itself.
     return (
         <div className="flex flex-col gap-2 w-full max-w-[540px]" aria-label="Alerts">
-            {cards.slice(0, clear ? max : Math.min(max, MAX_UNDER_FIRE))}
+            {shown.map(([key, props], i) => (
+                <Alert
+                    key={key}
+                    {...props}
+                    more={
+                        folded > 0 &&
+                        i === room - 1 && (
+                            <button
+                                type="button"
+                                className="flex-none h-7 px-2 text-[12px] font-medium text-dim whitespace-nowrap transition-colors duration-[var(--dur-fast)] hover:text-text"
+                                onClick={() => setUnfolded((v) => !v)}
+                                aria-expanded={unfolded}
+                                title={unfolded ? "Show fewer alerts" : "Show every alert"}
+                            >
+                                {unfolded ? "Show Fewer" : `${folded} More`}
+                            </button>
+                        )
+                    }
+                />
+            ))}
         </div>
     );
 }

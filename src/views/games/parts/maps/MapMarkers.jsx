@@ -1,7 +1,9 @@
 // GameView re-renders this about 30 times a second. Each marker is a memo component with
 // stable props, so a marker that hasn't changed costs almost nothing.
 import {memo, useMemo, useRef} from "react";
-import {Marker} from "react-map-gl/maplibre";
+import {Marker, useMap} from "react-map-gl/maplibre";
+import {useUnitCrowds} from "../../../../hooks/maps/useUnitCrowds.js";
+import {GROUP_ZOOM} from "../../../../utils/maps/UnitCrowdUtility.js";
 import UnitToken from "../../../../components/icons/UnitToken.jsx";
 import Explosion from "../../../../components/maps/Explosion.jsx";
 import KillMark from "../../../../components/maps/KillMark.jsx";
@@ -81,6 +83,9 @@ const UnitMarker = memo(function UnitMarker({
     selected,
     color,
     health,
+    count,
+    shiftX,
+    shiftY,
     labelOf,
     nationName,
     events,
@@ -88,7 +93,7 @@ const UnitMarker = memo(function UnitMarker({
     const children = useMemo(() => {
         // The engine drives an aircraft's fade on takeoff and landing; it also grows as it climbs.
         const style = air ? {opacity: vis, transform: `scale(${(0.7 + alt * 0.3).toFixed(3)})`} : undefined;
-        const label = labelOf(type, slot);
+        const label = count > 1 ? `${count} units` : labelOf(type, slot);
         return (
             <div
                 className={cn(
@@ -113,14 +118,18 @@ const UnitMarker = memo(function UnitMarker({
                         health={health}
                         rotate={heading}
                     />
+                    {count > 1 && <b className="db-token-count">{count}</b>}
                 </span>
                 {selected && SELECTION_MARK}
             </div>
         );
-    }, [id, type, slot, air, alt, vis, heading, orbital, selected, color, health, labelOf, nationName, events]);
+    }, [id, type, slot, air, alt, vis, heading, orbital, selected, color, health, count, labelOf, nationName, events]);
     // Satellites float above their ground spot by orbitLift pixels, on the flat map and
     // the globe alike.
-    const offset = useMemo(() => (orbital ? [0, -lift] : air ? [0, -alt * 30] : undefined), [orbital, lift, air, alt]);
+    const offset = useMemo(
+        () => (orbital ? [0, -lift] : air ? [0, -alt * 30] : [shiftX, shiftY]),
+        [orbital, lift, air, alt, shiftX, shiftY],
+    );
     return (
         <Marker longitude={lng} latitude={lat} anchor="center" opacityWhenCovered="0" offset={offset}>
             {children}
@@ -166,12 +175,20 @@ export default function MapMarkers({
     hoverPos,
     placing,
     moving,
+    aiming,
     explosions,
 }) {
+    const {current} = useMap();
+    const map = current?.getMap?.();
+    const standing = useMemo(
+        () => visUnits.filter((u) => !UNITS[u.type].orbital && !(UNITS[u.type].airSpeed && u.baseId)),
+        [visUnits],
+    );
+    const {groups, hidden, shifts} = useUnitCrowds({map, units: standing, held: selUnit});
     // One handler object, made once, reads current state from this ref so the memos hold.
     // The cursor position goes in a ref, not state, so moving the mouse doesn't re-render.
     const ctxRef = useRef(null);
-    ctxRef.current = {w, onUnitClick, openUnitMenu, setHover, hoverPos, placing, moving};
+    ctxRef.current = {w, onUnitClick, openUnitMenu, setHover, hoverPos, placing, moving, aiming, groups, map};
     const unitEvents = useMemo(() => {
         const unitById = (id) => ctxRef.current.w.units.find((u) => u.id === id);
         const trackPos = (e) => {
@@ -188,6 +205,15 @@ export default function MapMarkers({
         };
         return {
             click: (id, e) => {
+                const {groups, aiming, placing, moving, map} = ctxRef.current;
+                const group = groups.get(id);
+                // A group opens up under the camera, unless the click is picking a target.
+                if (group && !aiming && !placing && !moving) {
+                    e.stopPropagation();
+                    const mean = (key) => group.reduce((sum, u) => sum + u[key], 0) / group.length;
+                    map.flyTo({center: [mean("lng"), mean("lat")], zoom: GROUP_ZOOM + 0.2, duration: 700});
+                    return;
+                }
                 const u = unitById(id);
                 if (u) ctxRef.current.onUnitClick(u, e);
             },
@@ -230,6 +256,9 @@ export default function MapMarkers({
                     />
                 ))}
             {visUnits.map((u) => {
+                if (hidden.has(u.id)) return null;
+                const group = groups.get(u.id);
+                const shift = shifts.get(u.id);
                 const def = UNITS[u.type];
                 const air = !!(def.airSpeed && u.baseId);
                 if (air && (!u.phase || u.phase === "ground")) return null; // housed in the base — not on the map
@@ -251,7 +280,16 @@ export default function MapMarkers({
                         lift={orbital ? Math.round((def.orbitLift || 1) * ORBIT_LIFT_PX) : 0}
                         selected={u.id === selUnit}
                         color={unitColor(u)}
-                        health={quantize(clamp01(u.hp / (def.hp || 1)), 16)}
+                        health={quantize(
+                            group
+                                ? group.reduce((sum, m) => sum + clamp01(m.hp / (UNITS[m.type].hp || 1)), 0) /
+                                      group.length
+                                : clamp01(u.hp / (def.hp || 1)),
+                            16,
+                        )}
+                        count={group ? group.length : 1}
+                        shiftX={shift ? shift[0] : 0}
+                        shiftY={shift ? shift[1] : 0}
                         labelOf={labelOf}
                         nationName={nationName}
                         events={unitEvents}

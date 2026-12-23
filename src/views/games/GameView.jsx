@@ -24,6 +24,7 @@ import BattlePlanPanel from "./parts/drawer/BattlePlanPanel.jsx";
 import GoalsPanel from "./parts/drawer/GoalsPanel.jsx";
 import LogPanel from "./parts/drawer/LogPanel.jsx";
 import {useHUDLayout} from "../../hooks/hud/useHUDLayout.js";
+import {useHUDFit} from "../../hooks/hud/useHUDFit.js";
 import {HUD_PANELS} from "../../services/hud/HUDLayoutService.js";
 import {useBattlePlans} from "../../hooks/battle-plans/useBattlePlans.js";
 import {useBattlePlanReconciler} from "../../hooks/battle-plans/useBattlePlanReconciler.js";
@@ -191,7 +192,9 @@ export default function GameView({
 
     // Panel positions, sizes and visibility, saved on this machine only. It never changes
     // the game itself.
-    const {layout: hud, update: setHud, resetPanel: resetHudPanel, resetAll: resetHudAll} = useHUDLayout();
+    const store = useHUDLayout();
+    const hud = store.layout;
+    const {change: setHud, reset: resetHudPanel, resetAll: resetHudAll} = useHUDFit({...store, watched: hudHidden});
 
     // Attack plans and the code that turns them into real orders. Plans are copied to the
     // world so they survive save and load and can be drafted in peacetime.
@@ -825,6 +828,7 @@ export default function GameView({
                     hoverPos={hoverPosRef.current}
                     placing={placing}
                     moving={moving}
+                    aiming={attackMode || !!following}
                     explosions={explosions}
                 />
             </WorldMap>
@@ -845,6 +849,7 @@ export default function GameView({
                 in when it is hidden or moved. */}
             {DESKTOP && (hud.strip.hidden || hud.strip.dy >= 34) && <TitleBarDrag />}
             <AdjustablePanel
+                id="strip"
                 panel={hud.strip}
                 onChange={(p) => setHud("strip", p)}
                 onReset={() => resetHudPanel("strip")}
@@ -884,6 +889,7 @@ export default function GameView({
                 <HUDLayoutMenu
                     layout={hud}
                     onToggle={setHud}
+                    onReset={resetHudPanel}
                     onResetAll={resetHudAll}
                     panels={net ? HUD_PANELS : HUD_PANELS.filter((p) => !p.online)}
                 />
@@ -948,10 +954,11 @@ export default function GameView({
 
             {/* The left column, from the nation plate down to the globe: objectives and pins at the top, chat
                 and the last events at the bottom. */}
-            <div className="absolute top-[72px] left-4 bottom-[252px] z-5 w-[300px] flex flex-col gap-2 pointer-events-none [&>*]:flex-none">
+            <div className="absolute top-[72px] left-4 bottom-[252px] z-5 w-[300px] flex flex-col gap-2 pointer-events-none [&>*]:flex-none has-[[data-hud-active]]:z-30">
                 {crowded && lane}
                 {!hudHidden && (
                     <AdjustablePanel
+                        id="tracker"
                         panel={hud.tracker}
                         onChange={(p) => setHud("tracker", p)}
                         onReset={() => resetHudPanel("tracker")}
@@ -975,6 +982,7 @@ export default function GameView({
                 {/* Chat stays after the war ends, so players can still talk on the outcome screen. */}
                 {net && (
                     <AdjustablePanel
+                        id="comms"
                         panel={hud.comms}
                         onChange={(p) => setHud("comms", p)}
                         onReset={() => resetHudPanel("comms")}
@@ -988,6 +996,7 @@ export default function GameView({
                     </AdjustablePanel>
                 )}
                 <AdjustablePanel
+                    id="log"
                     panel={hud.log}
                     onChange={(p) => setHud("log", p)}
                     onReset={() => resetHudPanel("log")}
@@ -1006,6 +1015,9 @@ export default function GameView({
             {/* The hand of build cards owns the bottom band right of the globe. */}
             {!hudHidden && (
                 <AdjustablePanel
+                    id="deck"
+                    loose
+                    fitWidth
                     panel={hud.deck}
                     onChange={(p) => setHud("deck", p)}
                     onReset={() => resetHudPanel("deck")}
@@ -1030,6 +1042,8 @@ export default function GameView({
             )}
 
             <AdjustablePanel
+                id="layers"
+                loose
                 panel={hud.layers}
                 onChange={(p) => setHud("layers", p)}
                 onReset={() => resetHudPanel("layers")}

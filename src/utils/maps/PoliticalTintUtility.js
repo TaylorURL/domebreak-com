@@ -34,6 +34,16 @@ export const SOLID = {
     wiped: "#10151d",
 };
 
+// The Diplomacy layer: the powers in the war stand out by their relation to the player, and everyone else goes dark.
+export const LIT = {
+    mine: "#2b64f0",
+    ally: "#7fb2ea",
+    war: "#b23f39",
+    peace: "#8793a8",
+    neutral: "#141a24",
+    wiped: "#080b10",
+};
+
 // Neutral and knocked-out land, named on their own because they are also the fallbacks.
 export const NEUTRAL_TINT = TINT.neutral;
 export const NEUTRAL_LINE = LINE.neutral;
