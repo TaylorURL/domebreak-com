@@ -31,6 +31,7 @@ import Icon from "../../components/icons/Icon.jsx";
 import Flag from "../../components/icons/Flag.jsx";
 import {useGameSession} from "../../hooks/games/useGameSession.js";
 import {useEventHistory} from "../../hooks/games/useEventHistory.js";
+import {useHUDRoom} from "../../hooks/hud/useHUDRoom.js";
 import {useStrikes} from "../../hooks/games/useStrikes.js";
 import {useWindowInsets} from "../../hooks/windows/useWindowInsets.js";
 import {useEventEffects} from "../../hooks/games/useEventEffects.js";
@@ -470,6 +471,8 @@ export default function GameView({
             : g.target.name || labelOf(g.target.type, g.target.slot);
     // The timeline's row: one line while the sky is empty, none while the panel is hidden.
     const timeRow = hudHidden || hud.timeline.hidden ? "0px" : strikes.active ? null : "28px";
+    const warRef = useRef(null);
+    const room = useHUDRoom(warRef, hud, `${panel}|${selUnit}|${selCity}|${hudHidden}|${timeRow}|${!!net}`);
     const history = useEventHistory(w);
     const inset = useWindowInsets();
     const sideOpen = !hudHidden && !!(selUnit || selCity);
@@ -818,7 +821,11 @@ export default function GameView({
                 hidden or moved. */}
             {DESKTOP && (hud.strip.hidden || hud.strip.dy >= 34) && <TitleBarDrag />}
 
-            <div className="db-war" style={timeRow ? {"--time": timeRow} : undefined}>
+            <div
+                ref={warRef}
+                className="db-war"
+                style={{...(timeRow && {"--time": timeRow}), "--raise": `${room.raise}px`}}
+            >
                 {/* The command column: who the player is, the tabs, and the open tab or the overview. */}
                 <aside className="db-war-col" aria-label="Command column">
                     <NationSummary world={w} myNation={myNation} mySlot={mySlot} compact={!hudHidden && !!panel} />
@@ -886,7 +893,9 @@ export default function GameView({
                         <>
                             {!hudHidden && (
                                 <AdjustablePanel
+                                    id="tracker"
                                     panel={hud.tracker}
+                                    fit={room.fits.tracker}
                                     onChange={(p) => setHud("tracker", p)}
                                     onReset={() => resetHudPanel("tracker")}
                                     label="Objective Tracker"
@@ -899,7 +908,9 @@ export default function GameView({
                                 </AdjustablePanel>
                             )}
                             <AdjustablePanel
+                                id="log"
                                 panel={hud.log}
+                                fit={room.fits.log}
                                 onChange={(p) => setHud("log", p)}
                                 onReset={() => resetHudPanel("log")}
                                 label="Event Log"
@@ -924,7 +935,9 @@ export default function GameView({
                     hidden or moved. */}
                 <div className="db-war-top" style={inset.right ? {paddingRight: inset.right} : undefined}>
                     <AdjustablePanel
+                        id="strip"
                         panel={hud.strip}
+                        fit={room.fits.strip}
                         onChange={(p) => setHud("strip", p)}
                         onReset={() => resetHudPanel("strip")}
                         label="Clock & Speed"
@@ -936,7 +949,9 @@ export default function GameView({
                         <StatusStrip world={w} api={api} keys={keys} online={!!net} meBadge={meBadge} />
                     </AdjustablePanel>
                     <AdjustablePanel
+                        id="layers"
                         panel={hud.layers}
+                        fit={room.fits.layers}
                         onChange={(p) => setHud("layers", p)}
                         onReset={() => resetHudPanel("layers")}
                         label="Layer Toggles"
@@ -1064,7 +1079,9 @@ export default function GameView({
                     )}
                     {net && (
                         <AdjustablePanel
+                            id="comms"
                             panel={hud.comms}
+                            fit={room.fits.comms}
                             onChange={(p) => setHud("comms", p)}
                             onReset={() => resetHudPanel("comms")}
                             label="Comms"
@@ -1080,7 +1097,9 @@ export default function GameView({
 
                 {!hudHidden && (
                     <AdjustablePanel
+                        id="timeline"
                         panel={hud.timeline}
+                        fit={room.fits.timeline}
                         onChange={(p) => setHud("timeline", p)}
                         onReset={() => resetHudPanel("timeline")}
                         label="Threat Timeline"
@@ -1101,7 +1120,9 @@ export default function GameView({
                 )}
                 {!hudHidden && (
                     <AdjustablePanel
+                        id="deck"
                         panel={hud.deck}
+                        fit={room.fits.deck}
                         onChange={(p) => setHud("deck", p)}
                         onReset={() => resetHudPanel("deck")}
                         label="Command Deck"

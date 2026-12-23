@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useRef, useState} from "react";
+import {useCallback, useEffect, useLayoutEffect, useRef, useState} from "react";
 import Icon from "../../../../components/icons/Icon.jsx";
 import {
     HUD_OPACITY_MAX,
@@ -8,12 +8,14 @@ import {
 } from "../../../../services/hud/HUDLayoutService.js";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 import {clamp} from "../../../../utils/math/MathUtility.js";
-import {useLatestRef} from "../../../../hooks/lifecycle/useLatestRef.js";
+import {EDGE_MARGIN} from "../../../../utils/hud/HUDRoomUtility.js";
+
 // Drag distance (px) that spans the full resize range floor→ceiling.
 const RESIZE_SENSITIVITY = 320;
-// Panels always keep this gap from the screen edge — the whole panel stays fully
-// on-screen, and a moved panel snaps flush to whichever edge it lands nearest.
-const EDGE_MARGIN = 8;
+// A panel let go this close to where it docks goes back there.
+const DOCK_PULL = 24;
+// How long the handle outlives the pointer leaving, so it can be reached across a gap.
+const HANDLE_LINGER_MS = 350;
 // The height the toolbar needs beside a panel.
 const TOOLBAR_ROOM = 44;
 
@@ -34,10 +36,10 @@ function snapToEdge(left, top, w, h, dx, dy, vw, vh) {
     return {dx: dx + (vw - M - right), dy};
 }
 
-// The nearest spot on one axis that keeps the whole panel on screen, against either end.
-// No margin, since full-width panels sit right on the edge.
-function inView(near, size, extent) {
-    return Math.max(0, Math.min(near, extent - size));
+// The top of the highest full-width bar.
+function barsTop(vh) {
+    const bars = [...document.querySelectorAll('[data-hud-bar="true"]')];
+    return Math.min(vh, ...bars.map((el) => el.getBoundingClientRect().top));
 }
 
 // How far to shift a panel on one axis to keep it on screen. A panel bigger than the
@@ -52,9 +54,12 @@ function onScreenDelta(near, size, extent) {
 
 // The toolbar opens on click and stays open, since a hover toolbar closes before the
 // pointer reaches it. Set `edgeSnap={false}` for full-width panels: they only move up and down, and only shrink,
-// since any move sideways or growth would push an end off the screen.
+// since any move sideways or growth would push an end off the screen. `panel` is the spot the player chose and
+// `fit` is where there is room for it (useHUDRoom); a panel is drawn at `fit` except while it is dragged.
 export default function AdjustablePanel({
+    id,
     panel,
+    fit,
     onChange,
     onReset,
     origin = "top left",
@@ -78,8 +83,9 @@ export default function AdjustablePanel({
     // Purely cosmetic: reveal the small adjust handle while the pointer is over the
     // panel, so it doesn't clutter the map during play but is there when wanted.
     const [hovered, setHovered] = useState(false);
-    // Latest onChange without making layout effects depend on its identity.
-    const onChangeRef = useLatestRef(onChange);
+    const lingerRef = useRef(0);
+    useEffect(() => () => clearTimeout(lingerRef.current), []);
+    const shown = fit || panel;
 
     const maxScale = edgeSnap ? HUD_SCALE_MAX : 1;
 
@@ -90,9 +96,16 @@ export default function AdjustablePanel({
         setSeat(fits(r.top) ? "above" : fits(window.innerHeight - r.bottom) ? "below" : "inside");
     }, []);
     const reveal = useCallback(() => {
+        clearTimeout(lingerRef.current);
         placeToolbar();
         setHovered(true);
     }, [placeToolbar]);
+    const conceal = useCallback(() => {
+        clearTimeout(lingerRef.current);
+        lingerRef.current = setTimeout(() => setHovered(false), HANDLE_LINGER_MS);
+    }, []);
+    // The toolbar follows the panel when the room around it changes.
+    useLayoutEffect(placeToolbar, [placeToolbar, shown.dx, shown.dy, shown.scale]);
     const openToolbar = useCallback(() => setOpen(true), []);
 
     // A pinned toolbar must always be dismissible, so it never traps the pointer:
@@ -103,13 +116,15 @@ export default function AdjustablePanel({
             if (!rootRef.current?.contains(e.target)) setOpen(false);
         };
         const onKey = (e) => {
-            if (e.key === "Escape") setOpen(false);
+            if (e.key !== "Escape") return;
+            e.stopPropagation();
+            setOpen(false);
         };
         window.addEventListener("pointerdown", onDown, true);
-        window.addEventListener("keydown", onKey);
+        window.addEventListener("keydown", onKey, true);
         return () => {
             window.removeEventListener("pointerdown", onDown, true);
-            window.removeEventListener("keydown", onKey);
+            window.removeEventListener("keydown", onKey, true);
         };
     }, [open]);
 
@@ -130,11 +145,13 @@ export default function AdjustablePanel({
             e.stopPropagation();
             const startX = e.clientX,
                 startY = e.clientY;
-            const baseDx = panel.dx,
-                baseDy = panel.dy;
+            const baseDx = shown.dx,
+                baseDy = shown.dy;
             const rect = rootRef.current.getBoundingClientRect();
             const vw = window.innerWidth,
                 vh = window.innerHeight;
+            // Below this line are the bars, which no panel is dragged over.
+            const floor = edgeSnap ? barsTop(vh) : vh;
             const w = rect.width,
                 h = rect.height;
             // The panel's screen edge at a given offset is startEdge + (offset - base);
@@ -146,12 +163,12 @@ export default function AdjustablePanel({
                 let dx, dy;
                 if (edgeSnap) {
                     dx = clampAxis(baseDx + (ev.clientX - startX), baseDx, rect.left, w, vw);
-                    dy = clampAxis(baseDy + (ev.clientY - startY), baseDy, rect.top, h, vh);
+                    dy = clampAxis(baseDy + (ev.clientY - startY), baseDy, rect.top, h, floor);
                 } else {
-                    // A full-width panel travels vertically only, flush to the top
-                    // or the bottom rather than inset by the edge margin.
+                    // A full-width panel travels vertically only, flush to the bottom rather than
+                    // inset by the edge margin.
                     dx = 0;
-                    dy = baseDy + (inView(rect.top + (ev.clientY - startY), h, vh) - rect.top);
+                    dy = baseDy + (clamp(rect.top + (ev.clientY - startY), 0, vh - h) - rect.top);
                 }
                 latest = {dx, dy};
                 setLive(latest);
@@ -159,6 +176,7 @@ export default function AdjustablePanel({
             const up = () => {
                 window.removeEventListener("pointermove", move);
                 window.removeEventListener("pointerup", up);
+                if (Math.hypot(latest.dx, latest.dy) < DOCK_PULL) return commit({dx: 0, dy: 0});
                 if (!edgeSnap) return commit(latest);
                 const left = rect.left + (latest.dx - baseDx);
                 const top = rect.top + (latest.dy - baseDy);
@@ -167,7 +185,7 @@ export default function AdjustablePanel({
             window.addEventListener("pointermove", move);
             window.addEventListener("pointerup", up);
         },
-        [panel.dx, panel.dy, commit, edgeSnap],
+        [shown.dx, shown.dy, commit, edgeSnap],
     );
 
     // Grab-to-resize: project pointer travel onto the region's outward axis so
@@ -179,7 +197,7 @@ export default function AdjustablePanel({
             e.stopPropagation();
             const startX = e.clientX,
                 startY = e.clientY;
-            const baseScale = Math.min(panel.scale, maxScale);
+            const baseScale = Math.min(shown.scale, maxScale);
             let latest = baseScale;
             const move = (ev) => {
                 const proj = (ev.clientX - startX) * resizeDir.x + (ev.clientY - startY) * resizeDir.y;
@@ -189,49 +207,24 @@ export default function AdjustablePanel({
             const up = () => {
                 window.removeEventListener("pointermove", move);
                 window.removeEventListener("pointerup", up);
-                commit({scale: latest}); // the on-screen effect below re-clamps after the grow/shrink
+                commit({scale: latest});
             };
             window.addEventListener("pointermove", move);
             window.addEventListener("pointerup", up);
         },
-        [panel.scale, maxScale, resizeDir.x, resizeDir.y, commit],
+        [shown.scale, maxScale, resizeDir.x, resizeDir.y, commit],
     );
-
-    // Keeps the panel on screen after a move or a resize. Also runs on mount, for layouts saved on a bigger
-    // screen: one too large to fit is shrunk first, then brought in from whichever side it hangs over.
-    useEffect(() => {
-        const clampIn = () => {
-            const el = rootRef.current;
-            if (!el) return;
-            const r = el.getBoundingClientRect();
-            if (!r.width || !r.height) return;
-            const scale = Math.min(panel.scale, maxScale);
-            const fit = Math.min(1, window.innerWidth / r.width, window.innerHeight / r.height);
-            if (scale !== panel.scale || (fit < 0.995 && scale * fit >= HUD_SCALE_MIN)) {
-                onChangeRef.current({scale: scale * fit, ...(edgeSnap ? null : {dx: 0})});
-                return;
-            }
-            const ax = edgeSnap ? inView(r.left, r.width, window.innerWidth) - r.left : -panel.dx;
-            const ay = inView(r.top, r.height, window.innerHeight) - r.top;
-            if (Math.abs(ax) > 0.5 || Math.abs(ay) > 0.5) {
-                onChangeRef.current({dx: panel.dx + ax, dy: panel.dy + ay});
-            }
-            placeToolbar();
-        };
-        clampIn();
-        window.addEventListener("resize", clampIn);
-        return () => window.removeEventListener("resize", clampIn);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [panel.scale, panel.dx, panel.dy, edgeSnap]);
 
     if (panel.hidden) return null;
 
-    const eff = {...panel, ...live};
+    const eff = {...panel, ...fit, ...live};
     if (!edgeSnap) {
         eff.dx = 0;
         eff.scale = Math.min(eff.scale, maxScale);
     }
     const visible = open || !!live;
+    // Its handle and toolbar have to stay above whatever panel is next to it.
+    const layer = visible ? 20 : hovered ? 19 : null;
     const gripBtn =
         "w-6 h-6 grid place-items-center text-dim transition-[color,background] duration-[var(--dur-fast)] ease-out-db hover:text-accent hover:bg-accent-soft focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--accent)]";
     const alignJustify =
@@ -242,24 +235,24 @@ export default function AdjustablePanel({
     return (
         <div
             ref={rootRef}
+            data-hud-panel={id}
+            data-hud-bar={!edgeSnap}
+            data-hud-origin={origin}
             className={className}
             // pointerover/out bubble up from the children, so hover works even when the
             // wrapper has pointer-events:none.
             onPointerOver={reveal}
             onPointerOut={(e) => {
-                if (!(e.relatedTarget instanceof Node) || !rootRef.current?.contains(e.relatedTarget))
-                    setHovered(false);
+                if (!(e.relatedTarget instanceof Node) || !rootRef.current?.contains(e.relatedTarget)) conceal();
             }}
             onFocusCapture={reveal}
             onBlurCapture={(e) => {
-                if (!(e.relatedTarget instanceof Node) || !rootRef.current?.contains(e.relatedTarget))
-                    setHovered(false);
+                if (!(e.relatedTarget instanceof Node) || !rootRef.current?.contains(e.relatedTarget)) conceal();
             }}
             style={{
                 transform: `translate(${eff.dx}px, ${eff.dy}px) scale(${eff.scale})`,
                 transformOrigin: origin,
-                // Its toolbar has to stay above whatever panel is next to it.
-                ...(visible ? {position: "relative", zIndex: 20} : null),
+                ...(layer ? {position: "relative", zIndex: layer} : null),
                 // A full-width wrapper lets clicks through to the map; its content turns
                 // pointer events back on for itself.
                 ...(clickThrough ? {pointerEvents: "none"} : null),
@@ -349,7 +342,8 @@ export default function AdjustablePanel({
                         type="button"
                         className={cn(
                             "pointer-events-auto flex items-center gap-1 h-[19px] px-[7px] bg-panel-solid border border-line text-dim transition-[opacity,color,border-color] duration-[var(--dur-fast)] hover:text-text hover:border-line-2 focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--accent)]",
-                            hovered ? "opacity-100" : "opacity-0 focus-visible:opacity-100",
+                            // Unseen, it takes no click meant for what is under it.
+                            hovered ? "opacity-100" : "opacity-0 pointer-events-none focus-visible:opacity-100",
                         )}
                         onClick={openToolbar}
                         aria-label={`Adjust ${label}: move, resize, fade, or hide`}

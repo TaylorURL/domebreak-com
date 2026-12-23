@@ -17,6 +17,8 @@
         display: flex;
         flex-direction: column;
         min-height: 0;
+        /* A bar moved up takes its room from the columns beside the map. */
+        margin-bottom: var(--raise, 0px);
         background: var(--panel);
         border-right: 1px solid var(--line);
         pointer-events: auto;
@@ -43,6 +45,7 @@
         display: flex;
         flex-direction: column;
         min-height: 0;
+        margin-bottom: var(--raise, 0px);
     }
 
     .db-war-time {
