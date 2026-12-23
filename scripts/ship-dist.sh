@@ -76,11 +76,11 @@ win_phase() {
   set -euo pipefail
   log "Windows: syncing source to $WIN_HOST"
   local tar; tar="$(mktemp -t gddist).tgz"
-  tar czf "$tar" -C "$REPO" src electron scripts build public/icons public/brand public/data \
+  tar czf "$tar" -C "$REPO" src electron scripts build public \
       index.html package.json package-lock.json vite.config.js eslint.config.js
   "${WSCP[@]}" "$tar" "$WIN_HOST:_dist_src.tgz"
   rm -f "$tar"
-  "${WSSH[@]}" "$WIN_HOST" 'powershell -NoProfile -Command "cd '"$WIN_REPO"'; Remove-Item -Recurse -Force src,electron,scripts,build,public\icons,public\brand,public\data -ErrorAction SilentlyContinue; tar -xzf $env:USERPROFILE\_dist_src.tgz; Remove-Item $env:USERPROFILE\_dist_src.tgz"'
+  "${WSSH[@]}" "$WIN_HOST" 'powershell -NoProfile -Command "cd '"$WIN_REPO"'; Remove-Item -Recurse -Force src,electron,scripts,build,public -ErrorAction SilentlyContinue; tar -xzf $env:USERPROFILE\_dist_src.tgz; Remove-Item $env:USERPROFILE\_dist_src.tgz"'
 
   log "Windows: installing deps + vite build (once)"
   "${WSSH[@]}" "$WIN_HOST" "cd /d $WIN_REPO && npm install --no-audit --no-fund && npm run build"
