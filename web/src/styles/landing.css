@@ -1,24 +1,90 @@
-/* Home page styles: the hero scene's sprites and the alternating section bands. Not in a
-   layer, so these rules win over Tailwind's utilities. */
+/* Home page styles: the shades over its pictures, then the globe and its sprites. Not in a layer, so these
+   rules win over Tailwind's utilities. */
 
-/* Every other section gets a lighter background with a faint grid. `isolation` keeps the
-   grid's negative z-index inside the section. */
-.db-band {
-    position: relative;
-    isolation: isolate;
-    background: var(--bg-2);
+/* Darkens the corner the words stand in and the strip behind the header, and leaves the war alone. */
+.db-hero-shade {
+    background:
+        linear-gradient(180deg, rgba(3, 6, 13, 0.78), transparent 15%),
+        linear-gradient(90deg, rgba(3, 6, 13, 0.82), rgba(3, 6, 13, 0.55) 34%, transparent 56%),
+        linear-gradient(0deg, var(--bg), transparent 18%);
 }
 
-.db-band::before {
-    content: "";
+@media (max-aspect-ratio: 1/1) {
+    .db-hero-shade {
+        background:
+            linear-gradient(180deg, rgba(3, 6, 13, 0.78), transparent 12%),
+            linear-gradient(0deg, var(--bg) 30%, rgba(3, 6, 13, 0.72) 46%, transparent 64%);
+    }
+}
+
+.db-moment-frame {
+    height: clamp(520px, 50vw, 88svh);
+}
+
+.db-moment-words {
     position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background-image:
-        linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
-    background-size: 44px 44px;
-    opacity: 0.045;
+    inset: auto 0 0;
+    padding-block: 180px 56px;
+    background:
+        linear-gradient(0deg, rgba(3, 6, 13, 0.72), transparent 62%),
+        radial-gradient(ellipse 58% 100% at 12% 100%, rgba(3, 6, 13, 0.9) 35%, transparent);
+}
+
+@media (max-aspect-ratio: 1/1) {
+    .db-moment-frame {
+        height: auto;
+        aspect-ratio: 430 / 520;
+    }
+}
+
+/* Upright and narrow: the words go under the picture. */
+@media (max-width: 767px) {
+    .db-moment-words {
+        position: static;
+        padding-block: 24px 56px;
+        background: none;
+    }
+}
+
+/* The picture drifts a little slower than the page, where the browser can do that without script. */
+@media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+        .db-moment-picture {
+            scale: 1.08;
+            animation: dbDrift linear both;
+            animation-timeline: view();
+        }
+    }
+}
+
+@keyframes dbDrift {
+    from {
+        translate: 0 -3.5%;
+    }
+    to {
+        translate: 0 3.5%;
+    }
+}
+
+/* The closing globe rises from the page's own black. */
+.db-dusk {
+    margin-top: -40px;
+    height: clamp(300px, 40vw, 620px);
+    mask-image: linear-gradient(180deg, transparent, #000 35%);
+}
+
+.db-download-globe {
+    position: absolute;
+    inset: auto 0 0;
+    height: 380px;
+    mask-image: linear-gradient(180deg, transparent, #000 45%);
+}
+
+@media (min-width: 768px) {
+    .db-download-globe {
+        height: min(720px, 78%);
+        opacity: 0.6;
+    }
 }
 
 .db-missile {
@@ -717,4 +783,78 @@
         transform: scale(1.1);
         opacity: 1;
     }
+}
+
+/* The globe's air and its night side, drawn as circles laid over the map's own. */
+.db-globe-rim,
+.db-globe-shade {
+    position: absolute;
+    pointer-events: none;
+    border-radius: 50%;
+}
+
+.db-globe-rim::before {
+    content: "";
+    position: absolute;
+    inset: -16%;
+    background: radial-gradient(
+        circle closest-side,
+        transparent 74%,
+        rgba(158, 203, 255, 0.95) 75.6%,
+        rgba(61, 118, 255, 0.55) 77.2%,
+        rgba(43, 100, 240, 0.22) 82%,
+        rgba(43, 100, 240, 0.07) 90%,
+        transparent 100%
+    );
+    mask-image: linear-gradient(215deg, #000 18%, rgba(0, 0, 0, 0.22) 62%, rgba(0, 0, 0, 0.12));
+}
+
+.db-globe-shade {
+    z-index: 1;
+    background: linear-gradient(
+        215deg,
+        rgba(158, 203, 255, 0.14),
+        transparent 28%,
+        rgba(2, 5, 12, 0.16) 54%,
+        rgba(2, 5, 12, 0.7) 90%
+    );
+}
+
+/* Air seen edge-on, bright toward the sun and gone on the night side. */
+.db-globe-shade::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle closest-side,
+        transparent 90%,
+        rgba(61, 118, 255, 0.2) 97%,
+        rgba(158, 203, 255, 0.6) 100%
+    );
+    mask-image: linear-gradient(215deg, #000 15%, rgba(0, 0, 0, 0.1) 70%);
+}
+
+/* A ground hit burns warm into red; an interception stays in the sensor blue. */
+.db-boom {
+    --boom-fire-mid: #ffe6c4;
+    --boom-fire-low: rgba(224, 87, 79, 0.85);
+}
+
+.db-boom.intercept {
+    --boom-fire-mid: #cfe3ff;
+    --boom-fire-low: rgba(61, 118, 255, 0.8);
+}
+
+.db-sky-hostile,
+.db-sky-own {
+    z-index: 2;
+}
+
+.db-sky-hostile {
+    filter: drop-shadow(0 0 5px rgba(224, 87, 79, 0.9));
+}
+
+.db-sky-own {
+    filter: drop-shadow(0 0 5px rgba(158, 203, 255, 0.75));
 }
