@@ -6,11 +6,14 @@ import {FALLOUT, haversine} from "../../models/worlds/World.js";
 import {AUDIO_SPATIAL} from "../../constants/games/GameConstants.js";
 import {sfx} from "../../services/audio/AudioService.js";
 import {clampSym} from "../../utils/math/MathUtility.js";
+import {BLASTS, KILL_MARK_MS} from "../../constants/maps/BlastConstants.js";
+import {sideOfSlot} from "../../utils/strikes/StrikeUtility.js";
 import {byId} from "../../utils/collections/CollectionUtility.js";
 
-// Explosion marker lifetime (ms). The fireball CSS animations all finish and
-// hold invisible before this, so unmounting a little late is never visible.
-const EXPLOSION_MS = 850;
+// Explosions clear their own canvas when they finish, so unmounting a little late is never visible.
+const LINGER_MS = 80;
+const lifeOf = (kind) => (kind === "kill" ? KILL_MARK_MS : BLASTS[kind].life) + LINGER_MS;
+const LONGEST_MS = Math.max(...Object.keys(BLASTS).map(lifeOf));
 // Most sounds of one map event type per tick, so a 200-hit salvo can't play 200 booms.
 // Normal play never reaches it.
 const SFX_PER_TYPE = 4;
@@ -82,6 +85,7 @@ export function useEventEffects({w, mySlot, mapRef, setErr, setExplosions, onGam
 
     useEffect(() => {
         const now = performance.now();
+        const relations = w.nations.find((n) => n.slot === mySlot)?.relations;
         const fresh = [];
         const cityDeaths = [];
         // Per-type sound budget for this drain (see CAPPED_SFX above).
@@ -122,7 +126,7 @@ export function useEventEffects({w, mySlot, mapRef, setErr, setExplosions, onGam
                     lat: e.lat,
                     kind: "intercept",
                     alt: e.alt || 0,
-                    until: now + EXPLOSION_MS,
+                    until: now + lifeOf("intercept"),
                 });
             else if (e.type === "miss")
                 fresh.push({
@@ -131,7 +135,7 @@ export function useEventEffects({w, mySlot, mapRef, setErr, setExplosions, onGam
                     lat: e.lat,
                     kind: "miss",
                     alt: e.alt || 0,
-                    until: now + EXPLOSION_MS,
+                    until: now + lifeOf("miss"),
                 });
             else if (e.type === "mirv" && (!e.seen || e.seen.includes(mySlot)))
                 fresh.push({
@@ -140,10 +144,18 @@ export function useEventEffects({w, mySlot, mapRef, setErr, setExplosions, onGam
                     lat: e.lat,
                     kind: "mirv",
                     alt: e.alt || 0,
-                    until: now + EXPLOSION_MS,
+                    until: now + lifeOf("mirv"),
                 });
             else if (e.type === "hit" || e.type === "destroy") {
-                fresh.push({id: e.id, lng: e.lng, lat: e.lat, kind: e.type, alt: 0, until: now + EXPLOSION_MS});
+                fresh.push({
+                    id: e.id,
+                    lng: e.lng,
+                    lat: e.lat,
+                    kind: e.type,
+                    side: sideOfSlot(e.slot, mySlot, relations),
+                    alt: 0,
+                    until: now + lifeOf(e.type),
+                });
                 // A kill mark over the fireball sets a kill apart from a hit. Cities have their own toast.
                 if (e.type === "destroy" && e.kind === "unit")
                     fresh.push({
@@ -152,7 +164,7 @@ export function useEventEffects({w, mySlot, mapRef, setErr, setExplosions, onGam
                         lat: e.lat,
                         kind: "kill",
                         alt: 0,
-                        until: now + EXPLOSION_MS,
+                        until: now + lifeOf("kill"),
                     });
             }
         }
@@ -185,6 +197,6 @@ export function useEventEffects({w, mySlot, mapRef, setErr, setExplosions, onGam
         // The drain stalls with the tick (pause, game over), so one coarse
         // fallback per batch sweeps the stragglers once their animations end.
         if (fresh.length)
-            setTimeout(() => setExplosions((list) => pruneExplosions(list, performance.now())), EXPLOSION_MS + 100);
+            setTimeout(() => setExplosions((list) => pruneExplosions(list, performance.now())), LONGEST_MS + 100);
     }, [w.time]);
 }

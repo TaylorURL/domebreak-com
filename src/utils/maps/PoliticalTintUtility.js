@@ -1,38 +1,38 @@
 // Shared by the game map and the menu background so they color nations the same.
-// Countries are greys by relation; only allies (pale blue) and enemies (red) get color.
+// Your land is blue, enemies are red, allies pale blue under a hatch, and the rest slate.
 import {toGid3} from "../../constants/countries/ISO3Constants.js";
 import {indexBy} from "../collections/CollectionUtility.js";
 
 // Each relation has its own alpha, so one zoom curve can set the whole layer's opacity.
 export const TINT = {
-    mine: "rgba(255,255,255,0.34)",
-    ally: "rgba(95,168,255,0.26)",
-    war: "rgba(224,87,79,0.28)",
-    peace: "rgba(255,255,255,0.12)",
-    neutral: "rgba(0,0,0,0.34)",
-    wiped: "rgba(0,0,0,0.58)",
+    mine: "rgba(50,104,232,0.34)",
+    ally: "rgba(95,168,255,0.13)",
+    war: "rgba(224,87,79,0.3)",
+    peace: "rgba(150,170,192,0.13)",
+    neutral: "rgba(150,170,192,0.05)",
+    wiped: "rgba(0,0,0,0.5)",
 };
 
 // The national border under the same standing: a hairline, one step brighter
 // than the fill it encloses.
 export const LINE = {
-    mine: "#d0d0d0",
-    ally: "#5f7ea8",
-    war: "#96524c",
-    peace: "#6e6e6e",
-    neutral: "#3a3a3a",
-    wiped: "#2a2a2a",
+    mine: "#7ea6ff",
+    ally: "#5fa8ff",
+    war: "#d9675f",
+    peace: "#5a7088",
+    neutral: "#3d5064",
+    wiped: "#2a3644",
 };
 
 // The same standings as opaque colours, for the overlays that carry their own
 // opacity curve: the captured-province recolor and the diplomacy filter.
 export const SOLID = {
-    mine: "#cfcfcf",
+    mine: "#3d76ff",
     ally: "#5fa8ff",
     war: "#e0574f",
-    peace: "#8a8a8a",
-    neutral: "#4a4a4a",
-    wiped: "#262626",
+    peace: "#8a9bae",
+    neutral: "#4b5c70",
+    wiped: "#222c38",
 };
 
 // Neutral and knocked-out land, named on their own because they are also the fallbacks.
@@ -58,7 +58,8 @@ export function standingKey(n, mySlot, me) {
 export function buildPoliticalTint({nations = [], mySlot, conquered} = {}) {
     const me = nations.find((n) => n.slot === mySlot);
     const line = [],
-        tint = [];
+        tint = [],
+        allied = [];
     const done = new Set(); // gids already assigned (conquered wins, drawn once)
     const keyByGid = new Map();
     for (const n of nations) {
@@ -71,14 +72,17 @@ export function buildPoliticalTint({nations = [], mySlot, conquered} = {}) {
             if (!key || done.has(gid)) continue;
             line.push(gid, LINE[key]);
             tint.push(gid, TINT[key]);
+            if (key === "ally") allied.push(gid);
             done.add(gid);
         }
     for (const [gid, key] of keyByGid) {
         if (done.has(gid)) continue;
         line.push(gid, LINE[key]);
         tint.push(gid, TINT[key]);
+        if (key === "ally") allied.push(gid);
     }
     return {
+        allied,
         line: line.length ? ["match", ["get", "GID_0"], ...line, NEUTRAL_LINE] : NEUTRAL_LINE,
         tint: tint.length ? ["match", ["get", "GID_0"], ...tint, NEUTRAL_TINT] : NEUTRAL_TINT,
     };

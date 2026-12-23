@@ -36,6 +36,7 @@ import {useUnitHeading} from "../../hooks/maps/useUnitHeading.js";
 import {usePlacementChecks} from "../../hooks/games/usePlacementChecks.js";
 import {useContextMenus} from "../../hooks/menus/useContextMenus.js";
 import {useMapBoot} from "../../hooks/maps/useMapBoot.js";
+import {useImpactMarks} from "../../hooks/maps/useImpactMarks.js";
 import {useMapVisualEffects} from "../../hooks/maps/useMapVisualEffects.js";
 import {button, miniButton, overlay, card, sub} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
@@ -67,6 +68,7 @@ import {sfx} from "../../services/audio/AudioService.js";
 import {useLiveLayers} from "../../hooks/maps/useLiveLayers.js";
 import {useOwnershipLayer} from "../../hooks/maps/useOwnershipLayer.js";
 import {useDiplomacyLayer} from "../../hooks/maps/useDiplomacyLayer.js";
+import {SOLID} from "../../utils/maps/PoliticalTintUtility.js";
 import SelectionPanel from "./parts/maps/SelectionPanel.jsx";
 import TitleBarDrag from "../../components/app-shell/TitleBarDrag.jsx";
 
@@ -211,26 +213,25 @@ export default function GameView({
         },
         [myNation],
     );
-    // Tactical allegiance color for anything drawn on the map: you = white,
-    // hostile (at war) = red, allied = blue, everyone else = neutral grey.
+    // Tactical allegiance color for anything drawn on the map: you = blue,
+    // hostile (at war) = red, allied = pale blue, everyone else = slate.
     const teamColor = useCallback(
         (slot) =>
             slot === mySlot
-                ? "#ffffff"
+                ? SOLID.mine
                 : relation(slot) === "war"
-                  ? "#e0574f"
+                  ? SOLID.war
                   : relation(slot) === "ally"
-                    ? "#5fa8ff"
-                    : "#8a8a8a",
+                    ? SOLID.ally
+                    : SOLID.peace,
         [mySlot, relation],
     );
-    // A transport is blue while it carries leaders and dim grey when empty, so the player
-    // can see which planes move command. Its escorts are one step below white.
+    // A transport is white while it carries leaders and slate when empty, so the player
+    // can see which planes move command.
     const unitColor = useCallback(
         (u) => {
             if (u.slot !== mySlot) return teamColor(u.slot);
-            if (u.mission?.role === "leadershipFerry") return u.mission.cargo > 0 ? "#5fa8ff" : "#8a8a8a";
-            if (u.mission?.role === "leadershipEscort") return "#c8c8c8";
+            if (u.mission?.role === "leadershipFerry") return u.mission.cargo > 0 ? "#ffffff" : SOLID.peace;
             return teamColor(u.slot);
         },
         [mySlot, teamColor],
@@ -394,6 +395,7 @@ export default function GameView({
         activeGids,
         wipedGids,
         conquered: ownership.conquered,
+        borderLine: ownership.line,
     });
 
     // Strike lines for the open plan, from the same math as the real orders so they match.
@@ -431,6 +433,7 @@ export default function GameView({
         globe,
         battlePreview,
     });
+    const impactFC = useImpactMarks({w, mySlot});
     // Diplomacy map filter: recolor every nation by your standing (see useDiplomacyLayer).
     const diplomacy = useDiplomacyLayer(w, mySlot);
 
@@ -727,6 +730,7 @@ export default function GameView({
                     sailLines={sailLines}
                     falloutFC={falloutFC}
                     captureFC={captureFC}
+                    impactFC={impactFC}
                     liveFC={liveFC}
                     mySlot={mySlot}
                     teamColor={teamColor}

@@ -1,10 +1,13 @@
-import {useEffect, useLayoutEffect, useMemo, useRef} from "react";
+import {useEffect, useLayoutEffect, useRef} from "react";
 import {trackPoint, WARHEADS} from "../../models/worlds/World.js";
+import {countdownSprite, missileSprite} from "../../services/maps/MissileSpriteService.js";
+import {secondsToImpact} from "../../utils/strikes/StrikeUtility.js";
 import {screenHeadingDeg, unwrapLng} from "../../utils/geo/GeoUtility.js";
 import {clamp, clamp01} from "../../utils/math/MathUtility.js";
 
-// Draws missiles, interceptors and their trails on screen, lifted into an arc. React only adds and removes
-// sprites; update() moves them on every map frame so they stay locked to the map while panning.
+// Draws missiles, interceptors and their tracks on one canvas, lifted into an arc. A track is solid behind the
+// missile and dashed ahead to where it will land, with the seconds left written beside it. update() redraws it
+// all on every map frame, so it stays locked to the map while panning.
 
 // A missile's path never changes after launch, so it is worked out once and cached (doing it every frame
 // caused the lag in big attacks).
@@ -16,9 +19,14 @@ const SUB_SAMPLES = 8; // MIRV sub-warheads dive short lanes — fewer points
 const INT_SAMPLES = 10; // interceptor trails are short — fewer points
 // Segments in a cached path. At 32 the error stays under a pixel at any zoom.
 const TRACK_N = 32;
-// Skip the React-side update if the map painted within this many ms. It sits above the ocean shimmer's
-// ~36ms repaint and below two sim ticks (~66ms), so updates take over quickly if painting stops.
-const PAINT_FRESH_MS = 40;
+// Skip the React-side update if the map painted within this many ms: under one sim step, so a missile still
+// moves every step when the map itself is still.
+const PAINT_FRESH_MS = 20;
+// Above this many missiles only the ones aimed at the player keep their dashed path and countdown.
+const AHEAD_LOD = 48;
+const AHEAD_SAMPLES = 14;
+// Countdown plates closer than this (px) to one already drawn are left out.
+const LABEL_GAP = [46, 20];
 // Above this many trails the wide smoke is skipped, which halves the drawing work in big attacks.
 const VAPOR_LOD_TRAILS = 140;
 // Above this many trails each one is drawn at one width instead of three tapered bands (see drawTrail).
@@ -30,17 +38,16 @@ const CORE_BAND_W = [0.92, 0.58, 0.25];
 const CORE_BAND_A = [0.9, 0.55, 0.22];
 // The smoke also fades in three steps, so the change in width and brightness happen at the same spot and
 // no edge shows.
-const VAPOR_BAND_A = [0.22, 0.15, 0.09];
-const INT_VAPOR_BAND_A = [0.2, 0.13, 0.08];
+const VAPOR_BAND_A = [0.62, 0.42, 0.2];
+const INT_VAPOR_BAND_A = [0.3, 0.2, 0.1];
 const INT_CORE_BAND_A = [0.95, 0.6, 0.3];
-// Missiles are colored by owner: the player's white over grey, an ally's blue, anyone else's red, and all
-// interceptors pale blue. Plain hex because these are canvas colors written every frame.
-const OWN_FLAME = "#ffffff";
-const OWN_TRAIL = "#9a9a9a";
-const ALLY_FLAME = "#5fa8ff";
-const ALLY_TRAIL = "#8fa4c0";
-const HOSTILE_FLAME = "#e0574f";
-const HOSTILE_TRAIL = "#b8635d";
+// Missiles are colored by owner: the player's blue, an ally's paler blue, anyone else's red, and all
+// interceptors icy blue. Plain hex because these are canvas colors written every frame.
+const INK = {
+    own: {core: "#dbe7ff", smoke: "#3d76ff", mark: "#3d76ff"},
+    ally: {core: "#b9d8ff", smoke: "#5fa8ff", mark: "#5fa8ff"},
+    hostile: {core: "#ffc9c3", smoke: "#e0574f", mark: "#e0574f"},
+};
 const INT_TRAIL = "#9ecbff";
 const INT_TRAIL_W = 1.6;
 // Batteries with their own look: THAAD's bigger dart, the C-RAM's gun tracer, and the laser's beam
@@ -306,34 +313,74 @@ function drawTracer(ctx, pts, now) {
     ctx.restore();
 }
 
-// Moves a sprite with transform only (left/top would force a layout every frame), and only writes the style
-// when it changed.
-function place(el, head, deg, extra) {
-    if (!el) return;
-    if (!head) {
-        if (el._skyShown !== false) {
-            el._skyShown = false;
-            el.style.display = "none";
-        }
-        return;
-    }
-    if (el._skyShown !== true) {
-        el._skyShown = true;
-        el.style.display = "";
-    }
-    const t = `translate(${head[0]}px,${head[1]}px) translate(-50%,-50%) rotate(${deg}deg)${extra}`;
-    if (el._skyT !== t) {
-        el._skyT = t;
-        el.style.transform = t;
-    }
+// Copies one painted sprite onto the canvas, turned to its heading.
+function stamp(ctx, sprite, head, deg) {
+    const turn = (deg * Math.PI) / 180;
+    ctx.save();
+    ctx.translate(head[0], head[1]);
+    ctx.rotate(turn);
+    ctx.drawImage(sprite.image, -sprite.width / 2, -sprite.height / 2, sprite.width, sprite.height);
+    ctx.restore();
 }
 
-// One frame: places every sprite and redraws every trail, without React, at the map's frame rate.
-function update(map, data, canvas, els, tracks) {
+// The path still to fly, ending on the ground at the target. Null where the globe hides it.
+function aheadPoints(p, track, project, occluded, refLng) {
+    const alt = ALT[p.type] || 60;
+    const shift = 360 * Math.round((refLng - sampleTrack(track, p.progress)[0]) / 360);
+    const pts = [];
+    for (let i = 0; i <= AHEAD_SAMPLES; i++) {
+        const f = p.progress + ((1 - p.progress) * i) / AHEAD_SAMPLES;
+        const g = sampleTrack(track, f);
+        if (occluded(g[0] + shift, g[1])) {
+            pts.push(null);
+            continue;
+        }
+        const [x, y] = project(g[0] + shift, g[1]);
+        const lift = p.altStart != null ? p.altStart * (1 - f) : Math.sin(f * Math.PI);
+        pts.push([x, y - lift * alt]);
+    }
+    return pts;
+}
+
+function strokePoints(ctx, pts) {
+    ctx.beginPath();
+    let open = false;
+    for (const p of pts) {
+        if (!p) open = false;
+        else if (open) ctx.lineTo(p[0], p[1]);
+        else {
+            ctx.moveTo(p[0], p[1]);
+            open = true;
+        }
+    }
+    ctx.stroke();
+}
+
+// The predicted impact point: a ring with four ticks, drawn once however many missiles share it.
+function drawAim(ctx, [x, y], color) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.5;
+    ctx.globalAlpha = 0.95;
+    ctx.beginPath();
+    ctx.arc(x, y, 8, 0, Math.PI * 2);
+    for (const [dx, dy] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+    ]) {
+        ctx.moveTo(x + dx * 6, y + dy * 6);
+        ctx.lineTo(x + dx * 13, y + dy * 13);
+    }
+    ctx.stroke();
+}
+
+const onScreen = (p, w, h, pad) => p && p[0] > -pad && p[1] > -pad && p[0] < w + pad && p[1] < h + pad;
+
+// One frame: redraws every track, missile and countdown, without React, at the map's frame rate.
+function update(map, data, canvas, tracks) {
     if (!map || !data || !canvas) return;
     const {projectiles, interceptors, aircraft, mySlot, relation} = data;
-    // Read the container size BEFORE any style writes: reading clientWidth after
-    // writing sprite styles forced a synchronous reflow inside every frame.
     const c = map.getContainer();
     const w = c.clientWidth,
         hgt = c.clientHeight,
@@ -361,7 +408,12 @@ function update(map, data, canvas, els, tracks) {
           }
         : () => false;
 
-    const trails = [];
+    const trails = [],
+        ahead = [],
+        heads = [],
+        labels = [];
+    const aims = new Map();
+    const crowded = projectiles.length > AHEAD_LOD;
     for (const p of projectiles) {
         const wh = WARHEADS[p.warhead] || WARHEADS.standard;
         const side = sideOf(p.slot, mySlot, relation);
@@ -371,16 +423,24 @@ function update(map, data, canvas, els, tracks) {
         const {pts, head, deg} = projGeom(p, track, project, occluded, refLng);
         // Weapons fired from aircraft get thinner trails: thinnest for air-to-air missiles, a bit wider for bombs.
         const muniWidth = p.muni === "a2a" ? 1.5 : p.muni === "bomb" ? 2 : null;
+        const ink = INK[side];
         trails.push({
             pts,
-            // The player's missiles use their warhead's colors; allies' are blue and everyone else's red.
-            core: side === "own" ? (wh.flame ?? OWN_FLAME) : side === "ally" ? ALLY_FLAME : HOSTILE_FLAME,
-            smoke: side === "own" ? (wh.trail ?? OWN_TRAIL) : side === "ally" ? ALLY_TRAIL : HOSTILE_TRAIL,
-            width: muniWidth ?? (p.sub ? 1.3 : wh.trailW || 2.4),
+            core: ink.core,
+            smoke: ink.smoke,
+            width: muniWidth ?? (p.sub ? 1.5 : wh.trailW || 2.4),
             coreAlpha: CORE_BAND_A,
             vaporAlpha: VAPOR_BAND_A,
         });
-        place(els.get("p" + p.id), head, deg, p.sub ? " scale(0.6)" : p.muni ? " scale(0.8)" : "");
+        if (head) heads.push([missileSprite(p.muni || (p.sub ? "sub" : p.warhead), side, ink.mark), head, deg]);
+        // An air-to-air missile chases a moving plane, so it has no fixed point to land on.
+        if (p.homing || (crowded && !(side === "hostile" && data.aimedAtMe?.has(p.targetId)))) continue;
+        const path = aheadPoints(p, track, project, occluded, refLng);
+        if (!p.sub || !crowded) ahead.push([path, ink.mark]);
+        const end = path[path.length - 1];
+        if (end) aims.set(`${Math.round(p.toLng * 4)}|${Math.round(p.toLat * 4)}|${side}`, [end, ink.mark]);
+        const left = p.sub ? null : secondsToImpact(p);
+        if (head && left != null) labels.push({head, left, color: ink.mark, first: side === "hostile" ? 0 : 1});
     }
     // Evict tracks for projectiles that no longer exist. Sized checks keep this
     // O(1) until the cache actually outgrows the live set.
@@ -406,9 +466,9 @@ function update(map, data, canvas, els, tracks) {
         if (pts.length > 1)
             trails.push({
                 pts,
-                core: OWN_FLAME,
-                smoke: OWN_TRAIL,
-                width: 1,
+                core: INK[sideOf(a.slot, mySlot, relation)].core,
+                smoke: INK[sideOf(a.slot, mySlot, relation)].smoke,
+                width: 0.9,
                 coreAlpha: INT_CORE_BAND_A,
                 vaporAlpha: INT_VAPOR_BAND_A,
             });
@@ -435,7 +495,8 @@ function update(map, data, canvas, els, tracks) {
                 vaporAlpha: INT_VAPOR_BAND_A,
             });
         }
-        place(els.get("i" + it.id), head, deg, "");
+        if (head && variant !== "cram")
+            heads.push([missileSprite(variant === "thaad" ? "heavydart" : "dart", "int", INT_TRAIL), head, deg]);
     }
 
     const pw = Math.round(w * dpr),
@@ -454,6 +515,15 @@ function update(map, data, canvas, els, tracks) {
     // rather than once a band.
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
+    ctx.setLineDash([5, 5]);
+    ctx.lineWidth = 1.2;
+    ctx.globalAlpha = 0.72;
+    for (const [pts, color] of ahead) {
+        ctx.strokeStyle = color;
+        strokePoints(ctx, pts);
+    }
+    ctx.setLineDash([]);
+    for (const [end, color] of aims.values()) if (onScreen(end, w, hgt, 20)) drawAim(ctx, end, color);
     const vapor = trails.length <= VAPOR_LOD_TRAILS;
     const taper = trails.length <= TAPER_LOD_TRAILS;
     for (const tr of trails)
@@ -462,6 +532,18 @@ function update(map, data, canvas, els, tracks) {
     const now = performance.now();
     for (const pts of tracers) drawTracer(ctx, pts, now);
     for (const b of beams) drawBeam(ctx, b.a, b.b, now); // beams sit on top of the plumes
+    for (const [sprite, head, deg] of heads) if (onScreen(head, w, hgt, 30)) stamp(ctx, sprite, head, deg);
+    // The soonest strikes on the player are written first, so a crowd drops the least urgent.
+    labels.sort((a, b) => a.first - b.first || a.left - b.left);
+    const drawn = [];
+    for (const {head, left, color} of labels) {
+        if (!onScreen(head, w, hgt, 0)) continue;
+        if (drawn.some((d) => Math.abs(d[0] - head[0]) < LABEL_GAP[0] && Math.abs(d[1] - head[1]) < LABEL_GAP[1]))
+            continue;
+        drawn.push(head);
+        const plate = countdownSprite(`${Math.ceil(left)}s`, color);
+        ctx.drawImage(plate.image, Math.round(head[0]) + 12, Math.round(head[1]) - 9, plate.width, plate.height);
+    }
 }
 
 // Whose missile this is, for its color. With no player (the menu and landing page) everything is "own";
@@ -471,101 +553,26 @@ function sideOf(slot, mySlot, relation) {
     return relation?.(slot) === "ally" ? "ally" : "hostile";
 }
 
-export default function SkyLayer({map, projectiles, interceptors, aircraft, mySlot = null, relation = null}) {
+export default function SkyLayer({
+    map,
+    projectiles,
+    interceptors,
+    aircraft,
+    mySlot = null,
+    relation = null,
+    aimedAtMe,
+}) {
     const canvasRef = useRef(null);
-    const elsRef = useRef(new Map()); // sprite id -> wrapper <div>
     const dataRef = useRef(null); // latest committed projectiles/interceptors/aircraft
     const tracksRef = useRef(new Map()); // projectile id -> cached ground-track polyline
     const lastPaintRef = useRef(0); // when a map-render-driven update last ran
-
-    // One ref callback per sprite id, kept between renders so React doesn't detach and reattach the node.
-    const refFor = useRef(new Map());
-    const setRef = (id) => {
-        let cb = refFor.current.get(id);
-        if (!cb) {
-            cb = (el) => {
-                if (el) elsRef.current.set(id, el);
-                else {
-                    // Ids are never reused, so drop the callback too, or a long match keeps one per missile.
-                    elsRef.current.delete(id);
-                    refFor.current.delete(id);
-                }
-            };
-            refFor.current.set(id, cb);
-        }
-        return cb;
-    };
-
-    // The sprites, rebuilt only when the set of missiles or their kinds change, not when they move.
-    // update() sets positions.
-    const sig =
-        projectiles
-            .map(
-                (p) =>
-                    `p${p.id}:${WARHEADS[p.warhead] ? p.warhead : "standard"}:${p.sub ? 1 : 0}:${p.muni || ""}:${sideOf(
-                        p.slot,
-                        mySlot,
-                        relation,
-                    )}`,
-            )
-            .join("|") +
-        "#" +
-        interceptors.map((it) => `i${it.id}:${intVariant(it.srcType)}`).join("|");
-    const heads = useMemo(() => {
-        const nodes = [];
-        for (const p of projectiles) {
-            const warhead = WARHEADS[p.warhead] ? p.warhead : "standard";
-            const side = sideOf(p.slot, mySlot, relation);
-            nodes.push(
-                <div
-                    key={"p" + p.id}
-                    ref={setRef("p" + p.id)}
-                    className={`absolute left-0 top-0 pointer-events-none z-3 will-change-transform ${p.sub ? "sub" : ""}`}
-                    style={{
-                        ["--flame"]:
-                            side === "own"
-                                ? (WARHEADS[warhead] || WARHEADS.standard).flame
-                                : side === "ally"
-                                  ? ALLY_FLAME
-                                  : HOSTILE_FLAME,
-                    }}
-                >
-                    <div className={`db-missile ${warhead}${p.muni ? " db-muni-" + p.muni : ""}`}>
-                        <span className="db-missile-glow" />
-                        <span className="db-missile-body" />
-                        <span className="db-missile-flame" />
-                    </div>
-                </div>,
-            );
-        }
-        for (const it of interceptors) {
-            const variant = intVariant(it.srcType);
-            if (variant === "laser") continue; // the beam is canvas-drawn — no dart sprite
-            nodes.push(
-                <div
-                    key={"i" + it.id}
-                    ref={setRef("i" + it.id)}
-                    className="absolute left-0 top-0 pointer-events-none z-3 will-change-transform"
-                >
-                    <div className={`db-interceptor ${variant}`}>
-                        <span className="db-int-glow" />
-                        <span className="db-int-body" />
-                        <span className="db-int-flame" />
-                        {variant === "thaad" && <span className="db-int-spark" />}
-                    </div>
-                </div>,
-            );
-        }
-        return nodes;
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [sig]);
 
     // Frame-lock the imperative update to the map's own paint loop.
     useEffect(() => {
         if (!map) return;
         const h = () => {
             lastPaintRef.current = performance.now();
-            update(map, dataRef.current, canvasRef.current, elsRef.current, tracksRef.current);
+            update(map, dataRef.current, canvasRef.current, tracksRef.current);
         };
         map.on("render", h);
         return () => {
@@ -580,17 +587,12 @@ export default function SkyLayer({map, projectiles, interceptors, aircraft, mySl
     // Also update after each render, for when the sim moves missiles while the map is still. Skipped if the
     // map just painted, so the work isn't done twice while the camera moves.
     useLayoutEffect(() => {
-        dataRef.current = {projectiles, interceptors, aircraft, mySlot, relation};
+        dataRef.current = {projectiles, interceptors, aircraft, mySlot, relation, aimedAtMe};
         if (performance.now() - lastPaintRef.current > PAINT_FRESH_MS) {
-            update(map, dataRef.current, canvasRef.current, elsRef.current, tracksRef.current);
+            update(map, dataRef.current, canvasRef.current, tracksRef.current);
         }
     });
 
     if (!map) return null;
-    return (
-        <>
-            <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none z-2" />
-            {heads}
-        </>
-    );
+    return <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none z-2" />;
 }
