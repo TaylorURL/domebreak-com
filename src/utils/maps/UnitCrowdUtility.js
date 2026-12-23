@@ -18,7 +18,8 @@ function leaderOf(members) {
 }
 
 // `size` is a token's width in px and `pxPerDeg(lat)` the map's scale there. `held`, the selected unit, is never
-// grouped or moved, and `cities` are the dots to stand clear of. Returns the groups by the unit that stands for each, the ids they hide, and each token's shift.
+// grouped or moved, and `cities` are the dots to stand clear of. Returns the groups by the unit that stands for each,
+// the ids they hide, and each token's shift.
 export function crowdUnits(units, {zoom, size, pxPerDeg, held, cities = []}) {
     const groups = new Map();
     const hidden = new Set();
@@ -31,7 +32,8 @@ export function crowdUnits(units, {zoom, size, pxPerDeg, held, cities = []}) {
         return [east * Math.cos(a.lat * RAD) * k, (a.lat - b.lat) * k];
     };
     // Marks of one owner join, nearest pair first, until none of them touch.
-    let marks = units.map((u) => ({u, members: [u], x: 0, y: 0}));
+    const mark = (u, members, x, y) => ({u, members, x, y, scale: pxPerDeg(u.lat), reach: Math.hypot(x, y)});
+    let marks = units.map((u) => mark(u, [u], 0, 0));
     if (zoom < GROUP_ZOOM)
         for (;;) {
             let pair = null;
@@ -41,7 +43,10 @@ export function crowdUnits(units, {zoom, size, pxPerDeg, held, cities = []}) {
                 if (a.u.id === held) continue;
                 for (let j = i + 1; j < marks.length; j++) {
                     const b = marks[j];
-                    if (a.u.slot !== b.u.slot || b.u.id === held || Math.abs(a.u.lat - b.u.lat) > 20) continue;
+                    if (a.u.slot !== b.u.slot || b.u.id === held) continue;
+                    // Too far north or south to be the nearest, before any trigonometry.
+                    const rise = Math.abs(a.u.lat - b.u.lat);
+                    if (rise > 20 || rise * a.scale > least + a.reach + b.reach) continue;
                     const [x, y] = offset(a.u, b.u);
                     const d = Math.hypot(x + b.x - a.x, y + b.y - a.y);
                     if (d < least) {
@@ -61,7 +66,7 @@ export function crowdUnits(units, {zoom, size, pxPerDeg, held, cities = []}) {
                 y += d[1] / members.length;
             }
             marks = marks.filter((m) => !pair.includes(m));
-            marks.push({u: lead, members, x, y});
+            marks.push(mark(lead, members, x, y));
         }
     for (const m of marks) {
         m.fromX = m.x;
@@ -78,7 +83,8 @@ export function crowdUnits(units, {zoom, size, pxPerDeg, held, cities = []}) {
     const all = [...marks, ...dots];
     for (let i = 0; i < marks.length; i++)
         for (let j = i + 1; j < all.length; j++) {
-            if (Math.abs(marks[i].u.lat - all[j].u.lat) > 20) continue;
+            const rise = Math.abs(marks[i].u.lat - all[j].u.lat);
+            if (rise > 20 || rise * marks[i].scale >= size * 4) continue;
             const [x, y] = offset(marks[i].u, all[j].u);
             if (Math.hypot(x, y) < size * 4) near.push([marks[i], all[j], x, y]);
         }
