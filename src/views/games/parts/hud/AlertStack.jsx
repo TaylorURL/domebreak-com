@@ -64,10 +64,12 @@ function Alert({tone, icon, title, body, flags, action, onDismiss, dismissLabel,
 
 // One alert at a time with a count of the rest. Exposed leaders keep a line of their own above it, since that is
 // the one alert with something to do right now. An alert leaves when its problem ends or the player dismisses it.
+// A dismissal covers that alert against the enemies of the moment and lapses with the problem, so a new war raises
+// it again. While leaders are exposed, Shelter stays in reach in a small tag after its alert is dismissed.
 export default function AlertStack({world, api, mySlot, onOpenPanel, onOpenCountry, flash}) {
     const [dismissed, setDismissed] = useState({});
     const [at, setAt] = useState(0);
-    const drop = (key) => setDismissed((d) => ({...d, [key]: true}));
+    const drop = (...keys) => setDismissed((d) => ({...d, ...Object.fromEntries(keys.map((k) => [k, true]))}));
 
     const lead = leadershipStatus(world, mySlot);
     const me = world.nations.find((n) => n.slot === mySlot);
@@ -100,17 +102,27 @@ export default function AlertStack({world, api, mySlot, onOpenPanel, onOpenCount
 
     const cards = [];
     let urgent = null;
+    let tag = null;
 
-    // War. Keyed on the enemy roll, so a fresh declaration raises the card again
-    // after the last one was dismissed.
-    const warKey = `war:${enemies
-        .map((n) => n.slot)
-        .sort((a, b) => a - b)
-        .join(",")}`;
-    if (enemies.length && !dismissed[warKey]) {
+    const exposed = !!lead && lead.atWar && lead.exposed && lead.mode !== "shelter";
+    const homeable = !!lead && !lead.atWar && lead.sheltered > 0 && lead.mode !== "release";
+    const warKeys = enemies.map((n) => `war:${n.slot}`);
+    const exposedKeys = enemies.map((n) => `lead:${n.slot}`);
+
+    // A dismissal is forgotten once what it covered is over.
+    const standing = [...warKeys, ...(exposed ? exposedKeys : []), ...(homeable ? ["lead:home"] : [])].join();
+    useEffect(() => {
+        const keep = new Set([...standing.split(","), "grace", "grace-end"]);
+        setDismissed((d) => {
+            const left = Object.entries(d).filter(([k]) => keep.has(k));
+            return left.length === Object.keys(d).length ? d : Object.fromEntries(left);
+        });
+    }, [standing]);
+
+    if (warKeys.some((k) => !dismissed[k])) {
         cards.push(
             <Alert
-                key={warKey}
+                key="war"
                 tone="danger"
                 icon="alert"
                 title="War declared"
@@ -141,7 +153,7 @@ export default function AlertStack({world, api, mySlot, onOpenPanel, onOpenCount
                     </button>
                 }
                 dismissLabel="Dismiss the war alert"
-                onDismiss={() => drop(warKey)}
+                onDismiss={() => drop(...warKeys)}
             />,
         );
     }
@@ -149,10 +161,6 @@ export default function AlertStack({world, api, mySlot, onOpenPanel, onOpenCount
     // Leadership. Exposed during a war is the alarm; sheltered in peacetime is
     // the standing offer to bring them home.
     if (lead) {
-        const sheltering = lead.mode === "shelter";
-        const releasing = lead.mode === "release";
-        const exposed = lead.atWar && lead.exposed && !sheltering;
-        const homeable = !lead.atWar && lead.sheltered > 0 && !releasing;
         const where = lead.sites.length
             ? lead.sites.slice(0, 3).join(", ") +
               (lead.sites.length > 3
@@ -165,11 +173,37 @@ export default function AlertStack({world, api, mySlot, onOpenPanel, onOpenCount
               ? "Build an Airstrip to fly the airlift."
               : null;
         const canShelter = !infra && lead.exposed;
-        const leadKey = exposed ? "lead:exposed" : homeable ? "lead:home" : null;
-        if (leadKey && !dismissed[leadKey]) {
+        const shelter = (
+            <button
+                type="button"
+                className={cn(
+                    button({variant: canShelter ? "primary" : "default"}),
+                    "flex-none h-7 px-[10px] text-[12px]",
+                )}
+                disabled={!canShelter}
+                onClick={() => act(api.shelterLeadership)}
+                title={infra || "Airlift exposed leaders into the bunker."}
+            >
+                Shelter
+            </button>
+        );
+        const raised = exposed ? exposedKeys.some((k) => !dismissed[k]) : homeable && !dismissed["lead:home"];
+        if (exposed && !raised)
+            tag = (
+                <div
+                    className="flex items-center gap-2 w-fit h-[38px] pl-4 pr-[5px] bg-panel border-b border-r border-line pointer-events-auto"
+                    role="group"
+                    aria-label="Leadership is exposed"
+                >
+                    <Icon name="crown" size={18} className="flex-none text-text" />
+                    <b className="mr-1 font-cond text-[14px] font-semibold">Leadership is exposed</b>
+                    {shelter}
+                </div>
+            );
+        if (raised) {
             const card = (
                 <Alert
-                    key={leadKey}
+                    key={exposed ? "lead:exposed" : "lead:home"}
                     tone="warn"
                     icon="crown"
                     title={exposed ? "Leadership is exposed" : "Leadership is sheltered"}
@@ -180,18 +214,7 @@ export default function AlertStack({world, api, mySlot, onOpenPanel, onOpenCount
                     }
                     action={
                         exposed ? (
-                            <button
-                                type="button"
-                                className={cn(
-                                    button({variant: canShelter ? "primary" : "default"}),
-                                    "flex-none h-7 px-[10px] text-[12px]",
-                                )}
-                                disabled={!canShelter}
-                                onClick={() => act(api.shelterLeadership)}
-                                title="Airlift exposed leaders into the bunker."
-                            >
-                                Shelter
-                            </button>
+                            shelter
                         ) : (
                             <button
                                 type="button"
@@ -205,7 +228,7 @@ export default function AlertStack({world, api, mySlot, onOpenPanel, onOpenCount
                         )
                     }
                     dismissLabel="Dismiss the leadership alert"
-                    onDismiss={() => drop(leadKey)}
+                    onDismiss={() => drop(...(exposed ? exposedKeys : ["lead:home"]))}
                 />
             );
             if (exposed) urgent = card;
@@ -246,7 +269,7 @@ export default function AlertStack({world, api, mySlot, onOpenPanel, onOpenCount
         );
     }
 
-    if ((!cards.length && !urgent) || !me) return null;
+    if ((!cards.length && !urgent && !tag) || !me) return null;
     const shown = cards.length ? at % cards.length : 0;
     const pager = cards.length > 1 && (
         <button
@@ -263,6 +286,7 @@ export default function AlertStack({world, api, mySlot, onOpenPanel, onOpenCount
         <div aria-label="Alerts">
             {urgent}
             {cards.length > 0 && cloneElement(cards[shown], {pager})}
+            {tag}
         </div>
     );
 }
