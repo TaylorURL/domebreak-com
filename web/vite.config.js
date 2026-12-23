@@ -40,9 +40,8 @@ export default defineConfig({
         // pages render in dev is the released one, same as live.
         proxy: {
             "/version.json": {
-                target: "https://download.domebreak.com",
+                target: "https://domebreak.com",
                 changeOrigin: true,
-                rewrite: () => "/latest.json",
             },
         },
     },

@@ -13,9 +13,9 @@ vj=$(curl -fsS "https://domebreak.com/version.json" || true)
 echo "version.json: $vj"
 got=$(node -pe 'try{JSON.parse(process.argv[1]).version}catch(e){""}' "$vj" 2>/dev/null || echo "")
 if [ "$got" != "$V" ]; then
-  echo "version.json announces '$got', expected '$V' — the download host's" >&2
-  echo "latest.json was never stamped for this release, so the installers are" >&2
-  echo "not published. Run ship-dist.sh for v$V first." >&2
+  echo "version.json announces '$got', expected '$V'. The newest" >&2
+  echo "GitHub release is not v$V, so its installers are not published. Run" >&2
+  echo "ship-dist.sh for v$V first." >&2
   exit 1
 fi
 # The game reads version.json cross-origin, so a redirect or a missing CORS header stops every

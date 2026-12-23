@@ -1,6 +1,6 @@
-// Passes on the download host's latest.json with a time limit. A plain rewrite can hang,
+// Passes on latest.json from the newest GitHub release with a time limit. A plain rewrite can hang,
 // and the browser can't tell that apart from a lost connection.
-const LATEST_URL = "https://download.domebreak.com/latest.json";
+const LATEST_URL = "https://github.com/TaylorURL/domebreak-com/releases/latest/download/latest.json";
 
 // Enough time for a slow reply. Past it the host is down, and the page works fine without
 // the version.

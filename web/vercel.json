@@ -6,6 +6,28 @@
   "cleanUrls": true,
   "redirects": [
     {
+      "source": "/:file(DomeBreak-(?:mac|win)-(?:arm64|x64)\\.(?:dmg|exe))",
+      "has": [
+        {
+          "type": "host",
+          "value": "download.domebreak.com"
+        }
+      ],
+      "destination": "https://github.com/TaylorURL/domebreak-com/releases/latest/download/:file",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "download.domebreak.com"
+        }
+      ],
+      "destination": "https://github.com/TaylorURL/domebreak-com/releases",
+      "permanent": false
+    },
+    {
       "source": "/download",
       "destination": "/#/download",
       "permanent": false

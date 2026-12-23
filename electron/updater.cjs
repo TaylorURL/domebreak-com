@@ -13,7 +13,7 @@ const DOWNLOAD_TIMEOUT_MS = 30_000;
 const MAX_REDIRECTS = 5;
 
 // Null when no installer is published for the platform and arch. The names must match artifactName
-// in package.json and the stable links scripts/ship-dist.sh points at.
+// in package.json and the files scripts/ship-dist.sh puts on each release.
 function installerUrl(platform, arch) {
     if (platform === "darwin" && ["arm64", "x64"].includes(arch)) {
         return `${DOWNLOAD_BASE}/DomeBreak-mac-${arch}.dmg`;
