@@ -2,7 +2,6 @@ import {useEffect} from "react";
 import {AnimatePresence, motion, useReducedMotion} from "motion/react";
 import {X} from "lucide-react";
 import {SHORTCUTS} from "../../utils/navigation/NavigationUtility.js";
-import {Eyebrow} from "../brand/Eyebrow.jsx";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {panel} from "../../constants/styles/VariantConstants.js";
 
@@ -39,7 +38,7 @@ export default function ShortcutsOverlay({open, onClose}) {
                     exit={{opacity: 0}}
                     transition={{duration: 0.16}}
                 >
-                    <div aria-hidden className="absolute inset-0 bg-scrim backdrop-blur-[4px]" onClick={onClose} />
+                    <div aria-hidden className="absolute inset-0 bg-scrim" onClick={onClose} />
                     <motion.div
                         role="dialog"
                         aria-modal="true"
@@ -48,7 +47,7 @@ export default function ShortcutsOverlay({open, onClose}) {
                         animate={reduce ? {opacity: 1} : {opacity: 1, transform: "translateY(0px) scale(1)"}}
                         exit={reduce ? {opacity: 0} : {opacity: 0, transform: "translateY(8px) scale(0.98)"}}
                         transition={{duration: 0.2, ease: [0.23, 1, 0.32, 1]}}
-                        className={cn(panel({frame: "glass"}), "w-[min(520px,94vw)] p-[26px]")}
+                        className={cn(panel(), "w-[min(520px,94vw)] p-[26px]")}
                     >
                         <button
                             onClick={onClose}
@@ -59,8 +58,7 @@ export default function ShortcutsOverlay({open, onClose}) {
                         </button>
 
                         <header className="border-b border-hair pb-5">
-                            <Eyebrow>Command</Eyebrow>
-                            <h2 className="mt-4 text-[28px] font-semibold leading-[32px] tracking-[-0.015em] text-text">
+                            <h2 className="text-[28px] font-semibold leading-[32px] tracking-[-0.015em] text-text">
                                 Keyboard shortcuts
                             </h2>
                         </header>

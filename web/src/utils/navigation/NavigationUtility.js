@@ -29,6 +29,11 @@ export function scrollToId(id) {
     }
 }
 
+// For a link to the page already open: the address does not change, so the browser would do nothing.
+export function toTopIfHere(event) {
+    if (event.currentTarget.getAttribute("href") === window.location.hash) window.scrollTo({top: 0});
+}
+
 // Push the hash router to the Wiki. Kept separate so both the nav and the "u"
 // hotkey use one call site.
 function openWiki() {
@@ -48,8 +53,8 @@ function openDownload() {
 // key → { label, target, hint (display key) }
 export const SHORTCUTS = [
     {key: "g", label: "Top", target: "top", hint: "G"},
-    {key: "b", label: "Briefing", target: "features", hint: "B"},
+    {key: "b", label: "How a Match Works", target: "features", hint: "B"},
     {key: "p", label: "Play Free", target: "play", hint: "P"},
-    {key: "u", label: "Unit Wiki", target: "wiki", hint: "U"},
+    {key: "u", label: "Wiki", target: "wiki", hint: "U"},
     {key: "d", label: "Download", target: "download", hint: "D"},
 ];
