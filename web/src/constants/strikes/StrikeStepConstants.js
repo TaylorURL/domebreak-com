@@ -13,7 +13,7 @@ export const STEPS = [
     {id: "launch", tab: "Launch", from: null, to: -45, still: -60, view: [-4200, -11400, 2600, -6000]},
     {id: "track", tab: "Track", from: -45, to: -22, still: -24, view: [-2500, -3300, 2500, 1000]},
     {id: "aegis", tab: "Aegis", from: -22, to: -16, still: -17, view: [-2500, -4000, 2500, 500]},
-    {id: "thaad", tab: "THAAD", from: -16, to: -12.5, still: -12.9, view: [-2100, -3000, 2100, 700]},
+    {id: "thaad", tab: "THAAD", from: -16, to: -12.5, still: -12.9, view: [-2100, -3500, 2100, 700]},
     {id: "impact", tab: "Impact", from: -12.5, to: 2.5, still: 1, view: [-3300, -3200, 1700, 700]},
     {id: "reply", tab: "Reply", from: 2.5, to: null, still: 34, view: [-3200, -9700, 3200, 700]},
 ];

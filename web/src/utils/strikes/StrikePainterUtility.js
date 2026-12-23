@@ -298,6 +298,8 @@ export function paintStrike(ctx, chart, camera, frame, time, rings) {
     ctx.setLineDash([]);
     for (const seconds of RING_SECONDS) {
         const r = seconds * BALLISTIC_KPS * scale;
+        // Too close to the target, the number would sit under the names there.
+        if (r < 90) continue;
         const x = tx + r * Math.sin(RING_LABEL_AT);
         const y = ty - r * Math.cos(RING_LABEL_AT);
         if (x > 40 && x < width - 40 && y > frame.inset.top && y < height - frame.inset.bottom)
@@ -595,6 +597,8 @@ export function paintStrike(ctx, chart, camera, frame, time, rings) {
     for (const {round, now, angle} of inbound) {
         head(...now, angle, CHART.red);
         const side = LABEL_SIDE[round.id];
+        // Behind the clock, half a label would show past its edge.
+        if (frame.edgeLabels && now[0] < 220 && now[1] < 150) continue;
         const left = countdownText(round.lands - time);
         text(`${round.id}  ${left}`, now[0] + side * 14, now[1], {
             color: CHART.redText,
