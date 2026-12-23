@@ -24,8 +24,8 @@ export function timelinePosition(sec) {
 
 // The missiles the player can see, gathered by what they are aimed at: `inbound` at the player's own cities and
 // units, `outbound` the player's own. Soonest first. Strikes between other nations are left out. An outbound
-// strike at something the player can no longer see keeps to the spot it was aimed at.
-export function strikesByTarget({projectiles, targets, mySlot, ownsPoint, sees}) {
+// strike at something the player can no longer see keeps to where it was last seen, or the spot it was aimed at.
+export function strikesByTarget({projectiles, targets, mySlot, ownsPoint, sees, lastSeen}) {
     const groups = new Map();
     for (const p of projectiles) {
         const eta = secondsToImpact(p);
@@ -41,14 +41,15 @@ export function strikesByTarget({projectiles, targets, mySlot, ownsPoint, sees})
             g.ids.push(p.id);
             g.eta = Math.min(g.eta, eta);
         } else {
+            const at = target || (aimedAt && lastSeen(aimedAt.id));
             groups.set(key, {
                 key,
                 lane,
                 target,
                 unseen: !!aimedAt && !target,
                 targetId: p.targetId,
-                lng: target?.lng ?? p.toLng,
-                lat: target?.lat ?? p.toLat,
+                lng: at?.lng ?? p.toLng,
+                lat: at?.lat ?? p.toLat,
                 ids: [p.id],
                 eta,
             });

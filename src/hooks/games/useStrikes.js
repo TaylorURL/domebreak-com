@@ -20,7 +20,14 @@ function targetsOf(w, projectiles) {
     return targets;
 }
 
-export function useStrikes({w, mySlot, projectiles}) {
+export function useStrikes({
+    w,
+    mySlot,
+    projectiles,
+    // Cities never move and are always on the map, so only units can slip out of sight.
+    sees = (t) => !t.type || unitVisibleTo(w, mySlot, t),
+    lastSeen = () => null,
+}) {
     // Which batteries reach a target changes slowly, so it is worked out once per game second.
     const reachRef = useRef({second: -1, byTarget: new Map()});
     const lastRef = useRef(-Infinity);
@@ -30,8 +37,8 @@ export function useStrikes({w, mySlot, projectiles}) {
         targets: targetsOf(w, projectiles),
         mySlot,
         ownsPoint: (lng, lat) => inTerritory(w, mySlot, lng, lat),
-        // Cities never move and are always on the map, so only units can slip out of sight.
-        sees: (t) => !t.type || unitVisibleTo(w, mySlot, t),
+        sees,
+        lastSeen,
     });
 
     const second = Math.floor(w.time);

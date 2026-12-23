@@ -436,6 +436,8 @@ export default function GameView({
         captureFC,
         mySensors,
         visUnits,
+        sees,
+        lastSeen,
         radarFC,
         radarEmitters,
         defenseFC,
@@ -459,7 +461,7 @@ export default function GameView({
     const impactFC = useImpactMarks({w, mySlot});
     // The map and the timeline show the same missiles: the player's own and the ones their sensors have seen.
     const seenMissiles = w.projectiles.filter((p) => p.slot === mySlot || p.seenBy?.includes(mySlot));
-    const strikes = useStrikes({w, mySlot, projectiles: seenMissiles});
+    const strikes = useStrikes({w, mySlot, projectiles: seenMissiles, sees, lastSeen});
     const strikeName = (g) =>
         !g.target
             ? g.unseen

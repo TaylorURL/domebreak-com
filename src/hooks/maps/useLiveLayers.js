@@ -183,6 +183,30 @@ export function useLiveLayers({w, mySlot, backdrop, layers, selUnit, teamColor, 
         () => w.units.filter((u) => unitVisibleTo(w, mySlot, u, mySensors, mySubSensors)),
         [w.units, w.time, mySlot, mySensors, mySubSensors],
     );
+    // Where the player last saw each foreign unit. A hidden unit's live position never leaves this hook.
+    const seenAtRef = useRef(new Map());
+    const visIds = useMemo(() => {
+        const seenAt = seenAtRef.current;
+        if (seenAt.size > w.units.length) {
+            const living = new Set(w.units.map((u) => u.id));
+            for (const id of seenAt.keys()) if (!living.has(id)) seenAt.delete(id);
+        }
+        const ids = new Set();
+        for (const u of visUnits) {
+            ids.add(u.id);
+            if (u.slot !== mySlot) seenAt.set(u.id, {lng: u.lng, lat: u.lat});
+        }
+        return ids;
+    }, [visUnits, mySlot]);
+    const sees = (t) => !t.type || visIds.has(t.id);
+    const lastSeen = (id) => seenAtRef.current.get(id) || null;
+    // Where to draw an order against a target: on it while it is seen, else where it was last known, which
+    // after a load is the spot the player's missiles are flying at. Null when neither is known.
+    const knownPoint = (t) => {
+        if (sees(t)) return t;
+        const p = lastSeen(t.id) || w.projectiles.find((x) => x.slot === mySlot && x.targetId === t.id);
+        return p ? {lng: p.toLng ?? p.lng, lat: p.toLat ?? p.lat} : null;
+    };
 
     // Radar rings for the player's and allies' sensors, never an enemy's. They rebuild only when a checksum
     // of emitter position and range, or the projection, changes.
@@ -315,7 +339,9 @@ export function useLiveLayers({w, mySlot, backdrop, layers, selUnit, teamColor, 
             features: w.units
                 .filter((u) => u.slot === mySlot && u.targetId)
                 .map((u) => {
-                    const t = w.cities.find((c) => c.id === u.targetId) || w.units.find((x) => x.id === u.targetId);
+                    const target =
+                        w.cities.find((c) => c.id === u.targetId) || w.units.find((x) => x.id === u.targetId);
+                    const t = target && knownPoint(target);
                     return t
                         ? {
                               type: "Feature",
@@ -326,7 +352,7 @@ export function useLiveLayers({w, mySlot, backdrop, layers, selUnit, teamColor, 
                 })
                 .filter(Boolean),
         }),
-        [w.units, w.time, mySlot],
+        [w.units, w.time, mySlot, visIds],
     );
     // Course lines for the player's moving ships. Longitudes unwrap leg by leg so a dateline
     // crossing doesn't streak across the map.
@@ -360,12 +386,31 @@ export function useLiveLayers({w, mySlot, backdrop, layers, selUnit, teamColor, 
 
     // Battle plan preview, from the same solve the reconciler fires (planPreview in BattlePlan.js), so the
     // lines match the real orders. Empty while the Battle Planning panel is closed.
+    const preview = useMemo(() => {
+        if (!battlePreview) return null;
+        // A target out of sight is drawn where it was last known, or not at all.
+        const units = new Map(w.units.map((u) => [u.id, u]));
+        const moved = new Map();
+        const targets = [];
+        for (const t of battlePreview.targets) {
+            const unit = units.get(t.id);
+            const at = unit ? knownPoint(unit) : t;
+            if (at) targets.push({...t, lng: at.lng, lat: at.lat});
+            moved.set(`${t.lng},${t.lat}`, at);
+        }
+        const arcs = [];
+        for (const a of battlePreview.arcs) {
+            const at = moved.get(`${a.to[0]},${a.to[1]}`);
+            if (at) arcs.push({from: a.from, to: [at.lng, at.lat]});
+        }
+        return {...battlePreview, targets, arcs};
+    }, [battlePreview, visIds]);
     const planArcsFC = useMemo(
         () =>
-            battlePreview?.arcs?.length
+            preview?.arcs?.length
                 ? {
                       type: "FeatureCollection",
-                      features: battlePreview.arcs.map((a) => ({
+                      features: preview.arcs.map((a) => ({
                           type: "Feature",
                           properties: {},
                           geometry: {
@@ -375,39 +420,39 @@ export function useLiveLayers({w, mySlot, backdrop, layers, selUnit, teamColor, 
                       })),
                   }
                 : EMPTY_FC,
-        [battlePreview],
+        [preview],
     );
     // Target rings carry `hit` so the layer can draw a target a plan is actually firing
     // on solid, and a live-but-unreached target (out of range / saturated) faint.
     const planTargetsFC = useMemo(
         () =>
-            battlePreview?.targets?.length
+            preview?.targets?.length
                 ? {
                       type: "FeatureCollection",
-                      features: battlePreview.targets.map((t) => ({
+                      features: preview.targets.map((t) => ({
                           type: "Feature",
                           properties: {hit: t.hit ? 1 : 0},
                           geometry: {type: "Point", coordinates: [t.lng, t.lat]},
                       })),
                   }
                 : EMPTY_FC,
-        [battlePreview],
+        [preview],
     );
     // Attacker origins — a small dot on each platform the plan commands, marking who
     // fires (`assigned`) versus who's drawn into the plan but holding.
     const planAttackersFC = useMemo(
         () =>
-            battlePreview?.attackers?.length
+            preview?.attackers?.length
                 ? {
                       type: "FeatureCollection",
-                      features: battlePreview.attackers.map((u) => ({
+                      features: preview.attackers.map((u) => ({
                           type: "Feature",
                           properties: {on: u.assigned ? 1 : 0},
                           geometry: {type: "Point", coordinates: [u.lng, u.lat]},
                       })),
                   }
                 : EMPTY_FC,
-        [battlePreview],
+        [preview],
     );
 
     return {
@@ -417,6 +462,8 @@ export function useLiveLayers({w, mySlot, backdrop, layers, selUnit, teamColor, 
         captureFC,
         mySensors,
         visUnits,
+        sees,
+        lastSeen,
         radarFC,
         radarEmitters,
         defenseFC,
