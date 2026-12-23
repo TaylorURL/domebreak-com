@@ -1,6 +1,6 @@
 /*! The game map (MapLibre with PMTiles, globe or flat). Layers from bottom to top: sea, terrain (only when
  * zoomed in), ocean by depth, the graticule, then country fills, their inner edges and the borders. */
-import {useCallback, useEffect, useMemo, useRef} from "react";
+import {useCallback, useEffect, useLayoutEffect, useMemo, useRef} from "react";
 import maplibregl from "maplibre-gl";
 import {Protocol} from "pmtiles";
 // Not imported as `Map`: that name would hide the built-in Map, so `new Map()` in this file would throw
@@ -253,6 +253,7 @@ export default function WorldMap({
 }) {
     const mapRef = useRef(null);
     const stopAtmosphere = useRef(null);
+    const mounted = useRef(false);
     // The style is built once with the starting projection; later switches go through setProjection.
     const initialGlobe = useRef(globe).current;
     const mapStyle = useMemo(() => buildStyle(initialGlobe), [initialGlobe]);
@@ -272,6 +273,12 @@ export default function WorldMap({
         const map = mapRef.current?.getMap?.();
         if (map) applyProjection(map);
     }, [applyProjection]);
+    useLayoutEffect(() => {
+        mounted.current = true;
+        return () => {
+            mounted.current = false;
+        };
+    }, []);
     useEffect(
         () => () => {
             stopAtmosphere.current?.();
@@ -301,6 +308,8 @@ export default function WorldMap({
                 stopAtmosphere.current = startGlobeAtmosphere(e.target);
                 if (onMap) onMap(e.target);
             }}
+            // A screen left before its map is built makes the library fail on the missing container; that one is harmless.
+            onError={(e) => mounted.current && console.error(e.error ?? e)}
             onClick={(e) => onMapClick && onMapClick(e)}
             onContextMenu={(e) => {
                 e.originalEvent?.preventDefault?.();
