@@ -139,8 +139,8 @@ const FalloutMarker = memo(function FalloutMarker({lng, lat, intensity}) {
 });
 
 // One explosion. Its props never change, so it renders once.
-const ExplosionMarker = memo(function ExplosionMarker({lng, lat, alt, kind}) {
-    const children = useMemo(() => (kind === "kill" ? <KillMark /> : <Explosion kind={kind} />), [kind]);
+const ExplosionMarker = memo(function ExplosionMarker({lng, lat, alt, kind, aim}) {
+    const children = useMemo(() => (kind === "kill" ? <KillMark /> : <Explosion kind={kind} aim={aim} />), [kind, aim]);
     const offset = useMemo(() => [0, -alt * 70], [alt]);
     return (
         <Marker longitude={lng} latitude={lat} anchor="center" opacityWhenCovered="0" offset={offset}>
@@ -269,7 +269,7 @@ export default function MapMarkers({
                     />
                 ))}
             {explosions.map((x) => (
-                <ExplosionMarker key={x.id} lng={x.lng} lat={x.lat} alt={x.alt || 0} kind={x.kind} />
+                <ExplosionMarker key={x.id} lng={x.lng} lat={x.lat} alt={x.alt || 0} kind={x.kind} aim={x.aim} />
             ))}
         </>
     );
