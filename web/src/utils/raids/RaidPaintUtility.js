@@ -1,37 +1,59 @@
-// Draws everything in a raid that moves: domes, batteries, missiles, interceptors, bursts.
+// Draws everything in a raid that moves: domes, batteries, missiles, interceptors, bursts. Sizes, colors and
+// shapes follow the game's own map, and the bursts are the game's.
+import {VIT_GREEN, VIT_RED, VIT_WHITE} from "@game/utils/vitality/VitalityUtility.js";
 import {geoDest, interpGC} from "@game/utils/geo/GeodesicUtility.js";
+import {paintBurst} from "@game/utils/effects/BurstPaintUtility.js";
 import {GLOBE_COLORS as C} from "../../constants/globe/GlobeColorConstants.js";
 import {domeShape, groundRing} from "../globe/GlobePaintUtility.js";
 import {RAID} from "../../constants/raids/RaidConstants.js";
 
 // How high a missile is drawn at the top of its flight. Only the drawing uses it.
 const PEAK_KM = 420;
-const TRAIL = 0.2;
+const TRAIL = 0.3;
 
-export const EFFECT_SECONDS = {stop: 0.85, miss: 0.5, hit: 1.4, trail: 0.45};
+const HOSTILE = {core: C.hostile, hot: C.hostileHot};
+const SHIELD = {core: C.friendly, hot: "#ffffff"};
+// Length and half-width in px of the missile drawn at the nose of a ribbon.
+const MISSILE_SIZE = [22, 5.2];
+const INTERCEPTOR_SIZE = [17, 4];
+// How far the token's arc sweeps when full, with the gap at the bottom.
+const ARC = (280 / 180) * Math.PI;
+const ARC_FROM = Math.PI / 2 + (2 * Math.PI - ARC) / 2;
 
-const easeOut = (t) => 1 - (1 - t) ** 3;
+const BURST_SECONDS = 0.82;
+export const EFFECT_SECONDS = {stop: BURST_SECONDS, miss: BURST_SECONDS, hit: BURST_SECONDS, trail: 0.45};
 
-// A tapered stripe through points, thin at the tail and full width at the head.
-function ribbon(ctx, points, width, tailColor, headColor) {
-    if (points.length < 2) return;
+function rgba(hex, a) {
+    const n = parseInt(hex.slice(1), 16);
+    return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
+}
+
+function mix(from, to, t) {
+    const at = (hex, shift) => (parseInt(hex.slice(1), 16) >> shift) & 255;
+    return `rgb(${[16, 8, 0].map((s) => Math.round(at(from, s) + (at(to, s) - at(from, s)) * t)).join(", ")})`;
+}
+
+// One tapered layer of a ribbon: a point at the tail, `half` px either side at the nose. `from` skips the
+// part of the tail before that fraction.
+function ribbonLayer(ctx, points, half, color, tailAlpha, noseAlpha, from = 0) {
+    const last = points.length - 1;
+    const start = Math.floor(last * from);
+    if (last - start < 1) return;
     const left = [];
     const right = [];
-    points.forEach((p, i) => {
+    for (let i = start; i <= last; i++) {
         const a = points[Math.max(0, i - 1)];
-        const b = points[Math.min(points.length - 1, i + 1)];
+        const b = points[Math.min(last, i + 1)];
         const dx = b[0] - a[0];
         const dy = b[1] - a[1];
         const n = Math.hypot(dx, dy) || 1;
-        const w = (width / 2) * (i / (points.length - 1)) ** 0.8;
-        left.push([p[0] - (dy / n) * w, p[1] + (dx / n) * w]);
-        right.push([p[0] + (dy / n) * w, p[1] - (dx / n) * w]);
-    });
-    const tail = points[0];
-    const head = points[points.length - 1];
-    const paint = ctx.createLinearGradient(tail[0], tail[1], head[0], head[1]);
-    paint.addColorStop(0, tailColor);
-    paint.addColorStop(1, headColor);
+        const w = half * (0.08 + 0.92 * Math.max(0, (i / last - from) / (1 - from)) ** 1.4);
+        left.push([points[i][0] - (dy / n) * w, points[i][1] + (dx / n) * w]);
+        right.push([points[i][0] + (dy / n) * w, points[i][1] - (dx / n) * w]);
+    }
+    const paint = ctx.createLinearGradient(...points[0], ...points[last]);
+    paint.addColorStop(from, rgba(color, tailAlpha));
+    paint.addColorStop(1, rgba(color, noseAlpha));
     ctx.fillStyle = paint;
     ctx.beginPath();
     [...left, ...right.reverse()].forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
@@ -39,27 +61,92 @@ function ribbon(ctx, points, width, tailColor, headColor) {
     ctx.fill();
 }
 
+// A wide glow, the owner's color, then a white-hot center near the nose.
+function drawRibbon(ctx, points, ink, width) {
+    if (points.length < 2) return;
+    ribbonLayer(ctx, points, width * 4.2, ink.core, 0, 0.34);
+    ribbonLayer(ctx, points, width * 2, ink.core, 0.12, 1);
+    ribbonLayer(ctx, points, width * 0.85, ink.hot, 0, 1, 0.42);
+}
+
+// The missile at the front of a ribbon: a finned dart in white over a dark keyline.
+function drawHead(ctx, points, [length, half], ink, k) {
+    const [x, y] = points[points.length - 1];
+    const [px, py] = points[points.length - 2];
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(k, k);
+    const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, length * 1.25);
+    glow.addColorStop(0, rgba(ink.core, 0.95));
+    glow.addColorStop(0.28, rgba(ink.core, 0.42));
+    glow.addColorStop(1, rgba(ink.core, 0));
+    ctx.fillStyle = glow;
+    ctx.fillRect(-length * 1.25, -length * 1.25, length * 2.5, length * 2.5);
+    ctx.rotate(Math.atan2(y - py, x - px) + Math.PI / 2);
+    ctx.beginPath();
+    ctx.moveTo(0, -length * 0.6);
+    for (const [a, b] of [
+        [0.62, -0.18],
+        [0.62, 0.2],
+        [1.35, 0.46],
+        [0, 0.3],
+        [-1.35, 0.46],
+        [-0.62, 0.2],
+        [-0.62, -0.18],
+    ]) {
+        ctx.lineTo(half * a, length * b);
+    }
+    ctx.closePath();
+    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = C.border;
+    ctx.stroke();
+    ctx.fillStyle = C.ink;
+    ctx.fill();
+    ctx.restore();
+}
+
 function missilePoint(camera, m, progress) {
     const [lng, lat] = interpGC(m.fromLng, m.fromLat, m.toLng, m.toLat, progress);
     return camera.project(lng, lat, Math.sin(progress * Math.PI) * PEAK_KM);
 }
 
-// The line each missile will follow over the ground, shown while the visitor is choosing.
-export function drawApproaches(ctx, camera, raid, k) {
+// Where each missile is going: a dashed line down to its target and a ring on what it will hit. The lines
+// break around `names`, the boxes the city names stand in.
+export function drawApproaches(ctx, camera, raid, k, flying, names) {
     ctx.save();
-    ctx.setLineDash([2 * k, 7 * k]);
-    ctx.lineCap = "round";
-    ctx.lineWidth = 2 * k;
+    ctx.save();
+    const open = new Path2D();
+    open.rect(-1e4, -1e4, 2e4, 2e4);
+    for (const b of names) open.rect(b.left - 2, b.top, b.right - b.left + 4, b.bottom - b.top);
+    ctx.clip(open, "evenodd");
     ctx.strokeStyle = C.hostile;
-    ctx.globalAlpha = 0.75;
+    ctx.globalAlpha = 0.8;
+    ctx.lineWidth = 2 * k;
+    ctx.setLineDash([4 * k, 4 * k]);
+    const targets = new Map();
     for (const m of raid.missiles) {
+        if (flying && m.state !== "flying") continue;
+        targets.set(`${m.toLng},${m.toLat}`, [m.toLng, m.toLat]);
+        const from = flying ? m.progress : 0.5;
         ctx.beginPath();
         for (let i = 0; i <= 12; i++) {
-            const [lng, lat] = interpGC(m.fromLng, m.fromLat, m.toLng, m.toLat, 1 - (i / 12) * 0.5);
-            const [x, y] = camera.project(lng, lat);
+            const [x, y] = missilePoint(camera, m, from + ((1 - from) * i) / 12);
             if (i) ctx.lineTo(x, y);
             else ctx.moveTo(x, y);
         }
+        ctx.stroke();
+    }
+    ctx.restore();
+    ctx.strokeStyle = C.hostile;
+    ctx.lineWidth = 2.5 * k;
+    ctx.fillStyle = C.hostile;
+    for (const at of targets.values()) {
+        const [x, y] = camera.project(...at);
+        ctx.beginPath();
+        ctx.arc(x, y, 13 * k, 0, 7);
+        ctx.globalAlpha = 0.22;
+        ctx.fill();
+        ctx.globalAlpha = 1;
         ctx.stroke();
     }
     ctx.restore();
@@ -72,30 +159,39 @@ export function buildDome(camera, battery, rise = 1) {
     };
 }
 
+// A see-through blue shell that brightens toward its outline, with thin ribs and a solid line at its foot.
 export function drawDome(ctx, dome, k, {ghost = false, hot = 0} = {}) {
     ctx.save();
-    ctx.fillStyle = C.friendly;
-    ctx.globalAlpha = ghost ? 0.07 : 0.09;
-    ctx.fill(dome.base);
-    const shade = ctx.createLinearGradient(0, dome.top, 0, dome.bottom);
-    shade.addColorStop(0, "rgba(158, 203, 255, 0.34)");
-    shade.addColorStop(0.5, "rgba(95, 168, 255, 0.12)");
-    shade.addColorStop(1, "rgba(61, 118, 255, 0.05)");
-    ctx.globalAlpha = (ghost ? 0.55 : 0.85) + hot * 0.15;
-    ctx.fillStyle = shade;
+    ctx.lineJoin = "round";
+    ctx.globalAlpha = ghost ? 0.6 : 1;
+    ctx.fillStyle = rgba(C.mine, 0.14 + hot * 0.12);
     ctx.fill(dome.shell);
-    ctx.strokeStyle = C.friendly;
-    ctx.lineWidth = 0.8 * k;
-    ctx.globalAlpha = 0.16 + hot * 0.3;
+    ctx.save();
+    ctx.clip(dome.shell);
+    for (const [w, a] of [
+        [34, 0.07],
+        [18, 0.1],
+        [7, 0.18],
+    ]) {
+        ctx.lineWidth = w * k;
+        ctx.strokeStyle = rgba("#6e98ff", a);
+        ctx.stroke(dome.shell);
+    }
+    ctx.restore();
+    ctx.lineWidth = 0.9 * k;
+    ctx.strokeStyle = rgba("#6188ff", 0.24 + hot * 0.3);
     ctx.stroke(dome.ribs);
-    ctx.globalAlpha = ghost ? 0.7 : 0.95;
-    ctx.lineWidth = (ghost ? 1.2 : 1.8) * k;
-    if (ghost) ctx.setLineDash([6 * k, 5 * k]);
+    ctx.lineWidth = 1.1 * k;
+    ctx.strokeStyle = rgba("#8fb0ff", 0.75);
     ctx.stroke(dome.shell);
+    if (ghost) ctx.setLineDash([6 * k, 5 * k]);
+    ctx.lineWidth = 1.8 * k;
+    ctx.strokeStyle = rgba(C.mine, 0.86);
+    ctx.stroke(dome.base);
     if (dome.hole) {
-        ctx.setLineDash([3 * k, 4 * k]);
-        ctx.globalAlpha = 0.75;
-        ctx.lineWidth = 1.2 * k;
+        ctx.setLineDash([]);
+        ctx.lineWidth = 1.4 * k;
+        ctx.strokeStyle = rgba(C.mine, 0.8);
         ctx.stroke(dome.hole);
     }
     ctx.restore();
@@ -105,32 +201,40 @@ export function drawDome(ctx, dome, k, {ghost = false, hot = 0} = {}) {
 export const TOKEN_RADIUS = 19;
 export const CITY_RADIUS = 11;
 
-// A counter with a thick blue base, the unit's icon and an arc that refills as it reloads.
+// A thick plate in the player's blue with the unit's mark on it, inside an arc that refills as it reloads.
 export function drawToken(ctx, x, y, icon, k, {ghost = false, ready = 1, drop = 0} = {}) {
-    const r = 15 * k;
     ctx.save();
     ctx.translate(x, y - drop);
+    ctx.scale(k, k);
     ctx.globalAlpha = ghost ? 0.8 : 1;
-    ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+    ctx.fillStyle = rgba(C.border, 0.7);
     ctx.beginPath();
-    ctx.ellipse(0, r * 0.75 + drop, r * 1.15, r * 0.55, 0, 0, 7);
+    ctx.arc(0, 3, 17, 0, 7);
     ctx.fill();
-    ctx.fillStyle = C.tokenSide;
+    ctx.lineWidth = 3;
+    for (const [color, share] of [
+        [C.plate, 1],
+        [C.mine, ready],
+    ]) {
+        ctx.strokeStyle = color;
+        ctx.beginPath();
+        ctx.arc(0, 0, 15.5, ARC_FROM, ARC_FROM + ARC * share);
+        ctx.stroke();
+    }
+    ctx.fillStyle = C.plate;
     ctx.beginPath();
-    ctx.arc(0, 4 * k, r, 0, 7);
+    ctx.arc(0, 0, 14, 0, 7);
     ctx.fill();
-    ctx.fillStyle = C.token;
     ctx.beginPath();
-    ctx.arc(0, 0, r, 0, 7);
-    ctx.fill();
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.3)";
-    ctx.lineWidth = 2.4 * k;
-    ctx.stroke();
-    ctx.strokeStyle = "#ffffff";
-    ctx.beginPath();
-    ctx.arc(0, 0, r, -Math.PI / 2, -Math.PI / 2 + ready * 2 * Math.PI);
-    ctx.stroke();
-    if (icon) ctx.drawImage(icon, -10 * k, -10 * k, 20 * k, 20 * k);
+    ctx.arc(0, 0, 12, 0, 7);
+    ctx.clip();
+    ctx.fillStyle = mix("#ffffff", C.mine, 0.82);
+    ctx.fillRect(-12, -12, 24, 24);
+    ctx.fillStyle = C.mine;
+    ctx.fillRect(-12, -1, 24, 13);
+    ctx.fillStyle = mix("#000000", C.mine, 0.62);
+    ctx.fillRect(-12, 6.7, 24, 6);
+    if (icon) ctx.drawImage(icon, -9.5, -9.5, 19, 19);
     ctx.restore();
 }
 
@@ -151,68 +255,46 @@ export function drawLeader(ctx, site, token, k) {
     ctx.restore();
 }
 
+// A white dot ringed in its owner's color. Damage adds a ring that thickens and reddens; a city that has
+// fallen is a dark hole ringed in red.
 export function drawCity(ctx, x, y, share, k) {
     ctx.save();
     ctx.translate(x, y);
-    const r = 6.5 * k;
-    ctx.fillStyle = "#000000";
-    ctx.globalAlpha = 0.6;
-    ctx.beginPath();
-    ctx.arc(0, 0, r + 3 * k, 0, 7);
-    ctx.fill();
-    ctx.globalAlpha = 1;
-    if (share <= 0) {
-        ctx.strokeStyle = C.hostile;
-        ctx.lineWidth = 3 * k;
-        ctx.lineCap = "butt";
-        ctx.beginPath();
-        ctx.moveTo(-r * 0.8, -r * 0.8);
-        ctx.lineTo(r * 0.8, r * 0.8);
-        ctx.moveTo(r * 0.8, -r * 0.8);
-        ctx.lineTo(-r * 0.8, r * 0.8);
-        ctx.stroke();
-    } else {
-        ctx.fillStyle = C.ink;
-        ctx.beginPath();
-        ctx.arc(0, 0, 3.4 * k, 0, 7);
-        ctx.fill();
-        ctx.lineWidth = 2.2 * k;
-        ctx.strokeStyle = C.hostile;
+    ctx.scale(k, k);
+    const circle = (r) => {
         ctx.beginPath();
         ctx.arc(0, 0, r, 0, 7);
+    };
+    if (share <= 0) {
+        circle(9);
+        ctx.fillStyle = C.border;
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = C.hostile;
         ctx.stroke();
-        ctx.strokeStyle = share === 1 ? C.ink : C.good;
-        ctx.beginPath();
-        ctx.arc(0, 0, r, -Math.PI / 2, -Math.PI / 2 + share * 2 * Math.PI);
+    } else {
+        circle(4.6);
+        ctx.fillStyle = C.ink;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = C.mine;
         ctx.stroke();
+        if (share < 1) {
+            circle(8.5);
+            ctx.lineWidth = 4 - 2.6 * share;
+            ctx.strokeStyle =
+                share < 0.5 ? mix(VIT_RED, VIT_WHITE, share * 2) : mix(VIT_WHITE, VIT_GREEN, share * 2 - 1);
+            ctx.stroke();
+        }
     }
     ctx.restore();
 }
 
 export function drawMissile(ctx, camera, m, k) {
     const from = Math.max(RAID.enterAt - 0.1, m.progress - TRAIL);
-    const points = Array.from({length: 14}, (_, i) => missilePoint(camera, m, from + ((m.progress - from) * i) / 13));
-    ribbon(ctx, points, 15 * k, "rgba(224, 87, 79, 0)", "rgba(224, 87, 79, 0.3)");
-    ribbon(ctx, points, 7 * k, "rgba(224, 87, 79, 0.05)", C.hostile);
-    ribbon(ctx, points.slice(7), 3 * k, "rgba(255, 217, 214, 0)", C.hostileCore);
-    const [x, y] = points[13];
-    const [px, py] = points[12];
-    drawDart(ctx, x, y, Math.atan2(y - py, x - px), 9 * k, "#ffffff");
-}
-
-function drawDart(ctx, x, y, angle, size, color) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(angle);
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.moveTo(size, 0);
-    ctx.lineTo(-size * 0.7, size * 0.55);
-    ctx.lineTo(-size * 0.35, 0);
-    ctx.lineTo(-size * 0.7, -size * 0.55);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
+    const points = Array.from({length: 20}, (_, i) => missilePoint(camera, m, from + ((m.progress - from) * i) / 19));
+    drawRibbon(ctx, points, HOSTILE, 2.4 * k);
+    drawHead(ctx, points, MISSILE_SIZE, HOSTILE, k);
 }
 
 const flightPoints = (camera, trail) => trail.map(([lng, lat, alt]) => camera.project(lng, lat, alt * PEAK_KM));
@@ -220,86 +302,26 @@ const flightPoints = (camera, trail) => trail.map(([lng, lat, alt]) => camera.pr
 export function drawInterceptor(ctx, camera, it, k) {
     const points = flightPoints(camera, [...it.trail, [it.lng, it.lat, it.alt]]);
     if (points.length < 2) return;
-    ribbon(ctx, points, 11 * k, "rgba(158, 203, 255, 0.08)", "rgba(158, 203, 255, 0.4)");
-    ribbon(ctx, points, 4 * k, "rgba(158, 203, 255, 0.35)", C.friendlyCore);
-    const [a, b] = points.slice(-2);
-    drawDart(ctx, b[0], b[1], Math.atan2(b[1] - a[1], b[0] - a[0]), 7 * k, "#ffffff");
+    drawRibbon(ctx, points, SHIELD, 1.5 * k);
+    drawHead(ctx, points, INTERCEPTOR_SIZE, SHIELD, k);
 }
 
-function polygon(ctx, sides, radius, turn, inner = 1) {
-    ctx.beginPath();
-    const n = inner === 1 ? sides : sides * 2;
-    for (let i = 0; i < n; i++) {
-        const r = i % 2 && inner !== 1 ? radius * inner : radius;
-        const a = turn + (i / n) * 2 * Math.PI;
-        ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-    }
-    ctx.closePath();
-}
-
-function sparks(ctx, count, from, to, turn, width) {
-    ctx.lineWidth = width;
-    ctx.beginPath();
-    for (let i = 0; i < count; i++) {
-        const a = turn + (i / count) * 2 * Math.PI;
-        const reach = i % 3 === 0 ? 1 : 0.72;
-        ctx.moveTo(Math.cos(a) * from * reach, Math.sin(a) * from * reach);
-        ctx.lineTo(Math.cos(a) * to * reach, Math.sin(a) * to * reach);
-    }
-    ctx.stroke();
-}
+// The raid's cities stand closer together than the game's, so its bursts are drawn smaller.
+const BURST_SCALE = 0.72;
+const BURST_KIND = {stop: "intercept", miss: "miss", hit: "hit"};
 
 export function drawEffect(ctx, camera, fx, age, k) {
     const t = age / EFFECT_SECONDS[fx.type];
     if (t >= 1) return;
-    if (fx.type === "trail") {
-        ctx.save();
-        ctx.globalAlpha = 1 - t;
-        ribbon(ctx, flightPoints(camera, fx.trail), 4 * k, "rgba(158, 203, 255, 0)", C.friendly);
-        ctx.restore();
-        return;
-    }
-    const [x, y] = camera.project(fx.lng, fx.lat, fx.alt * PEAK_KM);
-    const grow = easeOut(t);
     ctx.save();
-    ctx.lineJoin = "miter";
-    if (fx.type === "hit") {
-        // The wave runs along the ground, so it is drawn on the ground.
-        ctx.save();
+    if (fx.type === "trail") {
+        const points = flightPoints(camera, fx.trail);
         ctx.globalAlpha = 1 - t;
-        ctx.strokeStyle = C.hostile;
-        ctx.lineWidth = Math.max(0.5, 7 * k * (1 - t));
-        ctx.stroke(groundRing(camera, fx.lng, fx.lat, 20 + 170 * grow, geoDest));
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = Math.max(0.5, 3 * k * (1 - t));
-        ctx.stroke(groundRing(camera, fx.lng, fx.lat, 10 + 110 * grow, geoDest));
-        ctx.restore();
-    }
-    ctx.translate(x, y);
-    if (fx.type === "miss") {
-        ctx.globalAlpha = 1 - t;
-        ctx.strokeStyle = "#8a93a3";
-        ctx.lineWidth = 2 * k;
-        polygon(ctx, 8, (5 + 9 * grow) * k, fx.turn);
-        ctx.stroke();
+        if (points.length > 1) ribbonLayer(ctx, points, 3 * k, C.friendly, 0, 1);
     } else {
-        const size = (fx.type === "hit" ? 40 : 34) * k;
-        const wave = fx.type === "hit" ? C.hostile : C.friendly;
-        ctx.globalAlpha = 1 - t * t;
-        ctx.strokeStyle = wave;
-        ctx.lineWidth = Math.max(0.5, 6 * k * (1 - t));
-        polygon(ctx, 12, size * (0.25 + grow), fx.turn);
-        ctx.stroke();
-        sparks(ctx, 12, size * 1.35 * grow * 0.7, size * 1.5 * grow, fx.turn, 2.2 * k * (1 - t) + 0.4);
-        if (t < 0.45) {
-            ctx.globalAlpha = 1 - t / 0.45;
-            ctx.fillStyle = wave;
-            polygon(ctx, 8, size * (0.95 - t), fx.turn, 0.45);
-            ctx.fill();
-            ctx.fillStyle = "#ffffff";
-            polygon(ctx, 8, size * (0.66 - t), fx.turn, 0.5);
-            ctx.fill();
-        }
+        ctx.translate(...camera.project(fx.lng, fx.lat, fx.alt * PEAK_KM));
+        ctx.scale(k * BURST_SCALE, k * BURST_SCALE);
+        paintBurst(ctx, fx.fell ? "destroy" : BURST_KIND[fx.type], t, fx.seed);
     }
     ctx.restore();
 }

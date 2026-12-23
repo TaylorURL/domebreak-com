@@ -59,17 +59,17 @@ export default function DownloadLockedView({onSignIn, onShowShortcuts, checking 
                                             <picture>
                                                 <source
                                                     media="(max-width: 767px)"
-                                                    srcSet="/shots/radar-coverage-phone.webp"
+                                                    srcSet="/shots/dome-cover-phone.webp"
                                                     width="900"
                                                     height="720"
                                                 />
                                                 <img
-                                                    src="/shots/radar-coverage-900w.webp"
-                                                    srcSet="/shots/radar-coverage-900w.webp 900w, /shots/radar-coverage-1600w.webp 1600w"
+                                                    src="/shots/dome-map-900w.webp"
+                                                    srcSet="/shots/dome-map-900w.webp 900w, /shots/dome-map-1600w.webp 1600w"
                                                     sizes="(min-width: 1024px) 612px, 100vw"
-                                                    alt="Playing as the United States, with radar coverage drawn over the map"
-                                                    width="2600"
-                                                    height="1626"
+                                                    alt="Defense domes and military units over the eastern United States on the game map"
+                                                    width="1600"
+                                                    height="1000"
                                                     decoding="async"
                                                 />
                                             </picture>

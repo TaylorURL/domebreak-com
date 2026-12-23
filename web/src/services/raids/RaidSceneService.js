@@ -37,10 +37,10 @@ const VIEW = {lng: -77, lat: 33.5, distanceKm: 4600, pitch: 38, bearing: 0};
 // What the demonstration plays: a seed for the raid and where its batteries go. The first one
 // opens part way through, on the moment the still picture shows.
 export const DEMOS = [
-    {seed: 280, at: {battery: [-75.4, 42.3], patriot: [-81.4, 28.4], thaad: [-78.4, 37.6]}},
+    {seed: 512, at: {battery: [-75.4, 42.3], patriot: [-81.4, 28.4], thaad: [-78.4, 37.6]}},
     {seed: 78, at: {battery: [-78.9, 35.2], patriot: [-75.6, 40.6], thaad: [-81.6, 32.6]}},
 ];
-const STILL_AT = 9.98;
+const STILL_AT = 8.52;
 const DEMO_REST = 4;
 // From this width the page lies over the map instead of around it.
 const WIDE = 1024;
@@ -226,7 +226,7 @@ export async function createRaidScene({canvas, safeArea, calm, onChange}) {
         stepRaid(raid, dt);
         for (const it of flights) if (it.done) effects.push({type: "trail", trail: it.trail, born: clock});
         if (raid.events.length) {
-            for (const e of raid.events) effects.push({...e, born: clock, turn: (e.lng * 7 + e.lat * 3) % 3});
+            for (const e of raid.events) effects.push({...e, born: clock, seed: Math.abs(e.lng * 7 + e.lat * 3) % 97});
             raid.events = [];
             report();
         }
@@ -286,7 +286,6 @@ export async function createRaidScene({canvas, safeArea, calm, onChange}) {
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.drawImage(base, 0, 0);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        if (phase === "planning" && demo < 0) drawApproaches(ctx, camera, raid, k);
         for (const b of raid.batteries) {
             drawDome(ctx, domeOf(b), k, {hot: b.reload - b.cooldown < 0.35 && b.shots ? 1 : 0});
         }
@@ -299,6 +298,9 @@ export async function createRaidScene({canvas, safeArea, calm, onChange}) {
         for (const b of raid.batteries) drawLeader(ctx, camera.project(b.lng, b.lat), spotOf(b), k);
         const hoverSpot = hover && spotFor(hover.lng, hover.lat, raid.batteries.map(spotOf)).at;
         if (hover) drawLeader(ctx, camera.project(hover.lng, hover.lat), hoverSpot, k);
+        if (phase === "flying" || (phase === "planning" && demo < 0)) {
+            drawApproaches(ctx, camera, raid, k, phase === "flying", names);
+        }
         // Over the domes and lines, so a city's damage always shows.
         for (const c of raid.cities) {
             const [x, y] = camera.project(c.lng, c.lat);
@@ -378,7 +380,6 @@ export async function createRaidScene({canvas, safeArea, calm, onChange}) {
             width: w,
             height: h,
             weight: w < 640 ? 0.75 : 1,
-            lift: w < 640 ? 5 : 8,
         });
         domes = new Map();
         spots = new Map();

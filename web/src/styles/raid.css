@@ -420,10 +420,25 @@
         flex-shrink: 0;
         justify-content: center;
         border-radius: 50%;
-        background: var(--accent-fill);
-        box-shadow:
-            0 4px 0 #163a93,
-            inset 0 0 0 2px rgba(255, 255, 255, 0.4);
+        background: conic-gradient(from 220deg, var(--accent) 280deg, transparent 280deg);
+        box-shadow: 0 5px 0 rgba(4, 7, 12, 0.7);
+        isolation: isolate;
+    }
+
+    /* The plate of the token the battery becomes on the map. */
+    .db-raid-card-art::before {
+        content: "";
+        position: absolute;
+        inset: 5px;
+        z-index: -1;
+        border: 3px solid #0a0e15;
+        border-radius: 50%;
+        background: linear-gradient(
+            180deg,
+            color-mix(in srgb, var(--accent) 82%, white) 0 46%,
+            var(--accent) 46% 78%,
+            color-mix(in srgb, var(--accent) 62%, black) 78%
+        );
     }
 
     .db-raid-card-tick {

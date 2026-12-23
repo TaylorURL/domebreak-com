@@ -52,9 +52,12 @@ function paintGraticule(ctx, camera, step) {
     ctx.stroke();
 }
 
+// One of the land tones, always the same one for the same country.
+const toneOf = (iso) => C.others[[...iso].reduce((n, c) => n + c.charCodeAt(0), 0) % C.others.length];
+
 // `nations` is a list of {iso, rings, cut?}; `ownIso` is the one painted as the player's.
-// `weight` scales the border lines and `lift` is how far own land stands off the sea, in px.
-export function paintGlobe(ctx, camera, {nations, ownIso, width, height, weight = 1, lift = 0, step = 10}) {
+// `weight` scales the border lines.
+export function paintGlobe(ctx, camera, {nations, ownIso, width, height, weight = 1, step = 10}) {
     ctx.fillStyle = C.space;
     ctx.fillRect(0, 0, width, height);
 
@@ -64,12 +67,13 @@ export function paintGlobe(ctx, camera, {nations, ownIso, width, height, weight 
     disc.closePath();
     const top = Math.min(...rim.map((p) => p[1]));
 
-    // Three hard steps of blue outside the edge of the globe.
+    // Steps of blue light outside the edge of the globe.
     ctx.lineJoin = "round";
     [
-        [26, 0.05],
-        [13, 0.09],
-        [5, 0.2],
+        [30, 0.05],
+        [18, 0.07],
+        [9, 0.14],
+        [3, 0.4],
     ].forEach(([w, alpha]) => {
         ctx.globalAlpha = alpha;
         ctx.strokeStyle = C.rim;
@@ -87,59 +91,51 @@ export function paintGlobe(ctx, camera, {nations, ownIso, width, height, weight 
     ctx.clip(disc);
     paintGraticule(ctx, camera, step);
 
-    const ordered = [...nations].sort((a, b) => (a.iso === ownIso) - (b.iso === ownIso));
-    for (const nation of ordered) {
-        const own = nation.iso === ownIso;
-        const tone = own ? C.own : C.other;
-        const {fill, line} = nationPaths(camera, nation.rings, nation.cut);
-        if (own && lift) {
-            ctx.save();
-            ctx.translate(0, lift);
-            ctx.fillStyle = tone.side;
-            ctx.fill(fill, "evenodd");
-            ctx.restore();
-        }
-        ctx.fillStyle = tone.fill;
+    const ordered = [...nations]
+        .sort((a, b) => (a.iso === ownIso) - (b.iso === ownIso))
+        .map((n) => ({...nationPaths(camera, n.rings, n.cut), iso: n.iso}));
+    // Shallow water along every coast.
+    ctx.strokeStyle = C.shelf;
+    ctx.lineWidth = 16 * weight;
+    for (const {line} of ordered) ctx.stroke(line);
+    for (const {iso, fill, line} of ordered) {
+        const own = iso === ownIso;
+        ctx.fillStyle = own ? C.own.fill : toneOf(iso);
         ctx.fill(fill, "evenodd");
+        // The bright edge sits just inside a dark border.
         ctx.save();
         ctx.clip(fill, "evenodd");
-        ctx.strokeStyle = tone.band;
-        for (const [w, alpha] of own
-            ? [
-                  [30, 0.35],
-                  [14, 0.55],
-              ]
-            : [[12, 0.5]]) {
-            ctx.globalAlpha = alpha;
-            ctx.lineWidth = w * weight;
-            ctx.stroke(line);
-        }
+        ctx.strokeStyle = own ? C.own.edge : C.otherEdge;
+        ctx.lineWidth = (own ? 5.4 : 3.6) * weight;
+        ctx.stroke(line);
         ctx.restore();
-        ctx.globalAlpha = 1;
-        ctx.strokeStyle = tone.edge;
-        ctx.lineWidth = (own ? 1.6 : 0.9) * weight;
+        ctx.strokeStyle = C.border;
+        ctx.lineWidth = 1.4 * weight;
         ctx.stroke(line);
     }
     ctx.restore();
 
     ctx.strokeStyle = C.friendly;
-    ctx.globalAlpha = 0.5;
+    ctx.globalAlpha = 0.7;
     ctx.lineWidth = 1.2;
     ctx.stroke(disc);
     ctx.globalAlpha = 1;
 }
 
+// A dome's height as a share of its reach.
+const DOME_HEIGHT = 0.8;
+
 // The dome over a battery: its footprint, rim and ribs, ready to draw. `reachKm` is the real
 // radius on the ground; the height is a drawn one.
 export function domeShape(camera, lng, lat, reachKm, rise, geoDest) {
-    const height = reachKm * 0.42 * rise;
+    const height = reachKm * DOME_HEIGHT * rise;
     const at = (azimuth, elevation) => {
         const [a, b] = geoDest(lng, lat, reachKm * Math.cos(elevation), azimuth);
         return camera.project(a, b, height * Math.sin(elevation));
     };
     const ring = (elevation, n = 48) => Array.from({length: n}, (_, i) => at((i / n) * 360, elevation));
     const base = ring(0, 72);
-    const levels = [0.42, 0.84, 1.2].map((e) => ring(e));
+    const levels = [Math.PI / 6, Math.PI / 3, 1.3].map((e) => ring(e));
     const cloud = [...base, ...levels.flat(), at(0, Math.PI / 2)];
 
     // Outline of everything above, walked around its outside.

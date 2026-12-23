@@ -85,7 +85,7 @@ export function createReachGlobe({canvas, calm}) {
             } else area = ring(reach.km);
             const zone = new Path2D(area);
             if (reach.minKm) zone.addPath(ring(reach.minKm));
-            ctx.fillStyle = "rgba(158, 203, 255, 0.2)";
+            ctx.fillStyle = "rgba(61, 118, 255, 0.2)";
             ctx.fill(zone, "evenodd");
             ctx.strokeStyle = C.friendly;
             ctx.lineWidth = 2;
@@ -97,7 +97,7 @@ export function createReachGlobe({canvas, calm}) {
                 ctx.setLineDash([]);
             }
         }
-        ctx.fillStyle = C.token;
+        ctx.fillStyle = C.mine;
         ctx.strokeStyle = "#ffffff";
         ctx.lineWidth = 2;
         ctx.beginPath();
