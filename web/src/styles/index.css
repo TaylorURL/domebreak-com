@@ -12,25 +12,28 @@
 @source "../../../src/components/maps/CountryLabels.jsx";
 @source "../../../src/components/maps/SkyLayer.jsx";
 @source "../../../src/components/icons/UnitIcon.jsx";
+@source "../../../src/components/maps/WorldMap.jsx";
+@source "../../../src/components/maps/Explosion.jsx";
 
-/* Same design tokens as the game's src/styles/index.css, so the site looks like the game.
-   Blue is the one accent; other colors appear only when they mean something. */
+/* Night sky, one blue, and red, cyan and green only where they mean something on the map. */
 
 :root,
 [data-theme="dark"] {
-    --bg: #000000;
-    --bg-2: #0a0a0a;
-    --panel: rgba(6, 6, 6, 0.9);
-    --panel-2: rgba(8, 8, 8, 0.96);
-    --panel-solid: #080808;
-    --sunk: #000000;
-    --line: rgba(255, 255, 255, 0.12);
-    --line-2: rgba(255, 255, 255, 0.24);
-    --line-soft: rgba(255, 255, 255, 0.08);
-    --hair: rgba(255, 255, 255, 0.07);
+    --bg: #03060d;
+    --bg-2: #070b13;
+    --panel: rgba(10, 14, 22, 0.94);
+    --panel-2: rgba(10, 14, 22, 0.94);
+    --panel-solid: #0a0e16;
+    --sunk: #03060d;
+    --line: rgba(190, 212, 245, 0.16);
+    --line-2: rgba(190, 212, 245, 0.34);
+    --line-soft: rgba(190, 212, 245, 0.1);
+    --hair: rgba(190, 212, 245, 0.1);
     --text: #f4f4f4;
-    --dim: #a3a3a3;
-    --faint: #5e5e5e;
+    --dim: #a4adbb;
+    --faint: #8791a1;
+    /* Running text on a picture, brighter than --dim. */
+    --soft: #d3dae5;
     /* Two blues: --accent for lines and text, and the darker --accent-fill for buttons,
        since white text only passes contrast (AA) on the darker one. */
     --accent: #3d76ff;
@@ -52,25 +55,25 @@
     /* See-through backgrounds for the nav bar, menus and modal backdrops, all mixed from
        the page's black. */
     --chrome: rgba(0, 0, 0, 0.72);
-    --chrome-strong: rgba(0, 0, 0, 0.86);
+    --chrome-strong: rgba(10, 14, 22, 0.98);
     --chrome-soft: rgba(0, 0, 0, 0.55);
     --chrome-veil: rgba(0, 0, 0, 0.7);
     --chrome-deep: rgba(0, 0, 0, 0.94);
     --scrim: rgba(0, 0, 0, 0.72);
     --scrim-thin: rgba(0, 0, 0, 0.08);
-    --field: rgba(10, 10, 10, 0.7);
-    --control: #141414;
-    --control-hover: #1c1c1c;
+    --field: #0a0e16;
+    --control: #121824;
+    --control-hover: #1a2231;
     --shine: #d4d4d4;
     --shine-hi: #ffffff;
 
-    --radius: 0px;
-    --radius-sm: 0px;
-    --radius-lg: 0px;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --radius-lg: 10px;
     --shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.66);
     --shadow-sm: 0 10px 26px -12px rgba(0, 0, 0, 0.6);
-    --btn-bg: #0f0f0f;
-    --btn-bg-2: #0a0a0a;
+    --btn-bg: #121824;
+    --btn-bg-2: #0a0e16;
 
     /* Three speeds, so a hover, a state change and an entrance are not timed by
        hand at each call site. --dur-fast is the one a pointer feels. */
@@ -81,10 +84,10 @@
     --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
     --ease-io: cubic-bezier(0.77, 0, 0.175, 1);
 
-    /* The Fallback entries are metric-matched faces declared in index.html, so a
-       line set before the real face arrives occupies the space it will end up in. */
-    --sans: "Inter", "Inter Fallback", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    --mono: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, "SF Mono", Menlo, monospace;
+    /* The Fallback face is metric-matched in index.html, so text set before the font arrives does not move.
+       Figures use the same face with tabular numbers, so --mono is an alias. */
+    --sans: "Archivo", "Archivo Fallback", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: var(--sans);
 
     /* Ink for the procedural chrome below: text selection, the vignette and the scrollbars. */
     --ink-white: #ffffff;
@@ -178,7 +181,8 @@
     --hair: rgba(255, 255, 255, 0.08);
     --text: #f4f4f4;
     --dim: #adadad;
-    --faint: #6e6e6e;
+    --faint: #9a9a9a;
+    --soft: #d8d8d8;
     --accent: #5c8cff;
     --accent-hi: #709aff;
     --accent-fill: #2b64f0;
@@ -230,6 +234,8 @@
     --color-text: var(--text);
     --color-dim: var(--dim);
     --color-faint: var(--faint);
+    --color-soft: var(--soft);
+    --color-panel-94: var(--panel);
     --color-accent: var(--accent);
     --color-accent-hi: var(--accent-hi);
     --color-accent-fill: var(--accent-fill);
@@ -340,22 +346,8 @@ body {
         animation: dbBlink 2.4s var(--ease-io) infinite;
     }
 
-    @keyframes dbMarquee {
-        from {
-            transform: translateX(0);
-        }
-        to {
-            transform: translateX(-50%);
-        }
-    }
-
-    .db-marquee {
-        animation: dbMarquee 34s linear infinite;
-    }
-
     @media (prefers-reduced-motion: reduce) {
-        .db-blink,
-        .db-marquee {
+        .db-blink {
             animation: none !important;
         }
 
@@ -424,7 +416,7 @@ body {
         backdrop-filter: blur(10px);
     }
 
-    /* The panel's header strip: the title in Inter over a hairline that
+    /* The panel's header strip: the title over a hairline that
        separates it from the readout below. */
     .db-hud-panel > header {
         font-family: var(--sans);
@@ -479,6 +471,11 @@ body {
 .db-scroll::-webkit-scrollbar-thumb:active {
     background: var(--scrollbar-thumb-active);
     background-clip: padding-box;
+}
+
+/* The shared bar dims its right side and the link inside it, which together fall below readable contrast. */
+[data-taylorurl-bar] [data-tu-right] a {
+    opacity: 1;
 }
 
 /* The keyframes more than one surface animates with. Unlayered so they reliably
