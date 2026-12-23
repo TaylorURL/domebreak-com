@@ -1,42 +1,48 @@
-import {headline} from "../../../../utils/news/NewsHeadlineUtility.js";
-import {gameTime} from "../../../../utils/formatting/GameClockUtility.js";
+import {feedRows} from "../../../../utils/news/NewsHeadlineUtility.js";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 
-// How many lines the corner log shows. The Log drawer holds the rest.
-const SHOWN = 3;
+// More rows than the tallest column holds; the rest is cut off at the bottom. The Log tab has them all.
+const SHOWN = 24;
 
-// The corner log: the last three things that happened, newest first, each with
-// the clock it happened at and a mark that reads red when it was a war event.
-export default function EventLog({world, mySlot}) {
+// The latest events, newest first. Whatever happened to the player reads red.
+export default function EventLog({world, events, mySlot, onFocus}) {
+    // The same line over and over, like a salvo's launches, reads as one with a count.
     const rows = [];
-    for (let i = world.events.length - 1; i >= 0 && rows.length < SHOWN; i--) {
-        const e = world.events[i];
-        const h = headline(e, world, mySlot);
-        if (h) rows.push({id: e.id, t: e.t, ...h});
+    for (const r of feedRows(world, mySlot, SHOWN * 2, events)) {
+        const last = rows[rows.length - 1];
+        if (last?.text === r.text) last.n++;
+        else rows.push({...r, n: 1});
     }
 
     return (
-        <div
-            className="db-hud-panel relative w-[376px] flex flex-col gap-[6px] px-[14px] py-[10px] pointer-events-auto"
+        <section
+            className="h-full flex flex-col bg-panel pointer-events-auto overflow-hidden"
             aria-label="Event log"
             aria-live="polite"
         >
-            {rows.length === 0 && <div className="text-[12px] text-faint">No activity to report yet.</div>}
+            <h3 className="flex-none m-0 px-3 pt-3 pb-2 font-cond text-[14px] font-semibold leading-none">
+                Latest Events
+            </h3>
+            {rows.length === 0 && <p className="m-0 px-3 text-[12px] text-faint">No activity to report yet.</p>}
             {rows.map((r) => (
-                <div
+                <button
+                    type="button"
                     key={r.id}
+                    disabled={!r.focus}
+                    onClick={() => onFocus?.(r.focus)}
                     className={cn(
-                        "flex items-center gap-[10px] text-[12px]",
+                        "flex-none flex items-start gap-[10px] w-full px-3 py-[5px] text-left text-[13px] leading-[18px] enabled:hover:bg-bg-2 disabled:cursor-default focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--accent)]",
                         r.tone === "danger" ? "text-text" : "text-dim",
                     )}
                 >
-                    <span className="min-w-[40px] font-mono text-[12px] font-medium tabular-nums text-faint">
-                        {gameTime(r.t)}
+                    <span className="flex-none w-[38px] font-mono text-[12px] font-medium tabular-nums text-faint">
+                        {r.clock}
                     </span>
-                    <i className={cn("db-mark", r.tone === "danger" && "war")} aria-hidden="true" />
-                    <span className="min-w-0 truncate">{r.text}</span>
-                </div>
+                    <i className={cn("db-mark mt-[6px]", r.tone === "danger" && "war")} aria-hidden="true" />
+                    <span className="flex-1 min-w-0">{r.text}</span>
+                    {r.n > 1 && <span className="flex-none font-mono text-[12px] text-faint">×{r.n}</span>}
+                </button>
             ))}
-        </div>
+        </section>
     );
 }

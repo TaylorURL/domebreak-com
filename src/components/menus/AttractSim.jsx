@@ -4,17 +4,27 @@
 import {useEffect, useMemo, useRef, useState} from "react";
 import {Layer, Marker, Source} from "react-map-gl/maplibre";
 import WorldMap from "../maps/WorldMap.jsx";
+import ThreatTimeline from "../strikes/ThreatTimeline.jsx";
 import SkyLayer from "../maps/SkyLayer.jsx";
 import Explosion from "../maps/Explosion.jsx";
 import KillMark from "../maps/KillMark.jsx";
 import FalloutCloud from "../maps/FalloutCloud.jsx";
 import UnitMark from "../icons/UnitMark.jsx";
-import {atWar, createWorld, declareWar, falloutIntensity, UNITS, vitalityOf} from "../../models/worlds/World.js";
+import {
+    atWar,
+    createWorld,
+    declareWar,
+    falloutIntensity,
+    unitLabel,
+    UNITS,
+    vitalityOf,
+} from "../../models/worlds/World.js";
 import {buildSetup} from "../../models/games/NewGame.js";
 import {circle, geoCircle, GEODESIC_MAX_KM} from "../../utils/geo/GeodesicUtility.js";
 import {norm01} from "../../utils/math/MathUtility.js";
 import {BLASTS, KILL_MARK_MS} from "../../constants/maps/BlastConstants.js";
 import {MAX_SLOTS} from "../../constants/games/GameConstants.js";
+import {useStrikes} from "../../hooks/games/useStrikes.js";
 import {useEngine} from "../../hooks/games/useEngine.js";
 import {vitPaint} from "../../utils/vitality/VitalityUtility.js";
 import {STIPPLE_PATTERN} from "../../services/maps/MapPatternService.js";
@@ -23,8 +33,11 @@ import {buildPoliticalTint, SOLID, standingInk} from "../../utils/maps/Political
 const CAST_SIZE = MAX_SLOTS; // fill every belligerent slot the engine supports (16)
 const SIM_SPEED = 4; // wall-clock drama without the 10× blur
 const OPENING_FRONTS = 6; // wars lit immediately so the whole globe is alight
+const LEAD_FRONTS = 4; // how many of those the featured nation is in, so its colors and timeline have a war to show
 const ESCALATE_MS = 7000; // a new front roughly every 7s of wall time
-const RAIL_PAD = 340; // left projection padding (px) that recenters the globe beside the menu rail
+// What the menu's column and timeline cover, so the globe is centered in the rest. They match --menu and --time.
+const MENU_PAD = {top: 0, right: 0, bottom: 118, left: 400};
+const NO_PAD = {top: 0, right: 0, bottom: 0, left: 0};
 
 // Camera: the globe spins steadily while the view slowly zooms in and out and drifts north and south.
 const SPIN_DEG_PER_S = 360 / 90; // one revolution every ~90s — clearly turning, still calm
@@ -90,11 +103,13 @@ function demoWorld(data) {
     return w;
 }
 
-function igniteFront(w) {
+// With `lead`, only wars the featured nation is in.
+function igniteFront(w, lead = false) {
     const live = w.nations.filter((n) => n.alive);
     const pairs = [];
     for (const a of live)
         for (const b of live) {
+            if (lead && a.slot !== w.mySlot && b.slot !== w.mySlot) continue;
             if (a.slot < b.slot && !atWar(w, a.slot, b.slot)) pairs.push([a.slot, b.slot]);
         }
     if (!pairs.length) return;
@@ -109,6 +124,9 @@ function AttractWorld({data, onOver, framed, onReady}) {
     const [mapReady, setMapReady] = useState(0);
     const [explosions, setExplosions] = useState([]);
     const seen = useRef(new Set());
+    const ended = useRef(false);
+    const lead = w.nations.find((n) => n.slot === w.mySlot);
+    const strikes = useStrikes({w, mySlot: w.mySlot, projectiles: w.projectiles});
 
     // One color per nation, as in a real match, used for its land, cities and units: the player's nation
     // blue, enemies red, allies pale blue, others slate.
@@ -127,7 +145,7 @@ function AttractWorld({data, onOver, framed, onReady}) {
 
     // War director: open with several fronts, then keep escalating.
     useEffect(() => {
-        for (let i = 0; i < OPENING_FRONTS; i++) igniteFront(w);
+        for (let i = 0; i < OPENING_FRONTS; i++) igniteFront(w, i < LEAD_FRONTS);
         const t = setInterval(() => igniteFront(w), ESCALATE_MS);
         return () => clearInterval(t);
     }, [w]);
@@ -159,7 +177,10 @@ function AttractWorld({data, onOver, framed, onReady}) {
             }
         }
         if (seen.current.size > 500) seen.current = new Set(w.events.map((e) => e.id));
-        if (w.over) onOver?.();
+        if ((w.over || lead?.alive === false) && !ended.current) {
+            ended.current = true;
+            onOver?.();
+        }
         if (!fresh.length) return;
         setExplosions((list) => [...list, ...fresh]);
         for (const e of fresh) {
@@ -188,7 +209,7 @@ function AttractWorld({data, onOver, framed, onReady}) {
         const m = mapRef.current;
         if (!m) return;
         try {
-            m.easeTo({padding: {top: 0, right: 0, bottom: 0, left: framed ? RAIL_PAD : 0}, duration: 600});
+            m.easeTo({padding: framed ? MENU_PAD : NO_PAD, duration: 600});
         } catch {
             /* map tearing down */
         }
@@ -294,7 +315,7 @@ function AttractWorld({data, onOver, framed, onReady}) {
                         m.jumpTo({
                             center: [cam.current.lng, LAT_BASE],
                             zoom: ZOOM_MIN,
-                            padding: {top: 0, right: 0, bottom: 0, left: framed ? RAIL_PAD : 0},
+                            padding: framed ? MENU_PAD : NO_PAD,
                         });
                     } catch {
                         /* map tearing down */
@@ -464,6 +485,17 @@ function AttractWorld({data, onOver, framed, onReady}) {
                 aircraft={w.units.filter((u) => u.baseId && u.hp > 0 && (u.alt || 0) > 0.02)}
                 tick={w.time}
             />
+            {framed && (
+                <div className="absolute bottom-0 right-0 left-[var(--menu)]">
+                    <ThreatTimeline
+                        title={`Time to Impact, ${lead?.name}`}
+                        inbound={strikes.inbound}
+                        outbound={strikes.outbound}
+                        nameOf={(g) => g.target?.name || (g.target ? unitLabel(g.target.type) : "Open Ground")}
+                        onFocus={() => {}}
+                    />
+                </div>
+            )}
         </>
     );
 }

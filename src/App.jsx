@@ -522,7 +522,7 @@ export default function App() {
     // On the main menu the chrome sits in a left rail, so nudge the globe's
     // projection center rightward to keep it clear of the console.
     const attract = attractOn ? (
-        <AttractSim data={data} framed={authStatus === "signedIn" && screen === "menu"} />
+        <AttractSim data={data} framed={authStatus !== "signedIn" || screen === "menu"} />
     ) : null;
     const splash = !splashDone && <SplashView reduceMotion={reduceMotion} onDone={() => setSplashDone(true)} />;
 
@@ -690,7 +690,7 @@ export default function App() {
             )}
             {netStatus === "rejoining" && screen === "playing" && (
                 <div
-                    className="fixed top-16 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2.5 px-4 py-2 border border-line bg-panel-2 text-[13px] text-text"
+                    className="fixed left-[calc(50%+var(--col)/2)] bottom-[calc(var(--time)+var(--deck)+16px)] -translate-x-1/2 z-40 flex items-center gap-2.5 px-4 py-2 border border-line bg-panel-2 text-[13px] text-text"
                     role="status"
                 >
                     <span className="db-led db-led-warn" />

@@ -9,7 +9,7 @@ import {safeMap} from "../../utils/maps/SafeMapUtility.js";
 // Units fade out as the camera zooms out: fully shown at UNIT_FADE_ZOOM[1], gone by UNIT_FADE_ZOOM[0].
 const UNIT_FADE_ZOOM = [1.8, 3.0];
 
-export function useMapVisualEffects({mapRef, layers, mapReady, labels, borderLine}) {
+export function useMapVisualEffects({mapRef, layers, mapReady, labels, tint, borderLine}) {
     // Countries layer visibility (keep fill queryable at opacity 0 so land/water tests still work).
     useEffect(() => {
         safeMap(mapRef.current, (m) => {
@@ -17,6 +17,12 @@ export function useMapVisualEffects({mapRef, layers, mapReady, labels, borderLin
             m.setLayoutProperty("country-line", "visibility", layers.countries ? "visible" : "none");
         });
     }, [layers.countries, mapReady, mapRef]);
+
+    // Set on the map itself, since a color handed to a layer before the style has loaded is dropped.
+    useEffect(() => {
+        if (!tint) return;
+        safeMap(mapRef.current, (m) => m.setPaintProperty("country-tint", "fill-color", tint));
+    }, [tint, mapReady, mapRef]);
 
     // Borders take the standing of the country they enclose.
     useEffect(() => {

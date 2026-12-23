@@ -1,4 +1,4 @@
-// The red mark shown when a strike destroys a unit. Explosions are never red, so a kill stands out from a hit.
+// The red mark shown when a strike destroys a unit. The cross keeps it apart from the fire of a hit.
 // It must finish within the 850ms after which explosions are removed.
 
 // Four corner brackets, each flying in from its own diagonal to seat on the target.

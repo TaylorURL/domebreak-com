@@ -130,9 +130,31 @@
     --dur-fast: 120ms;
     --dur: 200ms;
     --dur-slow: 360ms;
+    /* The war screen's docks: the command column, the selection column, the top row, the timeline and the
+       bottom row. */
+    --col: 348px;
+    --side: 320px;
+    --top: 48px;
+    --time: 118px;
+    --deck: 46px;
+    --menu: 400px;
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
     --ease-io: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+@media (max-width: 1360px) {
+    :root {
+        --col: 324px;
+        --side: 304px;
+    }
+}
+
+@media (min-width: 1800px) {
+    :root {
+        --col: 400px;
+        --side: 360px;
+    }
 }
 
 /* Gives Tailwind classes like bg-panel. `inline` is needed so a block that overrides the

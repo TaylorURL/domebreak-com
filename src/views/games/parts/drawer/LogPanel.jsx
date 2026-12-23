@@ -4,11 +4,10 @@ import {EVENT_KINDS, feedRows} from "../../../../utils/news/NewsHeadlineUtility.
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 import {plural} from "../../../../utils/formatting/FormatUtility.js";
 
-// The full event log, newest first. The game keeps only recent events, so older ones from
-// the match are gone.
-export default function LogPanel({world, mySlot, onFocus, onClose}) {
+// The full event log, newest first.
+export default function LogPanel({world, events, mySlot, onFocus, onClose}) {
     const [kind, setKind] = useState("all");
-    const rows = feedRows(world, mySlot);
+    const rows = feedRows(world, mySlot, 0, events);
     const shown = kind === "all" ? rows : rows.filter((r) => r.kind === kind);
 
     return (

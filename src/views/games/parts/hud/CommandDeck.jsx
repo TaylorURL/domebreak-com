@@ -7,37 +7,28 @@ import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 import {HOTBAR} from "../../../../constants/hotbar/HotbarConstants.js";
 import {unitPhrase} from "../../../../utils/news/NewsHeadlineUtility.js";
 
-// An empty stock is dimmed. The cell shows a short code, or nothing on narrow windows, so
-// the tooltip has the full name.
+// One warhead's stock. The cell shows a short code, so the tooltip has the full name.
 function Round({type, count}) {
     const wh = WARHEADS[type];
     return (
         <HUDTooltip label={wh.name} detail={`${count} in the stockpile`}>
             <div
-                className={cn(
-                    "flex flex-col items-center justify-center gap-[3px] w-[54px] max-[1439px]:w-[44px] h-[72px]",
-                    count > 0 ? "text-accent" : "text-faint",
-                )}
+                className="flex-1 min-w-0 flex flex-col items-center justify-center gap-[4px] border-r border-line last:border-r-0"
                 role="img"
                 aria-label={`${wh.name}: ${count} held`}
             >
-                <UnitIcon name={WARHEAD_ICON[type]} size={24} />
-                <b
-                    className={cn(
-                        "font-mono text-[17px] font-semibold tabular-nums leading-none",
-                        count === 0 && "text-faint",
-                    )}
-                >
-                    {count}
-                </b>
-                <small className="text-[12px] leading-none text-faint max-[1439px]:hidden">{wh.short}</small>
+                <span className={cn("flex items-center gap-[5px]", count > 0 ? "text-text" : "text-faint")}>
+                    <UnitIcon name={WARHEAD_ICON[type]} size={15} />
+                    <b className="font-mono text-[14px] font-semibold tabular-nums leading-none">{count}</b>
+                </span>
+                <small className="font-cond text-[12px] font-medium leading-none text-faint">{wh.short}</small>
             </div>
         </HUDTooltip>
     );
 }
 
-// A hotbar slot shows a short name, so its tooltip gives the full name and, if locked,
-// what it needs.
+// The bottom row: the stockpile, the build hotbar and what the line is turning out. A hotbar slot's tooltip
+// gives the full name and, if locked, what it needs.
 export default function CommandDeck({world, mySlot, myNation, placing, onPlace}) {
     const ammo = myNation?.ammo || {};
     const cur = myNation?.prod?.current || null;
@@ -46,12 +37,12 @@ export default function CommandDeck({world, mySlot, myNation, placing, onPlace})
 
     return (
         <div
-            className="db-hud-panel relative flex items-stretch w-full h-[96px] pointer-events-auto"
+            className="flex items-stretch h-[var(--deck)] bg-panel border-t border-line pointer-events-auto"
             role="group"
             aria-label="Command deck"
         >
             <div
-                className="flex items-center gap-[6px] max-[1439px]:gap-[4px] px-[14px] max-[1439px]:px-[12px] border-r border-line"
+                className="flex-none flex items-stretch w-[var(--col)] border-r border-line"
                 role="group"
                 aria-label="Warhead stockpile"
             >
@@ -60,11 +51,7 @@ export default function CommandDeck({world, mySlot, myNation, placing, onPlace})
                 ))}
             </div>
 
-            <div
-                className="flex-1 min-w-0 flex items-center gap-[6px] px-[14px]"
-                role="group"
-                aria-label="Build hotbar"
-            >
+            <div className="flex-1 min-w-0 flex items-stretch" role="group" aria-label="Build hotbar">
                 {HOTBAR.map((s, i) => {
                     const lock = unitLockReason(world, mySlot, s.type);
                     const on = placing === s.type;
@@ -75,11 +62,12 @@ export default function CommandDeck({world, mySlot, myNation, placing, onPlace})
                             <button
                                 type="button"
                                 className={cn(
-                                    "relative flex-1 min-w-[48px] max-w-[70px] h-[72px] flex flex-col items-center justify-center gap-[5px] border text-dim transition-[border-color,color,background-color] duration-[var(--dur-fast)] ease-out-db focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--accent)]",
+                                    "relative flex-1 min-w-0 flex items-center justify-center gap-[7px] px-2 max-[1360px]:gap-[5px] max-[1360px]:px-1 max-[1360px]:text-[13px] border-r border-line font-cond text-[14px] font-semibold leading-none transition-[color,background-color] duration-[var(--dur-fast)] ease-out-db focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--accent)]",
                                     on
-                                        ? "border-accent bg-accent-soft text-accent"
-                                        : "border-line hover:border-line-2 hover:text-text",
-                                    lock && "opacity-40",
+                                        ? "bg-accent-fill text-accent-ink"
+                                        : lock
+                                          ? "text-faint hover:text-dim"
+                                          : "text-text hover:bg-bg-2",
                                 )}
                                 onClick={() => onPlace?.(s.type)}
                                 aria-pressed={on}
@@ -88,20 +76,18 @@ export default function CommandDeck({world, mySlot, myNation, placing, onPlace})
                                 }
                             >
                                 <span
-                                    className="absolute left-[5px] top-[5px] inline-grid place-items-center min-w-[14px] h-[14px] px-[3px] border border-line-2 font-mono text-[12px] leading-none text-faint"
+                                    className={cn(
+                                        "font-mono text-[12px] font-medium",
+                                        on ? "text-accent-ink" : "text-faint",
+                                    )}
                                     aria-hidden="true"
                                 >
                                     {i + 1}
                                 </span>
-                                <UnitIcon name={UNIT_ICON[s.type]} size={24} />
-                                <small className={cn("text-[12px] font-medium leading-none truncate max-w-full px-1")}>
-                                    {s.short}
-                                </small>
+                                <UnitIcon name={UNIT_ICON[s.type]} size={20} className={lock ? "opacity-45" : ""} />
+                                <span className="truncate">{s.short}</span>
                                 {building && (
-                                    <i
-                                        className="absolute left-[6px] right-[6px] bottom-[5px] h-[2px] bg-line"
-                                        aria-hidden="true"
-                                    >
+                                    <i className="absolute inset-x-0 bottom-0 h-[2px] bg-line" aria-hidden="true">
                                         <i
                                             className="block h-full bg-accent"
                                             style={{width: `${Math.round((cur.progress || 0) * 100)}%`}}
@@ -115,14 +101,14 @@ export default function CommandDeck({world, mySlot, myNation, placing, onPlace})
             </div>
 
             <div
-                className="flex flex-col justify-center gap-1 px-4 w-[132px] border-l border-line text-[12px] text-faint max-[1599px]:hidden"
+                className="flex-none flex flex-col justify-center gap-[5px] w-[176px] max-[1360px]:w-[132px] px-3 text-[12px] leading-none"
                 aria-live="polite"
             >
-                <span>Building</span>
-                <b className="truncate text-[13px] font-semibold text-text">
-                    {cur ? `${prodLabel(cur.item, myNation?.iso)} · ${eta}s` : "Idle"}
+                <b className="truncate font-cond text-[14px] font-semibold text-text">
+                    {cur ? prodLabel(cur.item, myNation?.iso) : "Line Idle"}
                 </b>
                 <span className="truncate text-dim">
+                    {cur && `Ready in ${eta}s · `}
                     {queue.length ? `${queue.length} in queue` : "Nothing queued"}
                 </span>
             </div>

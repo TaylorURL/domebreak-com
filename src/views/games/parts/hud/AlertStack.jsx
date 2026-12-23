@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState} from "react";
+import {cloneElement, useEffect, useRef, useState} from "react";
 import {atWar, leadershipStatus} from "../../../../models/worlds/World.js";
 import {DIPLOMACY} from "../../../../constants/games/GameConstants.js";
 import Flag from "../../../../components/icons/Flag.jsx";
@@ -9,8 +9,6 @@ import {plural} from "../../../../utils/formatting/FormatUtility.js";
 
 // How long the end-of-grace card stays up before it retires itself.
 const GRACE_END_MS = 6000;
-// The stack never grows past three cards; anything further down waits.
-const MAX_CARDS = 3;
 
 // hh:mm:ss countdown, fixed width so the seconds tick without the label moving.
 function formatHms(sec) {
@@ -31,29 +29,28 @@ function nameList(names) {
 
 // The button is blue only when it's the suggested move on a non-danger alert and can be
 // done now. Otherwise it's an outline button.
-function Alert({tone, icon, title, body, action, onDismiss, dismissLabel}) {
+function Alert({tone, icon, title, body, action, onDismiss, dismissLabel, pager}) {
+    const danger = tone === "danger";
     return (
         <div
-            className="relative flex items-center gap-[14px] pl-[18px] pr-[14px] py-3 bg-panel border border-line pointer-events-auto motion-safe:animate-[dbPop_200ms_var(--ease-out)]"
-            role={tone === "danger" ? "alert" : "status"}
-            aria-live={tone === "danger" ? "assertive" : "polite"}
+            className="relative flex items-center gap-3 min-h-[46px] pl-4 pr-2 py-[7px] bg-panel border-b border-line pointer-events-auto motion-safe:animate-[dbRowIn_160ms_var(--ease-out)]"
+            role={danger ? "alert" : "status"}
+            aria-live={danger ? "assertive" : "polite"}
         >
             <i
-                className={cn(
-                    "absolute -left-px -top-px -bottom-px w-[3px]",
-                    tone === "danger" ? "bg-red" : "bg-accent",
-                )}
+                className={cn("absolute left-0 inset-y-0 w-[3px]", danger ? "bg-red" : "bg-accent")}
                 aria-hidden="true"
             />
-            <Icon name={icon} size={24} className={cn("flex-none", tone === "danger" ? "text-red" : "text-text")} />
-            <div className="flex-1 min-w-0">
-                <b className="block text-[13.5px] font-semibold leading-tight">{title}</b>
-                <span className="block mt-px text-[13px] leading-snug text-dim">{body}</span>
+            <Icon name={icon} size={20} className={cn("flex-none", danger ? "text-red" : "text-text")} />
+            <div className="flex-1 min-w-0 text-[13px] leading-[17px]">
+                <b className="mr-2 font-cond text-[15px] font-semibold">{title}</b>
+                <span className="text-dim">{body}</span>
             </div>
             {action}
+            {pager}
             <button
                 type="button"
-                className="flex-none grid place-items-center w-6 h-6 text-faint transition-colors duration-[var(--dur-fast)] hover:text-text"
+                className="flex-none grid place-items-center w-7 h-7 text-faint transition-colors duration-[var(--dur-fast)] hover:text-text"
                 onClick={onDismiss}
                 title={dismissLabel}
                 aria-label={dismissLabel}
@@ -64,9 +61,11 @@ function Alert({tone, icon, title, body, action, onDismiss, dismissLabel}) {
     );
 }
 
-// A card leaves when its problem ends or the player dismisses it.
+// One alert at a time, the most serious first, with a count of the rest. An alert leaves when its problem ends or
+// the player dismisses it.
 export default function AlertStack({world, api, mySlot, onOpenPanel, onOpenCountry, flash}) {
     const [dismissed, setDismissed] = useState({});
+    const [at, setAt] = useState(0);
     const drop = (key) => setDismissed((d) => ({...d, [key]: true}));
 
     const lead = leadershipStatus(world, mySlot);
@@ -247,11 +246,17 @@ export default function AlertStack({world, api, mySlot, onOpenPanel, onOpenCount
     }
 
     if (!cards.length || !me) return null;
-    // GameView owns the lane this sits in — a column over the map, clear of the
-    // dock, the drawer and the objective tracker — so the stack only sizes itself.
-    return (
-        <div className="flex flex-col gap-2 w-[560px] max-w-full" aria-label="Alerts">
-            {cards.slice(0, MAX_CARDS)}
-        </div>
+    const shown = at % cards.length;
+    const pager = cards.length > 1 && (
+        <button
+            type="button"
+            className="flex-none flex items-center gap-1 h-7 px-1 font-mono text-[12px] tabular-nums text-dim transition-colors duration-[var(--dur-fast)] hover:text-text"
+            onClick={() => setAt((shown + 1) % cards.length)}
+            aria-label={`Alert ${shown + 1} of ${cards.length}. Show the next one`}
+        >
+            {shown + 1} of {cards.length}
+            <Icon name="chevron-down" size={14} className="-rotate-90" />
+        </button>
     );
+    return <div aria-label="Alerts">{cloneElement(cards[shown], {pager})}</div>;
 }

@@ -1,11 +1,63 @@
 import {useState} from "react";
-import {menuButton} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {fmtMonthYear, fmtPlaytimeHours, winRatePct} from "../../utils/formatting/FormatUtility.js";
+import Icon from "../../components/icons/Icon.jsx";
 
 // The marketing site. In the desktop app, target="_blank" is handed off to the
 // system browser by main.cjs's setWindowOpenHandler (shell.openExternal).
 const WEBSITE_URL = "https://domebreak.com";
+
+const ROW =
+    "flex items-center justify-between gap-4 w-full h-[62px] px-9 border-t border-line text-left font-cond text-[22px] font-semibold leading-none transition-[color,background-color] duration-[var(--dur-fast)] ease-out-db focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--text)]";
+
+// One line of the menu, edge to edge. The primary one is the way most players go next.
+function MenuRow({primary, onClick, children, ...rest}) {
+    return (
+        <button
+            type="button"
+            className={cn(
+                ROW,
+                primary
+                    ? "bg-accent-fill border-accent-fill text-accent-ink hover:bg-accent-fill-hi"
+                    : "text-text hover:bg-[#141e2b]",
+            )}
+            onClick={onClick}
+            {...rest}
+        >
+            <span className="truncate">{children}</span>
+            <Icon
+                name="chevron-down"
+                size={18}
+                className={cn("flex-none -rotate-90", primary ? "text-accent-ink" : "text-faint")}
+            />
+        </button>
+    );
+}
+
+// The heading of an open submenu, which also goes back.
+function BackRow({title, onBack}) {
+    return (
+        <div className="flex items-center justify-between h-[62px] px-9 border-t border-line">
+            <span className="font-cond text-[15px] font-semibold text-dim">{title}</span>
+            <button
+                type="button"
+                className="h-8 -mr-2 px-2 font-cond text-[15px] font-semibold text-dim transition-colors duration-[var(--dur-fast)] hover:text-text"
+                onClick={onBack}
+            >
+                Back
+            </button>
+        </div>
+    );
+}
+
+function Record({label, value, help}) {
+    return (
+        <div className="min-w-0" title={help} aria-label={help}>
+            <b className="block font-mono text-[16px] font-semibold leading-none tabular-nums text-text">{value}</b>
+            <span className="block mt-[6px] text-[12px] leading-none text-faint">{label}</span>
+        </div>
+    );
+}
 
 export default function StartMenuView({
     onNew,
@@ -30,29 +82,19 @@ export default function StartMenuView({
     const winRate = winRatePct(stats);
     const hours = fmtPlaytimeHours(stats);
     return (
-        // Command rail: all menu chrome lives in a slim left-anchored console so the
-        // live attract war owns the center of the globe, uncovered.
-        <div className="absolute inset-0 z-10 block overflow-hidden p-0">
-            <div className="absolute inset-0 -z-1 bg-[radial-gradient(ellipse_120%_100%_at_66%_46%,transparent_46%,rgba(0,0,0,0.5)_82%,rgba(0,0,0,0.8)_100%)]" />
-            <aside
-                className="absolute top-0 left-0 bottom-0 w-96 max-w-[84vw] flex flex-col pt-[46px] pr-[46px] pb-[26px] pl-10 text-left pointer-events-none animate-[dbRailIn_520ms_var(--ease-out-db)_both] motion-reduce:animate-none
-                before:content-[''] before:absolute before:inset-0 before:-z-1 before:bg-[linear-gradient(90deg,rgba(0,0,0,0.88)_0%,rgba(0,0,0,0.64)_52%,rgba(0,0,0,0)_100%)] before: before:[mask-image:linear-gradient(90deg,#000_58%,transparent_100%)]"
-            >
-                <div className="mb-[34px]">
-                    <div className="flex items-center gap-2 mb-4 text-[12px] font-medium text-faint">
-                        <span className="db-led db-led-ok" />
-                        System Online
-                    </div>
-                    <h1 className="font-semibold text-[46px] tracking-[0.08em] leading-[44px] text-dim">
+        <div className="absolute inset-0 z-10 overflow-hidden pointer-events-none">
+            <aside className="absolute inset-y-0 left-0 w-[var(--menu)] max-w-full flex flex-col bg-panel border-r border-line text-left pointer-events-auto overflow-y-auto db-scroll">
+                <div className="flex-none px-9 pt-[64px] pb-[52px] [@media(max-height:800px)]:pt-[44px] [@media(max-height:800px)]:pb-[34px]">
+                    <h1 className="m-0 font-semibold text-[52px] tracking-[0.08em] leading-[50px] text-dim">
                         DOME
                         <span className="block text-text">BREAK</span>
                     </h1>
-                    <p className="text-dim text-[13px] mt-3 mb-0">Global missile command</p>
+                    <p className="text-dim text-[15px] mt-4 mb-0">Global missile command</p>
                 </div>
-                <nav className="flex flex-col gap-[9px] w-full mx-0 mb-[22px] pointer-events-auto">
+                <nav className="flex-none flex flex-col border-b border-line" aria-label="Main menu">
                     {updateAvailable && (
-                        <button
-                            className={cn(menuButton({variant: "primary"}), "text-left flex items-center gap-2")}
+                        <MenuRow
+                            primary
                             onClick={onUpdate}
                             aria-label={
                                 latestVersion
@@ -60,34 +102,26 @@ export default function StartMenuView({
                                     : "Install the latest DomeBreak update"
                             }
                         >
-                            <span className="db-led motion-safe:animate-[dbBlink_2.4s_var(--ease-io)_infinite]" />
                             {latestVersion ? `Update to v${latestVersion}` : "Update Available"}
-                        </button>
+                        </MenuRow>
                     )}
                     {section === null && (
                         <>
-                            <button
-                                className={cn(menuButton({variant: "primary"}), "text-left")}
-                                onClick={() => setSection("multi")}
-                            >
+                            <MenuRow primary={!updateAvailable} onClick={() => setSection("multi")}>
                                 Multiplayer
-                            </button>
-                            <button className={cn(menuButton(), "text-left")} onClick={() => setSection("single")}>
-                                Single Player
-                            </button>
-                            <button className={cn(menuButton(), "text-left")} onClick={onSettings}>
-                                Settings
-                            </button>
+                            </MenuRow>
+                            <MenuRow onClick={() => setSection("single")}>Single Player</MenuRow>
+                            <MenuRow onClick={onSettings}>Settings</MenuRow>
                         </>
                     )}
                     {section === "multi" && (
                         <>
-                            <div className={menuButton({variant: "section"})}>Multiplayer</div>
-                            <button className={cn(menuButton({variant: "primary"}), "text-left")} onClick={onPlay}>
+                            <BackRow title="Multiplayer" onBack={() => setSection(null)} />
+                            <MenuRow primary onClick={onPlay}>
                                 Play
-                            </button>
+                            </MenuRow>
                             <div
-                                className="flex items-center gap-2 px-1 py-0.5 text-[12px] font-medium text-faint"
+                                className="flex items-center gap-2 h-[44px] px-9 border-t border-line text-[13px] text-dim"
                                 aria-label={
                                     onlineCount != null
                                         ? `${onlineCount} commanders online`
@@ -97,103 +131,89 @@ export default function StartMenuView({
                                 <span className={cn("db-led", onlineCount != null ? "db-led-ok" : "db-led-warn")} />
                                 {onlineCount != null ? (
                                     <span>
-                                        <span className="font-mono tabular-nums">{onlineCount}</span> Online
+                                        <span className="font-mono font-semibold tabular-nums text-text">
+                                            {onlineCount}
+                                        </span>{" "}
+                                        Online
                                     </span>
                                 ) : (
                                     "Connecting…"
                                 )}
                             </div>
-                            <button
-                                className={cn(menuButton({variant: "back"}), "text-left")}
-                                onClick={() => setSection(null)}
-                            >
-                                Back
-                            </button>
                         </>
                     )}
                     {section === "single" && (
                         <>
-                            <div className={menuButton({variant: "section"})}>Single Player</div>
+                            <BackRow title="Single Player" onBack={() => setSection(null)} />
                             {canContinue && (
-                                <button
-                                    className={cn(menuButton({variant: "primary"}), "text-left")}
-                                    onClick={onContinue}
-                                >
+                                <MenuRow primary onClick={onContinue}>
                                     Continue
-                                </button>
+                                </MenuRow>
                             )}
-                            <button className={cn(menuButton(), "text-left")} onClick={onNew}>
+                            <MenuRow primary={!canContinue} onClick={onNew}>
                                 New Game
-                            </button>
-                            <button className={cn(menuButton(), "text-left")} onClick={onLoad}>
-                                Load Game
-                            </button>
-                            <button
-                                className={cn(menuButton({variant: "back"}), "text-left")}
-                                onClick={() => setSection(null)}
-                            >
-                                Back
-                            </button>
+                            </MenuRow>
+                            <MenuRow onClick={onLoad}>Load Game</MenuRow>
                         </>
                     )}
                 </nav>
-                <div className="relative w-full m-0 pointer-events-auto px-4 py-3 border border-line bg-panel-2 text-left">
-                    <div className="flex items-center justify-between gap-2">
-                        <span className="font-semibold text-[13px] text-text">{profile?.username || "—"}</span>
+                <section className="flex-none mt-auto px-9 pt-6 pb-5" aria-label="Commander">
+                    <div className="flex items-center justify-between gap-3">
+                        <b className="min-w-0 truncate font-cond text-[19px] font-semibold leading-tight">
+                            {profile?.username || "—"}
+                        </b>
                         <button
-                            className="text-[12px] font-medium text-faint bg-transparent border border-line rounded-sm px-2 py-[3px] transition-colors hover:text-danger hover:border-danger"
+                            type="button"
+                            className="flex-none h-8 -mr-2 px-2 font-cond text-[14px] font-semibold text-dim transition-colors duration-[var(--dur-fast)] hover:text-danger"
                             onClick={onSignOut}
                             aria-label="Sign out of commander account"
                         >
                             Sign Out
                         </button>
                     </div>
-                    <div className="text-faint text-[12px] mt-1">
+                    <div className="mt-px text-[13px] text-dim">
                         {profile ? `Commander since ${since || "—"}` : "—"}
                     </div>
-                    <div
-                        className="flex flex-wrap gap-x-2.5 gap-y-1 mt-2 text-[12px] text-dim [&_b]:font-mono [&_b]:tabular-nums [&_b]:font-medium [&_b]:text-text"
-                        role="group"
-                        aria-label="Career record"
-                    >
-                        <span title="Wins" aria-label={stats ? `${stats.wins} wins` : "Wins unavailable"}>
-                            {stats ? <b>{stats.wins}W</b> : "—"}
-                        </span>
-                        <span title="Losses" aria-label={stats ? `${stats.losses} losses` : "Losses unavailable"}>
-                            {stats ? <b>{stats.losses}L</b> : "—"}
-                        </span>
-                        <span
-                            title="Total matches played"
-                            aria-label={stats ? `${total} matches played` : "Matches unavailable"}
-                        >
-                            {stats ? <b>{total}</b> : "—"} Matches
-                        </span>
-                        <span
-                            title="Win rate"
-                            aria-label={stats ? `${winRate} percent win rate` : "Win rate unavailable"}
-                        >
-                            {stats ? <b>{winRate}%</b> : "—"} Win Rate
-                        </span>
-                        <span
-                            title="Total time in command"
-                            aria-label={hours != null ? `${hours} hours playtime` : "Playtime unavailable"}
-                        >
-                            {hours != null ? <b>{hours}h</b> : "—"} Playtime
-                        </span>
+                    <div className="grid grid-cols-5 gap-3 mt-5" role="group" aria-label="Career record">
+                        <Record
+                            label="Wins"
+                            value={stats ? stats.wins : "—"}
+                            help={stats ? `${stats.wins} wins` : "Wins unavailable"}
+                        />
+                        <Record
+                            label="Losses"
+                            value={stats ? stats.losses : "—"}
+                            help={stats ? `${stats.losses} losses` : "Losses unavailable"}
+                        />
+                        <Record
+                            label="Matches"
+                            value={stats ? total : "—"}
+                            help={stats ? `${total} matches played` : "Matches unavailable"}
+                        />
+                        <Record
+                            label="Win Rate"
+                            value={stats ? `${winRate}%` : "—"}
+                            help={stats ? `${winRate} percent win rate` : "Win rate unavailable"}
+                        />
+                        <Record
+                            label="Playtime"
+                            value={hours != null ? `${hours}h` : "—"}
+                            help={hours != null ? `${hours} hours playtime` : "Playtime unavailable"}
+                        />
                     </div>
-                </div>
-                <div className="mt-auto mb-0 flex items-center gap-3 text-[12px] pointer-events-auto text-faint">
+                </section>
+                <footer className="flex-none flex items-center justify-between h-[46px] px-9 border-t border-line text-[12px] text-faint">
                     <span className="font-mono tabular-nums">v{__APP_VERSION__}</span>
                     <a
                         href={WEBSITE_URL}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-faint underline underline-offset-2 transition-colors hover:text-text"
+                        className="text-dim underline underline-offset-2 transition-colors hover:text-text"
                         aria-label="Open the DomeBreak website"
                     >
                         domebreak.com
                     </a>
-                </div>
+                </footer>
             </aside>
         </div>
     );

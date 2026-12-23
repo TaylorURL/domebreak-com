@@ -9,14 +9,18 @@ import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 // right; wrap its figures in <b> so they set in mono against the sentence.
 function DrawerHead({title, caption, onClose, id}) {
     return (
-        <div className="flex items-center gap-3 flex-none px-4 pt-[14px] pb-3 border-b border-line">
-            <h3 className="m-0 font-semibold text-[16px] leading-[1.2] text-text" id={id}>
+        <div className="flex items-center gap-3 flex-none px-3 h-[42px] border-b border-line">
+            <h3 className="m-0 font-cond font-semibold text-[17px] leading-[1.1] text-text" id={id}>
                 {title}
             </h3>
             {caption && <span className="db-cap ml-auto text-[12px] leading-[1.3] text-dim text-right">{caption}</span>}
             {onClose && (
                 <button
-                    className={cn(iconButton(), "flex-none w-[26px] h-[26px] ml-auto text-dim", caption && "ml-0")}
+                    className={cn(
+                        iconButton(),
+                        "flex-none w-[26px] h-[26px] ml-auto border-transparent text-dim",
+                        caption && "ml-0",
+                    )}
                     onClick={onClose}
                     title="Close"
                     aria-label="Close"

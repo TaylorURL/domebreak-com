@@ -8,6 +8,8 @@ import CommandDeck from "./parts/hud/CommandDeck.jsx";
 import LayerToggles from "./parts/hud/LayerToggles.jsx";
 import EventLog from "./parts/hud/EventLog.jsx";
 import ObjectiveTracker from "./parts/hud/ObjectiveTracker.jsx";
+import NationSummary from "./parts/hud/NationSummary.jsx";
+import ThreatTimeline from "../../components/strikes/ThreatTimeline.jsx";
 import NationPanel from "./parts/hud/NationPanel.jsx";
 import WarOutcomeModal from "./parts/hud/WarOutcomeModal.jsx";
 import ChatBox from "./parts/hud/ChatBox.jsx";
@@ -25,10 +27,16 @@ import {useHUDLayout} from "../../hooks/hud/useHUDLayout.js";
 import {HUD_PANELS} from "../../services/hud/HUDLayoutService.js";
 import {useBattlePlans} from "../../hooks/battle-plans/useBattlePlans.js";
 import {useBattlePlanReconciler} from "../../hooks/battle-plans/useBattlePlanReconciler.js";
+import Icon from "../../components/icons/Icon.jsx";
 import Flag from "../../components/icons/Flag.jsx";
 import {useGameSession} from "../../hooks/games/useGameSession.js";
+import {useEventHistory} from "../../hooks/games/useEventHistory.js";
+import {useStrikes} from "../../hooks/games/useStrikes.js";
+import {useWindowInsets} from "../../hooks/windows/useWindowInsets.js";
 import {useEventEffects} from "../../hooks/games/useEventEffects.js";
 import {useWarAlerts} from "../../hooks/games/useWarAlerts.js";
+import {useWindowEvent} from "../../hooks/lifecycle/useWindowEvent.js";
+import {safeMap} from "../../utils/maps/SafeMapUtility.js";
 import {useKeyboardControls} from "../../hooks/input/useKeyboardControls.js";
 import {usePanControls} from "../../hooks/maps/usePanControls.js";
 import {useUnitStats} from "../../hooks/games/useUnitStats.js";
@@ -69,16 +77,25 @@ import {useLiveLayers} from "../../hooks/maps/useLiveLayers.js";
 import {useOwnershipLayer} from "../../hooks/maps/useOwnershipLayer.js";
 import {useDiplomacyLayer} from "../../hooks/maps/useDiplomacyLayer.js";
 import {SOLID} from "../../utils/maps/PoliticalTintUtility.js";
+import CityPanel from "./parts/maps/CityPanel.jsx";
 import SelectionPanel from "./parts/maps/SelectionPanel.jsx";
 import TitleBarDrag from "../../components/app-shell/TitleBarDrag.jsx";
 
 // The desktop shell, where the status strip doubles as the window's title bar.
 const DESKTOP = typeof window !== "undefined" && !!window.dbShell;
 
-// A targeting prompt in the lane over the map: what the next click will do, and
+// A targeting prompt under the top row: what the next click will do, and
 // the control that calls it off.
 const PROMPT =
-    "flex items-center gap-[10px] bg-panel border border-line-2 text-text py-2 px-[14px] text-[13px] pointer-events-auto motion-safe:animate-[dbPop_200ms_var(--ease-out)]";
+    "flex items-center gap-3 min-h-[40px] px-4 py-[6px] bg-panel border-b border-line text-text text-[13px] pointer-events-auto";
+
+// Centers the camera on the part of the map the docked panels leave open.
+function padToPanels(m) {
+    const px = (name) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)) || 0;
+    safeMap(m, (mm) =>
+        mm.setPadding({left: px("--col"), top: px("--top"), bottom: px("--time") + px("--deck"), right: 0}),
+    );
+}
 
 // What the drawer is called when the dock opens it, for the region label.
 const DRAWER_LABEL = {
@@ -168,7 +185,12 @@ export default function GameView({
     // Once eliminated, the player may choose to stay and watch the war play out.
     // Spectating drops every command surface but keeps the map, chat, and scoreboard.
     const [spectating, setSpectating] = useState(false);
-    const handleMap = useMapBoot({w, mySlot, mapRef, setMapReady, setBooting});
+    const bootMap = useMapBoot({w, mySlot, mapRef, setMapReady, setBooting});
+    const handleMap = (m) => {
+        padToPanels(m);
+        bootMap(m);
+    };
+    useWindowEvent("resize", () => mapRef.current && padToPanels(mapRef.current));
 
     // Online, the player can lose every city while others play on (stepVictory in
     // WorldTickPhases.js). `hudHidden` hides the HUD then, and when the match ends.
@@ -395,6 +417,7 @@ export default function GameView({
         activeGids,
         wipedGids,
         conquered: ownership.conquered,
+        tint: ownership.tint,
         borderLine: ownership.line,
     });
 
@@ -434,6 +457,13 @@ export default function GameView({
         battlePreview,
     });
     const impactFC = useImpactMarks({w, mySlot});
+    // The map and the timeline show the same missiles: the player's own and the ones their sensors have seen.
+    const seenMissiles = w.projectiles.filter((p) => p.slot === mySlot || p.seenBy?.includes(mySlot));
+    const strikes = useStrikes({w, mySlot, projectiles: seenMissiles});
+    const strikeName = (g) => (!g.target ? "Open Ground" : g.target.name || labelOf(g.target.type, g.target.slot));
+    const history = useEventHistory(w);
+    const inset = useWindowInsets();
+    const sideOpen = !hudHidden && !!(selUnit || selCity);
     // Diplomacy map filter: recolor every nation by your standing (see useDiplomacyLayer).
     const diplomacy = useDiplomacyLayer(w, mySlot);
 
@@ -765,7 +795,8 @@ export default function GameView({
                 map={mapRef.current}
                 mySlot={mySlot}
                 relation={relation}
-                projectiles={w.projectiles.filter((p) => p.slot === mySlot || p.seenBy?.includes(mySlot))}
+                projectiles={seenMissiles}
+                aimedAtMe={strikes.aimedAt}
                 interceptors={w.interceptors.filter(
                     (it) => it.slot === mySlot || sensorsCover(mySensors, it.lng, it.lat),
                 )}
@@ -774,258 +805,313 @@ export default function GameView({
             />
             <CountryLabels map={mapRef.current} labels={labels} />
 
-            {/* 1 Status strip. On desktop it is also the window's drag handle, so the plain
-                band stands in when it is hidden or moved. */}
+            {/* On desktop the top row is the window's drag handle, so the plain band stands in when the clock is
+                hidden or moved. */}
             {DESKTOP && (hud.strip.hidden || hud.strip.dy >= 34) && <TitleBarDrag />}
-            <AdjustablePanel
-                panel={hud.strip}
-                onChange={(p) => setHud("strip", p)}
-                onReset={() => resetHudPanel("strip")}
-                label="Status Strip"
-                origin="top center"
-                resizeDir={{x: 0, y: 1}}
-                clickThrough
-                edgeSnap={false}
-                className="absolute inset-x-0 top-0 z-6"
-                contentClass="w-full"
-                tabAlign="center"
-            >
-                <StatusStrip
-                    world={w}
-                    api={api}
-                    myNation={myNation}
-                    mySlot={mySlot}
-                    keys={keys}
-                    online={!!net}
-                    meBadge={meBadge}
-                />
-            </AdjustablePanel>
 
-            {/* 3 Dock and its one drawer. Fixed furniture: the dock is the only
-                way into five of the six command screens, so neither moves. */}
-            {!hudHidden && (
-                <Dock
-                    panel={panel}
-                    keys={keys}
-                    onPanel={(id) => setPanel((p) => (p === id ? null : id))}
-                    onPause={onPause}
-                />
-            )}
-            {!hudHidden && panel && (
-                <Drawer label={DRAWER_LABEL[panel]}>
-                    {panel === "production" && (
-                        <ProductionPanel
+            <div className="db-war">
+                {/* The command column: who the player is, the tabs, and the open tab or the overview. */}
+                <aside className="db-war-col" aria-label="Command column">
+                    <NationSummary world={w} myNation={myNation} mySlot={mySlot} compact={!hudHidden && !!panel} />
+                    {!hudHidden && (
+                        <Dock panel={panel} keys={keys} onPanel={(id) => setPanel((p) => (p === id ? null : id))} />
+                    )}
+                    {!hudHidden && panel ? (
+                        <Drawer key={panel} label={DRAWER_LABEL[panel]}>
+                            {panel === "production" && (
+                                <ProductionPanel
+                                    world={w}
+                                    api={api}
+                                    mySlot={mySlot}
+                                    placing={placing}
+                                    setPlacing={(t) => {
+                                        setPlacing(t);
+                                        setMoving(null);
+                                        setSelUnit(null);
+                                    }}
+                                    onClose={() => setPanel(null)}
+                                />
+                            )}
+                            {panel === "battle" && (
+                                <BattlePlanPanel world={w} mySlot={mySlot} bp={bp} onClose={() => setPanel(null)} />
+                            )}
+                            {panel === "diplomacy" && (
+                                <DiplomacyPanel
+                                    world={w}
+                                    api={api}
+                                    mySlot={mySlot}
+                                    online={!!net}
+                                    players={net?.players}
+                                    onClose={() => setPanel(null)}
+                                />
+                            )}
+                            {panel === "nation" && (
+                                <NationPanel
+                                    world={w}
+                                    mySlot={mySlot}
+                                    myNation={myNation}
+                                    onFocus={goPin}
+                                    onClose={() => setPanel(null)}
+                                />
+                            )}
+                            {panel === "goals" && (
+                                <GoalsPanel
+                                    world={w}
+                                    api={api}
+                                    mySlot={mySlot}
+                                    flash={flash}
+                                    onClose={() => setPanel(null)}
+                                />
+                            )}
+                            {panel === "log" && (
+                                <LogPanel
+                                    world={w}
+                                    events={history}
+                                    mySlot={mySlot}
+                                    onFocus={goPin}
+                                    onClose={() => setPanel(null)}
+                                />
+                            )}
+                        </Drawer>
+                    ) : (
+                        <>
+                            {!hudHidden && (
+                                <AdjustablePanel
+                                    panel={hud.tracker}
+                                    onChange={(p) => setHud("tracker", p)}
+                                    onReset={() => resetHudPanel("tracker")}
+                                    label="Objective Tracker"
+                                    origin="top left"
+                                    resizeDir={{x: 1, y: 1}}
+                                    className="relative flex-none"
+                                    tabAlign="right"
+                                >
+                                    <ObjectiveTracker world={w} mySlot={mySlot} onOpenGoals={() => setPanel("goals")} />
+                                </AdjustablePanel>
+                            )}
+                            <AdjustablePanel
+                                panel={hud.log}
+                                onChange={(p) => setHud("log", p)}
+                                onReset={() => resetHudPanel("log")}
+                                label="Event Log"
+                                origin="bottom left"
+                                resizeDir={{x: 1, y: -1}}
+                                className="relative flex-1 min-h-0"
+                                contentClass="h-full"
+                                tabAlign="right"
+                            >
+                                <EventLog world={w} events={history} mySlot={mySlot} onFocus={goPin} />
+                            </AdjustablePanel>
+                            <PinnedBar
+                                pins={pins}
+                                onGo={goPin}
+                                onRemove={(key) => setPins((p) => p.filter((x) => x.key !== key))}
+                            />
+                        </>
+                    )}
+                </aside>
+
+                {/* The top row: the clock, what the map shows, and the menus. The menus stay when the rest is
+                    hidden or moved. */}
+                <div className="db-war-top" style={inset.right ? {paddingRight: inset.right} : undefined}>
+                    <AdjustablePanel
+                        panel={hud.strip}
+                        onChange={(p) => setHud("strip", p)}
+                        onReset={() => resetHudPanel("strip")}
+                        label="Clock & Speed"
+                        origin="top left"
+                        resizeDir={{x: 1, y: 1}}
+                        className="relative flex-1 min-w-0"
+                        tabAlign="left"
+                    >
+                        <StatusStrip world={w} api={api} keys={keys} online={!!net} meBadge={meBadge} />
+                    </AdjustablePanel>
+                    <AdjustablePanel
+                        panel={hud.layers}
+                        onChange={(p) => setHud("layers", p)}
+                        onReset={() => resetHudPanel("layers")}
+                        label="Layer Toggles"
+                        origin="top right"
+                        resizeDir={{x: -1, y: 1}}
+                        className="relative flex-none"
+                        tabAlign="right"
+                    >
+                        <LayerToggles layers={layers} onToggle={toggleLayer} globe={globe} onGlobe={onToggleGlobe} />
+                    </AdjustablePanel>
+                    <HUDLayoutMenu
+                        layout={hud}
+                        onToggle={setHud}
+                        onResetAll={resetHudAll}
+                        panels={net ? HUD_PANELS : HUD_PANELS.filter((p) => !p.online)}
+                    />
+                    <button
+                        type="button"
+                        className="flex flex-col items-center justify-center gap-[4px] w-[50px] h-[var(--top)] border-l border-b border-line bg-panel font-cond text-[12px] font-medium leading-none text-dim pointer-events-auto transition-colors duration-[var(--dur-fast)] ease-out-db hover:text-text focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--accent)]"
+                        onClick={() => onPause?.()}
+                        aria-label="Open the pause menu"
+                    >
+                        <Icon name="gear" size={17} />
+                        Menu
+                    </button>
+                </div>
+
+                {/* Alerts, the targeting prompt and the last rejection, docked under the top row. */}
+                <div className={cn("db-war-alerts", !sideOpen && "wide")}>
+                    {!hudHidden && (
+                        <AlertStack
                             world={w}
                             api={api}
                             mySlot={mySlot}
-                            placing={placing}
-                            setPlacing={(t) => {
-                                setPlacing(t);
-                                setMoving(null);
-                                setSelUnit(null);
-                            }}
-                            onClose={() => setPanel(null)}
+                            onOpenPanel={setPanel}
+                            onOpenCountry={setCountryPopupSlot}
+                            flash={flash}
                         />
                     )}
-                    {panel === "battle" && (
-                        <BattlePlanPanel world={w} mySlot={mySlot} bp={bp} onClose={() => setPanel(null)} />
+                    {eliminated && spectating && (
+                        <div className={PROMPT} role="status" aria-live="polite">
+                            <span className="text-dim">Spectating</span>
+                            <button className={miniButton()} onClick={onLeave}>
+                                Leave
+                            </button>
+                        </div>
                     )}
-                    {panel === "diplomacy" && (
-                        <DiplomacyPanel
-                            world={w}
-                            api={api}
+                    {moving && (
+                        <div className={PROMPT} role="status" aria-live="polite">
+                            {UNITS[movingUnit?.type]?.navalSpeed
+                                ? "Set sail: click an open-ocean destination."
+                                : UNITS[movingUnit?.type]?.landSpeed
+                                  ? "March: click a land destination."
+                                  : isSea(movingUnit?.type)
+                                    ? "Relocating: click in your coastal waters."
+                                    : "Relocating: click inside your territory, on land."}
+                            <button className={miniButton()} onClick={() => setMoving(null)}>
+                                Cancel
+                            </button>
+                        </div>
+                    )}
+                    {following && (
+                        <div className={PROMPT} role="status" aria-live="polite">
+                            Follow: click one of your ships to keep station on.
+                            <button className={miniButton()} onClick={() => setFollowing(null)}>
+                                Cancel
+                            </button>
+                        </div>
+                    )}
+                    {disembarkId && (
+                        <div className={PROMPT} role="status" aria-live="polite">
+                            Landing: click a coastal point inside your territory.
+                            <button className={miniButton()} onClick={() => setDisembarkId(null)}>
+                                Cancel
+                            </button>
+                        </div>
+                    )}
+                    {err && (
+                        <div
+                            className={cn(
+                                "px-4 py-[11px] bg-panel border-b border-l-[3px] text-text text-[13px] motion-safe:animate-[dbRowIn_160ms_var(--ease-out)]",
+                                err.kind === "err" ? "border-b-line border-l-danger" : "border-b-line border-l-accent",
+                            )}
+                            role="alert"
+                            aria-live={err.kind === "err" ? "assertive" : "polite"}
+                        >
+                            {err.msg}
+                        </div>
+                    )}
+                </div>
+
+                {/* The right column holds only the selected thing and, online, the chat. The chat stays after the war
+                    ends so players can still talk on the outcome screen. */}
+                <div className="db-war-side">
+                    {selectedUnit && !hudHidden && (
+                        <SelectionPanel
+                            selectedUnit={selectedUnit}
+                            w={w}
+                            myNation={myNation}
                             mySlot={mySlot}
-                            online={!!net}
-                            players={net?.players}
-                            onClose={() => setPanel(null)}
+                            api={api}
+                            labelOf={labelOf}
+                            teamColor={teamColor}
+                            unitStats={unitStats}
+                            moving={moving}
+                            setMoving={setMoving}
+                            following={following}
+                            setFollowing={setFollowing}
+                            setPlacing={setPlacing}
+                            attackMode={attackMode}
+                            setAttackMode={setAttackMode}
+                            flash={flash}
                         />
                     )}
-                    {panel === "nation" && (
-                        <NationPanel
+                    {!selectedUnit && selectedCity && !hudHidden && (
+                        <CityPanel
+                            city={selectedCity}
+                            w={w}
+                            mySlot={mySlot}
+                            ownerName={nationName(selectedCity.slot)}
+                            color={teamColor(selectedCity.slot)}
+                            strikes={strikes}
+                            onClose={() => setSelCity(null)}
+                        />
+                    )}
+                    {net && (
+                        <AdjustablePanel
+                            panel={hud.comms}
+                            onChange={(p) => setHud("comms", p)}
+                            onReset={() => resetHudPanel("comms")}
+                            label="Comms"
+                            origin="bottom right"
+                            resizeDir={{x: -1, y: -1}}
+                            className="relative flex-none mt-auto self-end mr-3 mb-3"
+                            tabAlign="right"
+                        >
+                            <ChatBox net={net} mySlot={mySlot} overlayOpen={overlayOpen} />
+                        </AdjustablePanel>
+                    )}
+                </div>
+
+                {!hudHidden && (
+                    <AdjustablePanel
+                        panel={hud.timeline}
+                        onChange={(p) => setHud("timeline", p)}
+                        onReset={() => resetHudPanel("timeline")}
+                        label="Threat Timeline"
+                        origin="bottom center"
+                        resizeDir={{x: 0, y: -1}}
+                        edgeSnap={false}
+                        className="db-war-time relative"
+                        tabAlign="right"
+                    >
+                        <ThreatTimeline
+                            inbound={strikes.inbound}
+                            outbound={strikes.outbound}
+                            nameOf={strikeName}
+                            onFocus={goPin}
+                        />
+                    </AdjustablePanel>
+                )}
+                {!hudHidden && (
+                    <AdjustablePanel
+                        panel={hud.deck}
+                        onChange={(p) => setHud("deck", p)}
+                        onReset={() => resetHudPanel("deck")}
+                        label="Command Deck"
+                        origin="bottom center"
+                        resizeDir={{x: 0, y: -1}}
+                        edgeSnap={false}
+                        className="db-war-deck relative"
+                        tabAlign="right"
+                    >
+                        <CommandDeck
                             world={w}
                             mySlot={mySlot}
                             myNation={myNation}
-                            onFocus={goPin}
-                            onClose={() => setPanel(null)}
+                            placing={placing}
+                            onPlace={armPlacing}
                         />
-                    )}
-                    {panel === "goals" && (
-                        <GoalsPanel world={w} api={api} mySlot={mySlot} flash={flash} onClose={() => setPanel(null)} />
-                    )}
-                    {panel === "log" && (
-                        <LogPanel world={w} mySlot={mySlot} onFocus={goPin} onClose={() => setPanel(null)} />
-                    )}
-                </Drawer>
-            )}
-
-            {/* 2 Alerts, targeting prompt and last rejection. The lane moves right when a drawer
-                opens and stops before the objective tracker, so nothing overlaps. */}
-            <div
-                className={cn(
-                    "absolute top-[66px] right-[372px] z-7 flex flex-col items-center gap-2 pointer-events-none",
-                    panel && !hudHidden ? "left-[480px]" : "left-[88px]",
-                )}
-            >
-                {!hudHidden && (
-                    <AlertStack
-                        world={w}
-                        api={api}
-                        mySlot={mySlot}
-                        onOpenPanel={setPanel}
-                        onOpenCountry={setCountryPopupSlot}
-                        flash={flash}
-                    />
-                )}
-                {eliminated && spectating && (
-                    <div className={PROMPT} role="status" aria-live="polite">
-                        <span className="text-dim">Spectating</span>
-                        <button className={miniButton()} onClick={onLeave}>
-                            Leave
-                        </button>
-                    </div>
-                )}
-                {moving && (
-                    <div className={PROMPT} role="status" aria-live="polite">
-                        {UNITS[movingUnit?.type]?.navalSpeed
-                            ? "Set sail: click an open-ocean destination."
-                            : UNITS[movingUnit?.type]?.landSpeed
-                              ? "March: click a land destination."
-                              : isSea(movingUnit?.type)
-                                ? "Relocating: click in your coastal waters."
-                                : "Relocating: click inside your territory, on land."}
-                        <button className={miniButton()} onClick={() => setMoving(null)}>
-                            Cancel
-                        </button>
-                    </div>
-                )}
-                {following && (
-                    <div className={PROMPT} role="status" aria-live="polite">
-                        Follow: click one of your ships to keep station on.
-                        <button className={miniButton()} onClick={() => setFollowing(null)}>
-                            Cancel
-                        </button>
-                    </div>
-                )}
-                {disembarkId && (
-                    <div className={PROMPT} role="status" aria-live="polite">
-                        Landing: click a coastal point inside your territory.
-                        <button className={miniButton()} onClick={() => setDisembarkId(null)}>
-                            Cancel
-                        </button>
-                    </div>
-                )}
-                {err && (
-                    <div
-                        className={cn(
-                            "bg-panel-2 border text-text py-[9px] px-[18px] text-[13px] motion-safe:animate-[dbPop_200ms_var(--ease-out)]",
-                            err.kind === "err" ? "border-danger" : "border-line-2",
-                        )}
-                        role="alert"
-                        aria-live={err.kind === "err" ? "assertive" : "polite"}
-                    >
-                        {err.msg}
-                    </div>
-                )}
-            </div>
-
-            {/* 4 The right column: the objective tracker over the player's pins. */}
-            <div className="absolute top-[66px] right-4 z-5 flex flex-col items-end gap-2">
-                {!hudHidden && (
-                    <AdjustablePanel
-                        panel={hud.tracker}
-                        onChange={(p) => setHud("tracker", p)}
-                        onReset={() => resetHudPanel("tracker")}
-                        label="Objective Tracker"
-                        origin="top right"
-                        resizeDir={{x: -1, y: 1}}
-                        className="relative"
-                        tabAlign="right"
-                    >
-                        <ObjectiveTracker world={w} mySlot={mySlot} onOpenGoals={() => setPanel("goals")} />
                     </AdjustablePanel>
                 )}
-                <PinnedBar
-                    pins={pins}
-                    onGo={goPin}
-                    onRemove={(key) => setPins((p) => p.filter((x) => x.key !== key))}
-                />
             </div>
 
-            {/* 5 Command deck: the stockpile, the hotbar, and what the line is
-                turning out. It owns the bottom band right of the drawer. */}
-            {!hudHidden && (
-                <AdjustablePanel
-                    panel={hud.deck}
-                    onChange={(p) => setHud("deck", p)}
-                    onReset={() => resetHudPanel("deck")}
-                    label="Command Deck"
-                    origin="bottom center"
-                    resizeDir={{x: 0, y: -1}}
-                    className="absolute left-[480px] right-[440px] bottom-4 z-5 max-[1919px]:right-4"
-                    contentClass="w-full"
-                    tabAlign="center"
-                >
-                    <CommandDeck world={w} mySlot={mySlot} myNation={myNation} placing={placing} onPlace={armPlacing} />
-                </AdjustablePanel>
-            )}
-
-            {/* 9 The corner log: the last three events. The Log drawer holds the rest. */}
-            <AdjustablePanel
-                panel={hud.log}
-                onChange={(p) => setHud("log", p)}
-                onReset={() => resetHudPanel("log")}
-                label="Event Log"
-                origin="bottom left"
-                resizeDir={{x: 1, y: -1}}
-                className="absolute left-[88px] bottom-4 z-5"
-                tabAlign="left"
-            >
-                <EventLog world={w} mySlot={mySlot} />
-            </AdjustablePanel>
-
-            {/* 7 Layer row and HUD hub. The hub is outside the movable panels so it stays when
-                they are hidden; both move above the deck on narrow windows. */}
-            <div className="absolute right-4 bottom-4 z-6 flex items-end gap-2 max-[1919px]:bottom-[128px]">
-                <AdjustablePanel
-                    panel={hud.layers}
-                    onChange={(p) => setHud("layers", p)}
-                    onReset={() => resetHudPanel("layers")}
-                    label="Layer Toggles"
-                    origin="bottom right"
-                    resizeDir={{x: -1, y: -1}}
-                    className="relative"
-                    tabAlign="right"
-                >
-                    <LayerToggles layers={layers} onToggle={toggleLayer} globe={globe} onGlobe={onToggleGlobe} />
-                </AdjustablePanel>
-                <HUDLayoutMenu
-                    layout={hud}
-                    onToggle={setHud}
-                    onResetAll={resetHudAll}
-                    panels={net ? HUD_PANELS : HUD_PANELS.filter((p) => !p.online)}
-                />
-            </div>
-
-            {selectedUnit && !hudHidden && (
-                <SelectionPanel
-                    selectedUnit={selectedUnit}
-                    w={w}
-                    myNation={myNation}
-                    mySlot={mySlot}
-                    api={api}
-                    labelOf={labelOf}
-                    teamColor={teamColor}
-                    unitStats={unitStats}
-                    moving={moving}
-                    setMoving={setMoving}
-                    following={following}
-                    setFollowing={setFollowing}
-                    setPlacing={setPlacing}
-                    attackMode={attackMode}
-                    setAttackMode={setAttackMode}
-                    flash={flash}
-                />
-            )}
             {menu && <ContextMenu {...menu} onClose={() => setMenu(null)} />}
             {helpOpen && <ControlsOverlay keys={keys} onClose={() => setHelpOpen(false)} />}
             <HoverPopups
@@ -1042,22 +1128,6 @@ export default function GameView({
                 teamColor={teamColor}
             />
 
-            {/* Online chat. It stays after the war ends so players can still talk on the
-                outcome screen. */}
-            {net && (
-                <AdjustablePanel
-                    panel={hud.comms}
-                    onChange={(p) => setHud("comms", p)}
-                    onReset={() => resetHudPanel("comms")}
-                    label="Comms"
-                    origin="bottom right"
-                    resizeDir={{x: -1, y: -1}}
-                    className="absolute bottom-[72px] right-4 z-6 max-[1919px]:bottom-[184px]"
-                    tabAlign="right"
-                >
-                    <ChatBox net={net} mySlot={mySlot} overlayOpen={overlayOpen} />
-                </AdjustablePanel>
-            )}
             {!w.over && !net && hasWarPopup && <WarOutcomeModal world={w} api={api} />}
             {!w.over && net && allyOfferPop && <WarOutcomeModal world={w} api={api} pop={allyOfferPop} />}
             {/* War-declaration heads-up, behind any offer/outcome modal so only one shows. */}

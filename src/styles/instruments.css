@@ -81,15 +81,16 @@
         border: 1px solid var(--line);
         border-radius: var(--radius);
         background: var(--bg-2);
-        padding: 7px 9px;
+        padding: 7px 7px;
         min-width: 0;
     }
 
     .db-statbox b {
         display: block;
         font-family: var(--mono);
-        font-size: 14px;
+        font-size: 13px;
         font-weight: 600;
+        letter-spacing: -0.02em;
         font-variant-numeric: tabular-nums;
         line-height: 1.25;
         overflow: hidden;

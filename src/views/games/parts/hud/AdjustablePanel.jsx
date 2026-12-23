@@ -78,13 +78,13 @@ export default function AdjustablePanel({
     // Latest onChange without making layout effects depend on its identity.
     const onChangeRef = useLatestRef(onChange);
 
-    const openToolbar = useCallback(() => {
-        // The toolbar is about 32px tall, so it goes below a panel that sits closer than
-        // that to the top.
+    // The toolbar is about 32px tall, so it goes below a panel that sits closer than that to the top.
+    const reveal = useCallback(() => {
         const r = rootRef.current?.getBoundingClientRect();
         if (r) setBelow(r.top < 44);
-        setOpen(true);
+        setHovered(true);
     }, []);
+    const openToolbar = useCallback(() => setOpen(true), []);
 
     // A pinned toolbar must always be dismissible, so it never traps the pointer:
     // any pointerdown outside the panel, or Escape, closes it.
@@ -195,10 +195,8 @@ export default function AdjustablePanel({
             const el = rootRef.current;
             if (!el) return;
             const r = el.getBoundingClientRect();
-            const ax = edgeSnap ? onScreenDelta(r.left, r.width, window.innerWidth) : 0;
-            const ay = edgeSnap
-                ? onScreenDelta(r.top, r.height, window.innerHeight)
-                : inView(r.top, r.height, window.innerHeight) - r.top;
+            const ax = edgeSnap ? inView(r.left, r.width, window.innerWidth) - r.left : 0;
+            const ay = inView(r.top, r.height, window.innerHeight) - r.top;
             if (Math.abs(ax) > 0.5 || Math.abs(ay) > 0.5) {
                 onChangeRef.current({dx: panel.dx + ax, dy: panel.dy + ay});
             }
@@ -227,12 +225,12 @@ export default function AdjustablePanel({
             className={className}
             // pointerover/out bubble up from the children, so hover works even when the
             // wrapper has pointer-events:none.
-            onPointerOver={() => setHovered(true)}
+            onPointerOver={reveal}
             onPointerOut={(e) => {
                 if (!(e.relatedTarget instanceof Node) || !rootRef.current?.contains(e.relatedTarget))
                     setHovered(false);
             }}
-            onFocusCapture={() => setHovered(true)}
+            onFocusCapture={reveal}
             onBlurCapture={(e) => {
                 if (!(e.relatedTarget instanceof Node) || !rootRef.current?.contains(e.relatedTarget))
                     setHovered(false);

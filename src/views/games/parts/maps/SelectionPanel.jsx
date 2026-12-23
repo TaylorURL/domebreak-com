@@ -2,6 +2,7 @@
 // stays short and the map under it stays readable.
 import {useMemo, useState} from "react";
 import UnitIcon from "../../../../components/icons/UnitIcon.jsx";
+import UnitMark from "../../../../components/icons/UnitMark.jsx";
 import Icon from "../../../../components/icons/Icon.jsx";
 import Meter from "../../../../components/stats/Meter.jsx";
 import {
@@ -31,7 +32,7 @@ import {fmtKm, fmtPct, shareOfPct} from "../../../../utils/formatting/FormatUtil
 // Past this distance the nearest city says nothing useful, so only the owner is shown.
 const PLACE_KM = 600;
 
-// Two-column label/value sheet: Inter labels over mono figures, the readout
+// Two-column label/value sheet: labels over mono figures, the readout
 // every instrument in the HUD shares.
 function StatRows({rows, className}) {
     return (
@@ -122,7 +123,7 @@ export default function SelectionPanel({
     const cell = `${selectedUnit.id}:${Math.round(selectedUnit.lng * 20)}:${Math.round(selectedUnit.lat * 20)}`;
     // eslint-disable-next-line react-hooks/exhaustive-deps
     const place = useMemo(() => placeOf(w, selectedUnit), [cell]);
-    const sub = [place, mine ? "yours" : owner?.name].filter(Boolean).join(" · ");
+    const sub = [place, mine ? "Yours" : owner?.name].filter(Boolean).join(" · ");
     const boxes = statBoxes(w, selectedUnit, def, myNation);
     const blurb = def.desc || def.hint;
     const detailRows = unitStats(selectedUnit) || [];
@@ -194,16 +195,20 @@ export default function SelectionPanel({
         <div
             role="region"
             aria-label="Selected unit"
-            className="absolute left-[480px] bottom-[128px] z-5 w-[360px] pointer-events-auto motion-safe:animate-[dbPop_180ms_var(--ease-out)]"
+            className="min-h-0 flex flex-col pointer-events-auto motion-safe:animate-[dbRowIn_160ms_var(--ease-out)]"
         >
-            <div className="db-hud-panel db-scroll max-h-[min(640px,calc(100vh-260px))] overflow-y-auto px-[14px] pt-3 pb-[14px]">
+            <div className="db-scroll min-h-0 overflow-y-auto px-4 pt-3 pb-4 bg-panel border-l border-b border-line">
                 <div className="flex items-center gap-[10px]">
-                    <UnitIcon name={UNIT_ICON[selectedUnit.type]} color={teamColor(selectedUnit.slot)} size={26} />
+                    <UnitMark
+                        type={selectedUnit.type}
+                        side={mine ? "own" : atWar(w, mySlot, selectedUnit.slot) ? "hostile" : "peace"}
+                        size={42}
+                    />
                     <div className="min-w-0">
-                        <b className="block text-[15px] font-semibold leading-[1.25] truncate">
+                        <b className="block font-cond text-[19px] font-semibold leading-[1.2] truncate">
                             {labelOf(selectedUnit.type, selectedUnit.slot)}
                         </b>
-                        <small className="block text-[12px] text-faint leading-[1.3] truncate">{sub}</small>
+                        <small className="block text-[12px] text-dim leading-[1.4] truncate">{sub}</small>
                     </div>
                 </div>
 

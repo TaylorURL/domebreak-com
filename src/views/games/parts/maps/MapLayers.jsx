@@ -13,7 +13,7 @@ const HATCH_OPACITY = ["interpolate", ["linear"], ["zoom"], 2, 0.34, 5, 0.26, 7,
 const REGION_OWNER_OPACITY = ["interpolate", ["linear"], ["zoom"], 2, 0.62, 4, 0.46, 5.5, 0.28];
 const REGION_OWNER_LINE_WIDTH = ["interpolate", ["linear"], ["zoom"], 2, 0.6, 6, 1.4];
 // Diplomacy filter tint: strong when zoomed out, fading as the camera zooms in.
-const REGION_DIPLO_OPACITY = ["interpolate", ["linear"], ["zoom"], 2, 0.78, 4, 0.6, 6, 0.38];
+const REGION_DIPLO_OPACITY = ["interpolate", ["linear"], ["zoom"], 2, 0.5, 4, 0.36, 6, 0.26];
 // Literal colors, since MapLibre can't read CSS variables.
 const WHITE = "#ffffff";
 // A bordering neutral city rings in this, so a city you could march on reads apart from one
@@ -121,8 +121,8 @@ export default function MapLayers({
                         source-layer="regions"
                         paint={{
                             "line-color": WHITE,
-                            "line-opacity": 0.12,
-                            "line-width": 0.5,
+                            "line-opacity": 0.24,
+                            "line-width": 0.75,
                         }}
                     />
                 )}
@@ -131,7 +131,7 @@ export default function MapLayers({
                     type="line"
                     source-layer="regions"
                     filter={["==", ["get", "GID_0"], hoveredGid || "__none__"]}
-                    paint={{"line-color": WHITE, "line-opacity": 0.6, "line-width": 1}}
+                    paint={{"line-color": WHITE, "line-opacity": 0.26, "line-width": 1}}
                 />
             </Source>
             {layers.pop && (

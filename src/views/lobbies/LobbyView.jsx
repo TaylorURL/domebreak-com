@@ -22,7 +22,7 @@ import {cn} from "../../utils/styles/ClassNameUtility.js";
 // runs out, and runs on the computer of the player named as the lobby's host.
 const LOBBY_BEAT_MS = 3000; // each beat lets db-lobby check whether to launch
 
-const RAIL_PAD = 360; // left projection padding so the globe clears the rail
+const RAIL_PAD = 400; // left projection padding so the globe clears the rail
 const MINE_COLOR = "#ffffff"; // white for YOUR own claimed nation — unmistakable against the grey map
 
 // Average lng/lat of a nation's cities — a good-enough centroid to fly the globe
@@ -336,25 +336,14 @@ export default function LobbyView({lobbyId, me, connecting, onLaunch, onLeft, da
                     onMapClick={onMapClick}
                 />
             </div>
-            <div
-                className="absolute inset-0 z-[1] pointer-events-none bg-[radial-gradient(ellipse_120%_100%_at_66%_46%,transparent_46%,rgba(0,0,0,0.5)_82%,rgba(0,0,0,0.8)_100%)]"
-                aria-hidden="true"
-            />
 
-            <aside
-                className="absolute top-0 left-0 bottom-0 z-[2] w-96 max-w-[84vw] flex flex-col pt-[46px] pr-[46px] pb-[22px] pl-10 text-left pointer-events-none animate-[dbRailIn_520ms_var(--ease-out-db)_both] motion-reduce:animate-none
-                before:content-[''] before:absolute before:inset-0 before:-z-1 before:bg-[linear-gradient(90deg,rgba(0,0,0,0.88)_0%,rgba(0,0,0,0.64)_52%,rgba(0,0,0,0)_100%)] before: before:[mask-image:linear-gradient(90deg,#000_58%,transparent_100%)]"
-            >
+            <aside className="absolute inset-y-0 left-0 z-[2] w-[var(--menu)] max-w-full flex flex-col overflow-y-auto db-scroll px-9 pt-[64px] pb-6 [@media(max-height:800px)]:pt-[36px] bg-panel border-r border-line text-left pointer-events-auto">
                 <div className="mb-[34px]">
-                    <div className="flex items-center gap-2 mb-4 text-[12px] font-medium text-faint">
-                        <span className="db-led db-led-warn" />
-                        Matchmaking
-                    </div>
-                    <h1 className="font-semibold text-[46px] tracking-[0.08em] leading-[44px] text-dim">
+                    <h1 className="font-semibold text-[52px] tracking-[0.08em] leading-[50px] text-dim">
                         WAR
                         <span className="block text-text">ROOM</span>
                     </h1>
-                    <p className="text-dim text-[13px] mt-3 mb-0">
+                    <p className="text-dim text-[15px] mt-4 mb-0">
                         <span className="font-mono tabular-nums">{humans}</span> commander
                         {humans !== 1 ? "s" : ""} in the war room
                     </p>

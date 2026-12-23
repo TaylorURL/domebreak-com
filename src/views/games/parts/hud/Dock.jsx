@@ -14,48 +14,36 @@ const DOCK_ITEMS = [
 ];
 
 const ITEM =
-    "relative w-[60px] h-[64px] flex flex-col items-center justify-center gap-[5px] text-[12px] font-medium text-dim transition-[color,background-color] duration-[var(--dur-fast)] ease-out-db hover:text-text focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--accent)]";
-const BADGE =
-    "absolute right-1 top-1 inline-grid place-items-center min-w-[14px] h-[14px] px-[3px] border border-line-2 font-mono text-[12px] leading-none text-faint";
+    "relative flex-1 min-w-0 h-[50px] flex flex-col items-center justify-center gap-[4px] border-r border-line last:border-r-0 font-cond text-[13px] font-semibold leading-none text-dim transition-[color,background-color] duration-[var(--dur-fast)] ease-out-db hover:text-text hover:bg-bg-2 focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--accent)]";
 
-// Items show their name and key, so they need no tooltip. The background is solid so the
-// map never shows through.
-export default function Dock({panel, keys, onPanel, onPause}) {
+// The tabs of the command column. Each shows its name and key, so none needs a tooltip.
+export default function Dock({panel, keys, onPanel}) {
     const K = resolveKeys(keys);
     return (
-        <nav
-            className="absolute left-0 top-[52px] bottom-0 z-7 w-[72px] flex flex-col items-center gap-1 py-[10px] bg-panel-solid border-r border-line pointer-events-auto"
-            aria-label="Command"
-        >
+        <nav className="flex-none flex border-y border-line -mt-px" aria-label="Command">
             {DOCK_ITEMS.map((it) => {
                 const on = panel === it.id;
                 return (
                     <button
                         type="button"
                         key={it.id}
-                        className={cn(ITEM, on && "bg-accent-soft text-accent shadow-[inset_2px_0_0_var(--accent)]")}
+                        className={cn(ITEM, on && "bg-accent-soft text-text shadow-[inset_0_-2px_0_var(--accent)]")}
                         onClick={() => onPanel?.(it.id)}
                         aria-pressed={on}
                     >
+                        <Icon name={it.icon} size={18} className={on ? "text-accent-hi" : undefined} />
+                        {it.label}
                         {K[it.id] && (
-                            <span className={BADGE} aria-hidden="true">
+                            <span
+                                className="absolute right-[5px] top-[4px] font-mono text-[12px] font-medium leading-none text-faint"
+                                aria-hidden="true"
+                            >
                                 {keyLabel(K[it.id])}
                             </span>
                         )}
-                        <Icon name={it.icon} size={22} />
-                        {it.label}
                     </button>
                 );
             })}
-            <button
-                type="button"
-                className={cn(ITEM, "mt-auto")}
-                onClick={() => onPause?.()}
-                aria-label="Open the pause menu"
-            >
-                <Icon name="gear" size={22} />
-                Menu
-            </button>
         </nav>
     );
 }
