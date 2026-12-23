@@ -4,6 +4,7 @@ import {loadChartMarks} from "../../services/charts/ChartMarkService.js";
 import {HERO_STEP, STEPS} from "../../constants/strikes/StrikeStepConstants.js";
 import {
     compileChart,
+    clearCrossing,
     fitCamera,
     paintFrame,
     paintGround,
@@ -81,7 +82,13 @@ function startStage(canvas, chart, clock, onFrame) {
         let moving = clock.advance(seconds);
         drawing = false;
 
-        const goal = fitCamera(viewAt(clock.step, clock.progress, frame.edgeLabels), frame);
+        // What lies over the chart, so nothing named is drawn under it.
+        frame.blocks = [...canvas.closest("[data-chart]").querySelectorAll("[data-over]")]
+            .filter((over) => over.offsetWidth)
+            .map((over) => [over.offsetLeft, over.offsetTop, over.offsetWidth, over.offsetHeight]);
+
+        const fitted = fitCamera(viewAt(clock.step, clock.progress, frame.edgeLabels), frame);
+        const goal = VIEWS[clock.step].crossing ? clearCrossing(fitted, frame) : fitted;
         const share = clock.still || !camera ? 1 : 1 - Math.exp(-CAMERA_RATE * seconds);
         const from = camera ?? goal;
         camera = {
@@ -93,11 +100,6 @@ function startStage(canvas, chart, clock, onFrame) {
             Math.abs(goal.scale / camera.scale - 1) < 0.002 && Math.hypot(goal.x - camera.x, goal.y - camera.y) < 4;
         if (settled) camera = goal;
         else moving = true;
-
-        // What lies over the chart, so no name is drawn half under it.
-        frame.blocks = [...canvas.closest("[data-chart]").querySelectorAll("[data-over]")]
-            .filter((over) => over.offsetWidth)
-            .map((over) => [over.offsetLeft, over.offsetTop, over.offsetWidth, over.offsetHeight]);
 
         const targets = ringTargets(clock.step, clock.progress, clock.still);
         const old = rings ?? targets;

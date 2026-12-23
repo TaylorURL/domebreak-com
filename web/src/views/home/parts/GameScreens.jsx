@@ -20,13 +20,13 @@ const SCREENS = [
         id: "battle-plan",
         name: "Battle Plan",
         words: "Pick launchers and target nations, and see each flight path drawn on the map.",
-        alt: "The game's planning panel, with dashed flight paths from launchers in the United States to targets in Canada",
+        alt: "Dashed flight paths on the game's map, from launchers in the United States to targets in Canada",
     },
     {
         id: "wartime-command",
         name: "War And Budget",
         words: "Your economy pays for every silo and battery. Fighting more than one war at once lowers stability at home.",
-        alt: "The game at war, with missiles crossing the map, the nation's budget on the left and a timeline of what lands next",
+        alt: "The game's map at war, with missiles and interceptors crossing the United States and seconds to impact beside them",
     },
 ];
 

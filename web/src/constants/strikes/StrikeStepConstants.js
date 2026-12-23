@@ -1,5 +1,6 @@
 // `from` and `to` are clock seconds, zero at the hypersonic hit; `done` reaches `to` early. `still` is for less motion.
 // `view` (left, top, right, bottom) is in km from the target; `viewEnd` is where it moves, `phoneView` a phone's own.
+// `crossing` steps have the hypersonic missile in the air, and the chart moves over so it never passes under the clock.
 export const HERO_STEP = {
     id: "hero",
     still: -14,
@@ -7,6 +8,9 @@ export const HERO_STEP = {
     holds: 7,
     view: [-4700, -9700, 3100, 700],
 };
+
+// On a phone these three steps share one view: the clock covers a third of the width, so there is no room to move in.
+const PHONE_CROSSING = [-2680, -4520, 4640, -80];
 
 export const STEPS = [
     {
@@ -27,9 +31,39 @@ export const STEPS = [
         view: [-3000, -6900, 3000, 900],
         viewEnd: [-2500, -4000, 2500, 900],
     },
-    {id: "aegis", tab: "Aegis", from: -22, to: -15.4, done: 0.6, still: -15.45, view: [-2500, -4000, 2500, 500]},
-    {id: "thaad", tab: "THAAD", from: -15.4, to: -13, done: 0.6, still: -12.9, view: [-2100, -3500, 2100, 700]},
-    {id: "impact", tab: "Impact", from: -13, to: 3.9, done: 0.5, still: 1, view: [-3300, -3200, 1700, 700]},
+    {
+        id: "aegis",
+        tab: "Aegis",
+        from: -22,
+        to: -15.4,
+        done: 0.6,
+        still: -15.45,
+        view: [-2500, -4000, 2500, 500],
+        phoneView: PHONE_CROSSING,
+        crossing: true,
+    },
+    {
+        id: "thaad",
+        tab: "THAAD",
+        from: -15.4,
+        to: -13,
+        done: 0.6,
+        still: -12.9,
+        view: [-2100, -3500, 2100, 700],
+        phoneView: PHONE_CROSSING,
+        crossing: true,
+    },
+    {
+        id: "impact",
+        tab: "Impact",
+        from: -13,
+        to: 3.9,
+        done: 0.5,
+        still: 1,
+        view: [-2480, -4120, 2600, 510],
+        phoneView: PHONE_CROSSING,
+        crossing: true,
+    },
     {id: "reply", tab: "Reply", from: 4, to: null, done: 0.9, still: 34, view: [-3200, -9700, 3200, 700]},
 ];
 

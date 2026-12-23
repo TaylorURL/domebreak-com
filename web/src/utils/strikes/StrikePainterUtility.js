@@ -19,6 +19,8 @@ const RING_LABEL_AT = 0.98;
 const BALLISTIC_KPS = UNITS.silo.speed;
 
 const NAME_FONT = `600 13px ${CHART_LABEL_FONT}`;
+// Pixels kept between the clock and the path of a missile under it: its glow, and enough that it is never half in at the edge.
+const CROSSING_ROOM = 32;
 // How wide a unit mark is drawn, its outline included.
 const MARK_SIZE = 34;
 // How plainly a reach must show before the points are named, from 0 to 1.
@@ -89,6 +91,17 @@ const originOf = (camera, {width, height, inset}) => [
     inset.left + (width - inset.left - inset.right) / 2 - camera.x * camera.scale,
     inset.top + (height - inset.top - inset.bottom) / 2 - camera.y * camera.scale,
 ];
+
+/** Moves the view over until the hypersonic missile's path runs below the clock, all the way in from the chart's edge. */
+export function clearCrossing(camera, frame) {
+    const [fromX, fromY] = SITES.rounds.find(({unit}) => unit === "hypersonicbty").km;
+    const slope = fromY / fromX;
+    const [x, y] = originOf(camera, frame);
+    const clocks = frame.blocks.filter(([left, , wide]) => left + wide < frame.width / 2);
+    const lowest = Math.max(0, ...clocks.map(([, top, , high]) => top + high)) + CROSSING_ROOM;
+    const short = lowest - (y - slope * x);
+    return short > 0 ? {...camera, x: camera.x + short / slope / camera.scale} : camera;
+}
 
 /** Sea, land, borders, graticule and cities: everything that only changes with the camera. */
 export function paintGround(ctx, chart, camera, frame) {
