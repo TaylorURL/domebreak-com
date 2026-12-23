@@ -8,12 +8,12 @@ import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {button, chip, panel} from "../../constants/styles/VariantConstants.js";
 import useReleaseVersion from "../../hooks/releases/useReleaseVersion.js";
 
-// These links always point to the newest installers on the DomeBreak server. Old versions
-// are under /vX.Y.Z/.
+// These links always reach the newest installers: web/vercel.json forwards them to the latest
+// GitHub release.
 const RELEASE_BASE = "https://download.domebreak.com";
 
 // File names must stay in step with what build-dist.sh and ship-dist.sh emit —
-// they are the symlink names above, not per-version paths.
+// every release carries the same names.
 const PLATFORMS = [
     {
         id: "mac-arm64",
