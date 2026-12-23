@@ -23,7 +23,7 @@ import {cn} from "../../utils/styles/ClassNameUtility.js";
 const LOBBY_BEAT_MS = 3000; // each beat lets db-lobby check whether to launch
 
 const RAIL_PAD = 360; // left projection padding so the globe clears the rail
-const MINE_COLOR = "#ffffff"; // white for YOUR own claimed nation — unmistakable against the grey map
+const MINE_COLOR = "#3d76ff"; // white for YOUR own claimed nation — unmistakable against the grey map
 
 // Average lng/lat of a nation's cities — a good-enough centroid to fly the globe
 // to when the player claims that country.
@@ -158,16 +158,16 @@ export default function LobbyView({lobbyId, me, connecting, onLaunch, onLeft, da
     // Colors each player's nation on its own layer above the map's fill, so they never clash.
     useEffect(() => {
         const m = mapRef.current;
-        // MapLibre throws while its style loads or unloads, and with no error boundary
-        // that blanks the app, so check isStyleLoaded and catch.
-        if (!m || !m.isStyleLoaded?.()) return;
+        // MapLibre throws while its style unloads, and with no error boundary that blanks the app, so catch.
+        // isStyleLoaded() stays false while tiles stream in, so it can't gate this.
+        if (!m) return;
         try {
             if (!m.getLayer("lobby-pick")) return;
             const picks = {};
             for (const mem of members) {
                 const gid = toGid3(mem.iso);
                 if (!gid) continue; // dedupe by GID_0 (match labels must be unique)
-                // Your own pick is white; opponents keep their slot colour.
+                // Your own pick is blue; opponents keep their slot colour.
                 picks[gid] = me?.id === mem.userId ? MINE_COLOR : SLOT_COLOR[mem.slot] || "#8ecae6";
             }
             // Paint the optimistic pick immediately, before the lobby echo lands.
@@ -211,7 +211,7 @@ export default function LobbyView({lobbyId, me, connecting, onLaunch, onLeft, da
                         type: "fill",
                         source: "countries",
                         "source-layer": "countries",
-                        paint: {"fill-color": "rgba(0,0,0,0)", "fill-opacity": 0.72},
+                        paint: {"fill-color": "rgba(0,0,0,0)", "fill-opacity": 0.42},
                     },
                     "country-line",
                 );
@@ -343,16 +343,15 @@ export default function LobbyView({lobbyId, me, connecting, onLaunch, onLeft, da
 
             <aside
                 className="absolute top-0 left-0 bottom-0 z-[2] w-96 max-w-[84vw] flex flex-col pt-[46px] pr-[46px] pb-[22px] pl-10 text-left pointer-events-none animate-[dbRailIn_520ms_var(--ease-out-db)_both] motion-reduce:animate-none
-                before:content-[''] before:absolute before:inset-0 before:-z-1 before:bg-[linear-gradient(90deg,rgba(0,0,0,0.88)_0%,rgba(0,0,0,0.64)_52%,rgba(0,0,0,0)_100%)] before:backdrop-blur-[9px] before:[mask-image:linear-gradient(90deg,#000_58%,transparent_100%)]"
+                before:content-[''] before:absolute before:inset-0 before:-z-1 before:bg-[linear-gradient(90deg,rgba(4,6,11,0.92)_0%,rgba(4,6,11,0.8)_60%,rgba(4,6,11,0)_100%)] before:[mask-image:linear-gradient(90deg,#000_58%,transparent_100%)]"
             >
                 <div className="mb-[34px]">
                     <div className="flex items-center gap-2 mb-4 text-[12px] font-medium text-faint">
                         <span className="db-led db-led-warn" />
                         Matchmaking
                     </div>
-                    <h1 className="font-semibold text-[46px] tracking-[0.08em] leading-[44px] text-dim">
-                        WAR
-                        <span className="block text-text">ROOM</span>
+                    <h1 className="font-bold text-[46px] tracking-[0.01em] leading-none text-text [font-stretch:114%]">
+                        WAR ROOM
                     </h1>
                     <p className="text-dim text-[13px] mt-3 mb-0">
                         <span className="font-mono tabular-nums">{humans}</span> commander

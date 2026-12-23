@@ -22,7 +22,7 @@ const CAST_SIZE = MAX_SLOTS; // fill every belligerent slot the engine supports 
 const SIM_SPEED = 4; // wall-clock drama without the 10× blur
 const OPENING_FRONTS = 6; // wars lit immediately so the whole globe is alight
 const ESCALATE_MS = 7000; // a new front roughly every 7s of wall time
-const RAIL_PAD = 340; // left projection padding (px) that recenters the globe beside the menu rail
+const RAIL_PAD = 420; // left projection padding (px) that recenters the globe beside the menu rail
 
 // Camera: the globe spins steadily while the view slowly zooms in and out and drifts north and south.
 const SPIN_DEG_PER_S = 360 / 90; // one revolution every ~90s — clearly turning, still calm

@@ -56,21 +56,17 @@ export default function LoginView() {
         // Command rail: identical structural shell to StartMenuView so the live
         // attract globe owns the center of the screen, uncovered.
         <div className="absolute inset-0 z-10 block overflow-hidden p-0">
-            <div className="absolute inset-0 -z-1 bg-[radial-gradient(ellipse_120%_100%_at_66%_46%,transparent_46%,rgba(0,0,0,0.5)_82%,rgba(0,0,0,0.8)_100%)]" />
-            <aside
-                className="absolute top-0 left-0 bottom-0 w-96 max-w-[88vw] flex flex-col overflow-y-auto pt-[46px] pr-[46px] pb-[26px] pl-10 text-left pointer-events-none animate-[dbRailIn_520ms_var(--ease-out-db)_both] motion-reduce:animate-none
-                before:content-[''] before:absolute before:inset-0 before:-z-1 before:bg-[linear-gradient(90deg,rgba(0,0,0,0.88)_0%,rgba(0,0,0,0.64)_52%,rgba(0,0,0,0)_100%)] before:backdrop-blur-[9px] before:[mask-image:linear-gradient(90deg,#000_58%,transparent_100%)]"
-            >
+            <div className="absolute inset-y-0 left-0 w-[620px] max-w-full -z-1 bg-[linear-gradient(90deg,rgba(4,6,11,0.92)_0%,rgba(4,6,11,0.74)_50%,rgba(4,6,11,0)_100%)]" />
+            <aside className="absolute top-0 left-0 bottom-0 w-[440px] max-w-[88vw] flex flex-col overflow-y-auto pt-[46px] pr-10 pb-[26px] pl-10 text-left pointer-events-none animate-[dbRailIn_520ms_var(--ease-out-db)_both] motion-reduce:animate-none">
                 <div className="mb-[30px]">
                     <div className="flex items-center gap-2 mb-4 text-[12px] font-medium text-faint">
                         <span className="db-led db-led-warn" />
                         Authorization Required
                     </div>
-                    <h1 className="font-semibold text-[46px] tracking-[0.08em] leading-[44px] text-dim">
-                        DOME
-                        <span className="block text-text">BREAK</span>
+                    <h1 className="font-bold text-[46px] tracking-[0.01em] leading-none text-text [font-stretch:114%]">
+                        DOMEBREAK
                     </h1>
-                    <p className="text-dim text-[13px] mt-3 mb-0">Global missile command</p>
+                    <p className="text-dim text-[15px] mt-3 mb-0">Global missile command</p>
                 </div>
 
                 <form
