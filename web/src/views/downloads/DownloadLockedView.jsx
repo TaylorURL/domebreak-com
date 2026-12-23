@@ -59,13 +59,13 @@ export default function DownloadLockedView({onSignIn, onShowShortcuts, checking 
                                             <picture>
                                                 <source
                                                     media="(max-width: 767px)"
-                                                    srcSet="/shots/dome-cover-phone.webp"
+                                                    srcSet="/shots/dome-cover-65b6bb-phone.webp"
                                                     width="900"
                                                     height="720"
                                                 />
                                                 <img
-                                                    src="/shots/dome-map-900w.webp"
-                                                    srcSet="/shots/dome-map-900w.webp 900w, /shots/dome-map-1600w.webp 1600w"
+                                                    src="/shots/dome-map-e16f61-900w.webp"
+                                                    srcSet="/shots/dome-map-e16f61-900w.webp 900w, /shots/dome-map-e16f61-1600w.webp 1600w"
                                                     sizes="(min-width: 1024px) 612px, 100vw"
                                                     alt="Defense domes and military units over the eastern United States on the game map"
                                                     width="1600"

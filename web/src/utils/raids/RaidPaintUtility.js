@@ -2,7 +2,7 @@
 // shapes follow the game's own map, and the bursts are the game's.
 import {VIT_GREEN, VIT_RED, VIT_WHITE} from "@game/utils/vitality/VitalityUtility.js";
 import {geoDest, interpGC} from "@game/utils/geo/GeodesicUtility.js";
-import {paintBurst} from "@game/utils/effects/BurstPaintUtility.js";
+import {BURSTS, paintBurst} from "@game/utils/effects/BurstPaintUtility.js";
 import {GLOBE_COLORS as C} from "../../constants/globe/GlobeColorConstants.js";
 import {domeShape, groundRing} from "../globe/GlobePaintUtility.js";
 import {RAID} from "../../constants/raids/RaidConstants.js";
@@ -20,8 +20,7 @@ const INTERCEPTOR_SIZE = [17, 4];
 const ARC = (280 / 180) * Math.PI;
 const ARC_FROM = Math.PI / 2 + (2 * Math.PI - ARC) / 2;
 
-const BURST_SECONDS = 0.82;
-export const EFFECT_SECONDS = {stop: BURST_SECONDS, miss: BURST_SECONDS, hit: BURST_SECONDS, trail: 0.45};
+const TRAIL_SECONDS = 0.45;
 
 function rgba(hex, a) {
     const n = parseInt(hex.slice(1), 16);
@@ -309,9 +308,12 @@ export function drawInterceptor(ctx, camera, it, k) {
 // The raid's cities stand closer together than the game's, so its bursts are drawn smaller.
 const BURST_SCALE = 0.72;
 const BURST_KIND = {stop: "intercept", miss: "miss", hit: "hit"};
+const burstKind = (fx) => (fx.fell ? "destroy" : BURST_KIND[fx.type]);
+
+export const effectSeconds = (fx) => (fx.type === "trail" ? TRAIL_SECONDS : BURSTS[burstKind(fx)].life / 1000);
 
 export function drawEffect(ctx, camera, fx, age, k) {
-    const t = age / EFFECT_SECONDS[fx.type];
+    const t = age / effectSeconds(fx);
     if (t >= 1) return;
     ctx.save();
     if (fx.type === "trail") {
@@ -321,7 +323,7 @@ export function drawEffect(ctx, camera, fx, age, k) {
     } else {
         ctx.translate(...camera.project(fx.lng, fx.lat, fx.alt * PEAK_KM));
         ctx.scale(k * BURST_SCALE, k * BURST_SCALE);
-        paintBurst(ctx, fx.fell ? "destroy" : BURST_KIND[fx.type], t, fx.seed);
+        paintBurst(ctx, burstKind(fx), t, fx.seed);
     }
     ctx.restore();
 }

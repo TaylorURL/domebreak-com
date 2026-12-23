@@ -20,7 +20,7 @@ import {
     drawLeader,
     drawMissile,
     drawToken,
-    EFFECT_SECONDS,
+    effectSeconds,
     TOKEN_RADIUS,
 } from "../../utils/raids/RaidPaintUtility.js";
 
@@ -230,7 +230,7 @@ export async function createRaidScene({canvas, safeArea, calm, onChange}) {
             raid.events = [];
             report();
         }
-        effects = effects.filter((fx) => clock - fx.born < EFFECT_SECONDS[fx.type]);
+        effects = effects.filter((fx) => clock - fx.born < effectSeconds(fx));
         if (isRaidOver(raid) && !timers.length && !effects.length) finish();
     }
 

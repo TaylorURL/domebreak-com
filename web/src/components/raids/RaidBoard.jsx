@@ -12,9 +12,14 @@ export default function RaidBoard({canvasRef, state, ready, onTap, onHover, onLe
     return (
         <div className="db-raid-board">
             <picture>
-                <source media="(min-width: 1024px)" srcSet="/shots/east-coast-wide.webp" width="1440" height="899" />
+                <source
+                    media="(min-width: 1024px)"
+                    srcSet="/shots/east-coast-wide-9ef6b3.webp"
+                    width="1440"
+                    height="899"
+                />
                 <img
-                    src="/shots/east-coast-tall.webp"
+                    src="/shots/east-coast-tall-9d736d.webp"
                     alt="Missiles crossing the Atlantic toward the American East Coast, with three domes of interceptors standing over it"
                     width="780"
                     height="722"
