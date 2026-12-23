@@ -84,7 +84,7 @@ export default function PlayerListOverlay({world, mySlot, players, onOpenCountry
                     <div
                         className={cn(
                             rowGrid,
-                            "sticky top-0 z-[1] bg-panel-solid border-b border-line text-[11px] font-medium text-faint",
+                            "sticky top-0 z-[1] bg-panel-solid border-b border-line text-[12px] font-medium text-faint",
                         )}
                         role="row"
                     >
@@ -143,7 +143,7 @@ export default function PlayerListOverlay({world, mySlot, players, onOpenCountry
                                     {i + 1}
                                 </span>
                                 <span className="flex items-center gap-[11px] min-w-0" role="rowheader">
-                                    <span className="flex-none w-[30px] h-[20px] grid place-items-center overflow-hidden border border-line [&>*]:w-full [&>*]:h-full [&>*]:object-cover">
+                                    <span className="flex-none w-[30px] h-[20px] grid place-items-center overflow-hidden border border-line [&>*]:w-full [&>*]:h-full [&>*]:object-cover rounded-sm">
                                         <Flag iso={n.iso} />
                                     </span>
                                     <b className="font-semibold text-[13px] whitespace-nowrap overflow-hidden text-ellipsis">
@@ -153,14 +153,14 @@ export default function PlayerListOverlay({world, mySlot, players, onOpenCountry
                                 <span className="flex items-center gap-[8px] min-w-0" role="cell">
                                     <span
                                         className={cn(
-                                            "inline-block px-[8px] py-[2px] text-[10.5px] font-medium border border-line rounded-none text-dim whitespace-nowrap",
+                                            "inline-block px-[8px] py-[2px] text-[12px] font-medium border border-line rounded-sm text-dim whitespace-nowrap",
                                             s.cls,
                                         )}
                                     >
                                         {s.label}
                                     </span>
                                     {cmd && (
-                                        <span className="text-[11.5px] text-dim whitespace-nowrap overflow-hidden text-ellipsis">
+                                        <span className="text-[12px] text-dim whitespace-nowrap overflow-hidden text-ellipsis">
                                             {cmd}
                                         </span>
                                     )}
@@ -180,7 +180,7 @@ export default function PlayerListOverlay({world, mySlot, players, onOpenCountry
                                         <PopTrend
                                             rate={populationTrendOf(world, n.slot)}
                                             base={pop}
-                                            className="text-[9px]"
+                                            className="text-[12px]"
                                         />
                                     )}
                                 </span>

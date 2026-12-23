@@ -76,7 +76,7 @@ const DESKTOP = typeof window !== "undefined" && !!window.dbShell;
 // A targeting prompt in the lane over the map: what the next click will do, and
 // the control that calls it off.
 const PROMPT =
-    "flex items-center gap-[10px] bg-panel border border-line-2 text-text py-2 px-[14px] text-[13px] backdrop-blur-[10px] pointer-events-auto motion-safe:animate-[dbPop_200ms_var(--ease-out)]";
+    "flex items-center gap-[10px] bg-panel border border-line-2 text-text py-2 px-[14px] text-[13px] pointer-events-auto motion-safe:animate-[dbPop_200ms_var(--ease-out)] rounded-sm";
 
 // What the drawer is called when the dock opens it, for the region label.
 const DRAWER_LABEL = {
@@ -221,7 +221,7 @@ export default function GameView({
                   ? "#e0574f"
                   : relation(slot) === "ally"
                     ? "#5fa8ff"
-                    : "#8a8a8a",
+                    : "#a9b6ca",
         [mySlot, relation],
     );
     // A transport is blue while it carries leaders and dim grey when empty, so the player
@@ -229,7 +229,7 @@ export default function GameView({
     const unitColor = useCallback(
         (u) => {
             if (u.slot !== mySlot) return teamColor(u.slot);
-            if (u.mission?.role === "leadershipFerry") return u.mission.cargo > 0 ? "#5fa8ff" : "#8a8a8a";
+            if (u.mission?.role === "leadershipFerry") return u.mission.cargo > 0 ? "#5fa8ff" : "#a9b6ca";
             if (u.mission?.role === "leadershipEscort") return "#c8c8c8";
             return teamColor(u.slot);
         },
@@ -745,6 +745,7 @@ export default function GameView({
                     visUnits={visUnits}
                     unitHeading={unitHeading}
                     unitColor={unitColor}
+                    relation={relation}
                     labelOf={labelOf}
                     nationName={nationName}
                     selUnit={selUnit}
@@ -913,7 +914,7 @@ export default function GameView({
                 {err && (
                     <div
                         className={cn(
-                            "bg-panel-2 border text-text py-[9px] px-[18px] text-[12.5px] backdrop-blur-[8px] motion-safe:animate-[dbPop_200ms_var(--ease-out)]",
+                            "bg-panel-2 border text-text py-[9px] px-[18px] text-[13px] motion-safe:animate-[dbPop_200ms_var(--ease-out)]",
                             err.kind === "err" ? "border-danger" : "border-line-2",
                         )}
                         role="alert"

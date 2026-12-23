@@ -328,7 +328,7 @@ export default function AdjustablePanel({
                     <button
                         type="button"
                         className={cn(
-                            "pointer-events-auto flex items-center gap-1 h-[19px] px-[7px] bg-panel-solid border border-line text-dim transition-[opacity,color,border-color] duration-[var(--dur-fast)] hover:text-text hover:border-line-2 focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--accent)]",
+                            "pointer-events-auto flex items-center gap-1 h-[19px] px-[7px] bg-panel-solid border border-line text-dim transition-[opacity,color,border-color] duration-[var(--dur-fast)] hover:text-text hover:border-line-2 focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--accent)] rounded-sm",
                             hovered ? "opacity-100" : "opacity-0 focus-visible:opacity-100",
                         )}
                         onClick={openToolbar}
@@ -336,7 +336,7 @@ export default function AdjustablePanel({
                         title={`Adjust ${label}: move, resize, fade, or hide`}
                     >
                         <Icon name="sliders" size={12} />
-                        <span className="text-[10px] font-medium leading-none">Adjust</span>
+                        <span className="text-[12px] font-medium leading-none">Adjust</span>
                     </button>
                 )}
             </div>

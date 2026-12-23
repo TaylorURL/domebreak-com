@@ -4,12 +4,19 @@ import {useEffect, useRef, useState} from "react";
 import {loadJsonAsset} from "../../services/assets/JSONAssetService.js";
 import {useCancellableEffect} from "../lifecycle/useCancellableEffect.js";
 import {toGid3} from "../../constants/countries/ISO3Constants.js";
-import {buildPoliticalTint, conquestOverlay, NEUTRAL_TINT, standingInk} from "../../utils/maps/PoliticalTintUtility.js";
+import {
+    buildNationEdge,
+    buildPoliticalTint,
+    conquestOverlay,
+    NEUTRAL_TINT,
+    standingInk,
+} from "../../utils/maps/PoliticalTintUtility.js";
 
 const EMPTY = "rgba(0,0,0,0)";
 // Stable identity for "no country fully conquered" — the base tint keys its
 // rebuild on this map's identity, so an empty match hands back the same object.
 const EMPTY_CONQUERED = new Map();
+const EMPTY_EDGE = {color: EMPTY, order: 0, ids: []};
 
 export function useOwnershipLayer(w) {
     const cityRegionRef = useRef(null); // cityId -> GID_1 (province)
@@ -22,6 +29,8 @@ export function useOwnershipLayer(w) {
     // The base country fill, as a GID_0 match expression MapLayers paints the
     // country-tint layer with.
     const [tint, setTint] = useState(NEUTRAL_TINT);
+    // The bright borders of the nations in the war, drawn over the plain ones.
+    const [edge, setEdge] = useState(EMPTY_EDGE);
 
     // Static lookup, loaded once. Bump sigRef so the next tick rebuilds once ready.
     useCancellableEffect((t) => {
@@ -68,9 +77,10 @@ export function useOwnershipLayer(w) {
         // Keep the old object when nothing changed, so the country colors don't rebuild.
         setConquered((prev) => (sameConquered(prev, conq) ? prev : conq));
         setTint(buildPoliticalTint({nations: w.nations, mySlot: w.mySlot, conquered: conq}).tint);
+        setEdge(buildNationEdge({nations: w.nations, mySlot: w.mySlot, conquered: conq}));
     }, [w, w.time]);
 
-    return {fill, ids, conquered, tint};
+    return {fill, ids, conquered, tint, edge};
 }
 
 // True when two native-GID_0 -> conqueror-GID_0 maps hold the same entries.

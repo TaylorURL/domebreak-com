@@ -30,7 +30,7 @@ export default function EventLog({world, mySlot}) {
                         r.tone === "danger" ? "text-text" : "text-dim",
                     )}
                 >
-                    <span className="min-w-[40px] font-mono text-[11px] font-medium tabular-nums text-faint">
+                    <span className="min-w-[40px] font-mono text-[12px] font-medium tabular-nums text-faint">
                         {gameTime(r.t)}
                     </span>
                     <i className={cn("db-mark", r.tone === "danger" && "war")} aria-hidden="true" />

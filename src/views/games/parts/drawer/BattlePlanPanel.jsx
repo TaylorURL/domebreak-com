@@ -202,7 +202,7 @@ export default function BattlePlanPanel({world: w, mySlot, bp, onClose}) {
             {plans.length === 0 ? (
                 <div className="flex flex-col items-center gap-4 px-6 py-12 text-center">
                     <Icon name="target" size={34} className="text-dim" strokeWidth={1.4} />
-                    <p className="m-0 text-dim text-[12.5px] leading-[1.5]">
+                    <p className="m-0 text-dim text-[13px] leading-[1.5]">
                         Draw up a plan of attack: pick which of your platforms fire, choose what they hit, set the
                         reach, and arm it. You never have to hunt for units on the map.
                     </p>
@@ -217,7 +217,7 @@ export default function BattlePlanPanel({world: w, mySlot, bp, onClose}) {
                             <input
                                 value={active.name}
                                 onChange={(e) => bp.renamePlan(active.id, e.target.value)}
-                                className="w-full bg-sunk border border-line text-text px-3 py-2 text-[13px] outline-none focus:border-text"
+                                className="w-full bg-sunk border border-line text-text px-3 py-2 text-[13px] outline-none focus:border-text rounded-sm"
                                 aria-label="Plan name"
                             />
                             <div className="flex items-center gap-[6px]">
@@ -261,7 +261,7 @@ export default function BattlePlanPanel({world: w, mySlot, bp, onClose}) {
                                 active.attackerTypes.length > 0 && (
                                     <button
                                         onClick={() => bp.clearAttackerTypes(active.id)}
-                                        className={cn(miniButton(), "px-2 py-0 text-[10.5px]")}
+                                        className={cn(miniButton(), "px-2 py-0 text-[12px]")}
                                     >
                                         Clear
                                     </button>
@@ -269,7 +269,7 @@ export default function BattlePlanPanel({world: w, mySlot, bp, onClose}) {
                             }
                         >
                             {offenseTypes.length === 0 ? (
-                                <p className="m-0 py-2 text-[11.5px] text-faint">
+                                <p className="m-0 py-2 text-[12px] text-faint">
                                     No offensive platforms yet. Build silos, launchers, or ground forces.
                                 </p>
                             ) : (
@@ -285,7 +285,7 @@ export default function BattlePlanPanel({world: w, mySlot, bp, onClose}) {
                                                 onClick={() => bp.toggleAttackerType(active.id, type)}
                                                 title={elsewhere ? `In ${owner.name}, moves here` : undefined}
                                                 tail={
-                                                    <span className="flex-none font-mono text-[11.5px] tabular-nums text-dim">
+                                                    <span className="flex-none font-mono text-[12px] tabular-nums text-dim">
                                                         ×{typeCounts[type] || 0}
                                                     </span>
                                                 }
@@ -296,11 +296,11 @@ export default function BattlePlanPanel({world: w, mySlot, bp, onClose}) {
                                                     className="flex-none text-dim"
                                                 />
                                                 <span className="flex flex-col leading-[1.2] min-w-0 flex-1">
-                                                    <span className="text-[12.5px] text-text truncate">
+                                                    <span className="text-[13px] text-text truncate">
                                                         {unitLabel(type)}
                                                     </span>
                                                     {armamentOf(type) && (
-                                                        <span className="text-[10px] text-faint truncate">
+                                                        <span className="text-[12px] text-faint truncate">
                                                             {armamentOf(type)}
                                                         </span>
                                                     )}
@@ -318,7 +318,7 @@ export default function BattlePlanPanel({world: w, mySlot, bp, onClose}) {
                                 active.targetNations.length > 0 && (
                                     <button
                                         onClick={() => bp.clearTargetNations(active.id)}
-                                        className={cn(miniButton(), "px-2 py-0 text-[10.5px]")}
+                                        className={cn(miniButton(), "px-2 py-0 text-[12px]")}
                                     >
                                         Any
                                     </button>
@@ -326,7 +326,7 @@ export default function BattlePlanPanel({world: w, mySlot, bp, onClose}) {
                             }
                         >
                             {enemyNations.length === 0 ? (
-                                <p className="m-0 py-2 text-[11.5px] text-faint">No rival powers in this match.</p>
+                                <p className="m-0 py-2 text-[12px] text-faint">No rival powers in this match.</p>
                             ) : (
                                 <div className="flex flex-wrap gap-[6px]">
                                     {enemyNations.map((n) => {
@@ -341,7 +341,7 @@ export default function BattlePlanPanel({world: w, mySlot, bp, onClose}) {
                                                         : "At peace. This plan engages it if war breaks out"
                                                 }
                                                 className={cn(
-                                                    "flex items-center gap-[6px] px-2 py-1 border text-[11.5px] font-medium transition-[border-color,background-color] duration-[var(--dur-fast)] ease-out-db",
+                                                    "flex items-center gap-[6px] px-2 py-1 border text-[12px] font-medium transition-[border-color,background-color] duration-[var(--dur-fast)] ease-out-db",
                                                     on
                                                         ? "border-accent bg-accent-soft text-text"
                                                         : "border-line text-dim hover:border-line-2 hover:text-text",
@@ -362,7 +362,7 @@ export default function BattlePlanPanel({world: w, mySlot, bp, onClose}) {
                                     })}
                                 </div>
                             )}
-                            <p className="mt-2 mb-0 text-[10.5px] text-faint leading-[1.4]">
+                            <p className="mt-2 mb-0 text-[12px] text-faint leading-[1.4]">
                                 {active.targetNations.length === 0
                                     ? "Any nation you're at war with. Pick specific powers to strike only them; neutrals are never targeted."
                                     : "Only the selected powers are struck, and only once you're at war with them."}
@@ -375,7 +375,7 @@ export default function BattlePlanPanel({world: w, mySlot, bp, onClose}) {
                                 active.targetTypes.length > 0 && (
                                     <button
                                         onClick={() => bp.clearTargetTypes(active.id)}
-                                        className={cn(miniButton(), "px-2 py-0 text-[10.5px]")}
+                                        className={cn(miniButton(), "px-2 py-0 text-[12px]")}
                                     >
                                         Clear
                                     </button>
@@ -399,7 +399,7 @@ export default function BattlePlanPanel({world: w, mySlot, bp, onClose}) {
                                             tail={
                                                 <span
                                                     className={cn(
-                                                        "flex-none font-mono text-[11.5px] tabular-nums",
+                                                        "flex-none font-mono text-[12px] tabular-nums",
                                                         live > 0 ? "text-dim" : "text-faint",
                                                     )}
                                                 >
@@ -407,7 +407,7 @@ export default function BattlePlanPanel({world: w, mySlot, bp, onClose}) {
                                                 </span>
                                             }
                                         >
-                                            <span className="flex-1 min-w-0 text-[12.5px] text-text truncate">
+                                            <span className="flex-1 min-w-0 text-[13px] text-text truncate">
                                                 {c.label}
                                             </span>
                                         </CheckRow>
@@ -424,7 +424,7 @@ export default function BattlePlanPanel({world: w, mySlot, bp, onClose}) {
                                         <button
                                             onClick={() => bp.patchPlan(active.id, {engagementKm: fitKm})}
                                             title={`Set the dial to ${fmtKm(fitKm)}, the tightest range that still reaches every target this plan can hit`}
-                                            className={cn(miniButton(), "px-2 py-0 text-[10.5px]")}
+                                            className={cn(miniButton(), "px-2 py-0 text-[12px]")}
                                         >
                                             Fit
                                         </button>
@@ -450,7 +450,7 @@ export default function BattlePlanPanel({world: w, mySlot, bp, onClose}) {
                                 )}
                                 aria-label="Engagement range"
                             />
-                            <p className="mt-1 mb-0 text-[10.5px] text-faint leading-[1.4]">
+                            <p className="mt-1 mb-0 text-[12px] text-faint leading-[1.4]">
                                 Attackers hold fire past this range, up to each platform's own reach.
                             </p>
                         </Section>
@@ -462,21 +462,21 @@ export default function BattlePlanPanel({world: w, mySlot, bp, onClose}) {
                                     onClick={() => bp.patchPlan(active.id, {overkill: !active.overkill})}
                                     title="Keep stacking fire on a target past what kills it"
                                 >
-                                    <span className="flex-1 min-w-0 text-[12.5px] text-text">Overkill</span>
+                                    <span className="flex-1 min-w-0 text-[13px] text-text">Overkill</span>
                                 </CheckRow>
                                 <CheckRow
                                     on={active.autoBuild}
                                     onClick={() => bp.patchPlan(active.id, {autoBuild: !active.autoBuild})}
                                     title="Keep your warhead stock topped up for this plan"
                                 >
-                                    <span className="flex-1 min-w-0 text-[12.5px] text-text">Auto-build Munitions</span>
+                                    <span className="flex-1 min-w-0 text-[13px] text-text">Auto-build Munitions</span>
                                 </CheckRow>
                             </div>
                         </Section>
 
                         {solved && (
                             <div className="flex flex-col gap-2 px-4 py-3">
-                                <div className="text-[11.5px] text-dim leading-[1.5]">
+                                <div className="text-[12px] text-dim leading-[1.5]">
                                     <span className="inline-flex items-center gap-[6px] font-mono text-text">
                                         <i
                                             className={cn("db-led", solved.firing > 0 ? "db-led-ok" : "text-faint")}
@@ -523,25 +523,25 @@ export default function BattlePlanPanel({world: w, mySlot, bp, onClose}) {
                                 )}
                                 {armed
                                     ? solved.firing === 0 && (
-                                          <p className="m-0 text-[11px] text-dim leading-[1.4]">
+                                          <p className="m-0 text-[12px] text-dim leading-[1.4]">
                                               Armed and standing by. It engages automatically once a valid target is in
                                               play.
                                           </p>
                                       )
-                                    : reason && <p className="m-0 text-[11px] text-dim leading-[1.4]">{reason}</p>}
+                                    : reason && <p className="m-0 text-[12px] text-dim leading-[1.4]">{reason}</p>}
                                 {/* Warns about missing warheads once the plan fires, unless
                                     Auto-build is already making them. */}
                                 {munitions &&
                                     munitions.want > 0 &&
                                     (munitions.short > 0 ? (
-                                        <p className="m-0 text-[11px] text-text leading-[1.4]">
+                                        <p className="m-0 text-[12px] text-text leading-[1.4]">
                                             Munitions: short {munitions.short} of {munitions.want} warheads
                                             {active.autoBuild
                                                 ? ". Auto-build is topping up."
                                                 : ". Turn on Auto-build or produce them."}
                                         </p>
                                     ) : (
-                                        <p className="m-0 text-[11px] text-good leading-[1.4]">
+                                        <p className="m-0 text-[12px] text-good leading-[1.4]">
                                             Munitions ready, {munitions.want} warheads on hand.
                                         </p>
                                     ))}

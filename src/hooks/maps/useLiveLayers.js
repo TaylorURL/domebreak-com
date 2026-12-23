@@ -38,6 +38,9 @@ const foldStr = (sig, s) => {
     return sig;
 };
 
+// 0 for a small town to 1 for the largest cities. A capital never draws smaller than halfway.
+const citySize = (c) => Math.max(c.cap ? 0.5 : 0, Math.min(1, Math.sqrt((c.pop || c.p || 0) / 9e6)));
+
 // Shared empty FeatureCollection: a stable identity for "nothing to draw", so
 // idle overlays hand the map the same object every tick. Never mutated.
 const EMPTY_FC = {type: "FeatureCollection", features: []};
@@ -105,11 +108,12 @@ export function useLiveLayers({w, mySlot, backdrop, layers, selUnit, teamColor, 
                     properties: {
                         id: c.id,
                         cap: c.cap ? 1 : 0,
+                        size: citySize(c),
                         mine: c.slot === mySlot ? 1 : 0,
                         neutral: active ? 0 : 1, // a bordering neutral the player can annex
                         dead: c.alive ? 0 : 1,
                         vit: c.alive ? vitalityOf(c) : 1,
-                        color: c.alive ? teamColor(c.slot) : "#3a3a3a",
+                        color: c.alive ? teamColor(c.slot) : "#46546b",
                     },
                     geometry: {type: "Point", coordinates: [c.lng, c.lat]},
                 });

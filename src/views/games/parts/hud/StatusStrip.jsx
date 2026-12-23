@@ -80,9 +80,9 @@ function Stat({icon, value, label, delta, score, className, children, ...rest}) 
                 >
                     {value}
                 </div>
-                <div className="mt-[4px] flex items-center gap-[6px] text-[11px] leading-none text-faint">
+                <div className="mt-[4px] flex items-center gap-[6px] text-[12px] leading-none text-faint">
                     {label}
-                    {delta && <span className="font-mono tabular-nums text-[11px] text-dim">{delta}</span>}
+                    {delta && <span className="font-mono tabular-nums text-[12px] text-dim">{delta}</span>}
                 </div>
             </div>
             {children}
@@ -102,9 +102,9 @@ function Gauge({label, read, frac, warn, className, children, ...rest}) {
             )}
             {...rest}
         >
-            <div className="flex items-baseline justify-between gap-3 text-[11px] leading-none text-faint">
+            <div className="flex items-baseline justify-between gap-3 text-[12px] leading-none text-faint">
                 <span>{label}</span>
-                <b className={cn("font-mono text-[11px] font-semibold tabular-nums", warn ? "text-red" : "text-text")}>
+                <b className={cn("font-mono text-[12px] font-semibold tabular-nums", warn ? "text-red" : "text-text")}>
                     {read}
                 </b>
             </div>
@@ -141,9 +141,9 @@ function Breakdown({anchor, title, read, children}) {
         >
             <header className="flex items-center justify-between gap-3 px-[13px] py-[8px]">
                 <span>{title}</span>
-                <span className="font-mono text-[11px] font-semibold tabular-nums text-text">{read}</span>
+                <span className="font-mono text-[12px] font-semibold tabular-nums text-text">{read}</span>
             </header>
-            <div className="px-[13px] pt-[9px] pb-[11px] flex flex-col gap-[6px] text-[11.5px]">{children}</div>
+            <div className="px-[13px] pt-[9px] pb-[11px] flex flex-col gap-[6px] text-[12px]">{children}</div>
         </HudFloat>
     );
 }
@@ -154,7 +154,7 @@ function Line({label, detail, value, tone}) {
         <div className="flex items-start justify-between gap-3">
             <span className="flex flex-col min-w-0">
                 <span className={cn("truncate", tone === "danger" ? "text-red" : "text-dim")}>{label}</span>
-                {detail && <span className="text-[10px] text-faint">{detail}</span>}
+                {detail && <span className="text-[12px] text-faint">{detail}</span>}
             </span>
             <b className={cn("flex-none font-mono tabular-nums", tone === "danger" ? "text-danger" : "text-text")}>
                 {value}
@@ -207,7 +207,7 @@ export default function StatusStrip({world, api, myNation, mySlot, keys, online,
                     <b className="block text-[15px] font-semibold leading-tight truncate">
                         {myNation?.name || "Command"}
                     </b>
-                    <small className="block text-[11px] leading-tight text-faint truncate max-[1401px]:hidden">
+                    <small className="block text-[12px] leading-tight text-faint truncate max-[1401px]:hidden">
                         Your command · {held} of {mine.length} territories
                     </small>
                 </div>
@@ -216,7 +216,7 @@ export default function StatusStrip({world, api, myNation, mySlot, keys, online,
             <div className="flex items-center gap-[18px] max-[1441px]:gap-3 px-[22px] max-[1441px]:px-[14px] border-r border-line">
                 {/* Fixed to the widest date in ch, so the speed control beside it never
                     shifts as the date changes. */}
-                <span className="min-w-[20ch] max-[1441px]:min-w-[14ch] font-mono text-[13.5px] font-medium tabular-nums text-dim whitespace-nowrap">
+                <span className="min-w-[20ch] max-[1441px]:min-w-[14ch] font-mono text-[14px] font-medium tabular-nums text-dim whitespace-nowrap">
                     <b className="font-semibold text-text">
                         <span className="max-[1441px]:hidden">{date}</span>
                         <span className="hidden max-[1441px]:inline">{date.split(",")[0]}</span>
@@ -315,7 +315,7 @@ export default function StatusStrip({world, api, myNation, mySlot, keys, online,
                             rate={popRate}
                             base={pop}
                             label
-                            className="text-[11px] [-webkit-app-region:no-drag]"
+                            className="text-[12px] [-webkit-app-region:no-drag]"
                         />
                     }
                     className="max-[1681px]:hidden"
@@ -339,7 +339,7 @@ export default function StatusStrip({world, api, myNation, mySlot, keys, online,
                     >
                         {info === "lead" && (
                             <Breakdown anchor={leadRef} title="National Leadership" read={`${lead.pct}%`}>
-                                <div className="text-[11px] text-faint">
+                                <div className="text-[12px] text-faint">
                                     {lead.total - lead.lost} of {lead.total} tokens intact
                                 </div>
                                 {lead.atCities.map((c) => (

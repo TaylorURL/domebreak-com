@@ -8,22 +8,14 @@ import SkyLayer from "../maps/SkyLayer.jsx";
 import Explosion from "../maps/Explosion.jsx";
 import KillMark from "../maps/KillMark.jsx";
 import FalloutCloud from "../maps/FalloutCloud.jsx";
-import UnitIcon from "../icons/UnitIcon.jsx";
-import {
-    atWar,
-    createWorld,
-    declareWar,
-    falloutIntensity,
-    UNIT_ICON,
-    UNITS,
-    vitalityOf,
-} from "../../models/worlds/World.js";
+import UnitMark from "../maps/UnitMark.jsx";
+import {atWar, createWorld, declareWar, falloutIntensity, UNIT_ICON, UNITS} from "../../models/worlds/World.js";
 import {buildSetup} from "../../models/games/NewGame.js";
 import {circle, geoCircle, GEODESIC_MAX_KM} from "../../utils/geo/GeodesicUtility.js";
 import {norm01} from "../../utils/math/MathUtility.js";
+import {EXPLOSION_LIFE_MS} from "../../constants/maps/EffectConstants.js";
 import {MAX_SLOTS} from "../../constants/games/GameConstants.js";
 import {useEngine} from "../../hooks/games/useEngine.js";
-import {vitPaint} from "../../utils/vitality/VitalityUtility.js";
 import {buildPoliticalTint, SOLID, standingInk} from "../../utils/maps/PoliticalTintUtility.js";
 
 const CAST_SIZE = MAX_SLOTS; // fill every belligerent slot the engine supports (16)
@@ -116,8 +108,7 @@ function AttractWorld({data, onOver, framed, onReady}) {
     const [explosions, setExplosions] = useState([]);
     const seen = useRef(new Set());
 
-    // One color per nation, as in a real match, used for its land, cities and units: the player's nation
-    // white, enemies red, allies pale blue, others grey.
+    // One color per nation, as in a real match, used for its land, cities and units.
     const relSig = w.nations.reduce((acc, n) => {
         const me = w.nations.find((x) => x.slot === w.mySlot);
         return `${acc}${me?.relations?.[n.slot] ?? ""}${n.active === false ? 0 : 1}${n.wipedOut ? 1 : 0}`;
@@ -128,6 +119,11 @@ function AttractWorld({data, onOver, framed, onReady}) {
         for (const n of w.nations) out[n.slot] = standingInk(n, w.mySlot, me);
         return out;
     }, [relSig, w.nations]);
+    const sideOf = (slot) => {
+        if (slot === w.mySlot) return "own";
+        const rel = w.nations.find((n) => n.slot === w.mySlot)?.relations?.[slot];
+        return rel === "war" ? "hostile" : rel === "ally" ? "ally" : "neutral";
+    };
     const slotColor = (slot) => slotColors[slot] || SOLID.neutral;
 
     // War director: open with several fronts, then keep escalating.
@@ -161,7 +157,7 @@ function AttractWorld({data, onOver, framed, onReady}) {
         if (!fresh.length) return;
         setExplosions((list) => [...list, ...fresh]);
         for (const e of fresh) {
-            setTimeout(() => setExplosions((list) => list.filter((x) => x.id !== e.id)), 850);
+            setTimeout(() => setExplosions((list) => list.filter((x) => x.id !== e.id)), EXPLOSION_LIFE_MS);
         }
     }, [w.time]);
 
@@ -180,9 +176,9 @@ function AttractWorld({data, onOver, framed, onReady}) {
                 1.6,
                 1,
                 3.2,
-                0.8,
+                0.9,
                 5,
-                0.3,
+                0.6,
             ]);
             m.setPaintProperty("country-line", "line-color", line);
         } catch {
@@ -274,7 +270,7 @@ function AttractWorld({data, onOver, framed, onReady}) {
     };
 
     // Cities as standing-colored dots that scar into craters as they die — the
-    // same three-layer treatment (ruin / damage halo / live dot) GameView uses.
+    // same treatment GameView uses, without its damage ring.
     const cityFC = useMemo(
         () => ({
             type: "FeatureCollection",
@@ -283,8 +279,7 @@ function AttractWorld({data, onOver, framed, onReady}) {
                 properties: {
                     cap: c.cap ? 1 : 0,
                     dead: c.alive ? 0 : 1,
-                    vit: c.alive ? vitalityOf(c) : 1,
-                    color: c.alive ? slotColor(c.slot) : "#3a3a3a",
+                    color: c.alive ? slotColor(c.slot) : "#46546b",
                 },
                 geometry: {type: "Point", coordinates: [c.lng, c.lat]},
             })),
@@ -346,75 +341,45 @@ function AttractWorld({data, onOver, framed, onReady}) {
                     }
                 }}
             >
-                {/* Radioactive fallout haze, drawn under the cities so ruins and dots
-                    stay legible on top — same treatment as the live map. */}
                 <Source id="attract-fallout" type="geojson" data={falloutFC}>
                     <Layer
                         id="attract-fallout-haze"
                         type="fill"
-                        paint={{
-                            "fill-color": "#8a8a8a",
-                            "fill-opacity": ["*", ["get", "intensity"], 0.16],
-                        }}
-                    />
-                    <Layer
-                        id="attract-fallout-edge"
-                        type="line"
-                        paint={{
-                            "line-color": "#a3a3a3",
-                            "line-width": 1,
-                            "line-dasharray": [2, 2],
-                            "line-opacity": ["*", ["get", "intensity"], 0.5],
-                        }}
+                        paint={{"fill-color": "#b1bccd", "fill-opacity": ["*", ["get", "intensity"], 0.18]}}
                     />
                 </Source>
 
                 <Source id="attract-src" type="geojson" data={cityFC}>
-                    {/* Destroyed city: a black crater inside a red scar ring. */}
+                    {/* A dead city: embers around a black hole where the lights were. */}
+                    <Layer
+                        id="attract-city-ember"
+                        type="circle"
+                        filter={["==", ["get", "dead"], 1]}
+                        paint={{
+                            "circle-radius": 9,
+                            "circle-color": "#e0574f",
+                            "circle-blur": 0.9,
+                            "circle-opacity": 0.7,
+                        }}
+                    />
                     <Layer
                         id="attract-city-ruin"
                         type="circle"
                         filter={["==", ["get", "dead"], 1]}
                         paint={{
-                            "circle-radius": ["case", ["==", ["get", "cap"], 1], 9, 7],
-                            "circle-color": "#0a0a0a",
-                            "circle-opacity": 0.88,
+                            "circle-radius": 2.6,
+                            "circle-color": "#04060b",
                             "circle-stroke-color": "#e0574f",
-                            "circle-stroke-width": 1.6,
-                            "circle-stroke-opacity": 0.85,
-                        }}
-                    />
-                    {/* Damage halo: green→white→red ring that thickens as a city is hit. */}
-                    <Layer
-                        id="attract-city-health"
-                        type="circle"
-                        filter={["<", ["get", "vit"], 0.999]}
-                        paint={{
-                            "circle-radius": ["case", ["==", ["get", "cap"], 1], 8, 6],
-                            "circle-color": "rgba(0,0,0,0)",
-                            "circle-stroke-width": ["interpolate", ["linear"], ["get", "vit"], 0, 3, 1, 0.6],
-                            "circle-stroke-color": vitPaint(),
-                            "circle-stroke-opacity": [
-                                "interpolate",
-                                ["linear"],
-                                ["get", "vit"],
-                                0,
-                                0.95,
-                                0.9,
-                                0.85,
-                                1,
-                                0,
-                            ],
+                            "circle-stroke-width": 1.2,
                         }}
                     />
                     <Layer
                         id="attract-cities"
                         type="circle"
+                        filter={["==", ["get", "dead"], 0]}
                         paint={{
-                            "circle-radius": ["case", ["==", ["get", "cap"], 1], 5, 3],
+                            "circle-radius": ["case", ["==", ["get", "cap"], 1], 2.6, 1.5],
                             "circle-color": ["get", "color"],
-                            "circle-stroke-color": "#000000",
-                            "circle-stroke-width": 0.6,
                         }}
                     />
                 </Source>
@@ -429,13 +394,12 @@ function AttractWorld({data, onOver, framed, onReady}) {
                         const orbital = !!def.orbital;
                         const alt = air ? u.alt || 0 : 0;
                         const heading = unitHeading(u);
-                        const iconStyle = {};
-                        if (heading != null) iconStyle.transform = `rotate(${heading}deg)`;
-                        if (air) {
-                            iconStyle.opacity = u.vis ?? 1; // engine drives fade-in on takeoff / out on landing
-                            iconStyle.transform =
-                                `${iconStyle.transform || ""} scale(${(0.7 + alt * 0.3).toFixed(3)})`.trim();
-                        }
+                        const lift = air
+                            ? {
+                                  opacity: u.vis ?? 1, // the engine drives the fade on takeoff and landing
+                                  transform: `rotate(${heading ?? 0}deg) scale(${(0.7 + alt * 0.3).toFixed(3)})`,
+                              }
+                            : undefined;
                         // Orbital assets float above the surface (like the live map) so a
                         // satellite reads as being in orbit rather than sitting on land.
                         const offset = orbital
@@ -452,17 +416,16 @@ function AttractWorld({data, onOver, framed, onReady}) {
                                 opacityWhenCovered="0"
                                 offset={offset}
                             >
-                                <div className="grid place-items-center [filter:drop-shadow(0_0_3px_rgba(0,0,0,0.9))_drop-shadow(0_1px_2px_#000)] opacity-(--db-unit-opacity,1)">
-                                    <span
-                                        className={`inline-flex transition-transform duration-[170ms] ease-linear${orbital ? " db-orbital" : ""}`}
-                                        style={Object.keys(iconStyle).length ? iconStyle : undefined}
-                                    >
-                                        <UnitIcon
-                                            name={UNIT_ICON[u.type]}
-                                            color={slotColor(u.slot)}
-                                            size={air ? 16 : orbital ? 18 : 22}
-                                        />
-                                    </span>
+                                <div className="grid place-items-center opacity-(--db-unit-opacity,1)">
+                                    <UnitMark
+                                        name={UNIT_ICON[u.type]}
+                                        side={sideOf(u.slot)}
+                                        air={air}
+                                        orbital={orbital}
+                                        color={slotColor(u.slot)}
+                                        turn={heading}
+                                        style={lift}
+                                    />
                                 </div>
                             </Marker>
                         );
@@ -487,7 +450,7 @@ function AttractWorld({data, onOver, framed, onReady}) {
                         opacityWhenCovered="0"
                         offset={[0, -(e.alt || 0) * 70]}
                     >
-                        {e.kind === "kill" ? <KillMark /> : <Explosion kind={e.kind} />}
+                        {e.kind === "kill" ? <KillMark /> : <Explosion kind={e.kind} life={EXPLOSION_LIFE_MS} />}
                     </Marker>
                 ))}
             </WorldMap>
@@ -516,7 +479,6 @@ export default function AttractSim({data, framed, onReady}) {
                 onReady={gen === 0 ? onReady : undefined}
                 onOver={() => setTimeout(() => setGen((g) => g + 1), 4000)}
             />
-            <div className="absolute inset-0 bg-[rgba(0,0,0,0.26)]" />
         </div>
     );
 }

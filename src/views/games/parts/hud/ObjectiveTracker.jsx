@@ -26,7 +26,7 @@ export default function ObjectiveTracker({world, mySlot, onOpenGoals}) {
             role="region"
             aria-label="Objective tracker"
         >
-            <div className="flex items-center gap-2 text-[11.5px] leading-none text-faint">
+            <div className="flex items-center gap-2 text-[12px] leading-none text-faint">
                 <Icon name="target" size={15} className="text-text" />
                 <b className="font-medium text-dim">
                     {current ? `Objective ${objectives.indexOf(current) + 1} of ${objectives.length}` : "Objectives"}

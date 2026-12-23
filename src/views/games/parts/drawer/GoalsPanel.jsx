@@ -55,14 +55,14 @@ export default function GoalsPanel({world, mySlot, onClose}) {
                     <li key={o.id} className="px-4 py-3 border-b border-line">
                         <div className="flex items-start gap-[10px]">
                             <span
-                                className="flex-none mt-[1px] w-[20px] h-[20px] grid place-items-center border border-line text-dim font-mono text-[10px] font-semibold tabular-nums"
+                                className="flex-none mt-[1px] w-[20px] h-[20px] grid place-items-center border border-line text-dim font-mono text-[12px] font-semibold tabular-nums rounded-sm"
                                 aria-hidden="true"
                             >
                                 {i + 1}
                             </span>
                             <div className="min-w-0 flex-1">
                                 <div className="font-semibold text-[13px] leading-tight text-text">{o.title}</div>
-                                <div className="mt-[2px] text-[11px] leading-snug text-faint">{o.blurb}</div>
+                                <div className="mt-[2px] text-[12px] leading-snug text-faint">{o.blurb}</div>
                                 <ul className="m-0 mt-[9px] p-0 list-none flex flex-col gap-[7px]">
                                     {o.tasks.map((t) => (
                                         <li key={t.id}>
@@ -88,7 +88,7 @@ export default function GoalsPanel({world, mySlot, onClose}) {
                                                 </span>
                                                 <span
                                                     className={cn(
-                                                        "flex-none font-mono text-[11px] tabular-nums",
+                                                        "flex-none font-mono text-[12px] tabular-nums",
                                                         t.done ? "text-good" : "text-dim",
                                                     )}
                                                 >
@@ -117,14 +117,14 @@ export default function GoalsPanel({world, mySlot, onClose}) {
                         {queued.map((o, i) => (
                             <li key={o.id} className="flex items-start gap-[10px]">
                                 <span
-                                    className="flex-none mt-[1px] w-[20px] h-[20px] grid place-items-center border border-line text-faint font-mono text-[10px] tabular-nums"
+                                    className="flex-none mt-[1px] w-[20px] h-[20px] grid place-items-center border border-line text-faint font-mono text-[12px] tabular-nums rounded-sm"
                                     aria-hidden="true"
                                 >
                                     {inHand.length + i + 1}
                                 </span>
                                 <div className="min-w-0 flex-1">
-                                    <div className="font-medium text-[12.5px] leading-tight text-dim">{o.title}</div>
-                                    <div className="mt-[2px] text-[10.5px] leading-snug text-faint">{o.blurb}</div>
+                                    <div className="font-medium text-[13px] leading-tight text-dim">{o.title}</div>
+                                    <div className="mt-[2px] text-[12px] leading-snug text-faint">{o.blurb}</div>
                                 </div>
                             </li>
                         ))}
@@ -143,7 +143,7 @@ export default function GoalsPanel({world, mySlot, onClose}) {
                     >
                         <Icon name="check" size={12} className="flex-none text-good" strokeWidth={2.2} />
                         <span className="db-sec">Completed</span>
-                        <span className="font-mono text-[11px] tabular-nums text-good">{completed.length}</span>
+                        <span className="font-mono text-[12px] tabular-nums text-good">{completed.length}</span>
                         <Icon
                             name="chevron-down"
                             size={13}
@@ -161,10 +161,8 @@ export default function GoalsPanel({world, mySlot, onClose}) {
                                         <Icon name="check" size={12} strokeWidth={2.4} />
                                     </span>
                                     <div className="min-w-0 flex-1">
-                                        <div className="font-medium text-[12.5px] leading-tight text-dim">
-                                            {o.title}
-                                        </div>
-                                        <div className="mt-[1px] text-[10.5px] leading-snug text-faint">{o.blurb}</div>
+                                        <div className="font-medium text-[13px] leading-tight text-dim">{o.title}</div>
+                                        <div className="mt-[1px] text-[12px] leading-snug text-faint">{o.blurb}</div>
                                     </div>
                                 </li>
                             ))}

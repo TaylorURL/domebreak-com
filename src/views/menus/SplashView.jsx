@@ -58,7 +58,7 @@ export default function SplashView({reduceMotion, onDone}) {
                 </div>
             )}
             <div
-                className="absolute bottom-5 left-0 right-0 text-center text-[11px] font-medium text-faint"
+                className="absolute bottom-5 left-0 right-0 text-center text-[12px] font-medium text-faint"
                 role="button"
                 tabIndex={0}
                 aria-label="Skip intro"

@@ -2,12 +2,13 @@
 // stable props, so a marker that hasn't changed costs almost nothing.
 import {memo, useMemo, useRef} from "react";
 import {Marker} from "react-map-gl/maplibre";
-import UnitIcon from "../../../../components/icons/UnitIcon.jsx";
+import UnitMark from "../../../../components/maps/UnitMark.jsx";
 import Explosion from "../../../../components/maps/Explosion.jsx";
 import KillMark from "../../../../components/maps/KillMark.jsx";
 import FalloutCloud from "../../../../components/maps/FalloutCloud.jsx";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 import {falloutIntensity, UNIT_ICON, UNITS} from "../../../../models/worlds/World.js";
+import {EXPLOSION_LIFE_MS} from "../../../../constants/maps/EffectConstants.js";
 import {fmtPct} from "../../../../utils/formatting/FormatUtility.js";
 
 // Pixels a satellite rises per unit of def.orbitLift, so it looks in orbit, not on the map.
@@ -16,6 +17,8 @@ const ORBIT_LIFT_PX = 34;
 // Icons turn in steps of this many degrees, smoothed by CSS, so a turning unit re-renders
 // a few times instead of every frame.
 const HEADING_STEP_DEG = 2;
+
+const SIDE_OF = {war: "hostile", ally: "ally"};
 
 // Quantize a continuously-varying visual input (altitude, fade, intensity) so
 // it only changes identity when the difference could actually show on screen.
@@ -43,7 +46,7 @@ const CaptureMarker = memo(function CaptureMarker({lng, lat, pct, col, label}) {
         () => (
             <div className="pointer-events-none flex flex-col items-center gap-[3px]" aria-hidden="true">
                 <div
-                    className="flex items-center gap-1.5 px-1.5 py-[2px] bg-[rgba(0,0,0,0.82)] border backdrop-blur-[3px] text-[10px] leading-[1.5] whitespace-nowrap"
+                    className="flex items-center gap-1.5 px-1.5 py-[2px] bg-panel-solid rounded-sm border text-[12px] leading-[1.5] whitespace-nowrap"
                     style={{borderColor: col, color: col}}
                 >
                     <b className="font-mono tabular-nums font-semibold">{pct}%</b>
@@ -79,17 +82,16 @@ const UnitMarker = memo(function UnitMarker({
     lift,
     selected,
     color,
+    side,
     labelOf,
     nationName,
     events,
 }) {
     const children = useMemo(() => {
         const iconStyle = {};
-        // Ground units are drawn from above, so they turn to the exact heading.
-        if (heading != null) iconStyle.transform = `rotate(${heading}deg)`;
         if (air) {
             iconStyle.opacity = vis; // engine drives fade-in on takeoff / out on landing
-            iconStyle.transform = `${iconStyle.transform || ""} scale(${(0.7 + alt * 0.3).toFixed(3)})`.trim(); // rises off the deck
+            iconStyle.transform = `rotate(${heading ?? 0}deg) scale(${(0.7 + alt * 0.3).toFixed(3)})`; // rises off the deck
         }
         const label = labelOf(type, slot);
         return (
@@ -97,8 +99,8 @@ const UnitMarker = memo(function UnitMarker({
                 className={cn(
                     // GameView's right-click handler skips db-unit, so a unit always gets the
                     // unit menu, not the menu for a city under it.
-                    "db-unit relative grid place-items-center cursor-pointer [filter:drop-shadow(0_0_3px_rgba(0,0,0,0.9))_drop-shadow(0_1px_2px_#000)] opacity-(--db-unit-opacity,1)",
-                    selected && "scale-[1.35] transition-transform duration-[140ms] ease-out-db",
+                    "db-unit relative grid place-items-center cursor-pointer opacity-(--db-unit-opacity,1)",
+                    selected && "scale-[1.25] z-1 transition-transform duration-[140ms] ease-out-db",
                 )}
                 title={label}
                 aria-label={`${label}, ${nationName(slot)}`}
@@ -108,21 +110,21 @@ const UnitMarker = memo(function UnitMarker({
                 onMouseMove={(e) => events.move(id, e)}
                 onMouseLeave={() => events.leave(id)}
             >
-                <span
-                    className={cn(
-                        "inline-flex transition-transform duration-[170ms] ease-linear",
-                        orbital && "db-orbital",
-                    )}
-                    style={Object.keys(iconStyle).length ? iconStyle : undefined}
-                >
-                    <UnitIcon name={UNIT_ICON[type]} color={color} size={air ? 16 : orbital ? 18 : 22} />
-                </span>
+                <UnitMark
+                    name={UNIT_ICON[type]}
+                    side={side}
+                    air={air}
+                    orbital={orbital}
+                    color={color}
+                    turn={heading}
+                    style={air ? iconStyle : undefined}
+                />
                 {/* Outside the rotating icon, so the box stays square to the screen whatever
                     way the unit faces. */}
                 {selected && SELECTION_MARK}
             </div>
         );
-    }, [id, type, slot, air, alt, vis, heading, orbital, selected, color, labelOf, nationName, events]);
+    }, [id, type, slot, air, alt, vis, heading, orbital, selected, color, side, labelOf, nationName, events]);
     // Satellites float above their ground spot by orbitLift pixels, on the flat map and
     // the globe alike.
     const offset = useMemo(() => (orbital ? [0, -lift] : air ? [0, -alt * 30] : undefined), [orbital, lift, air, alt]);
@@ -145,7 +147,10 @@ const FalloutMarker = memo(function FalloutMarker({lng, lat, intensity}) {
 
 // One explosion. Its props never change, so it renders once.
 const ExplosionMarker = memo(function ExplosionMarker({lng, lat, alt, kind}) {
-    const children = useMemo(() => (kind === "kill" ? <KillMark /> : <Explosion kind={kind} />), [kind]);
+    const children = useMemo(
+        () => (kind === "kill" ? <KillMark /> : <Explosion kind={kind} life={EXPLOSION_LIFE_MS} />),
+        [kind],
+    );
     const offset = useMemo(() => [0, -alt * 70], [alt]);
     return (
         <Marker longitude={lng} latitude={lat} anchor="center" opacityWhenCovered="0" offset={offset}>
@@ -162,6 +167,7 @@ export default function MapMarkers({
     visUnits,
     unitHeading,
     unitColor,
+    relation,
     labelOf,
     nationName,
     selUnit,
@@ -256,6 +262,7 @@ export default function MapMarkers({
                         lift={orbital ? Math.round((def.orbitLift || 1) * ORBIT_LIFT_PX) : 0}
                         selected={u.id === selUnit}
                         color={unitColor(u)}
+                        side={u.slot === mySlot ? "own" : SIDE_OF[relation(u.slot)] || "neutral"}
                         labelOf={labelOf}
                         nationName={nationName}
                         events={unitEvents}

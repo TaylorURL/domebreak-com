@@ -106,7 +106,7 @@ export default function WarOutcomeModal({world, api, pop: popOverride, onDismiss
                 )}
             >
                 {foeNation?.iso && (
-                    <span className="mx-auto mb-4 grid place-items-center w-[74px] h-[50px] overflow-hidden border border-line bg-sunk [&>*]:w-full [&>*]:h-full [&>*]:object-cover">
+                    <span className="mx-auto mb-4 grid place-items-center w-[74px] h-[50px] overflow-hidden border border-line bg-sunk [&>*]:w-full [&>*]:h-full [&>*]:object-cover rounded-sm">
                         <Flag iso={foeNation.iso} className="text-[26px]" />
                     </span>
                 )}

@@ -7,7 +7,7 @@ import {norm01} from "../../utils/math/MathUtility.js";
 import {safeMap} from "../../utils/maps/SafeMapUtility.js";
 
 // Units fade out as the camera zooms out: fully shown at UNIT_FADE_ZOOM[1], gone by UNIT_FADE_ZOOM[0].
-const UNIT_FADE_ZOOM = [1.8, 3.0];
+const UNIT_FADE_ZOOM = [1.2, 2.1];
 
 export function useMapVisualEffects({mapRef, layers, mapReady, labels}) {
     // Countries layer visibility (keep fill queryable at opacity 0 so land/water tests still work).

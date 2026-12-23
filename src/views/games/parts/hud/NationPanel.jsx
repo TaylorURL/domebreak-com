@@ -36,7 +36,7 @@ function Stat({label, value}) {
             <span className="font-mono tabular-nums text-[14px] font-semibold leading-none text-text inline-flex items-center gap-1">
                 {value}
             </span>
-            <span className="text-[10px] leading-none text-faint truncate">{label}</span>
+            <span className="text-[12px] leading-none text-faint truncate">{label}</span>
         </div>
     );
 }
@@ -118,7 +118,7 @@ export default function NationPanel({world, mySlot, myNation, onFocus, onClose})
                     value={
                         <>
                             {fmtPop(view.pop)}
-                            <PopTrend rate={view.popRate} base={view.pop} className="text-[11px]" />
+                            <PopTrend rate={view.popRate} base={view.pop} className="text-[12px]" />
                         </>
                     }
                 />
@@ -133,7 +133,7 @@ export default function NationPanel({world, mySlot, myNation, onFocus, onClose})
             >
                 <div className="flex items-baseline justify-between gap-2 mb-[7px]">
                     <span className="db-sec">Industry (used / cap)</span>
-                    <span className="font-mono text-[11px] tabular-nums text-dim whitespace-nowrap">
+                    <span className="font-mono text-[12px] tabular-nums text-dim whitespace-nowrap">
                         {indUsed}
                         <span className="text-faint">/{view.indCap}</span> · +{view.indOut.toFixed(1)}/s
                     </span>
@@ -143,7 +143,7 @@ export default function NationPanel({world, mySlot, myNation, onFocus, onClose})
 
             <div className="px-4 pt-3 pb-1">
                 <input
-                    className={cn(input(), "px-3 py-2 text-[12.5px]")}
+                    className={cn(input(), "px-3 py-2 text-[13px]")}
                     placeholder="Search territories"
                     value={q}
                     onChange={(e) => setQ(e.target.value)}
@@ -166,28 +166,28 @@ export default function NationPanel({world, mySlot, myNation, onFocus, onClose})
                             title={`Focus ${c.name}`}
                         >
                             <span className="flex flex-col leading-[1.25] min-w-0">
-                                <span className="flex items-center gap-1 text-[12.5px] text-text min-w-0">
+                                <span className="flex items-center gap-1 text-[13px] text-text min-w-0">
                                     {!!c.cap && (
                                         <Icon name="star" size={10} className="text-text flex-none" title="Capital" />
                                     )}
                                     <span className="truncate">{c.name}</span>
                                 </span>
-                                {c.state && <span className="text-[10px] text-faint truncate">{c.state}</span>}
+                                {c.state && <span className="text-[12px] text-faint truncate">{c.state}</span>}
                             </span>
                             <span className="flex items-center gap-[10px] flex-none">
-                                <span className="font-mono text-[11px] tabular-nums text-dim inline-flex items-center gap-[3px]">
+                                <span className="font-mono text-[12px] tabular-nums text-dim inline-flex items-center gap-[3px]">
                                     {c.alive ? fmtPop((c.pop || 0) * v) : "—"}
                                     {c.alive && view.standing && (c.pop || 0) > 0 && c.hp < c.maxHp && (
                                         <PopTrend
                                             up
                                             title="Rebuilding: population recovers as the city heals"
-                                            className="text-[9px]"
+                                            className="text-[12px]"
                                         />
                                     )}
                                 </span>
                                 <span
                                     className={cn(
-                                        "inline-flex items-center gap-[5px] w-[76px] text-[10.5px] px-[6px] py-[2px] border border-line",
+                                        "inline-flex items-center gap-[5px] w-[76px] text-[12px] px-[6px] py-[2px] border border-line rounded-sm",
                                         pillTone[st.key],
                                     )}
                                 >

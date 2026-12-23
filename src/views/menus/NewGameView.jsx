@@ -8,7 +8,7 @@ import {plural} from "../../utils/formatting/FormatUtility.js";
 // The "You" seat on the nation you will command: the accent's fill step, the
 // one blue that carries white ink.
 const YOU_TAG =
-    "flex-none min-w-[34px] text-center text-[10.5px] font-semibold px-2 py-[3px] rounded-none border border-accent-fill bg-accent-fill text-accent-ink";
+    "flex-none min-w-[34px] text-center text-[12px] font-semibold px-2 py-[3px] rounded-sm border border-accent-fill bg-accent-fill text-accent-ink";
 
 // How many cities a nation holds, said in words: the figure in mono and the
 // noun it counts in faint beside it, so a bare number never stands alone.
@@ -43,7 +43,7 @@ export default function NewGameView({data, onStart, onBack, settings}) {
     const sel = data?.countries.find((c) => c.iso === iso);
     const countryRow = (active) =>
         cn(
-            "flex items-center gap-2.5 px-2.5 py-2 rounded-none border text-left text-text transition-colors duration-[var(--dur-fast)]",
+            "flex items-center gap-2.5 px-2.5 py-2 rounded-sm border text-left text-text transition-colors duration-[var(--dur-fast)]",
             active
                 ? "border-accent bg-accent-soft"
                 : "border-transparent bg-transparent hover:border-line hover:bg-[rgba(255,255,255,0.04)]",
@@ -69,7 +69,7 @@ export default function NewGameView({data, onStart, onBack, settings}) {
                     )}
                 </div>
                 <div
-                    className="db-country-list flex flex-col gap-1 max-h-[34vh] overflow-auto mt-1.5 border border-line p-1.5 bg-sunk"
+                    className="db-country-list flex flex-col gap-1 max-h-[34vh] overflow-auto mt-1.5 border border-line p-1.5 bg-sunk rounded-sm"
                     role="list"
                     aria-labelledby="db-newgame-nation-label"
                 >
@@ -120,7 +120,7 @@ export default function NewGameView({data, onStart, onBack, settings}) {
                 />
                 {searchList.length > 0 && (
                     <div
-                        className="db-country-list flex flex-col gap-1 max-h-[34vh] overflow-auto mt-1.5 border border-line p-1.5 bg-sunk"
+                        className="db-country-list flex flex-col gap-1 max-h-[34vh] overflow-auto mt-1.5 border border-line p-1.5 bg-sunk rounded-sm"
                         role="list"
                         style={{maxHeight: "18vh"}}
                     >
@@ -147,7 +147,7 @@ export default function NewGameView({data, onStart, onBack, settings}) {
                     </div>
                 )}
                 {sel && (
-                    <p className="mt-3.5 text-[11px] text-dim">
+                    <p className="mt-3.5 text-[12px] text-dim">
                         Every rival power is a live AI, at{" "}
                         <span className="font-mono tabular-nums">{settings?.speed ?? 1}&times;</span> speed on the{" "}
                         {(settings?.globe ?? true) ? "globe" : "flat"} view.

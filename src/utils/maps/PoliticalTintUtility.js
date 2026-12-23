@@ -1,38 +1,37 @@
 // Shared by the game map and the menu background so they color nations the same.
-// Countries are greys by relation; only allies (pale blue) and enemies (red) get color.
+// The player's land is blue, allies pale blue and enemies red; everyone else stays unlit.
 import {toGid3} from "../../constants/countries/ISO3Constants.js";
 import {indexBy} from "../collections/CollectionUtility.js";
 
 // Each relation has its own alpha, so one zoom curve can set the whole layer's opacity.
 export const TINT = {
-    mine: "rgba(255,255,255,0.34)",
-    ally: "rgba(95,168,255,0.26)",
-    war: "rgba(224,87,79,0.28)",
-    peace: "rgba(255,255,255,0.12)",
-    neutral: "rgba(0,0,0,0.34)",
-    wiped: "rgba(0,0,0,0.58)",
+    mine: "rgba(61,118,255,0.3)",
+    ally: "rgba(158,203,255,0.13)",
+    war: "rgba(224,87,79,0.27)",
+    peace: "rgba(158,180,215,0.06)",
+    neutral: "rgba(4,8,16,0.3)",
+    wiped: "rgba(4,6,11,0.6)",
 };
 
-// The national border under the same standing: a hairline, one step brighter
-// than the fill it encloses.
+// The national border under the same standing, brighter than the fill it encloses.
 export const LINE = {
-    mine: "#d0d0d0",
-    ally: "#5f7ea8",
-    war: "#96524c",
-    peace: "#6e6e6e",
-    neutral: "#3a3a3a",
-    wiped: "#2a2a2a",
+    mine: "#b9d0ff",
+    ally: "#5fa8ff",
+    war: "#e0574f",
+    peace: "#8492a8",
+    neutral: "#46546b",
+    wiped: "#2a3444",
 };
 
 // The same standings as opaque colours, for the overlays that carry their own
 // opacity curve: the captured-province recolor and the diplomacy filter.
 export const SOLID = {
-    mine: "#cfcfcf",
-    ally: "#5fa8ff",
+    mine: "#3d76ff",
+    ally: "#9ecbff",
     war: "#e0574f",
-    peace: "#8a8a8a",
-    neutral: "#4a4a4a",
-    wiped: "#262626",
+    peace: "#8492a8",
+    neutral: "#46546b",
+    wiped: "#1a212d",
 };
 
 // Neutral and knocked-out land, named on their own because they are also the fallbacks.
@@ -81,6 +80,36 @@ export function buildPoliticalTint({nations = [], mySlot, conquered} = {}) {
     return {
         line: line.length ? ["match", ["get", "GID_0"], ...line, NEUTRAL_LINE] : NEUTRAL_LINE,
         tint: tint.length ? ["match", ["get", "GID_0"], ...tint, NEUTRAL_TINT] : NEUTRAL_TINT,
+    };
+}
+
+// Where two bright borders meet, the higher one is drawn: the player's, then an enemy's, then an ally's.
+const EDGE_ORDER = {mine: 3, war: 2, ally: 1};
+
+// The borders worth lighting: the player's, enemies' and allies'. Everyone else keeps the plain line.
+export function buildNationEdge({nations = [], mySlot, conquered} = {}) {
+    const me = nations.find((n) => n.slot === mySlot);
+    const keyByGid = new Map();
+    for (const n of nations) {
+        const gid = toGid3(n.iso);
+        if (gid) keyByGid.set(gid, standingKey(n, mySlot, me));
+    }
+    for (const [gid, ownerGid] of conquered || [])
+        if (keyByGid.has(ownerGid)) keyByGid.set(gid, keyByGid.get(ownerGid));
+    const color = [],
+        order = [],
+        ids = [];
+    for (const [gid, key] of keyByGid) {
+        if (!EDGE_ORDER[key]) continue;
+        color.push(gid, LINE[key]);
+        order.push(gid, EDGE_ORDER[key]);
+        ids.push(gid);
+    }
+    if (!ids.length) return {color: NEUTRAL_LINE, order: 0, ids};
+    return {
+        color: ["match", ["get", "GID_0"], ...color, NEUTRAL_LINE],
+        order: ["match", ["get", "GID_0"], ...order, 0],
+        ids,
     };
 }
 

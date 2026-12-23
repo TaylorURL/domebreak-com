@@ -1,5 +1,5 @@
-/*! The game map (MapLibre with PMTiles, globe or flat), in black and white. Layers from bottom to top:
- * black base, terrain (only when zoomed in), ocean by depth, then country fills and borders. */
+/*! The game map (MapLibre with PMTiles, globe or flat): the Earth at dusk. Layers from bottom to top: the
+ * baked planet (sea floor, land relief and city lights), the day and night wash, country fills and borders. */
 import {useCallback, useEffect, useMemo, useRef} from "react";
 import maplibregl from "maplibre-gl";
 import {Protocol} from "pmtiles";
@@ -7,8 +7,9 @@ import {Protocol} from "pmtiles";
 // and break the whole map.
 import MapGL from "react-map-gl/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
-import {startWater} from "../../services/maps/WaterAnimationService.js";
-import {COUNTRY_FILL_OPACITY} from "../../constants/maps/MapPaintConstants.js";
+import {nightShade, startAtmosphere} from "../../services/maps/AtmosphereService.js";
+import {COUNTRY_FILL_OPACITY, COUNTRY_TINT_OPACITY} from "../../constants/maps/MapPaintConstants.js";
+import {NEUTRAL_LINE, NEUTRAL_TINT} from "../../utils/maps/PoliticalTintUtility.js";
 import {WORLD_ZOOM} from "../../constants/games/GameConstants.js";
 
 let pmtilesRegistered = false;
@@ -87,57 +88,38 @@ function tilesUrl(name) {
     return `pmtiles://${base}/${name}.pmtiles`;
 }
 
-function assetUrl(name) {
-    const base = typeof window !== "undefined" ? window.location.origin : "";
-    return `${base}/assets/${name}`;
-}
-
-// Web-Mercator clamp latitude — the relief image was reprojected to span exactly
-// this, so its corners line up with the mercator vector tiles.
+// Web-Mercator clamp latitude, so the night picture lines up with the map tiles.
 const MERC_LAT = 85.05112878;
 
-// Ocean grey by depth band, from dark grey at the shelf (0) to black in the deepest water (6).
-const OCEAN_DEPTH_COLOR = [
-    "match",
-    ["get", "depth"],
-    0,
-    "#2b2b2b",
-    1,
-    "#242424",
-    2,
-    "#1e1e1e",
-    3,
-    "#181818",
-    4,
-    "#131313",
-    5,
-    "#0e0e0e",
-    6,
-    "#080808",
-    "#181818",
+const COUNTRY_LINE_WIDTH = ["interpolate", ["linear"], ["zoom"], 2, 0.5, 6, 1.1];
+
+// How big unit badges and bursts are drawn at each zoom, as [zoom, badge, burst]. They shrink with the planet
+// so a pulled back view stays readable.
+const ZOOM_SCALE = [
+    [1.5, 0.36, 0.3],
+    [2.6, 0.52, 0.5],
+    [3.6, 0.78, 0.78],
+    [5, 1, 1.05],
+    [7, 1.35, 1.7],
 ];
 
-// Level-of-detail: far out keep the current flat command-map look; zooming in
-// fades the real relief in and thins the political wash so terrain shows through.
-const RELIEF_OPACITY = ["interpolate", ["linear"], ["zoom"], 3.2, 0, 3.9, 0.2, 5.5, 0.92];
-const REGIONS_FILL_OPACITY = ["interpolate", ["linear"], ["zoom"], 3, 0.85, 4, 0.82, 5.5, 0.42];
-// Far out, land is a light grey that clearly reads against the near-black ocean;
-// as you zoom in and the real (desaturated) relief fades up, land settles darker.
-const COUNTRY_FILL_COLOR = [
-    "interpolate",
-    ["linear"],
-    ["zoom"],
-    2,
-    "#6e6e6e",
-    3.2,
-    "#4a4a4a",
-    4.2,
-    "#383838",
-    5.5,
-    "#2c2c2c",
-];
-const COUNTRY_LINE_COLOR = ["interpolate", ["linear"], ["zoom"], 2, "#9a9a9a", 4, "#666666", 6, "#444444"];
-const COUNTRY_LINE_WIDTH = ["interpolate", ["linear"], ["zoom"], 2, 0.6, 6, 1.2];
+// Set as CSS variables on the map, so zooming resizes every marker without a React render.
+function scaleWithZoom(map) {
+    const z = Math.min(Math.max(map.getZoom(), ZOOM_SCALE[0][0]), ZOOM_SCALE.at(-1)[0]);
+    const i = Math.max(
+        1,
+        ZOOM_SCALE.findIndex((s) => z <= s[0]),
+    );
+    const [z0, unit0, fx0] = ZOOM_SCALE[i - 1],
+        [z1, unit1, fx1] = ZOOM_SCALE[i];
+    const t = (z - z0) / (z1 - z0);
+    const style = map.getContainer().style;
+    style.setProperty("--db-unit-scale", (unit0 + (unit1 - unit0) * t).toFixed(2));
+    style.setProperty("--db-fx-scale", (fx0 + (fx1 - fx0) * t).toFixed(2));
+}
+
+// The longitude the opening view of the menu and lobby stands over.
+const START_LNG = 12;
 
 function buildStyle(globe) {
     return {
@@ -146,10 +128,11 @@ function buildStyle(globe) {
         // switches it.
         projection: {type: globe ? "globe" : "mercator"},
         sources: {
-            relief: {
+            // Eight thousand pixels around, cut into tiles so only the part on screen is held in memory.
+            earth: {type: "raster", url: tilesUrl("earth"), tileSize: 512},
+            night: {
                 type: "image",
-                // WebP is 55% the size of the old JPEG, which was the largest file on the landing page.
-                url: assetUrl("relief.webp"),
+                url: nightShade(START_LNG),
                 coordinates: [
                     [-180, MERC_LAT],
                     [180, MERC_LAT],
@@ -157,76 +140,34 @@ function buildStyle(globe) {
                     [-180, -MERC_LAT],
                 ],
             },
-            bathymetry: {type: "geojson", data: assetUrl("bathymetry.geojson")},
             countries: {type: "vector", url: tilesUrl("countries")},
-            regions: {type: "vector", url: tilesUrl("regions")},
         },
         layers: [
-            {id: "bg", type: "background", paint: {"background-color": "#000000"}},
-            // Real geography, fully desaturated to greyscale so it reads as a mono command map.
+            {id: "bg", type: "background", paint: {"background-color": "#070f1d"}},
             {
                 id: "relief",
                 type: "raster",
-                source: "relief",
-                paint: {
-                    "raster-opacity": RELIEF_OPACITY,
-                    "raster-saturation": -1,
-                    "raster-brightness-max": 0.82,
-                    "raster-contrast": 0.08,
-                    "raster-resampling": "linear",
-                    "raster-fade-duration": 250,
-                },
+                source: "earth",
+                paint: {"raster-resampling": "linear", "raster-fade-duration": 200},
             },
-            // Depth-graded ocean (opaque — also masks the relief's flat sea).
-            {
-                id: "ocean-depth",
-                type: "fill",
-                source: "bathymetry",
-                paint: {"fill-color": OCEAN_DEPTH_COLOR, "fill-antialias": false},
-            },
-            // Animated coastal shimmer over the shallow shelf (opacity driven in WaterAnimationService.js).
-            {
-                id: "ocean-glow",
-                type: "fill",
-                source: "bathymetry",
-                filter: ["<=", ["get", "depth"], 1],
-                paint: {"fill-color": "#4a4a4a", "fill-opacity": 0.06},
-            },
-            // Drifting isobaths / coastline (translate + opacity driven in WaterAnimationService.js).
-            {
-                id: "ocean-contour",
-                type: "line",
-                source: "bathymetry",
-                paint: {
-                    "line-color": "#555555",
-                    "line-width": ["interpolate", ["linear"], ["zoom"], 2, 0.4, 6, 1.1],
-                    "line-opacity": 0.11,
-                },
-            },
-            {
-                id: "regions-fill",
-                type: "fill",
-                source: "regions",
-                "source-layer": "regions",
-                paint: {"fill-color": "#151515", "fill-opacity": REGIONS_FILL_OPACITY},
-            },
+            {id: "night", type: "raster", source: "night", paint: {"raster-fade-duration": 0}},
+            // Its edge is sharp at any zoom, so it keeps the coast crisp where the picture softens.
             {
                 id: "country-fill",
                 type: "fill",
                 source: "countries",
                 "source-layer": "countries",
-                paint: {"fill-color": COUNTRY_FILL_COLOR, "fill-opacity": COUNTRY_FILL_OPACITY},
+                paint: {"fill-color": "#2a3547", "fill-opacity": COUNTRY_FILL_OPACITY},
             },
-            // Country colors, set while running by whoever drives the map. They fade out as the map zooms in
-            // and the terrain shows.
+            // Country colors, set while running by whoever drives the map.
             {
                 id: "country-tint",
                 type: "fill",
                 source: "countries",
                 "source-layer": "countries",
                 paint: {
-                    "fill-color": "rgba(0,0,0,0.34)",
-                    "fill-opacity": ["interpolate", ["linear"], ["zoom"], 2, 1, 3.4, 0.82, 5, 0],
+                    "fill-color": NEUTRAL_TINT,
+                    "fill-opacity": COUNTRY_TINT_OPACITY,
                 },
             },
             {
@@ -235,9 +176,9 @@ function buildStyle(globe) {
                 source: "countries",
                 "source-layer": "countries",
                 paint: {
-                    "line-color": COUNTRY_LINE_COLOR,
+                    "line-color": NEUTRAL_LINE,
                     "line-width": COUNTRY_LINE_WIDTH,
-                    "line-opacity": ["interpolate", ["linear"], ["zoom"], 2, 0.6, 5, 0.42],
+                    "line-opacity": ["interpolate", ["linear"], ["zoom"], 2, 0.55, 5, 0.7],
                 },
             },
         ],
@@ -256,7 +197,7 @@ export default function WorldMap({
     minZoom = WORLD_ZOOM.menuMin,
 }) {
     const mapRef = useRef(null);
-    const stopWater = useRef(null);
+    const stopAtmosphere = useRef(null);
     // The style is built once with the starting projection; later switches go through setProjection.
     const initialGlobe = useRef(globe).current;
     const mapStyle = useMemo(() => buildStyle(initialGlobe), [initialGlobe]);
@@ -278,7 +219,7 @@ export default function WorldMap({
     }, [applyProjection]);
     useEffect(
         () => () => {
-            stopWater.current?.();
+            stopAtmosphere.current?.();
         },
         [],
     );
@@ -286,7 +227,7 @@ export default function WorldMap({
     return (
         <MapGL
             ref={mapRef}
-            initialViewState={{longitude: 12, latitude: 30, zoom: 2.2}}
+            initialViewState={{longitude: START_LNG, latitude: 30, zoom: 2.2}}
             minZoom={minZoom}
             maxZoom={WORLD_ZOOM.max}
             mapStyle={mapStyle}
@@ -302,7 +243,9 @@ export default function WorldMap({
                     /* older gl */
                 }
                 applyProjection(e.target);
-                stopWater.current = startWater(e.target);
+                stopAtmosphere.current = startAtmosphere(e.target);
+                scaleWithZoom(e.target);
+                e.target.on("zoom", () => scaleWithZoom(e.target));
                 if (onMap) onMap(e.target);
             }}
             onClick={(e) => onMapClick && onMapClick(e)}
