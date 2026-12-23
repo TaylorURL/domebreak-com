@@ -411,6 +411,7 @@ export default function GameView({
         popFC,
         ranges,
         cmdLines,
+        inboundFC,
         sailLines,
         planArcsFC,
         planTargetsFC,
@@ -710,6 +711,7 @@ export default function GameView({
                     mySlot={mySlot}
                     onOpenPanel={setPanel}
                     onOpenCountry={setCountryPopupSlot}
+                    onShow={goPin}
                     flash={flash}
                     max={crowded ? 1 : undefined}
                 />
@@ -791,6 +793,7 @@ export default function GameView({
                     domes={domes}
                     ranges={ranges}
                     cmdLines={cmdLines}
+                    inboundFC={inboundFC}
                     sailLines={sailLines}
                     falloutFC={falloutFC}
                     captureFC={captureFC}

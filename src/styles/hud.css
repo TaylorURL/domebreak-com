@@ -64,6 +64,11 @@
         animation: none;
     }
 
+    /* Country names share the map's container; unit marks and blasts sit over them. */
+    .maplibregl-canvas-container > .maplibregl-marker {
+        z-index: 1;
+    }
+
     /* A drawer or a selection card comes in from the right edge. */
     @keyframes dbSlideIn {
         from {

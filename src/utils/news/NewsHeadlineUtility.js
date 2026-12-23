@@ -94,7 +94,7 @@ export function headline(e, world, mySlot) {
         }
         case "launch":
             if (e.tgtSlot === mySlot && (!e.seen || e.seen.includes(mySlot)))
-                return {tone: "danger", text: `Inbound: ${nn(e.slot)} missile tracking your territory`};
+                return {tone: "danger", text: `${nn(e.slot)} launches a missile at you`};
             return null;
         case "leadership": {
             const mine = e.slot === mySlot;

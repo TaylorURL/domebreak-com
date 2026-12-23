@@ -29,6 +29,9 @@ function Round({type, count}) {
     );
 }
 
+// Clears the tab plate, so a card's tooltip never covers it.
+const TIP_GAP = 56;
+
 // Everything the player can build, dealt as a hand of cards along the bottom, one tab at a time. Keys 1 to 8
 // work from any tab, and the tab follows whatever they arm.
 export default function CommandDeck({world, mySlot, myNation, placing, onPlace}) {
@@ -98,7 +101,7 @@ export default function CommandDeck({world, mySlot, myNation, placing, onPlace})
                     const building = cur?.item.kind === "unit" && cur.item.type === type;
                     const queued = queue.filter((it) => it.kind === "unit" && it.type === type).length;
                     return (
-                        <HUDTooltip key={type} label={label} hint={key} detail={lock || UNITS[type].desc}>
+                        <HUDTooltip key={type} label={label} hint={key} detail={lock || UNITS[type].desc} gap={TIP_GAP}>
                             <BuildCard
                                 className="pointer-events-auto"
                                 icon={UNIT_ICON[type]}

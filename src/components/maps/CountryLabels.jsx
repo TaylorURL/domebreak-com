@@ -1,11 +1,15 @@
 import {useEffect, useReducer} from "react";
+import {createPortal} from "react-dom";
 import {occludedByGlobe} from "../../utils/geo/GeodesicUtility.js";
 import {clamp} from "../../utils/math/MathUtility.js";
 import {safeMap} from "../../utils/maps/SafeMapUtility.js";
 
 // Country names as HTML, because the map style has no fonts (this also works offline). Only nations at war
 // get a name; small ones appear as the map zooms in, and all hide when zoomed in close.
+// They sit inside the map, so unit marks and blasts draw over them.
 const HIDE_ZOOM = 4.4;
+// Named here because MapLibre sets its own font on everything inside the map.
+const FONT = "var(--display, var(--sans, sans-serif))";
 
 export default function CountryLabels({map, labels}) {
     const [, force] = useReducer((x) => x + 1, 0);
@@ -57,5 +61,10 @@ export default function CountryLabels({map, labels}) {
             </div>,
         );
     }
-    return <div className="absolute inset-0 pointer-events-none z-2">{out}</div>;
+    return createPortal(
+        <div className="absolute inset-0 pointer-events-none" style={{fontFamily: FONT}}>
+            {out}
+        </div>,
+        map.getCanvasContainer(),
+    );
 }

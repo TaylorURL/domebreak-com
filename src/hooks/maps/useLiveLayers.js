@@ -18,6 +18,7 @@ import {
     vitalityOf,
 } from "../../models/worlds/World.js";
 import {CAPTURE, NEUTRAL} from "../../constants/games/GameConstants.js";
+import {inboundMissiles} from "../../utils/alerts/InboundMissileUtility.js";
 import {clamp} from "../../utils/math/MathUtility.js";
 import {circle, gcTrail, geoCircle, GEODESIC_MAX_KM, withinKm} from "../../utils/geo/GeodesicUtility.js";
 
@@ -322,6 +323,37 @@ export function useLiveLayers({w, mySlot, backdrop, layers, selUnit, teamColor, 
         }),
         [w.units, w.time, mySlot],
     );
+    // The whole path of each missile coming at the player, to a mark on what it is aimed at. A path never
+    // changes, so this rebuilds only when a missile joins or leaves.
+    const inbound = inboundMissiles(w, mySlot);
+    const inboundSig = inbound
+        .map((m) => m.id)
+        .sort()
+        .join();
+    const inboundFC = useMemo(
+        () =>
+            inbound.length
+                ? {
+                      type: "FeatureCollection",
+                      features: inbound.flatMap(({p}) => {
+                          const path = gcTrail(p.fromLng, p.fromLat, p.toLng, p.toLat, 1, 32);
+                          return [
+                              {
+                                  type: "Feature",
+                                  properties: {},
+                                  geometry: {type: "LineString", coordinates: path},
+                              },
+                              {
+                                  type: "Feature",
+                                  properties: {},
+                                  geometry: {type: "Point", coordinates: path[path.length - 1]},
+                              },
+                          ];
+                      }),
+                  }
+                : EMPTY_FC,
+        [inboundSig],
+    );
     // Course lines for the player's moving ships. Longitudes unwrap leg by leg so a dateline
     // crossing doesn't streak across the map.
     const sailLines = useMemo(
@@ -418,6 +450,7 @@ export function useLiveLayers({w, mySlot, backdrop, layers, selUnit, teamColor, 
         popFC,
         ranges,
         cmdLines,
+        inboundFC,
         sailLines,
         planArcsFC,
         planTargetsFC,

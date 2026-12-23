@@ -196,11 +196,16 @@ export default function SelectionPanel({
             role="region"
             aria-label="Selected unit"
             className={cn(
-                "absolute top-[72px] z-5 w-[344px] pointer-events-auto motion-safe:animate-[dbSlideIn_200ms_var(--ease-drawer)]",
-                beside ? "right-[488px] max-[1359px]:right-[452px]" : "right-[88px]",
+                "absolute z-5 w-[344px] pointer-events-auto motion-safe:animate-[dbSlideIn_200ms_var(--ease-drawer)]",
+                beside ? "top-[116px] right-[488px] max-[1359px]:right-[452px]" : "top-[72px] right-[88px]",
             )}
         >
-            <div className="db-hud-panel db-scroll max-h-[calc(100vh-268px)] overflow-y-auto px-4 pt-4 pb-4">
+            <div
+                className={cn(
+                    "db-hud-panel db-scroll overflow-y-auto px-4 pt-4 pb-4",
+                    beside ? "max-h-[calc(100vh-312px)]" : "max-h-[calc(100vh-268px)]",
+                )}
+            >
                 <div className="flex items-center gap-3 pr-2">
                     <UnitToken
                         name={UNIT_ICON[selectedUnit.type]}

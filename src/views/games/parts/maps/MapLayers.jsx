@@ -1,5 +1,6 @@
 // Everything the match draws on the map over the base style. Color always means whose it is: blue the
 // player's, cyan allies and sensors, red enemies.
+import {TEAM_COLOR} from "../../../../constants/maps/TeamColorConstants.js";
 import {useEffect} from "react";
 import {Layer, Source, useMap} from "react-map-gl/maplibre";
 import {CITY_DOT, CITY_HEALTH, CITY_RUIN} from "../../../../constants/maps/CityPaintConstants.js";
@@ -32,6 +33,7 @@ export default function MapLayers({
     domes,
     ranges,
     cmdLines,
+    inboundFC,
     sailLines,
     falloutFC,
     captureFC,
@@ -115,7 +117,7 @@ export default function MapLayers({
                     type="line"
                     source-layer="regions"
                     filter={["==", ["get", "GID_0"], hoveredGid || "__none__"]}
-                    paint={{"line-color": WHITE, "line-opacity": 0.85, "line-width": 1.6}}
+                    paint={{"line-color": WHITE, "line-opacity": 0.38, "line-width": 1}}
                 />
             </Source>
             {layers.pop && (
@@ -240,6 +242,32 @@ export default function MapLayers({
                         "line-width": 2,
                         "line-opacity": 0.8,
                         "line-dasharray": [2, 2],
+                    }}
+                />
+            </Source>
+            {/* Where each hostile missile is going, and a ring on what it will hit. */}
+            <Source id="inbound" type="geojson" data={inboundFC}>
+                <Layer
+                    id="inbound-line"
+                    type="line"
+                    filter={["==", ["geometry-type"], "LineString"]}
+                    paint={{
+                        "line-color": TEAM_COLOR.war,
+                        "line-width": 2,
+                        "line-opacity": 0.8,
+                        "line-dasharray": [2, 2],
+                    }}
+                />
+                <Layer
+                    id="inbound-target"
+                    type="circle"
+                    filter={["==", ["geometry-type"], "Point"]}
+                    paint={{
+                        "circle-radius": 13,
+                        "circle-color": TEAM_COLOR.war,
+                        "circle-opacity": 0.22,
+                        "circle-stroke-color": TEAM_COLOR.war,
+                        "circle-stroke-width": 2.5,
                     }}
                 />
             </Source>

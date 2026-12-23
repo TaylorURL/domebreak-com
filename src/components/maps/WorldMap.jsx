@@ -113,7 +113,8 @@ const MERC_LAT = 85.05112878;
 const OCEAN_DEPTH_COLOR = ["match", ["get", "depth"], ...SEA_DEPTHS.flatMap((c, depth) => [depth, c]), SEA];
 
 // Relief only shows close in, through the thinned land fill.
-const RELIEF_OPACITY = ["interpolate", ["linear"], ["zoom"], 3.6, 0, 5.5, 0.9];
+// Fades out again close in, where the picture's own pixels would show.
+const RELIEF_OPACITY = ["interpolate", ["linear"], ["zoom"], 3.6, 0, 4.8, 0.9, 5.2, 0.9, 6.2, 0];
 
 // Meridians and parallels every 15 degrees, bent into short steps so they curve with the globe.
 const GRATICULE = {
