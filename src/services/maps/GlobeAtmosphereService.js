@@ -46,6 +46,7 @@ export function startGlobeAtmosphere(map) {
     canvas.after(shade);
     canvas.style.position = "absolute";
     let shown = true;
+    let placed = "";
     const show = (on) => {
         if (on === shown) return;
         shown = on;
@@ -54,15 +55,16 @@ export function startGlobeAtmosphere(map) {
     const place = () =>
         safeMap(map, () => {
             if (map.getProjection?.()?.type !== "globe") return show(false);
+            // Everything comes from the camera; reading the page here would force a layout every frame.
             const r = globeRadius(map);
-            const w = canvas.clientWidth;
-            const h = canvas.clientHeight;
+            const {width: w, height: h, padding, centerPoint: c} = map.transform;
             // Once the rim is past every corner there is only ground on screen.
-            if (r * 0.86 > Math.hypot(w, h) / 2 + Math.abs(map.getPadding().left || 0) / 2) return show(false);
+            if (r * 0.86 > Math.hypot(w, h) / 2 + Math.abs(padding.left || 0) / 2) return show(false);
             show(true);
-            const c = map.project(map.getCenter());
             const s = r / BOX_R;
             const t = `translate(${c.x - (BOX * s) / 2}px, ${c.y - (BOX * s) / 2}px) scale(${s})`;
+            if (t === placed) return;
+            placed = t;
             halo.style.transform = t;
             shade.style.transform = t;
         });

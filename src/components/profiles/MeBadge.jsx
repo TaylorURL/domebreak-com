@@ -53,7 +53,7 @@ function AvatarPicker({avatar, onPick, onClose}) {
                     aria-selected={!avatar}
                     aria-label="No picture, showing the username initial"
                     className={cn(
-                        "grid place-items-center aspect-square border text-[9.5px] transition-colors duration-[var(--dur-fast)] hover:border-text",
+                        "grid place-items-center aspect-square border text-[12px] transition-colors duration-[var(--dur-fast)] hover:border-text",
                         !avatar ? "border-accent bg-accent-soft text-text" : "border-line bg-transparent text-faint",
                     )}
                     onClick={() => onPick(null)}

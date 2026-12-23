@@ -1,5 +1,6 @@
 import {useCallback, useEffect, useMemo, useRef, useState} from "react";
 import WorldMap from "../../components/maps/WorldMap.jsx";
+import SteadyPanel from "./parts/hud/SteadyPanel.jsx";
 import StatusStrip from "./parts/hud/StatusStrip.jsx";
 import Dock from "./parts/hud/Dock.jsx";
 import Drawer from "./parts/hud/Drawer.jsx";
@@ -119,7 +120,7 @@ export default function GameView({
 }) {
     // Resolved control bindings — falls back to defaults if a caller omits them.
     const K = resolveKeys(keys);
-    const [w, api] = useGameSession(world, net);
+    const [w, api, tick] = useGameSession(world, net);
     const mySlot = w.mySlot;
     const myNation = w.nations.find((n) => n.slot === mySlot);
     const myGid = useMemo(() => toGid3(myNation?.iso), [myNation?.iso]);
@@ -856,17 +857,19 @@ export default function GameView({
                 contentClass="w-full"
                 tabAlign="center"
             >
-                <StatusStrip
-                    world={w}
-                    api={api}
-                    myNation={myNation}
-                    mySlot={mySlot}
-                    keys={keys}
-                    online={!!net}
-                    meBadge={meBadge}
-                    onOpenCountry={setCountryPopupSlot}
-                    onOpenPlayers={() => setPlayerListOpen(true)}
-                />
+                <SteadyPanel tick={tick} turn={0} now={`${w.speed}${w.paused}`}>
+                    <StatusStrip
+                        world={w}
+                        api={api}
+                        myNation={myNation}
+                        mySlot={mySlot}
+                        keys={keys}
+                        online={!!net}
+                        meBadge={meBadge}
+                        onOpenCountry={setCountryPopupSlot}
+                        onOpenPlayers={() => setPlayerListOpen(true)}
+                    />
+                </SteadyPanel>
             </AdjustablePanel>
 
             {/* The dock and its one drawer never move: the dock is the only way into most command
@@ -958,7 +961,9 @@ export default function GameView({
                         className="relative pointer-events-auto"
                         tabAlign="left"
                     >
-                        <ObjectiveTracker world={w} mySlot={mySlot} onOpenGoals={() => setPanel("goals")} />
+                        <SteadyPanel tick={tick} turn={1} now={mySlot}>
+                            <ObjectiveTracker world={w} mySlot={mySlot} onOpenGoals={() => setPanel("goals")} />
+                        </SteadyPanel>
                     </AdjustablePanel>
                 )}
                 <PinnedBar
@@ -992,7 +997,9 @@ export default function GameView({
                     className="relative pointer-events-auto"
                     tabAlign="left"
                 >
-                    <EventLog world={w} mySlot={mySlot} />
+                    <SteadyPanel tick={tick} turn={2} now={w.events.length}>
+                        <EventLog world={w} mySlot={mySlot} />
+                    </SteadyPanel>
                 </AdjustablePanel>
             </div>
 
@@ -1010,7 +1017,15 @@ export default function GameView({
                     contentClass="w-full"
                     tabAlign="center"
                 >
-                    <CommandDeck world={w} mySlot={mySlot} myNation={myNation} placing={placing} onPlace={armPlacing} />
+                    <SteadyPanel tick={tick} turn={3} now={placing}>
+                        <CommandDeck
+                            world={w}
+                            mySlot={mySlot}
+                            myNation={myNation}
+                            placing={placing}
+                            onPlace={armPlacing}
+                        />
+                    </SteadyPanel>
                 </AdjustablePanel>
             )}
 
@@ -1025,17 +1040,19 @@ export default function GameView({
                 clickThrough
                 tabAlign="left"
             >
-                <LayerToggles layers={layers} onToggle={toggleLayer} globe={globe} onGlobe={onToggleGlobe}>
-                    <GlobeMinimap
-                        map={mapRef.current}
-                        world={w}
-                        mySlot={mySlot}
-                        units={visUnits}
-                        projectiles={seenMissiles}
-                        conquered={ownership.conquered}
-                        teamColor={teamColor}
-                    />
-                </LayerToggles>
+                <SteadyPanel tick={tick} turn={0} now={`${globe}${JSON.stringify(layers)}`}>
+                    <LayerToggles layers={layers} onToggle={toggleLayer} globe={globe} onGlobe={onToggleGlobe}>
+                        <GlobeMinimap
+                            map={mapRef.current}
+                            world={w}
+                            mySlot={mySlot}
+                            units={visUnits}
+                            projectiles={seenMissiles}
+                            conquered={ownership.conquered}
+                            teamColor={teamColor}
+                        />
+                    </LayerToggles>
+                </SteadyPanel>
             </AdjustablePanel>
 
             {selectionOpen && (
