@@ -334,12 +334,20 @@ export default function AlertStack({
 
     if ((!cards.length && !putAway) || !me) return null;
     const room = roomy ? max : 1;
+    // With room for one card, it carries the button of the card that was put away.
+    if (putAway && room === 1 && cards.length)
+        cards[0][1].action = (
+            <>
+                {cards[0][1].action}
+                {shelterButton}
+            </>
+        );
     const folded = cards.length - room;
     const shown = unfolded ? cards : cards.slice(0, room);
     // GameView owns the lane this sits in, so the stack only sizes itself.
     return (
         <div className="flex flex-col gap-2 w-full max-w-[540px]" aria-label="Alerts">
-            {putAway && (
+            {putAway && (room > 1 || !cards.length) && (
                 <div className="self-center flex items-center gap-2 h-9 pl-3 pr-1 db-cut border border-line bg-panel pointer-events-auto">
                     <Icon name="crown" size={16} />
                     <span className="text-[13px] font-medium">Leaders Exposed</span>
