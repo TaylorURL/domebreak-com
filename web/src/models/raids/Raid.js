@@ -14,6 +14,13 @@ import {
 import {bearing, geoDest, haversine, interpGC} from "@game/utils/geo/GeodesicUtility.js";
 import {RAID, RAID_CITIES, RAID_DAMAGE} from "../../constants/raids/RaidConstants.js";
 
+// Batteries keep further apart than the game's rule asks, so each one can be told from the next.
+const BATTERY_GAP_KM = MIN_SEP * 2;
+// Compass bearing from the coast toward the interior.
+const INLAND = 290;
+const SEARCH_STEP_KM = 5;
+const SEARCH_KM = 400;
+
 // Small seeded generator, so a demonstration always plays the same way.
 function randomFrom(seed) {
     let a = seed >>> 0;
@@ -84,16 +91,36 @@ export function createRaid(seed) {
     return {rand, time: 0, cities, missiles, batteries: [], interceptors: [], events: [], nextId: 1};
 }
 
-// Adds a battery, moved clear of any city or battery that is closer than the game allows.
-export function placeBattery(raid, type, lng, lat) {
-    const def = UNITS[type];
-    let at = [lng, lat];
-    for (const c of [...raid.batteries, ...raid.cities]) {
-        if (haversine(at[0], at[1], c.lng, c.lat) >= MIN_SEP) continue;
-        // Inland when the point is the city itself, which has no direction of its own.
-        const away = haversine(at[0], at[1], c.lng, c.lat) < 1 ? 290 : bearing(c.lng, c.lat, at[0], at[1]);
-        at = geoDest(c.lng, c.lat, MIN_SEP, away);
+// The nearest point to the one asked for that is clear of every city and battery. `allowed` rules
+// out points for any other reason.
+function clearSite(raid, lng, lat, allowed) {
+    const taken = [
+        ...raid.cities.map((c) => ({lng: c.lng, lat: c.lat, gap: MIN_SEP})),
+        ...raid.batteries.map((b) => ({lng: b.lng, lat: b.lat, gap: BATTERY_GAP_KM})),
+    ];
+    const isClear = (at) => taken.every((c) => haversine(at[0], at[1], c.lng, c.lat) >= c.gap - 0.01) && allowed(...at);
+    if (isClear([lng, lat])) return [lng, lat];
+    const crowd = taken.reduce((a, b) =>
+        haversine(lng, lat, b.lng, b.lat) < haversine(lng, lat, a.lng, a.lat) ? b : a,
+    );
+    // Inland when the point is on the city's mark, where a direction would be an accident.
+    const away =
+        haversine(lng, lat, crowd.lng, crowd.lat) < MIN_SEP / 2 ? INLAND : bearing(crowd.lng, crowd.lat, lng, lat);
+    for (let km = SEARCH_STEP_KM; km <= SEARCH_KM; km += SEARCH_STEP_KM) {
+        for (let turn = 0; turn <= 180; turn += 15) {
+            for (const side of turn ? [turn, -turn] : [0]) {
+                const at = geoDest(lng, lat, km, away + side);
+                if (isClear(at)) return at;
+            }
+        }
     }
+    return [lng, lat];
+}
+
+// Adds a battery at the closest free point to the one asked for.
+export function placeBattery(raid, type, lng, lat, allowed = () => true) {
+    const def = UNITS[type];
+    const at = clearSite(raid, lng, lat, allowed);
     const battery = {
         id: raid.nextId++,
         type,

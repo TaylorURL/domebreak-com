@@ -101,6 +101,10 @@ export function drawDome(ctx, dome, k, {ghost = false, hot = 0} = {}) {
     ctx.restore();
 }
 
+// The space a token and a city's mark take up, in px at a scale of 1.
+export const TOKEN_RADIUS = 19;
+export const CITY_RADIUS = 11;
+
 // A counter with a thick blue base, the unit's icon and an arc that refills as it reloads.
 export function drawToken(ctx, x, y, icon, k, {ghost = false, ready = 1, drop = 0} = {}) {
     const r = 15 * k;
@@ -127,6 +131,23 @@ export function drawToken(ctx, x, y, icon, k, {ghost = false, ready = 1, drop = 
     ctx.arc(0, 0, r, -Math.PI / 2, -Math.PI / 2 + ready * 2 * Math.PI);
     ctx.stroke();
     if (icon) ctx.drawImage(icon, -10 * k, -10 * k, 20 * k, 20 * k);
+    ctx.restore();
+}
+
+// Ties a token to the spot its battery stands on, when the two are drawn apart.
+export function drawLeader(ctx, site, token, k) {
+    if (Math.hypot(site[0] - token[0], site[1] - token[1]) < 1) return;
+    ctx.save();
+    ctx.lineWidth = 1.6 * k;
+    ctx.strokeStyle = C.ink;
+    ctx.fillStyle = C.ink;
+    ctx.beginPath();
+    ctx.moveTo(...site);
+    ctx.lineTo(...token);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(site[0], site[1], 2.6 * k, 0, 7);
+    ctx.fill();
     ctx.restore();
 }
 

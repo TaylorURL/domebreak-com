@@ -121,7 +121,7 @@ export default function ArsenalSection() {
                     <p className="mt-2 text-[15px] leading-relaxed text-dim">{unit.reach?.note ?? NO_REACH}</p>
                 </div>
                 <div className="db-inspect-globe">
-                    <ReachGlobe reach={unit.reach} className="h-[260px] lg:h-full" />
+                    <ReachGlobe reach={unit.reach} className="h-[260px] lg:h-0 lg:min-h-0 lg:grow" />
                     {drawn && <p className="db-inspect-drawn">{drawn}</p>}
                 </div>
                 <dl className="db-stats">

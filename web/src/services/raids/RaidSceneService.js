@@ -8,16 +8,20 @@ import {createRaid, isRaidOver, placeBattery, raidScore, stepRaid} from "../../m
 import {createCamera} from "../../utils/globe/GlobeCameraUtility.js";
 import {isInside, nearestShore, readOutlines} from "../../utils/globe/CoastlineUtility.js";
 import {paintGlobe} from "../../utils/globe/GlobePaintUtility.js";
+import {placeToken} from "../../utils/raids/TokenLayoutUtility.js";
 import {
     buildDome,
+    CITY_RADIUS,
     drawApproaches,
     drawCity,
     drawDome,
     drawEffect,
     drawInterceptor,
+    drawLeader,
     drawMissile,
     drawToken,
     EFFECT_SECONDS,
+    TOKEN_RADIUS,
 } from "../../utils/raids/RaidPaintUtility.js";
 
 const OWN = "USA";
@@ -38,6 +42,8 @@ export const DEMOS = [
 ];
 const STILL_AT = 9.98;
 const DEMO_REST = 4;
+// From this width the page lies over the map instead of around it.
+const WIDE = 1024;
 
 const TYPES = RAID_BATTERIES.map((b) => b.type);
 
@@ -86,6 +92,8 @@ export async function createRaidScene({canvas, safeArea, calm, onChange}) {
     let owed = 0;
     let effects = [];
     let domes = new Map();
+    let spots = new Map();
+    let names = [];
     let timers = [];
     let frame = 0;
     let last = 0;
@@ -136,6 +144,7 @@ export async function createRaidScene({canvas, safeArea, calm, onChange}) {
         phase = "planning";
         effects = [];
         domes = new Map();
+        spots = new Map();
         timers = [];
         ghost = null;
         note = null;
@@ -143,8 +152,13 @@ export async function createRaidScene({canvas, safeArea, calm, onChange}) {
         selected = TYPES[0];
     }
 
+    // On own soil, and where its token fits beside it.
+    function canStand(lng, lat) {
+        return isInside(homeland, lng, lat) && (!size.w || spotFor(lng, lat, raid.batteries.map(spotOf)).isTidy);
+    }
+
     function put(type, lng, lat) {
-        const battery = placeBattery(raid, type, lng, lat);
+        const battery = placeBattery(raid, type, lng, lat, canStand);
         battery.born = calm ? -10 : clock;
         ghost = null;
         note = null;
@@ -229,30 +243,73 @@ export async function createRaidScene({canvas, safeArea, calm, onChange}) {
         return dome;
     }
 
+    // Room for each city's name and its marks, which sit to the right of the city.
+    function measureNames(w) {
+        const wide = w >= WIDE;
+        ctx.font = `600 ${wide ? 15 : 13}px Saira, sans-serif`;
+        names = raid.cities.map((c) => {
+            const [x, y] = camera.project(c.lng, c.lat);
+            const left = x + (wide ? 18 : 14);
+            const marks = 6 + RAID.maxPerCity * 7;
+            return {left, right: left + ctx.measureText(c.label).width + marks, top: y - 8, bottom: y + 8};
+        });
+    }
+
+    function spotFor(lng, lat, others) {
+        const {k, bounds} = size;
+        const r = TOKEN_RADIUS * k;
+        const [x, y] = camera.project(lng, lat);
+        return placeToken(x, y, r, {
+            circles: [
+                ...raid.cities.map((c) => {
+                    const [cx, cy] = camera.project(c.lng, c.lat);
+                    return {x: cx, y: cy, r: CITY_RADIUS * k};
+                }),
+                ...others.map(([ox, oy]) => ({x: ox, y: oy, r})),
+            ],
+            boxes: names,
+            bounds,
+        });
+    }
+
+    // Kept once found, so a token never moves when another is put down.
+    function spotOf(battery) {
+        if (!spots.has(battery.id)) {
+            const others = raid.batteries.filter((b) => spots.has(b.id)).map((b) => spots.get(b.id));
+            spots.set(battery.id, spotFor(battery.lng, battery.lat, others).at);
+        }
+        return spots.get(battery.id);
+    }
+
     function draw() {
         const {dpr, k} = size;
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.drawImage(base, 0, 0);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         if (phase === "planning" && demo < 0) drawApproaches(ctx, camera, raid, k);
+        for (const b of raid.batteries) {
+            drawDome(ctx, domeOf(b), k, {hot: b.reload - b.cooldown < 0.35 && b.shots ? 1 : 0});
+        }
+        const hover = ghost && {
+            ...RAID_BATTERIES.find((b) => b.type === ghost.type),
+            lng: ghost.at[0],
+            lat: ghost.at[1],
+        };
+        if (hover) drawDome(ctx, buildDome(camera, hover), k, {ghost: true});
+        for (const b of raid.batteries) drawLeader(ctx, camera.project(b.lng, b.lat), spotOf(b), k);
+        const hoverSpot = hover && spotFor(hover.lng, hover.lat, raid.batteries.map(spotOf)).at;
+        if (hover) drawLeader(ctx, camera.project(hover.lng, hover.lat), hoverSpot, k);
+        // Over the domes and lines, so a city's damage always shows.
         for (const c of raid.cities) {
             const [x, y] = camera.project(c.lng, c.lat);
             drawCity(ctx, x, y, c.hp / c.maxHP, k);
         }
         for (const b of raid.batteries) {
-            drawDome(ctx, domeOf(b), k, {hot: b.reload - b.cooldown < 0.35 && b.shots ? 1 : 0});
-        }
-        for (const b of raid.batteries) {
-            const [x, y] = camera.project(b.lng, b.lat);
+            const [x, y] = spotOf(b);
             const drop = Math.max(0, 1 - (clock - b.born) / 0.25) * 26 * k;
             drawToken(ctx, x, y, icons[b.type], k, {ready: 1 - b.cooldown / b.reload, drop});
         }
-        if (ghost) {
-            const def = RAID_BATTERIES.find((b) => b.type === ghost.type);
-            drawDome(ctx, buildDome(camera, {...def, lng: ghost.at[0], lat: ghost.at[1]}), k, {ghost: true});
-            const [x, y] = camera.project(...ghost.at);
-            drawToken(ctx, x, y, icons[ghost.type], k, {ghost: true});
-        }
+        if (hover) drawToken(ctx, ...hoverSpot, icons[hover.type], k, {ghost: true});
         for (const m of raid.missiles) if (m.state === "flying") drawMissile(ctx, camera, m, k);
         for (const it of raid.interceptors) drawInterceptor(ctx, camera, it, k);
         for (const fx of effects) drawEffect(ctx, camera, fx, clock - fx.born, k);
@@ -299,13 +356,20 @@ export async function createRaidScene({canvas, safeArea, calm, onChange}) {
         if (w === size.w && h === size.h && dpr === size.dpr) return;
         const open = safeArea(w, h);
         // Tokens shrink with the map on a short screen, so they don't cover the cities.
-        size = {w, h, dpr, k: w < 640 ? 0.8 : Math.min(1.15, Math.max(0.8, open.height / 430))};
+        size = {
+            w,
+            h,
+            dpr,
+            k: w < 640 ? 0.8 : Math.min(1.15, Math.max(0.8, open.height / 430)),
+            bounds: {left: 0, right: w, top: w < WIDE ? 0 : 64, bottom: w < WIDE ? h : open.y + open.height + 14},
+        };
         canvas.width = base.width = Math.round(w * dpr);
         canvas.height = base.height = Math.round(h * dpr);
         camera.frame(
             raid.cities.map((c) => [c.lng, c.lat, 0]),
             open,
         );
+        measureNames(w);
         const g = base.getContext("2d");
         g.setTransform(dpr, 0, 0, dpr, 0, 0);
         paintGlobe(g, camera, {
@@ -317,6 +381,7 @@ export async function createRaidScene({canvas, safeArea, calm, onChange}) {
             lift: w < 640 ? 5 : 8,
         });
         domes = new Map();
+        spots = new Map();
         // Setting a canvas's size clears it, so it is drawn again before the browser paints.
         draw();
         report();
@@ -354,6 +419,7 @@ export async function createRaidScene({canvas, safeArea, calm, onChange}) {
             if (phase !== "planning") return;
             // Choosing a battery that is already down picks it up again.
             raid.batteries = raid.batteries.filter((b) => b.type !== type);
+            spots = new Map();
             timers = [];
             selected = type;
             note = null;

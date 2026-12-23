@@ -30,13 +30,15 @@ function list(names) {
     return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 }
 
-export function raidTally({score, cities}) {
+export const raidStopped = ({score}) => `${score.stopped} of ${score.total} missiles stopped.`;
+
+export function raidLosses({score, cities}) {
     const hurt = cities.filter((c) => c.share < 1 && c.share > 0).map((c) => c.label);
     const lost = score.fallen.length ? `You lost ${list(score.fallen)}.` : "No city fell.";
     const damaged = hurt.length
         ? ` ${list(hurt)} ${hurt.length === 1 ? "was hit and still stands" : "were hit and still stand"}.`
         : "";
-    return `${score.stopped} of ${score.total} missiles stopped. ${lost}${damaged}`;
+    return `${lost}${damaged}`;
 }
 
 // What would have helped, read from how the missiles that got through did it.
@@ -53,7 +55,9 @@ export function raidAnnouncement(state) {
     const {phase, demo, selected, note, batteries, cities, score} = state;
     if (demo) return "";
     if (phase === "done")
-        return [`${raidVerdict(state)}.`, raidTally(state), raidAdvice(state), HIT_RULE].filter(Boolean).join(" ");
+        return [`${raidVerdict(state)}.`, raidStopped(state), raidLosses(state), raidAdvice(state), HIT_RULE]
+            .filter(Boolean)
+            .join(" ");
     if (phase === "flying") {
         const left = score.total - score.stopped - score.hit;
         const hurt = cities.filter((c) => c.share < 1).map((c) => `${c.label} ${c.share > 0 ? "damaged" : "fallen"}`);

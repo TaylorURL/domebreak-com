@@ -18,7 +18,7 @@ export default function AuthModal({open, onClose, initialMode = "signin"}) {
     const [username, setUsername] = useState("");
     const [status, setStatus] = useState("idle"); // idle | loading | error
     const [error, setError] = useState("");
-    const emailRef = useRef(null);
+    const firstFieldRef = useRef(null);
 
     // Reset the form whenever the modal (re)opens or the requested mode changes —
     // React's "adjust state from a prop" pattern, done during render, not an effect.
@@ -36,9 +36,9 @@ export default function AuthModal({open, onClose, initialMode = "signin"}) {
     // window has to cancel it or the focus lands on a field that is gone.
     useEffect(() => {
         if (!open) return;
-        const t = setTimeout(() => emailRef.current?.focus(), 60);
+        const t = setTimeout(() => firstFieldRef.current?.focus(), 60);
         return () => clearTimeout(t);
-    }, [open, initialMode]);
+    }, [open, mode]);
 
     useEffect(() => {
         if (!open) return;
@@ -126,6 +126,7 @@ export default function AuthModal({open, onClose, initialMode = "signin"}) {
                                     </label>
                                     <input
                                         id="auth-username"
+                                        ref={firstFieldRef}
                                         type="text"
                                         className={cn(input(), "mt-2")}
                                         value={username}
@@ -142,7 +143,7 @@ export default function AuthModal({open, onClose, initialMode = "signin"}) {
                                 </label>
                                 <input
                                     id="auth-email"
-                                    ref={emailRef}
+                                    ref={signup ? null : firstFieldRef}
                                     type="email"
                                     inputMode="email"
                                     className={cn(input(), "mt-2", status === "error" && "border-danger")}

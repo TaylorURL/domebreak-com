@@ -278,11 +278,12 @@
     display: none;
 }
 
+/* The buttons come before the details, so a phone shows them without scrolling. */
 .db-raid-result {
     --edge: var(--line-2);
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 12px;
     padding: 16px;
     animation: dbRowIn 0.3s var(--ease-out);
 }
@@ -309,6 +310,7 @@
 
 @media (min-width: 1024px) {
     .db-raid {
+        --copy-end: calc((100% - min(1240px, 100% - 64px)) / 2 + 400px);
         display: block;
         height: clamp(640px, 100svh, 900px);
         padding: 0;
@@ -321,7 +323,7 @@
         border: 0;
     }
 
-    /* Quiets the inland map under the words. */
+    /* Solid under the words, so no coast or dome line runs through them. */
     .db-raid-board::after {
         content: "";
         position: absolute;
@@ -329,7 +331,7 @@
         pointer-events: none;
         background:
             linear-gradient(#000000 0, rgba(0, 0, 0, 0) 110px),
-            linear-gradient(90deg, #000000 0%, rgba(0, 0, 0, 0.82) 30%, rgba(0, 0, 0, 0) 52%);
+            linear-gradient(90deg, #000000 var(--copy-end), rgba(0, 0, 0, 0) calc(var(--copy-end) + 110px));
     }
 
     .db-raid-frame {
@@ -448,23 +450,30 @@
     }
 
     .db-raid-result {
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-        gap: 28px;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-content: center;
+        gap: 12px 28px;
         min-height: 164px;
         padding: 22px 26px;
     }
 
     .db-raid-result-actions {
         display: flex;
-        flex-direction: column;
-        flex-shrink: 0;
+        align-self: center;
+    }
+
+    .db-raid-result > p {
+        grid-column: 1 / -1;
     }
 }
 
 /* Narrow desktops: the words get less room and the cards stack like the phone's. */
 @media (min-width: 1024px) and (max-width: 1279px) {
+    .db-raid-result {
+        column-gap: 20px;
+    }
+
     .db-raid-frame {
         grid-template-columns: 390px 1fr;
     }
