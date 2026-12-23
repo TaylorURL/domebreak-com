@@ -348,10 +348,24 @@ function paint(blast, t) {
 const live = new Set();
 let frame = 0;
 
+// How long a blast can go between drawings. The burst itself moves fast and is drawn for every frame of a 60 Hz
+// screen; the smoke after it only drifts, so a large one is drawn half as often.
+const BURST_MS = 700;
+const LARGE_PX = 300;
+const FAST_GAP_MS = 14;
+const SLOW_GAP_MS = 30;
+const gapOf = (blast, t) => (t > BURST_MS && blast.canvas.width > LARGE_PX ? SLOW_GAP_MS : FAST_GAP_MS);
+
+// The most drawing one frame takes on, in canvas pixels times pieces: about one large mushroom cloud and a half.
+// What is left over goes first in the next frame.
+const FRAME_WORK = 680 * 680 * 56;
+const workOf = (blast) => blast.canvas.width ** 2 * blast.parts.puffs.length;
+
 // Timed by the page's own clock, the same one that decides when a finished explosion is taken away.
 function step() {
     frame = 0;
     const now = performance.now();
+    const due = [];
     for (const blast of live) {
         blast.start ??= now;
         const t = now - blast.start;
@@ -359,7 +373,18 @@ function step() {
             blast.ctx.setTransform(1, 0, 0, 1, 0, 0);
             blast.ctx.clearRect(0, 0, blast.canvas.width, blast.canvas.height);
             live.delete(blast);
-        } else paint(blast, t);
+            continue;
+        }
+        const late = (now - blast.drawn) / gapOf(blast, t);
+        if (late >= 1) due.push({blast, t, late});
+    }
+    due.sort((a, b) => b.late - a.late);
+    let work = 0;
+    for (const {blast, t} of due) {
+        work += workOf(blast);
+        if (work > FRAME_WORK && work > workOf(blast)) break;
+        paint(blast, t);
+        blast.drawn = now;
     }
     if (live.size) frame = requestAnimationFrame(step);
 }
@@ -387,6 +412,7 @@ export function playBlast(canvas, {kind, side, warhead, angle}) {
         parts,
         still: prefersReducedMotion() || !!document.querySelector('[data-reduce-motion="true"]'),
         start: null,
+        drawn: 0,
     };
     live.add(blast);
     if (!frame) frame = requestAnimationFrame(step);

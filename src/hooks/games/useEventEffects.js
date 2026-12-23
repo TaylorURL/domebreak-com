@@ -54,8 +54,7 @@ export function useEventEffects({w, mySlot, mapRef, setErr, setExplosions, onGam
     impacts.current ??= createImpactTracker();
     useEffect(() => {
         impacts.current.remember(w);
-        const idle = window.requestIdleCallback?.(warmBlastSprites);
-        return () => idle != null && window.cancelIdleCallback(idle);
+        return warmBlastSprites();
     }, []);
 
     // Pans and fades a sound by where it lands on screen. Returns undefined for no position (play at full),

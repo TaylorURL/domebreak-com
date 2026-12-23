@@ -51,11 +51,22 @@ function fractal(x, y, seed, folded) {
     return sum / 0.9375;
 }
 
+// The costly pieces are built by generators that pause every few rows, so they can be spread over idle moments.
+const ROWS_PER_STEP = 8;
+function finish(steps) {
+    let at = steps.next();
+    while (!at.done) at = steps.next();
+}
+
 // One billow's shape: how solid it is, how hot, and which way each bump faces.
 const fields = new Map();
 function fieldOf(variant) {
-    let field = fields.get(variant);
-    if (field) return field;
+    if (!fields.has(variant)) finish(buildField(variant));
+    return fields.get(variant);
+}
+
+function* buildField(variant) {
+    if (fields.has(variant)) return;
     const n = SPRITE * SPRITE;
     const body = new Float32Array(n);
     const heat = new Float32Array(n);
@@ -63,6 +74,7 @@ function fieldOf(variant) {
     const wisp = new Float32Array(n);
     const seed = 101 + variant * 211;
     for (let y = 0; y < SPRITE; y++) {
+        if (y % ROWS_PER_STEP === 0) yield;
         for (let x = 0; x < SPRITE; x++) {
             const i = y * SPRITE + x;
             const nx = (x + 0.5) / SPRITE - 0.5;
@@ -87,9 +99,7 @@ function fieldOf(variant) {
             light[i] = clamp01(0.42 + (dx * 0.5 + dy * 0.85) * 1.25);
         }
     }
-    field = {body, heat, light, wisp};
-    fields.set(variant, field);
-    return field;
+    fields.set(variant, {body, heat, light, wisp});
 }
 
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -157,21 +167,20 @@ export function glow(side, tone) {
     return sprite;
 }
 
+const FRONT = SPRITE * 2;
 const fronts = new Map();
+// The front's shape, the same for every side: how solid each pixel is and how brightly lit.
+let frontShape = null;
 
-// The shock front: a ragged band of lit dust, thick in some places and gone in others.
-export function shockFront(side) {
-    let sprite = fronts.get(side);
-    if (sprite) return sprite;
-    const size = SPRITE * 2;
-    const {hot, mid} = FIRE[side];
-    sprite = canvasOf(size);
-    const ctx = sprite.getContext("2d");
-    const img = ctx.createImageData(size, size);
-    for (let y = 0; y < size; y++) {
-        for (let x = 0; x < size; x++) {
-            const nx = ((x + 0.5) / size - 0.5) * 2;
-            const ny = ((y + 0.5) / size - 0.5) * 2;
+function* buildFrontShape() {
+    if (frontShape) return;
+    const solid = new Float32Array(FRONT * FRONT);
+    const lit = new Float32Array(FRONT * FRONT);
+    for (let y = 0; y < FRONT; y++) {
+        if (y % ROWS_PER_STEP === 0) yield;
+        for (let x = 0; x < FRONT; x++) {
+            const nx = ((x + 0.5) / FRONT - 0.5) * 2;
+            const ny = ((y + 0.5) / FRONT - 0.5) * 2;
             const r = Math.hypot(nx, ny);
             const wobble = fractal(nx * 1.7 + 20, ny * 1.7 + 20, 877, false);
             const rim = 0.7 + wobble * 0.3;
@@ -179,22 +188,68 @@ export function shockFront(side) {
             if (behind > 1.03 || behind < 0.45) continue;
             const thick = step01(0.36, 0.72, fractal(nx * 2.6 + 50, ny * 2.6 + 50, 991, false));
             const trail = ((behind - 0.45) / 0.55) ** 1.5;
-            const a = clamp01(trail) * (1 - step01(0.8, 1.03, behind)) * thick;
-            const i = (y * size + x) * 4;
-            const lit = 0.4 * step01(0.6, 0.95, behind);
-            for (let c = 0; c < 3; c++) img.data[i + c] = lerp(mid[c], hot[c], lit);
-            img.data[i + 3] = 255 * a;
+            const i = y * FRONT + x;
+            solid[i] = clamp01(trail) * (1 - step01(0.8, 1.03, behind)) * thick;
+            lit[i] = 0.4 * step01(0.6, 0.95, behind);
         }
+    }
+    frontShape = {solid, lit};
+}
+
+// The shock front: a ragged band of lit dust, thick in some places and gone in others.
+export function shockFront(side) {
+    let sprite = fronts.get(side);
+    if (sprite) return sprite;
+    if (!frontShape) finish(buildFrontShape());
+    const {solid, lit} = frontShape;
+    const {hot, mid} = FIRE[side];
+    sprite = canvasOf(FRONT);
+    const ctx = sprite.getContext("2d");
+    const img = ctx.createImageData(FRONT, FRONT);
+    for (let i = 0; i < solid.length; i++) {
+        if (solid[i] <= 0) continue;
+        for (let c = 0; c < 3; c++) img.data[i * 4 + c] = lerp(mid[c], hot[c], lit[i]);
+        img.data[i * 4 + 3] = 255 * solid[i];
     }
     ctx.putImageData(img, 0, 0);
     fronts.set(side, sprite);
     return sprite;
 }
 
-// Paints what a first explosion needs ahead of time, so it doesn't hold up the frame it lands in.
-export function warmBlastSprites() {
-    for (const side of ["hostile", "own", "shield"]) {
+function* warmSteps() {
+    for (let v = 0; v < VARIANTS; v++) yield* buildField(v);
+    yield* buildFrontShape();
+    for (const side of ["hostile", "own", "shield", "ally"]) {
         shockFront(side);
-        for (let v = 0; v < VARIANTS; v++) for (let s = 0; s < STAGES; s++) billow(side, v, s);
+        yield;
+        for (const tone of ["hot", "mid", "low"]) glow(side, tone);
+        yield;
+        for (let v = 0; v < VARIANTS; v++) {
+            for (let s = 0; s < STAGES; s++) {
+                billow(side, v, s);
+                yield;
+            }
+        }
     }
+}
+
+// Milliseconds of work one idle moment is given, and how much of it must be left when a step starts, so none runs
+// into the next frame.
+const IDLE_WORK_MS = 4;
+const IDLE_SPARE_MS = 2;
+
+// Paints what a first explosion needs ahead of time, a little in each idle moment. Returns the function that stops it.
+export function warmBlastSprites() {
+    if (!window.requestIdleCallback) return () => {};
+    const steps = warmSteps();
+    let idle = 0;
+    const work = (deadline) => {
+        const until = performance.now() + IDLE_WORK_MS;
+        do {
+            if (steps.next().done) return;
+        } while (performance.now() < until && deadline.timeRemaining() > IDLE_SPARE_MS);
+        idle = window.requestIdleCallback(work);
+    };
+    idle = window.requestIdleCallback(work);
+    return () => window.cancelIdleCallback(idle);
 }
