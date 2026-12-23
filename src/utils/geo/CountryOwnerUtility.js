@@ -58,3 +58,34 @@ export function countryLandCells(gid) {
     landCellCache.set(gid, out);
     return out;
 }
+
+// The grid's own index for a point (0 for the sea) and the GID_0 behind an index, for callers that
+// sample thousands of points a frame.
+export function countryIndexAt(lng, lat) {
+    return owner[rowOf(lat) * COUNTRY_W + colOf(lng)];
+}
+
+export function gidOfIndex(idx) {
+    return idx ? GIDS[idx] : null;
+}
+
+// GID_0 -> Set of the countries it touches, from cells that sit side by side in the grid.
+export function countryNeighbors() {
+    const out = new Map();
+    for (let i = 1; i < GIDS.length; i++) out.set(GIDS[i], new Set());
+    const link = (a, b) => {
+        if (!a || !b || a === b) return;
+        out.get(GIDS[a]).add(GIDS[b]);
+        out.get(GIDS[b]).add(GIDS[a]);
+    };
+    for (let r = 0; r < COUNTRY_H; r++) {
+        const row = r * COUNTRY_W;
+        for (let c = 0; c < COUNTRY_W; c++) {
+            const here = owner[row + c];
+            if (!here) continue;
+            link(here, owner[row + ((c + 1) % COUNTRY_W)]);
+            if (r + 1 < COUNTRY_H) link(here, owner[row + COUNTRY_W + c]);
+        }
+    }
+    return out;
+}

@@ -1,5 +1,5 @@
-/*! The game map (MapLibre with PMTiles, globe or flat), in black and white. Layers from bottom to top:
- * black base, terrain (only when zoomed in), ocean by depth, then country fills and borders. */
+/*! The game map (MapLibre with PMTiles, globe or flat). Layers from bottom to top: sea, terrain (only when
+ * zoomed in), ocean by depth, the graticule, then country fills, their inner edges and the borders. */
 import {useCallback, useEffect, useMemo, useRef} from "react";
 import maplibregl from "maplibre-gl";
 import {Protocol} from "pmtiles";
@@ -7,8 +7,22 @@ import {Protocol} from "pmtiles";
 // and break the whole map.
 import MapGL from "react-map-gl/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
-import {startWater} from "../../services/maps/WaterAnimationService.js";
-import {COUNTRY_FILL_OPACITY} from "../../constants/maps/MapPaintConstants.js";
+import {startGlobeAtmosphere} from "../../services/maps/GlobeAtmosphereService.js";
+import {
+    BARE_LAND,
+    BORDER_INK,
+    COUNTRY_FILL_OPACITY,
+    COUNTRY_TINT_OPACITY,
+    EDGE_OFFSET,
+    EDGE_WIDTH,
+    GRATICULE_LINE,
+    LAND_TONES,
+    SEA,
+    SEA_DEPTHS,
+    SHELF_LINE,
+} from "../../constants/maps/MapPaintConstants.js";
+import {nationToneColor} from "../../utils/maps/NationToneUtility.js";
+import {NEUTRAL_LINE} from "../../utils/maps/PoliticalTintUtility.js";
 import {WORLD_ZOOM} from "../../constants/games/GameConstants.js";
 
 let pmtilesRegistered = false;
@@ -96,48 +110,19 @@ function assetUrl(name) {
 // this, so its corners line up with the mercator vector tiles.
 const MERC_LAT = 85.05112878;
 
-// Ocean grey by depth band, from dark grey at the shelf (0) to black in the deepest water (6).
-const OCEAN_DEPTH_COLOR = [
-    "match",
-    ["get", "depth"],
-    0,
-    "#2b2b2b",
-    1,
-    "#242424",
-    2,
-    "#1e1e1e",
-    3,
-    "#181818",
-    4,
-    "#131313",
-    5,
-    "#0e0e0e",
-    6,
-    "#080808",
-    "#181818",
-];
+const OCEAN_DEPTH_COLOR = ["match", ["get", "depth"], ...SEA_DEPTHS.flatMap((c, depth) => [depth, c]), SEA];
 
-// Level-of-detail: far out keep the current flat command-map look; zooming in
-// fades the real relief in and thins the political wash so terrain shows through.
-const RELIEF_OPACITY = ["interpolate", ["linear"], ["zoom"], 3.2, 0, 3.9, 0.2, 5.5, 0.92];
-const REGIONS_FILL_OPACITY = ["interpolate", ["linear"], ["zoom"], 3, 0.85, 4, 0.82, 5.5, 0.42];
-// Far out, land is a light grey that clearly reads against the near-black ocean;
-// as you zoom in and the real (desaturated) relief fades up, land settles darker.
-const COUNTRY_FILL_COLOR = [
-    "interpolate",
-    ["linear"],
-    ["zoom"],
-    2,
-    "#6e6e6e",
-    3.2,
-    "#4a4a4a",
-    4.2,
-    "#383838",
-    5.5,
-    "#2c2c2c",
-];
-const COUNTRY_LINE_COLOR = ["interpolate", ["linear"], ["zoom"], 2, "#9a9a9a", 4, "#666666", 6, "#444444"];
-const COUNTRY_LINE_WIDTH = ["interpolate", ["linear"], ["zoom"], 2, 0.6, 6, 1.2];
+// Relief only shows close in, through the thinned land fill.
+const RELIEF_OPACITY = ["interpolate", ["linear"], ["zoom"], 3.6, 0, 5.5, 0.9];
+
+// Meridians and parallels every 15 degrees, bent into short steps so they curve with the globe.
+const GRATICULE = {
+    type: "FeatureCollection",
+    features: [
+        ...Array.from({length: 24}, (_, i) => Array.from({length: 33}, (__, k) => [i * 15 - 180, k * 5 - 80])),
+        ...Array.from({length: 11}, (_, i) => Array.from({length: 73}, (__, k) => [k * 5 - 180, i * 15 - 75])),
+    ].map((coordinates) => ({type: "Feature", properties: {}, geometry: {type: "LineString", coordinates}})),
+};
 
 function buildStyle(globe) {
     return {
@@ -158,86 +143,96 @@ function buildStyle(globe) {
                 ],
             },
             bathymetry: {type: "geojson", data: assetUrl("bathymetry.geojson")},
+            graticule: {type: "geojson", data: GRATICULE},
             countries: {type: "vector", url: tilesUrl("countries")},
             regions: {type: "vector", url: tilesUrl("regions")},
         },
         layers: [
-            {id: "bg", type: "background", paint: {"background-color": "#000000"}},
-            // Real geography, fully desaturated to greyscale so it reads as a mono command map.
+            {id: "bg", type: "background", paint: {"background-color": SEA}},
             {
                 id: "relief",
                 type: "raster",
                 source: "relief",
+                minzoom: 3.5,
                 paint: {
                     "raster-opacity": RELIEF_OPACITY,
                     "raster-saturation": -1,
-                    "raster-brightness-max": 0.82,
-                    "raster-contrast": 0.08,
+                    "raster-brightness-max": 0.9,
+                    "raster-contrast": 0.35,
                     "raster-resampling": "linear",
                     "raster-fade-duration": 250,
                 },
             },
-            // Depth-graded ocean (opaque — also masks the relief's flat sea).
+            // Opaque, so it also masks the relief's flat sea.
             {
                 id: "ocean-depth",
                 type: "fill",
                 source: "bathymetry",
                 paint: {"fill-color": OCEAN_DEPTH_COLOR, "fill-antialias": false},
             },
-            // Animated coastal shimmer over the shallow shelf (opacity driven in WaterAnimationService.js).
             {
-                id: "ocean-glow",
-                type: "fill",
-                source: "bathymetry",
-                filter: ["<=", ["get", "depth"], 1],
-                paint: {"fill-color": "#4a4a4a", "fill-opacity": 0.06},
+                id: "graticule",
+                type: "line",
+                source: "graticule",
+                paint: {"line-color": GRATICULE_LINE, "line-width": 1},
             },
-            // Drifting isobaths / coastline (translate + opacity driven in WaterAnimationService.js).
+            // The edge of the continental shelf, one step out from every coast.
             {
                 id: "ocean-contour",
                 type: "line",
                 source: "bathymetry",
-                paint: {
-                    "line-color": "#555555",
-                    "line-width": ["interpolate", ["linear"], ["zoom"], 2, 0.4, 6, 1.1],
-                    "line-opacity": 0.11,
-                },
+                filter: ["==", ["get", "depth"], 1],
+                paint: {"line-color": SHELF_LINE, "line-width": 0.8},
             },
+            // Bare land, for when the Country Fill layer is off; the solid country fill hides it otherwise.
             {
                 id: "regions-fill",
                 type: "fill",
                 source: "regions",
                 "source-layer": "regions",
-                paint: {"fill-color": "#151515", "fill-opacity": REGIONS_FILL_OPACITY},
+                layout: {visibility: "none"},
+                paint: {"fill-color": BARE_LAND},
             },
             {
                 id: "country-fill",
                 type: "fill",
                 source: "countries",
                 "source-layer": "countries",
-                paint: {"fill-color": COUNTRY_FILL_COLOR, "fill-opacity": COUNTRY_FILL_OPACITY},
+                paint: {
+                    "fill-color": nationToneColor(LAND_TONES),
+                    "fill-opacity": COUNTRY_FILL_OPACITY,
+                    "fill-antialias": false,
+                },
             },
-            // Country colors, set while running by whoever drives the map. They fade out as the map zooms in
-            // and the terrain shows.
+            // Relation colors, set while running by whoever drives the map.
             {
                 id: "country-tint",
                 type: "fill",
                 source: "countries",
                 "source-layer": "countries",
                 paint: {
-                    "fill-color": "rgba(0,0,0,0.34)",
-                    "fill-opacity": ["interpolate", ["linear"], ["zoom"], 2, 1, 3.4, 0.82, 5, 0],
+                    "fill-color": "rgba(0,0,0,0)",
+                    "fill-opacity": COUNTRY_TINT_OPACITY,
+                    "fill-antialias": false,
                 },
             },
+            // The bright edge just inside each border, in the relation's color.
             {
                 id: "country-line",
                 type: "line",
                 source: "countries",
                 "source-layer": "countries",
+                layout: {"line-join": "round"},
+                paint: {"line-color": NEUTRAL_LINE, "line-width": EDGE_WIDTH, "line-offset": EDGE_OFFSET},
+            },
+            {
+                id: "country-border",
+                type: "line",
+                source: "countries",
+                "source-layer": "countries",
                 paint: {
-                    "line-color": COUNTRY_LINE_COLOR,
-                    "line-width": COUNTRY_LINE_WIDTH,
-                    "line-opacity": ["interpolate", ["linear"], ["zoom"], 2, 0.6, 5, 0.42],
+                    "line-color": BORDER_INK,
+                    "line-width": ["interpolate", ["linear"], ["zoom"], 1.5, 0.5, 6, 1.6],
                 },
             },
         ],
@@ -256,7 +251,7 @@ export default function WorldMap({
     minZoom = WORLD_ZOOM.menuMin,
 }) {
     const mapRef = useRef(null);
-    const stopWater = useRef(null);
+    const stopAtmosphere = useRef(null);
     // The style is built once with the starting projection; later switches go through setProjection.
     const initialGlobe = useRef(globe).current;
     const mapStyle = useMemo(() => buildStyle(initialGlobe), [initialGlobe]);
@@ -278,7 +273,7 @@ export default function WorldMap({
     }, [applyProjection]);
     useEffect(
         () => () => {
-            stopWater.current?.();
+            stopAtmosphere.current?.();
         },
         [],
     );
@@ -302,7 +297,7 @@ export default function WorldMap({
                     /* older gl */
                 }
                 applyProjection(e.target);
-                stopWater.current = startWater(e.target);
+                stopAtmosphere.current = startGlobeAtmosphere(e.target);
                 if (onMap) onMap(e.target);
             }}
             onClick={(e) => onMapClick && onMapClick(e)}

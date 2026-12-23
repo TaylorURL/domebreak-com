@@ -62,6 +62,7 @@ import {
 } from "../../models/worlds/World.js";
 import {toGid3} from "../../constants/countries/ISO3Constants.js";
 import {WORLD_ZOOM} from "../../constants/games/GameConstants.js";
+import {TEAM_COLOR, teamInk} from "../../constants/maps/TeamColorConstants.js";
 import {resolveKeys} from "../../utils/keybindings/KeybindingUtility.js";
 import {sfx} from "../../services/audio/AudioService.js";
 import {useLiveLayers} from "../../hooks/maps/useLiveLayers.js";
@@ -76,7 +77,7 @@ const DESKTOP = typeof window !== "undefined" && !!window.dbShell;
 // A targeting prompt in the lane over the map: what the next click will do, and
 // the control that calls it off.
 const PROMPT =
-    "flex items-center gap-[10px] bg-panel border border-line-2 text-text py-2 px-[14px] text-[13px] backdrop-blur-[10px] pointer-events-auto motion-safe:animate-[dbPop_200ms_var(--ease-out)]";
+    "flex items-center gap-[10px] bg-panel border border-line-2 text-text py-2 px-[14px] text-[13px] pointer-events-auto motion-safe:animate-[dbPop_200ms_var(--ease-out)]";
 
 // What the drawer is called when the dock opens it, for the region label.
 const DRAWER_LABEL = {
@@ -95,7 +96,7 @@ const DEFAULT_LAYERS = {
     countries: true,
     diplomacy: false,
     states: false,
-    defense: false,
+    defense: true,
     radar: false,
     pop: false,
     backdrop: true,
@@ -211,26 +212,17 @@ export default function GameView({
         },
         [myNation],
     );
-    // Tactical allegiance color for anything drawn on the map: you = white,
-    // hostile (at war) = red, allied = blue, everyone else = neutral grey.
+    // Whose something is, for anything drawn on the map: see TeamColorConstants.
     const teamColor = useCallback(
-        (slot) =>
-            slot === mySlot
-                ? "#ffffff"
-                : relation(slot) === "war"
-                  ? "#e0574f"
-                  : relation(slot) === "ally"
-                    ? "#5fa8ff"
-                    : "#8a8a8a",
+        (slot) => (slot === mySlot ? TEAM_COLOR.mine : teamInk(relation(slot))),
         [mySlot, relation],
     );
-    // A transport is blue while it carries leaders and dim grey when empty, so the player
-    // can see which planes move command. Its escorts are one step below white.
+    // A transport is cyan while it carries leaders and grey when empty, so the player can see which
+    // planes move command.
     const unitColor = useCallback(
         (u) => {
-            if (u.slot !== mySlot) return teamColor(u.slot);
-            if (u.mission?.role === "leadershipFerry") return u.mission.cargo > 0 ? "#5fa8ff" : "#8a8a8a";
-            if (u.mission?.role === "leadershipEscort") return "#c8c8c8";
+            if (u.slot === mySlot && u.mission?.role === "leadershipFerry")
+                return u.mission.cargo > 0 ? TEAM_COLOR.ally : TEAM_COLOR.peace;
             return teamColor(u.slot);
         },
         [mySlot, teamColor],
@@ -414,6 +406,7 @@ export default function GameView({
         radarFC,
         radarEmitters,
         defenseFC,
+        domes,
         popFC,
         ranges,
         cmdLines,
@@ -722,6 +715,7 @@ export default function GameView({
                     radarFC={radarFC}
                     radarEmitters={radarEmitters}
                     defenseFC={defenseFC}
+                    domes={domes}
                     ranges={ranges}
                     cmdLines={cmdLines}
                     sailLines={sailLines}
@@ -913,7 +907,7 @@ export default function GameView({
                 {err && (
                     <div
                         className={cn(
-                            "bg-panel-2 border text-text py-[9px] px-[18px] text-[12.5px] backdrop-blur-[8px] motion-safe:animate-[dbPop_200ms_var(--ease-out)]",
+                            "bg-panel-2 border text-text py-[9px] px-[18px] text-[13px] motion-safe:animate-[dbPop_200ms_var(--ease-out)]",
                             err.kind === "err" ? "border-danger" : "border-line-2",
                         )}
                         role="alert"
