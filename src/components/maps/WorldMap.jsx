@@ -1,6 +1,6 @@
 /*! The game map (MapLibre with PMTiles, globe or flat): the Earth at dusk. Layers from bottom to top: the
  * baked planet (sea floor, land relief and city lights), the day and night wash, country fills and borders. */
-import {useCallback, useEffect, useMemo, useRef} from "react";
+import {useCallback, useEffect, useLayoutEffect, useMemo, useRef} from "react";
 import maplibregl from "maplibre-gl";
 import {Protocol} from "pmtiles";
 // Not imported as `Map`: that name would hide the built-in Map, so `new Map()` in this file would throw
@@ -225,6 +225,14 @@ export default function WorldMap({
         [],
     );
 
+    const left = useRef(false);
+    useLayoutEffect(() => {
+        left.current = false;
+        return () => {
+            left.current = true;
+        };
+    }, []);
+
     return (
         <MapGL
             ref={mapRef}
@@ -249,6 +257,10 @@ export default function WorldMap({
                 scaleWithZoom(e.target);
                 e.target.on("zoom", () => scaleWithZoom(e.target));
                 if (onMap) onMap(e.target);
+            }}
+            onError={(e) => {
+                // A screen left before the map library is ready has no element to draw in, which is no fault.
+                if (!left.current) console.error(e.error);
             }}
             onClick={(e) => onMapClick && onMapClick(e)}
             onContextMenu={(e) => {
