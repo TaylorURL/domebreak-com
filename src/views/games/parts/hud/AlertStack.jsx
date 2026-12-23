@@ -38,12 +38,14 @@ function nameList(names) {
 
 // The button is blue only when it's the suggested move on a non-danger alert and can be
 // done now. Otherwise it's an outline button.
-function Alert({tone, icon, title, body, action, onDismiss, dismissLabel, live, more}) {
+function Alert({tone, icon, title, body, action, onDismiss, dismissLabel, live, more, through}) {
     return (
         <div
             className={cn(
-                "relative flex items-center gap-3 pl-4 pr-3 py-[10px] db-cut border pointer-events-auto motion-safe:animate-[dbPop_200ms_var(--ease-out)]",
-                live ? "bg-[#2a1316] border-red" : "bg-panel border-line",
+                "relative flex items-center gap-3 pl-4 pr-3 py-[10px] db-cut border motion-safe:animate-[dbPop_200ms_var(--ease-out)]",
+                live ? "border-red" : "border-line",
+                through ? "pointer-events-none [&_button]:pointer-events-auto" : "pointer-events-auto",
+                through ? "bg-[#0c0f14b8]" : live ? "bg-[#2a1316]" : "bg-panel",
             )}
             role={tone === "danger" ? "alert" : "status"}
             aria-live={live ? "off" : tone === "danger" ? "assertive" : "polite"}
@@ -88,7 +90,18 @@ const placeList = (names) =>
 const targetName = (t) => t.name || unitLabel(t.type);
 
 // A card leaves when its problem ends or the player dismisses it.
-export default function AlertStack({world, api, mySlot, onOpenPanel, onOpenCountry, onShow, flash, max = OPEN_CARDS}) {
+// `picking` means the next click on the map is an order, so the cards let it through everywhere but on their buttons.
+export default function AlertStack({
+    world,
+    api,
+    mySlot,
+    onOpenPanel,
+    onOpenCountry,
+    onShow,
+    flash,
+    max = OPEN_CARDS,
+    picking = false,
+}) {
     const [dismissed, setDismissed] = useState({});
     const drop = (key) => setDismissed((d) => ({...d, [key]: true}));
     const roomy = useMediaQuery(ROOMY);
@@ -314,6 +327,7 @@ export default function AlertStack({world, api, mySlot, onOpenPanel, onOpenCount
                 <Alert
                     key={key}
                     {...props}
+                    through={picking}
                     more={
                         folded > 0 &&
                         i === room - 1 && (

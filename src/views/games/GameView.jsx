@@ -718,6 +718,7 @@ export default function GameView({
                     onShow={goPin}
                     flash={flash}
                     max={crowded ? 1 : undefined}
+                    picking={!!(placing || moving || following || attackMode || disembarkId)}
                 />
             )}
             {eliminated && spectating && (
@@ -942,6 +943,12 @@ export default function GameView({
                 </Drawer>
             )}
 
+            {/* Holds the alerts' place, so no panel is ever dropped where one will show. */}
+            <div
+                data-hud-fixed=""
+                className="absolute top-[116px] inset-x-[332px] mx-auto max-w-[540px] h-[64px] [@media(min-width:1800px)_and_(min-height:1000px)]:h-[140px] pointer-events-none"
+                aria-hidden="true"
+            />
             {!crowded && (
                 <div
                     className={cn(
