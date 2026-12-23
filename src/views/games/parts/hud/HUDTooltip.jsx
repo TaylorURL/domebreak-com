@@ -63,12 +63,23 @@ function keyboardFocus(el) {
 }
 
 // Rendered in a portal on <body> so nothing in the HUD can clip or cover it. It is placed
-// again after every render, so it stays inside the window when its size changes.
-export function HudFloat({anchor, side = "top", align = "center", className, children, ...rest}) {
+// again after every render, so it stays inside the window when its size changes. `beside` is a container the float
+// must clear sideways, while it stays level with its anchor.
+export function HudFloat({anchor, beside, side = "top", align = "center", className, children, ...rest}) {
     const ref = useRef(null);
     useLayoutEffect(() => {
         const a = anchor.current;
-        if (a && ref.current) place(ref.current, a.getBoundingClientRect(), side, align);
+        if (!a || !ref.current) return;
+        const r = a.getBoundingClientRect();
+        const box = beside?.current?.getBoundingClientRect();
+        place(
+            ref.current,
+            box
+                ? {left: box.left, right: box.right, width: box.width, top: r.top, bottom: r.bottom, height: r.height}
+                : r,
+            side,
+            align,
+        );
     });
     return createPortal(
         <div ref={ref} className={cn(className, "fixed left-0 top-0 z-50")} {...rest}>

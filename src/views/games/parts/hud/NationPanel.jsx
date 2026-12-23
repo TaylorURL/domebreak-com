@@ -103,7 +103,7 @@ export default function NationPanel({world, mySlot, myNation, onFocus, onClose})
 
     return (
         <DrawerScreen
-            title={myNation.name}
+            title="Nation"
             labelledBy="db-drawer-nation"
             caption={
                 <>

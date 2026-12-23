@@ -1,6 +1,7 @@
 // The card for the selected city: its state, what is coming at it and what covers it.
-import {falloutDoseAt, FALLOUT, vitalityOf} from "../../../../models/worlds/World.js";
+import {falloutDoseAt, FALLOUT, haversine, vitalityOf} from "../../../../models/worlds/World.js";
 import {fmtPop} from "../../../../utils/formatting/FormatUtility.js";
+import {friendlyBatteries} from "../../../../utils/strikes/StrikeUtility.js";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 import Icon from "../../../../components/icons/Icon.jsx";
 import Meter from "../../../../components/stats/Meter.jsx";
@@ -19,6 +20,9 @@ export default function CityPanel({city, w, mySlot, ownerName, color, strikes, o
     const fallout = falloutDoseAt(w, city.lng, city.lat);
     const inbound = strikes.inbound.find((g) => g.targetId === city.id);
     const outbound = strikes.outbound.find((g) => g.targetId === city.id);
+    const covering =
+        city.slot === mySlot &&
+        friendlyBatteries(w, mySlot).filter((b) => haversine(b.lng, b.lat, city.lng, city.lat) <= b.km).length;
     return (
         <div
             role="region"
@@ -66,9 +70,9 @@ export default function CityPanel({city, w, mySlot, ownerName, color, strikes, o
                         tone="text-red"
                     />
                     <Row label="Interceptors Rising" value={inbound.interceptors} tone="text-cyan" />
-                    <Row label="Batteries in Range" value={inbound.batteries} />
                 </>
             )}
+            {covering !== false && <Row label="Batteries in Range" value={covering} />}
             {outbound && (
                 <Row label="Your Strike" value={`${outbound.ids.length} · lands in ${Math.ceil(outbound.eta)}s`} />
             )}

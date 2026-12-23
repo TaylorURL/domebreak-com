@@ -215,7 +215,7 @@ export default function MapLayers({
                     filter={["!=", ["get", "radar"], 1]}
                     paint={{
                         "fill-color": ["get", "color"],
-                        "fill-opacity": ["case", ["==", ["get", "sel"], 1], 0.1, 0.05],
+                        "fill-opacity": ["case", ["==", ["get", "sel"], 1], 0.05, 0.04],
                     }}
                 />
                 <Layer

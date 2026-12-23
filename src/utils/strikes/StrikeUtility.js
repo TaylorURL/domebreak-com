@@ -1,3 +1,5 @@
+import {alliedSlots, defenseRange, UNITS} from "../../models/worlds/World.js";
+
 // Seconds of game time until a missile lands, or null when it carries no flight figures. The flight runs at a
 // steady speed, so what is left of the distance says it all.
 export function secondsToImpact(p) {
@@ -51,4 +53,12 @@ export function strikesByTarget({projectiles, targets, mySlot, ownsPoint}) {
     }
     const all = [...groups.values()].sort((a, b) => a.eta - b.eta);
     return {inbound: all.filter((g) => g.lane === "inbound"), outbound: all.filter((g) => g.lane === "outbound")};
+}
+
+// The working air defense batteries of the player and their allies, each with the distance it reaches.
+export function friendlyBatteries(w, mySlot) {
+    const friends = new Set([mySlot, ...alliedSlots(w, mySlot)]);
+    return w.units
+        .filter((u) => friends.has(u.slot) && u.hp > 0 && UNITS[u.type].kind === "defense")
+        .map((u) => ({lng: u.lng, lat: u.lat, km: defenseRange(w, u)}));
 }

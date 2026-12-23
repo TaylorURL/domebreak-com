@@ -86,12 +86,12 @@ function Gauge({label, read, frac, warn, children, ...rest}) {
     );
 }
 
-// A hover breakdown under its cell. It renders on <body>, since inside the strip the
-// alert stack below would cover it.
-function Breakdown({anchor, title, read, children}) {
+// A hover breakdown level with its cell, to the right of the column so the tabs stay clear.
+function Breakdown({anchor, beside, title, read, children}) {
     return (
         <HudFloat
             anchor={anchor}
+            beside={beside}
             side="right"
             align="start"
             className={cn(popoverCard(), "w-[248px] text-left cursor-default")}
@@ -128,6 +128,7 @@ export default function NationSummary({world, myNation, mySlot, compact}) {
     const gdpRef = useRef(null);
     const leadRef = useRef(null);
     const stabRef = useRef(null);
+    const columnRef = useRef(null);
     if (!myNation) return null;
 
     const slot = myNation.slot;
@@ -148,7 +149,7 @@ export default function NationSummary({world, myNation, mySlot, compact}) {
     const exposed = !!lead && lead.exposed && lead.atWar;
 
     return (
-        <section className="flex-none" aria-label="National status">
+        <section ref={columnRef} className="flex-none" aria-label="National status">
             <div
                 className="flex items-center gap-3 h-[var(--top)] px-3 [-webkit-app-region:drag]"
                 style={inset.left ? {paddingLeft: inset.left} : undefined}
@@ -178,7 +179,7 @@ export default function NationSummary({world, myNation, mySlot, compact}) {
                     onMouseLeave={() => setInfo(null)}
                 >
                     {info === "gdp" && (
-                        <Breakdown anchor={gdpRef} title="Gross Domestic Product" read={fmtGdp(gdp)}>
+                        <Breakdown beside={columnRef} anchor={gdpRef} title="Gross Domestic Product" read={fmtGdp(gdp)}>
                             <Line label="Income" value={`+${income.toFixed(1)}/s`} />
                             <Line label="Upkeep" value={`−${upkeep.toFixed(1)}/s`} />
                             <Line label="Net" value={`${fmtNet(net, 1)}/s`} tone={net < 0 ? "danger" : undefined} />
@@ -218,7 +219,12 @@ export default function NationSummary({world, myNation, mySlot, compact}) {
                         onMouseLeave={() => setInfo(null)}
                     >
                         {info === "lead" && (
-                            <Breakdown anchor={leadRef} title="National Leadership" read={`${lead.pct}%`}>
+                            <Breakdown
+                                beside={columnRef}
+                                anchor={leadRef}
+                                title="National Leadership"
+                                read={`${lead.pct}%`}
+                            >
                                 <div className="text-[12px] text-faint">
                                     {lead.total - lead.lost} of {lead.total} tokens intact
                                 </div>
@@ -245,7 +251,12 @@ export default function NationSummary({world, myNation, mySlot, compact}) {
                         onMouseLeave={() => setInfo(null)}
                     >
                         {info === "stab" && stabInfo && (
-                            <Breakdown anchor={stabRef} title="National Stability" read={`${stabInfo.pct}%`}>
+                            <Breakdown
+                                beside={columnRef}
+                                anchor={stabRef}
+                                title="National Stability"
+                                read={`${stabInfo.pct}%`}
+                            >
                                 {stabInfo.factors.length ? (
                                     stabInfo.factors.map((f) => (
                                         <Line

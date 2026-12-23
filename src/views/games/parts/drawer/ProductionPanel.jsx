@@ -145,7 +145,9 @@ export default function ProductionPanel({world, api, mySlot, placing, setPlacing
                         <span>{u.buildTime}s</span>
                     </span>
                 )}
-                {qn > 0 && !lock && <span className="mt-auto font-mono text-[12px] text-dim">{qn} on the line</span>}
+                {qn > 0 && !lock && (
+                    <span className="mt-auto font-mono text-[12px] text-dim whitespace-nowrap">{qn} queued</span>
+                )}
             </button>
         );
     };
@@ -205,7 +207,7 @@ export default function ProductionPanel({world, api, mySlot, placing, setPlacing
             onClose={onClose}
             tabs={<DrawerTabs items={TABS} value={tab} onChange={setTab} label="Arsenal categories" />}
             foot={
-                <div className="db-scroll max-h-[132px] [@media(max-height:800px)]:max-h-[70px] overflow-y-auto px-3 pt-[10px] pb-3">
+                <div className="db-scroll max-h-[132px] [@media(max-height:940px)]:max-h-[84px] [@media(max-height:800px)]:max-h-[70px] overflow-y-auto px-3 pt-[10px] pb-3">
                     <h4 className="db-sec m-0 mb-2">Queue{queueCount > 0 ? ` · ${queueCount}` : ""}</h4>
                     {queueCount === 0 && (
                         <p className="m-0 text-[12px] leading-[1.4] text-faint">
@@ -251,7 +253,7 @@ export default function ProductionPanel({world, api, mySlot, placing, setPlacing
                 </div>
             }
         >
-            <div className="grid grid-cols-4 border-b border-line [@media(max-height:800px)]:hidden">
+            <div className="grid grid-cols-4 border-b border-line [@media(max-height:940px)]:hidden">
                 <Readout label="Income" value={`+${income.toFixed(1)}`} />
                 <Readout label="Upkeep" value={upkeep > 0 ? `−${upkeep.toFixed(1)}` : upkeep.toFixed(1)} />
                 <Readout label="GDP" value={fmtGdp(gdpOf(world, mySlot), 1)} />

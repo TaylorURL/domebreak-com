@@ -85,7 +85,7 @@ export default function CommandDeck({world, mySlot, myNation, placing, onPlace})
                                     {i + 1}
                                 </span>
                                 <UnitIcon name={UNIT_ICON[s.type]} size={20} className={lock ? "opacity-45" : ""} />
-                                <span className="truncate">{s.short}</span>
+                                <span className="truncate leading-[20px]">{s.short}</span>
                                 {building && (
                                     <i className="absolute inset-x-0 bottom-0 h-[2px] bg-line" aria-hidden="true">
                                         <i
@@ -101,10 +101,10 @@ export default function CommandDeck({world, mySlot, myNation, placing, onPlace})
             </div>
 
             <div
-                className="flex-none flex flex-col justify-center gap-[5px] w-[176px] max-[1360px]:w-[132px] px-3 text-[12px] leading-none"
+                className="flex-none flex flex-col justify-center gap-px w-[176px] max-[1360px]:w-[132px] px-3 text-[12px] leading-[16px]"
                 aria-live="polite"
             >
-                <b className="truncate font-cond text-[14px] font-semibold text-text">
+                <b className="truncate font-cond text-[14px] font-semibold leading-[18px] text-text">
                     {cur ? prodLabel(cur.item, myNation?.iso) : "Line Idle"}
                 </b>
                 <span className="truncate text-dim">

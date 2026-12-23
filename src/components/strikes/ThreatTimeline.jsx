@@ -81,7 +81,9 @@ function Lane({lane, groups, width, nameOf, onFocus}) {
                                 >
                                     {sec}s
                                 </b>
-                                <span className="min-w-0 truncate font-cond font-semibold text-text">{name}</span>
+                                <span className="min-w-0 truncate leading-[20px] font-cond font-semibold text-text">
+                                    {name}
+                                </span>
                                 {many && (
                                     <span className="flex-none font-mono text-[12px] text-dim">{many.trim()}</span>
                                 )}
@@ -112,7 +114,7 @@ function LaneHead({lane, groups}) {
             />
             <div className="min-w-0 leading-none">
                 <b className="font-cond text-[14px] font-semibold">{inbound ? "Inbound" : "Outbound"}</b>
-                <div className="mt-[4px] text-[12px] text-dim truncate">
+                <div className="mt-[2px] text-[12px] leading-[16px] text-dim truncate">
                     {n === 0
                         ? inbound
                             ? "Nothing on your sensors"
@@ -152,7 +154,7 @@ export default function ThreatTimeline({inbound, outbound, nameOf, onFocus, titl
         >
             <div className="flex-none flex flex-col w-[var(--col)] border-r border-line">
                 <div className="flex items-center h-[18px] px-3 font-cond text-[12px] font-semibold leading-none text-dim">
-                    <span className="truncate">{title}</span>
+                    <span className="truncate leading-[16px]">{title}</span>
                 </div>
                 <LaneHead lane="inbound" groups={inbound} />
                 <LaneHead lane="outbound" groups={outbound} />

@@ -161,7 +161,7 @@ function buildStyle(globe) {
                 paint: {
                     "raster-opacity": RELIEF_OPACITY,
                     "raster-saturation": -1,
-                    "raster-brightness-max": 0.62,
+                    "raster-brightness-max": ["interpolate", ["linear"], ["zoom"], 4, 0.62, 5.2, 0.44],
                     "raster-contrast": 0.34,
                     "raster-resampling": "linear",
                     "raster-fade-duration": 250,
