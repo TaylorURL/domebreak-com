@@ -6,6 +6,24 @@ import {COUNTRY_TINT_OPACITY, MAP_FONT} from "../../../../constants/maps/MapPain
 import {HATCH_PATTERN, STIPPLE_PATTERN} from "../../../../services/maps/MapPatternService.js";
 import RadarPulse from "./RadarPulse.jsx";
 
+// Where a city's name may stand, best first: beside its dot, then farther out when a unit has that spot.
+const LABEL_SPOTS = [
+    ...["left", [0.75, 0], "right", [-0.75, 0], "top", [0, 0.75], "bottom", [0, -0.75]],
+    ...["left", [2.3, 0], "right", [-2.3, 0], "top", [0, 2], "bottom", [0, -2]],
+    ...["top-left", [1.2, 1.2], "bottom-left", [1.2, -1.2], "top-right", [-1.2, 1.2], "bottom-right", [-1.2, -1.2]],
+];
+// Capitals and the largest cities look farther still, since the map should never lose their names.
+const MAJOR_SPOTS = [
+    ...LABEL_SPOTS,
+    ...["left", [1, 1.1], "left", [1, -1.1], "right", [-1, 1.1], "right", [-1, -1.1]],
+    ...["left", [2.4, 1.1], "left", [2.4, -1.1], "right", [-2.4, 1.1], "right", [-2.4, -1.1]],
+    ...["left", [1, 2.2], "left", [1, -2.2], "right", [-1, 2.2], "right", [-1, -2.2]],
+    ...["left", [3.6, 0], "right", [-3.6, 0], "top", [0, 3.2], "bottom", [0, -3.2]],
+    ...["left", [3.6, 1.6], "left", [3.6, -1.6], "right", [-3.6, 1.6], "right", [-3.6, -1.6]],
+    ...["left", [4.8, 0], "right", [-4.8, 0], "top", [0, 4.4], "bottom", [0, -4.4]],
+];
+const MAJOR = ["==", ["get", "tier"], 0];
+
 const REGIONS_URL = `pmtiles://${typeof window !== "undefined" ? window.location.origin : ""}/assets/regions.pmtiles`;
 const HATCH_OPACITY = ["interpolate", ["linear"], ["zoom"], 2, 0.34, 5, 0.26, 7, 0.18];
 // Controlled-territory tint: strong enough to read the controller at the whole-earth
@@ -492,15 +510,34 @@ export default function MapLayers({
                 <Layer
                     id="live-city-label"
                     type="symbol"
-                    filter={LABEL_FILTER}
+                    filter={["all", ["!", MAJOR], LABEL_FILTER]}
                     layout={{
                         "text-field": ["get", "name"],
                         "text-font": MAP_FONT,
                         "text-size": ["case", ["==", ["get", "cap"], 1], 14, 12.5],
-                        "text-variable-anchor": ["left", "right", "top", "bottom"],
-                        "text-radial-offset": 0.75,
+                        "text-variable-anchor-offset": LABEL_SPOTS,
                         "text-justify": "auto",
                         "text-padding": 6,
+                        "symbol-sort-key": ["get", "tier"],
+                    }}
+                    paint={{
+                        "text-color": ["case", ["==", ["get", "cap"], 1], "#ffffff", "#c9d5e2"],
+                        "text-halo-color": "rgba(5,8,12,0.9)",
+                        "text-halo-width": 1.4,
+                    }}
+                />
+                {/* Above the rest, so these names are given their places first. */}
+                <Layer
+                    id="live-city-label-major"
+                    type="symbol"
+                    filter={["all", MAJOR, LABEL_FILTER]}
+                    layout={{
+                        "text-field": ["get", "name"],
+                        "text-font": MAP_FONT,
+                        "text-size": ["case", ["==", ["get", "cap"], 1], 14, 12.5],
+                        "text-variable-anchor-offset": MAJOR_SPOTS,
+                        "text-justify": "auto",
+                        "text-padding": 2,
                         "symbol-sort-key": ["get", "tier"],
                     }}
                     paint={{

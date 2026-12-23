@@ -337,6 +337,56 @@
             inset 0 0 4px color-mix(in srgb, var(--accent) 35%, transparent);
     }
 
+    /* Units gathered on one badge: the plate of their side with how many, and the edge of another behind it. */
+    .db-unit-stack {
+        display: grid;
+        place-items: center;
+        box-sizing: border-box;
+        min-width: 29px;
+        height: 27px;
+        margin: 2px 1px;
+        padding: 0 4px;
+        border: 2px solid var(--stack-edge);
+        background: var(--stack-fill);
+        box-shadow:
+            0 0 0 2px rgba(5, 8, 12, 0.7),
+            3px -3px 0 0 var(--stack-edge),
+            3px -3px 0 2px rgba(5, 8, 12, 0.7);
+        color: var(--stack-ink);
+        font: 700 17px/1 var(--font-cond);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .db-unit-stack[data-side="own"] {
+        --stack-fill: #2b64f0;
+        --stack-edge: #dbe7ff;
+        --stack-ink: #ffffff;
+    }
+
+    .db-unit-stack[data-side="ally"] {
+        --stack-fill: #0f1c2e;
+        --stack-edge: #5fa8ff;
+        --stack-ink: #9ecbff;
+    }
+
+    .db-unit-stack[data-side="hostile"] {
+        --stack-fill: #c43f37;
+        --stack-edge: #ffd6d2;
+        --stack-ink: #ffffff;
+    }
+
+    .db-unit-stack[data-side="peace"] {
+        --stack-fill: #131c27;
+        --stack-edge: #8a9bae;
+        --stack-ink: #c9d5e2;
+    }
+
+    .db-unit-stack[data-side="command"] {
+        --stack-fill: #f2f7ff;
+        --stack-edge: #3d76ff;
+        --stack-ink: #2b64f0;
+    }
+
     /* A unit's course: a small wedge that circles its plate. */
     .db-course {
         position: absolute;

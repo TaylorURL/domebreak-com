@@ -32,6 +32,9 @@ import Flag from "../../components/icons/Flag.jsx";
 import {useGameSession} from "../../hooks/games/useGameSession.js";
 import {useEventHistory} from "../../hooks/games/useEventHistory.js";
 import {useHUDRoom} from "../../hooks/hud/useHUDRoom.js";
+import {useUnitGroups} from "../../hooks/maps/useUnitGroups.js";
+import {unwrapLng} from "../../utils/geo/GeoUtility.js";
+import {orbitLiftOf, sideOfColor} from "../../utils/maps/UnitMarkUtility.js";
 import {useStrikes} from "../../hooks/games/useStrikes.js";
 import {useWindowInsets} from "../../hooks/windows/useWindowInsets.js";
 import {useEventEffects} from "../../hooks/games/useEventEffects.js";
@@ -54,6 +57,7 @@ import DiplomacyPanel from "./parts/drawer/DiplomacyPanel.jsx";
 import ControlsOverlay from "./parts/overlays/ControlsOverlay.jsx";
 import PlayerListOverlay from "./parts/overlays/PlayerListOverlay.jsx";
 import CountryInfoPopup from "./parts/overlays/CountryInfoPopup.jsx";
+import UnitRoom from "./parts/maps/UnitRoom.jsx";
 import MapLayers from "./parts/maps/MapLayers.jsx";
 import MapMarkers from "./parts/maps/MapMarkers.jsx";
 import PlacementGhost from "./parts/maps/PlacementGhost.jsx";
@@ -459,6 +463,17 @@ export default function GameView({
         globe,
         battlePreview,
     });
+    const namedCities = useMemo(() => liveFC.features.filter((f) => f.properties.tier === 0), [liveFC]);
+    const sideOf = useCallback((u) => sideOfColor(unitColor(u)), [unitColor]);
+    const unitGroups = useUnitGroups({
+        mapRef,
+        mapReady,
+        units: visUnits,
+        selUnit,
+        sideOf,
+        liftOf: orbitLiftOf,
+        second: Math.floor(w.time),
+    });
     const impactFC = useImpactMarks({w, mySlot});
     // The map and the timeline show the same missiles: the player's own and the ones their sensors have seen.
     const seenMissiles = w.projectiles.filter((p) => p.slot === mySlot || p.seenBy?.includes(mySlot));
@@ -721,6 +736,45 @@ export default function GameView({
         if (u.slot === mySlot) setSelUnit(u.id);
     };
 
+    // The units on one badge, listed so any of them can be picked. Each row does what a click on that unit does, or
+    // with `menus` a right-click; a click on another nation's unit, which alone does nothing, opens its menu.
+    const openGroupMenu = (ids, ev, menus) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const units = ids.map((id) => visUnits.find((u) => u.id === id)).filter(Boolean);
+        const at = {clientX: ev.clientX, clientY: ev.clientY, preventDefault() {}, stopPropagation() {}};
+        const pick = (u) => {
+            if (!menus && (u.slot === mySlot || attackMode || following)) onUnitClick(u, at);
+            // The list closes itself after a pick, so the unit's own menu opens on the next frame.
+            else requestAnimationFrame(() => openUnitMenu(u, at));
+        };
+        const first = units[0];
+        const lngs = units.map((u) => unwrapLng(u.lng, first.lng));
+        const lats = units.map((u) => u.lat);
+        const box = [
+            [Math.min(...lngs), Math.min(...lats)],
+            [Math.max(...lngs), Math.max(...lats)],
+        ];
+        setMenu({
+            x: ev.clientX,
+            y: ev.clientY,
+            title: `${units.length} Units`,
+            items: [
+                {
+                    label: "Zoom In",
+                    disabled: mapRef.current.getZoom() > WORLD_ZOOM.max - 0.05,
+                    onClick: () => mapRef.current.fitBounds(box, {padding: 90, maxZoom: WORLD_ZOOM.max, duration: 700}),
+                },
+                {sep: true},
+                ...units.map((u) => ({
+                    label: labelOf(u.type, u.slot),
+                    sub: u.slot === mySlot ? null : nationName(u.slot),
+                    onClick: () => pick(u),
+                })),
+            ],
+        });
+    };
+
     const selectedUnit = w.units.find((u) => u.id === selUnit);
     const movingUnit = w.units.find((u) => u.id === moving);
     const selectedCity = w.cities.find((c) => c.id === selCity);
@@ -782,6 +836,7 @@ export default function GameView({
                     planColor={bp.active?.color}
                     globe={globe}
                 />
+                <UnitRoom room={unitGroups.room} />
                 <PlacementGhost ref={ghostRef} placing={placing} moving={moving} w={w} globe={globe} />
                 <MapMarkers
                     selectedCity={selectedCity}
@@ -789,6 +844,7 @@ export default function GameView({
                     mySlot={mySlot}
                     teamColor={teamColor}
                     visUnits={visUnits}
+                    groups={unitGroups}
                     unitHeading={unitHeading}
                     unitColor={unitColor}
                     labelOf={labelOf}
@@ -796,6 +852,7 @@ export default function GameView({
                     selUnit={selUnit}
                     onUnitClick={onUnitClick}
                     openUnitMenu={openUnitMenu}
+                    openGroupMenu={openGroupMenu}
                     setHover={setHover}
                     hoverPos={hoverPosRef.current}
                     placing={placing}
@@ -815,7 +872,7 @@ export default function GameView({
                 aircraft={visUnits.filter((u) => u.baseId && u.hp > 0 && (u.alt || 0) > 0.02)}
                 tick={w.time}
             />
-            <CountryLabels map={mapRef.current} labels={labels} />
+            <CountryLabels map={mapRef.current} labels={labels} room={unitGroups.room} cities={namedCities} />
 
             {/* On desktop the top row is the window's drag handle, so the plain band stands in when the clock is
                 hidden or moved. */}

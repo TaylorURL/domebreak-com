@@ -4,6 +4,7 @@ import {useEffect, useMemo} from "react";
 import {COUNTRY_FILL_OPACITY} from "../../constants/maps/MapPaintConstants.js";
 import {toGid3} from "../../constants/countries/ISO3Constants.js";
 import {norm01} from "../../utils/math/MathUtility.js";
+import {unitScaleAt} from "../../utils/maps/UnitGroupUtility.js";
 import {safeMap} from "../../utils/maps/SafeMapUtility.js";
 
 // Units fade out as the camera zooms out: fully shown at UNIT_FADE_ZOOM[1], gone by UNIT_FADE_ZOOM[0].
@@ -41,9 +42,7 @@ export function useMapVisualEffects({mapRef, layers, mapReady, labels, tint, bor
             const o = norm01(m.getZoom(), lo, hi);
             container.style.setProperty("--db-unit-opacity", o.toFixed(3));
             container.classList.toggle("db-units-faded", o < 0.04);
-            // Marks shrink a little far out, where they crowd. Coarse steps keep a zoom from restyling every one.
-            const near = Math.round(norm01(m.getZoom(), 3.4, 5) * 5) / 5;
-            container.style.setProperty("--db-unit-scale", (0.84 + near * 0.16).toFixed(2));
+            container.style.setProperty("--db-unit-scale", unitScaleAt(m.getZoom()).toFixed(2));
         };
         apply();
         m.on("zoom", apply);

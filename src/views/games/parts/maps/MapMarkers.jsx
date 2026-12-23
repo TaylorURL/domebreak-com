@@ -9,14 +9,8 @@ import FalloutCloud from "../../../../components/maps/FalloutCloud.jsx";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 import {falloutIntensity, UNITS} from "../../../../models/worlds/World.js";
 import {plateOf} from "../../../../services/icons/UnitMarkService.js";
-import {SOLID} from "../../../../utils/maps/PoliticalTintUtility.js";
+import {orbitLiftOf, sideOfColor} from "../../../../utils/maps/UnitMarkUtility.js";
 import {fmtPct} from "../../../../utils/formatting/FormatUtility.js";
-
-// Pixels a satellite rises per unit of def.orbitLift, so it looks in orbit, not on the map.
-const ORBIT_LIFT_PX = 34;
-
-// Which plate a unit's color asks for. White is a transport with leaders aboard.
-const SIDE_OF_COLOR = {[SOLID.mine]: "own", [SOLID.ally]: "ally", [SOLID.war]: "hostile", "#ffffff": "command"};
 
 // Heading ticks turn in steps of this many degrees, smoothed by CSS, so a turning unit re-renders
 // a few times instead of every frame.
@@ -93,6 +87,7 @@ const UnitMarker = memo(function UnitMarker({
     heading,
     orbital,
     lift,
+    dx,
     selected,
     color,
     labelOf,
@@ -124,7 +119,7 @@ const UnitMarker = memo(function UnitMarker({
                 onMouseLeave={() => events.leave(id)}
             >
                 <span className={cn("relative block", orbital && "db-orbital")} style={bodyStyle}>
-                    <UnitMark type={type} side={SIDE_OF_COLOR[color] || "peace"} size={size} />
+                    <UnitMark type={type} side={sideOfColor(color)} size={size} />
                     {/* The plate stays upright so its icon can be read; the tick outside it shows the course. */}
                     {heading != null && plateOf(type) !== "structure" && (
                         <i className="db-course" style={{transform: `rotate(${heading}deg)`}} aria-hidden="true" />
@@ -136,7 +131,7 @@ const UnitMarker = memo(function UnitMarker({
     }, [id, type, slot, air, alt, vis, heading, orbital, selected, color, labelOf, nationName, events]);
     // Satellites float above their ground spot by orbitLift pixels, on the flat map and
     // the globe alike.
-    const offset = useMemo(() => (orbital ? [0, -lift] : air ? [0, -alt * 30] : undefined), [orbital, lift, air, alt]);
+    const offset = useMemo(() => [dx, orbital ? -lift : air ? -alt * 30 : 0], [dx, orbital, lift, air, alt]);
     return (
         <Marker
             longitude={lng}
@@ -150,6 +145,63 @@ const UnitMarker = memo(function UnitMarker({
         </Marker>
     );
 });
+
+// Units that would sit on top of each other, as one badge: a plate for each side with how many it holds. A side
+// with a single unit shows that unit.
+const GroupMarker = memo(
+    function GroupMarker({ids, lng, lat, lift, dx, parts, labelOf, nationName, events}) {
+        const offset = useMemo(() => [dx, -lift], [dx, lift]);
+        const total = parts.reduce((n, p) => n + p.units.length, 0);
+        return (
+            <Marker
+                longitude={lng}
+                latitude={lat}
+                anchor="center"
+                opacityWhenCovered="0"
+                offset={offset}
+                style={UNIT_LAYER}
+            >
+                <button
+                    type="button"
+                    className="db-unit relative block cursor-pointer opacity-(--db-unit-opacity,1) focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_var(--accent)]"
+                    title={parts
+                        .map((p) => {
+                            const names = new Map();
+                            for (const u of p.units) {
+                                const name = `${nationName(u.slot)} ${labelOf(u.type, u.slot)}`;
+                                names.set(name, (names.get(name) || 0) + 1);
+                            }
+                            return [...names].map(([name, n]) => (n > 1 ? `${name} ×${n}` : name)).join("\n");
+                        })
+                        .join("\n")}
+                    aria-label={`${total} units here. List them`}
+                    onClick={(e) => events.group(ids, e, false)}
+                    onContextMenu={(e) => events.group(ids, e, true)}
+                >
+                    <span className="flex gap-px" style={{transform: "scale(var(--db-unit-scale,1))"}}>
+                        {parts.map((p) =>
+                            p.units.length === 1 ? (
+                                <UnitMark key={p.side} type={p.units[0].type} side={p.side} size={31} />
+                            ) : (
+                                <span key={p.side} className="db-unit-stack" data-side={p.side}>
+                                    {p.units.length}
+                                </span>
+                            ),
+                        )}
+                    </span>
+                </button>
+            </Marker>
+        );
+    },
+    (a, b) =>
+        a.ids === b.ids &&
+        a.lng === b.lng &&
+        a.lat === b.lat &&
+        a.lift === b.lift &&
+        a.dx === b.dx &&
+        a.labelOf === b.labelOf &&
+        a.nationName === b.nationName,
+);
 
 // A fallout cloud. Intensity is rounded, so it re-renders only on visible changes.
 const FalloutMarker = memo(function FalloutMarker({lng, lat, intensity}) {
@@ -188,6 +240,7 @@ export default function MapMarkers({
     mySlot,
     teamColor,
     visUnits,
+    groups,
     unitHeading,
     unitColor,
     labelOf,
@@ -195,6 +248,7 @@ export default function MapMarkers({
     selUnit,
     onUnitClick,
     openUnitMenu,
+    openGroupMenu,
     setHover,
     hoverPos,
     placing,
@@ -204,7 +258,7 @@ export default function MapMarkers({
     // One handler object, made once, reads current state from this ref so the memos hold.
     // The cursor position goes in a ref, not state, so moving the mouse doesn't re-render.
     const ctxRef = useRef(null);
-    ctxRef.current = {w, onUnitClick, openUnitMenu, setHover, hoverPos, placing, moving};
+    ctxRef.current = {w, onUnitClick, openUnitMenu, openGroupMenu, setHover, hoverPos, placing, moving};
     const unitEvents = useMemo(() => {
         const unitById = (id) => ctxRef.current.w.units.find((u) => u.id === id);
         const trackPos = (e) => {
@@ -228,6 +282,7 @@ export default function MapMarkers({
                 const u = unitById(id);
                 if (u) ctxRef.current.openUnitMenu(u, e);
             },
+            group: (ids, e, menus) => ctxRef.current.openGroupMenu(ids.split(","), e, menus),
             enter: (id, e) => {
                 trackPos(e);
                 hoverUnit((h) => (h && h.kind === "unit" && h.id === id ? h : {kind: "unit", id}));
@@ -266,6 +321,7 @@ export default function MapMarkers({
                 const def = UNITS[u.type];
                 const air = !!(def.airSpeed && u.baseId);
                 if (air && (!u.phase || u.phase === "ground")) return null; // housed in the base — not on the map
+                if (groups.grouped.has(u.id)) return null;
                 const heading = unitHeading(u);
                 const orbital = !!def.orbital;
                 return (
@@ -281,7 +337,8 @@ export default function MapMarkers({
                         vis={air ? quantize(u.vis ?? 1, 100) : 1}
                         heading={heading == null ? null : Math.round(heading / HEADING_STEP_DEG) * HEADING_STEP_DEG}
                         orbital={orbital}
-                        lift={orbital ? Math.round((def.orbitLift || 1) * ORBIT_LIFT_PX) : 0}
+                        lift={orbitLiftOf(u)}
+                        dx={groups.aside.get(u.id) || 0}
                         selected={u.id === selUnit}
                         color={unitColor(u)}
                         labelOf={labelOf}
@@ -290,6 +347,20 @@ export default function MapMarkers({
                     />
                 );
             })}
+            {groups.groups.map((g) => (
+                <GroupMarker
+                    key={`group-${g.key}`}
+                    ids={g.parts.flatMap((p) => p.units.map((u) => u.id)).join()}
+                    lng={g.lng}
+                    lat={g.lat}
+                    lift={g.lift}
+                    dx={g.dx}
+                    parts={g.parts}
+                    labelOf={labelOf}
+                    nationName={nationName}
+                    events={unitEvents}
+                />
+            ))}
             {(w.effects || [])
                 .filter((fx) => fx.type === "fallout")
                 .map((fx) => (

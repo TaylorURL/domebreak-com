@@ -48,12 +48,12 @@ export default function ContextMenu({x, y, title, items, onClose}) {
                 className="db-hud-lift fixed z-41"
                 style={{
                     left: Math.min(x, window.innerWidth - 210),
-                    top: Math.min(y, window.innerHeight - 40 - items.length * 34),
+                    top: Math.max(8, Math.min(y, window.innerHeight - 40 - items.length * 34)),
                 }}
             >
                 <div
                     ref={menuRef}
-                    className="db-ctx db-hud-panel relative min-w-[196px] overflow-hidden p-1 motion-safe:animate-[dbCtxIn_120ms_var(--ease-out)]"
+                    className="db-ctx db-hud-panel db-scroll relative min-w-[196px] max-h-[calc(100vh-16px)] overflow-y-auto p-1 motion-safe:animate-[dbCtxIn_120ms_var(--ease-out)]"
                     role="menu"
                     aria-label={title || "Actions"}
                     onKeyDown={onKeyDown}
