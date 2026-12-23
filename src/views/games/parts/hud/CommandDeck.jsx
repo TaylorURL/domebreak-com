@@ -97,7 +97,7 @@ export default function CommandDeck({world, mySlot, myNation, placing, onPlace})
                                     {i + 1}
                                 </span>
                                 <UnitIcon name={UNIT_ICON[s.type]} size={20} className={lock ? "opacity-45" : ""} />
-                                <span className="truncate leading-[20px]">{s.short}</span>
+                                <span className="truncate leading-[20px] max-[1250px]:hidden">{s.short}</span>
                                 {building && (
                                     <i className="absolute inset-x-0 bottom-0 h-[2px] bg-line" aria-hidden="true">
                                         <i
