@@ -38,6 +38,8 @@ import {useContextMenus} from "../../hooks/menus/useContextMenus.js";
 import {useMapBoot} from "../../hooks/maps/useMapBoot.js";
 import {useMapVisualEffects} from "../../hooks/maps/useMapVisualEffects.js";
 import {button, miniButton, overlay, card, sub} from "../../constants/styles/VariantConstants.js";
+import {labelPlacer} from "../../utils/maps/LabelSpotUtility.js";
+import {holdHUDBox, hudBoxes} from "../../services/hud/HUDBoxService.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import ProductionPanel from "./parts/drawer/ProductionPanel.jsx";
 import DiplomacyPanel from "./parts/drawer/DiplomacyPanel.jsx";
@@ -242,10 +244,15 @@ export default function GameView({
     const unitStats = useUnitStats({w, mySlot, armOf});
     // Screen-space unit heading for map-marker rotation — see useUnitHeading.
     const unitHeading = useUnitHeading(mapRef);
+    // Each notice clears only itself, so an old one running out never takes a newer one with it.
+    const notify = (msg, kind = "err", ms = 1800) => {
+        const mine = {msg, kind};
+        setErr(mine);
+        setTimeout(() => setErr((cur) => (cur === mine ? null : cur)), ms);
+    };
     const flash = (m, kind = "err") => {
         sfx(kind === "err" ? "error" : "confirm");
-        setErr({msg: m, kind});
-        setTimeout(() => setErr(null), 1800);
+        notify(m, kind);
     };
     const toggleLayer = (id) => setLayers((L) => ({...L, [id]: !L[id]}));
     // The hotbar, its 1-8 keys and the Build drawer all start a placement here. Picking the
@@ -302,7 +309,8 @@ export default function GameView({
 
     // Battle audio + toast/explosion pipeline for fresh world.events — see
     // useEventEffects.
-    useEventEffects({w, mySlot, mapRef, setErr, setExplosions, onGameEnd});
+    const visUnitsRef = useRef([]);
+    useEventEffects({w, mySlot, mapRef, visUnitsRef, flash: notify, setExplosions, onGameEnd});
 
     // In single-player, a war popup pauses the game until closed, unless it was already
     // paused. Online matches never pause.
@@ -431,6 +439,7 @@ export default function GameView({
         globe,
         battlePreview,
     });
+    visUnitsRef.current = visUnits;
     // Diplomacy map filter: recolor every nation by your standing (see useDiplomacyLayer).
     const diplomacy = useDiplomacyLayer(w, mySlot);
 
@@ -738,6 +747,7 @@ export default function GameView({
                 />
                 <PlacementGhost ref={ghostRef} placing={placing} moving={moving} w={w} globe={globe} />
                 <MapMarkers
+                    globe={globe}
                     selectedCity={selectedCity}
                     w={w}
                     mySlot={mySlot}
@@ -770,7 +780,11 @@ export default function GameView({
                 explosions={explosions}
                 tick={w.time}
             />
-            <CountryLabels map={mapRef.current} labels={labels} />
+            <CountryLabels
+                map={mapRef.current}
+                labels={labels}
+                makePlacer={() => labelPlacer(mapRef.current, visUnitsRef.current, hudBoxes())}
+            />
 
             {/* 1 Status strip. On desktop it is also the window's drag handle, so the plain
                 band stands in when it is hidden or moved. */}
@@ -783,7 +797,7 @@ export default function GameView({
                 origin="top center"
                 resizeDir={{x: 0, y: 1}}
                 clickThrough
-                edgeSnap={false}
+                spans={1024}
                 className="absolute inset-x-0 top-0 z-6"
                 contentClass="w-full"
                 tabAlign="center"
@@ -807,82 +821,84 @@ export default function GameView({
                     selectedUnit ? "right-[420px]" : "right-[332px]",
                 )}
             >
-                {!hudHidden && (
-                    <AlertStack
-                        world={w}
-                        api={api}
-                        mySlot={mySlot}
-                        onOpenPanel={setPanel}
-                        onOpenCountry={setCountryPopupSlot}
-                        flash={flash}
-                    />
-                )}
-                {eliminated && spectating && (
-                    <div className={PROMPT} role="status" aria-live="polite">
-                        <span className="text-dim">Spectating</span>
-                        <button className={miniButton()} onClick={onLeave}>
-                            Leave
-                        </button>
-                    </div>
-                )}
-                {placing && (
-                    <div className={PROMPT} role="status" aria-live="polite">
-                        <span>
-                            Placing <b className="font-semibold">{labelOf(placing, mySlot)}</b>: click{" "}
-                            {UNITS[placing].coastal
-                                ? "your coastline"
-                                : UNITS[placing].domain === "sea"
-                                  ? "your coastal waters"
-                                  : "your territory"}
-                            . Hold Shift to place several.
-                        </span>
-                        <button className={miniButton()} onClick={() => setPlacing(null)}>
-                            Cancel
-                        </button>
-                    </div>
-                )}
-                {moving && (
-                    <div className={PROMPT} role="status" aria-live="polite">
-                        {UNITS[movingUnit?.type]?.navalSpeed
-                            ? "Set sail: click an open-ocean destination."
-                            : UNITS[movingUnit?.type]?.landSpeed
-                              ? "March: click a land destination."
-                              : isSea(movingUnit?.type)
-                                ? "Relocating: click in your coastal waters."
-                                : "Relocating: click inside your territory, on land."}
-                        <button className={miniButton()} onClick={() => setMoving(null)}>
-                            Cancel
-                        </button>
-                    </div>
-                )}
-                {following && (
-                    <div className={PROMPT} role="status" aria-live="polite">
-                        Follow: click one of your ships to keep station on.
-                        <button className={miniButton()} onClick={() => setFollowing(null)}>
-                            Cancel
-                        </button>
-                    </div>
-                )}
-                {disembarkId && (
-                    <div className={PROMPT} role="status" aria-live="polite">
-                        Landing: click a coastal point inside your territory.
-                        <button className={miniButton()} onClick={() => setDisembarkId(null)}>
-                            Cancel
-                        </button>
-                    </div>
-                )}
-                {err && (
-                    <div
-                        className={cn(
-                            "bg-panel-2 border text-text py-[9px] px-[18px] text-[13px] motion-safe:animate-[dbPop_200ms_var(--ease-out)]",
-                            err.kind === "err" ? "border-danger" : "border-line-2",
-                        )}
-                        role="alert"
-                        aria-live={err.kind === "err" ? "assertive" : "polite"}
-                    >
-                        {err.msg}
-                    </div>
-                )}
+                <div ref={holdHUDBox} className="max-w-full flex flex-col items-center gap-[6px]">
+                    {!hudHidden && (
+                        <AlertStack
+                            world={w}
+                            api={api}
+                            mySlot={mySlot}
+                            onOpenPanel={setPanel}
+                            onOpenCountry={setCountryPopupSlot}
+                            flash={flash}
+                        />
+                    )}
+                    {eliminated && spectating && (
+                        <div className={PROMPT} role="status" aria-live="polite">
+                            <span className="text-dim">Spectating</span>
+                            <button className={miniButton()} onClick={onLeave}>
+                                Leave
+                            </button>
+                        </div>
+                    )}
+                    {placing && (
+                        <div className={PROMPT} role="status" aria-live="polite">
+                            <span>
+                                Placing <b className="font-semibold">{labelOf(placing, mySlot)}</b>: click{" "}
+                                {UNITS[placing].coastal
+                                    ? "your coastline"
+                                    : UNITS[placing].domain === "sea"
+                                      ? "your coastal waters"
+                                      : "your territory"}
+                                . Hold Shift to place several.
+                            </span>
+                            <button className={miniButton()} onClick={() => setPlacing(null)}>
+                                Cancel
+                            </button>
+                        </div>
+                    )}
+                    {moving && (
+                        <div className={PROMPT} role="status" aria-live="polite">
+                            {UNITS[movingUnit?.type]?.navalSpeed
+                                ? "Set sail: click an open-ocean destination."
+                                : UNITS[movingUnit?.type]?.landSpeed
+                                  ? "March: click a land destination."
+                                  : isSea(movingUnit?.type)
+                                    ? "Relocating: click in your coastal waters."
+                                    : "Relocating: click inside your territory, on land."}
+                            <button className={miniButton()} onClick={() => setMoving(null)}>
+                                Cancel
+                            </button>
+                        </div>
+                    )}
+                    {following && (
+                        <div className={PROMPT} role="status" aria-live="polite">
+                            Follow: click one of your ships to keep station on.
+                            <button className={miniButton()} onClick={() => setFollowing(null)}>
+                                Cancel
+                            </button>
+                        </div>
+                    )}
+                    {disembarkId && (
+                        <div className={PROMPT} role="status" aria-live="polite">
+                            Landing: click a coastal point inside your territory.
+                            <button className={miniButton()} onClick={() => setDisembarkId(null)}>
+                                Cancel
+                            </button>
+                        </div>
+                    )}
+                    {err && (
+                        <div
+                            className={cn(
+                                "bg-panel-2 border text-text py-[9px] px-[18px] text-[13px] motion-safe:animate-[dbPop_200ms_var(--ease-out)]",
+                                err.kind === "err" ? "border-danger" : "border-line-2",
+                            )}
+                            role="alert"
+                            aria-live={err.kind === "err" ? "assertive" : "polite"}
+                        >
+                            {err.msg}
+                        </div>
+                    )}
+                </div>
             </div>
 
             {/* 4 The top left column: the objective tracker over the player's pins. */}

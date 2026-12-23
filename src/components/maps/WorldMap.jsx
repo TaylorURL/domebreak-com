@@ -10,6 +10,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import {nightShade, startAtmosphere} from "../../services/maps/AtmosphereService.js";
 import {prepareSprites} from "../../services/maps/EffectSpriteService.js";
 import {COUNTRY_FILL_OPACITY, COUNTRY_TINT_OPACITY} from "../../constants/maps/MapPaintConstants.js";
+import {markScaleAt} from "../../utils/maps/MarkScaleUtility.js";
 import {NEUTRAL_LINE, NEUTRAL_TINT} from "../../utils/maps/PoliticalTintUtility.js";
 import {WORLD_ZOOM} from "../../constants/games/GameConstants.js";
 
@@ -94,29 +95,12 @@ const MERC_LAT = 85.05112878;
 
 const COUNTRY_LINE_WIDTH = ["interpolate", ["linear"], ["zoom"], 2, 0.5, 6, 1.1];
 
-// How big unit badges and bursts are drawn at each zoom, as [zoom, badge, burst]. They shrink with the planet
-// so a pulled back view stays readable.
-const ZOOM_SCALE = [
-    [1.5, 0.36, 0.3],
-    [2.6, 0.52, 0.5],
-    [3.6, 0.78, 0.78],
-    [5, 1, 1.05],
-    [7, 1.35, 1.7],
-];
-
 // Set as CSS variables on the map, so zooming resizes every marker without a React render.
 function scaleWithZoom(map) {
-    const z = Math.min(Math.max(map.getZoom(), ZOOM_SCALE[0][0]), ZOOM_SCALE.at(-1)[0]);
-    const i = Math.max(
-        1,
-        ZOOM_SCALE.findIndex((s) => z <= s[0]),
-    );
-    const [z0, unit0, fx0] = ZOOM_SCALE[i - 1],
-        [z1, unit1, fx1] = ZOOM_SCALE[i];
-    const t = (z - z0) / (z1 - z0);
+    const scale = markScaleAt(map.getZoom());
     const style = map.getContainer().style;
-    const unit = (unit0 + (unit1 - unit0) * t).toFixed(2),
-        fx = (fx0 + (fx1 - fx0) * t).toFixed(2);
+    const unit = scale.unit.toFixed(2),
+        fx = scale.burst.toFixed(2);
     // Every marker restyles when these change, so a zoom that lands on the same step writes nothing.
     if (style.getPropertyValue("--db-unit-scale") !== unit) style.setProperty("--db-unit-scale", unit);
     if (style.getPropertyValue("--db-fx-scale") !== fx) style.setProperty("--db-fx-scale", fx);

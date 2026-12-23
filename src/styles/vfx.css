@@ -31,6 +31,37 @@
         background: radial-gradient(circle, rgba(4, 6, 11, 0.72) 30%, rgba(4, 6, 11, 0) 70%);
     }
 
+    /* How many units share a badge. It doesn't shrink with the badge, so it stays readable. */
+    .db-mark-count {
+        position: absolute;
+        left: calc(50% + 8px * var(--db-unit-scale, 1));
+        bottom: calc(50% + 6px * var(--db-unit-scale, 1));
+        min-width: 16px;
+        padding: 0 4px;
+        border-radius: 8px;
+        background: #04060b;
+        box-shadow: 0 0 0 1px #b9d0ff;
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 650;
+        line-height: 15px;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+        pointer-events: none;
+    }
+
+    .db-mark-count.hostile {
+        box-shadow: 0 0 0 1px #ff9d96;
+    }
+
+    .db-mark-count.ally {
+        box-shadow: 0 0 0 1px #5fa8ff;
+    }
+
+    .db-mark-count.neutral {
+        box-shadow: 0 0 0 1px #8492a8;
+    }
+
     /* KillMark.jsx: red brackets and an X over a destroyed target. Explosions are never
        red, so a kill stands out from a hit. */
     .db-kill {

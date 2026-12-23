@@ -17,7 +17,7 @@ export default function EventLog({world, mySlot}) {
 
     return (
         <div
-            className="relative w-(--db-side) flex flex-col gap-[7px] pointer-events-auto [text-shadow:0_1px_3px_var(--bg),0_0_8px_var(--bg)]"
+            className="relative w-(--db-side) flex flex-col gap-[7px] pointer-events-auto rounded-md px-2 py-[6px] -mx-2 -my-[6px] bg-[linear-gradient(90deg,rgba(4,6,11,0.72)_60%,rgba(4,6,11,0))]"
             aria-label="Event log"
             aria-live="polite"
         >

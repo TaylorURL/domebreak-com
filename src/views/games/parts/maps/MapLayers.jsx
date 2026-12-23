@@ -22,8 +22,10 @@ const RED = "#e0574f";
 // The ground everything is drawn over.
 const INK = "#04060b";
 // Hides the plain border under the lit ones' glow at world zoom and keeps it slim close in.
-const EDGE_WIDTH = ["interpolate", ["linear"], ["zoom"], 2, 0.6, 4, 1.3, 6, 2.2];
-const GLOW_WIDTH = ["interpolate", ["linear"], ["zoom"], 2, 2.5, 4, 8, 6, 16];
+const EDGE_WIDTH = ["interpolate", ["linear"], ["zoom"], 2, 0.5, 4, 0.7, 6, 1, 8, 1.8];
+// Kept faint far out, where the islands and inlets of a broken coast would add up to one bright smear.
+const EDGE_OPACITY = ["interpolate", ["linear"], ["zoom"], 2, 0.36, 4, 0.32, 6, 0.42, 8, 0.8];
+const GLOW_WIDTH = ["interpolate", ["linear"], ["zoom"], 2, 2.5, 4, 6, 6, 10, 8, 16];
 // The player's own rings are drawn a little bluer than their white badges, so rings and badges don't mix.
 const RING_COLOR = ["match", ["get", "color"], WHITE, "#8fb4ff", ["get", "color"]];
 
@@ -85,7 +87,7 @@ export default function MapLayers({
                         "line-color": ownership.edge.color,
                         "line-width": GLOW_WIDTH,
                         "line-blur": GLOW_WIDTH,
-                        "line-opacity": ["interpolate", ["linear"], ["zoom"], 2, 0.2, 4.5, 0.4],
+                        "line-opacity": ["interpolate", ["linear"], ["zoom"], 2, 0.1, 4, 0.08, 6, 0.08, 8, 0.3],
                     }}
                 />
             )}
@@ -97,7 +99,7 @@ export default function MapLayers({
                     source-layer="countries"
                     filter={["in", ["get", "GID_0"], ["literal", ownership.edge.ids]]}
                     layout={{"line-join": "round", "line-sort-key": ownership.edge.order}}
-                    paint={{"line-color": ownership.edge.color, "line-width": EDGE_WIDTH, "line-opacity": 0.95}}
+                    paint={{"line-color": ownership.edge.color, "line-width": EDGE_WIDTH, "line-opacity": EDGE_OPACITY}}
                 />
             )}
             <Source id="db-regions" type="vector" url={REGIONS_URL}>

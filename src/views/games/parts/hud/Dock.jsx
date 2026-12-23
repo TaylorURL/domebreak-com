@@ -1,5 +1,6 @@
 import Icon from "../../../../components/icons/Icon.jsx";
 import {keyLabel, resolveKeys} from "../../../../utils/keybindings/KeybindingUtility.js";
+import {holdHUDBox} from "../../../../services/hud/HUDBoxService.js";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 
 // `id` names both the screen and its key action in KEY_ACTIONS, so the letter shown and the hotkey
@@ -21,6 +22,7 @@ export default function Dock({panel, keys, onPanel, onPause}) {
     const K = resolveKeys(keys);
     return (
         <nav
+            ref={holdHUDBox}
             className="db-hud-panel relative flex items-stretch w-full h-[46px] p-1 gap-[2px] pointer-events-auto"
             aria-label="Command"
         >

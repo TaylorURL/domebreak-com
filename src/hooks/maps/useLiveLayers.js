@@ -297,7 +297,8 @@ export function useLiveLayers({w, mySlot, backdrop, layers, selUnit, teamColor, 
             features: w.units
                 .filter((u) => u.slot === mySlot && u.targetId)
                 .map((u) => {
-                    const t = w.cities.find((c) => c.id === u.targetId) || w.units.find((x) => x.id === u.targetId);
+                    // A target the sensors have lost gets no line, or the line would show where it went.
+                    const t = w.cities.find((c) => c.id === u.targetId) || visUnits.find((x) => x.id === u.targetId);
                     return t
                         ? {
                               type: "Feature",
@@ -308,7 +309,7 @@ export function useLiveLayers({w, mySlot, backdrop, layers, selUnit, teamColor, 
                 })
                 .filter(Boolean),
         }),
-        [w.units, w.time, mySlot],
+        [w.units, w.time, mySlot, visUnits],
     );
     // Course lines for the player's moving ships. Longitudes unwrap leg by leg so a dateline
     // crossing doesn't streak across the map.
@@ -342,12 +343,21 @@ export function useLiveLayers({w, mySlot, backdrop, layers, selUnit, teamColor, 
 
     // Battle plan preview, from the same solve the reconciler fires (planPreview in BattlePlan.js), so the
     // lines match the real orders. Empty while the Battle Planning panel is closed.
+    // Only targets the player can see are drawn.
+    const seenTargets = useMemo(() => {
+        const ids = new Set(visUnits.map((u) => u.id));
+        return (battlePreview?.targets || []).filter((t) => ids.has(t.id) || w.cities.some((c) => c.id === t.id));
+    }, [battlePreview, visUnits, w.cities]);
+    const seenArcs = useMemo(() => {
+        const at = new Set(seenTargets.map((t) => `${t.lng},${t.lat}`));
+        return (battlePreview?.arcs || []).filter((a) => at.has(a.to.join()));
+    }, [battlePreview, seenTargets]);
     const planArcsFC = useMemo(
         () =>
-            battlePreview?.arcs?.length
+            seenArcs.length
                 ? {
                       type: "FeatureCollection",
-                      features: battlePreview.arcs.map((a) => ({
+                      features: seenArcs.map((a) => ({
                           type: "Feature",
                           properties: {},
                           geometry: {
@@ -357,23 +367,23 @@ export function useLiveLayers({w, mySlot, backdrop, layers, selUnit, teamColor, 
                       })),
                   }
                 : EMPTY_FC,
-        [battlePreview],
+        [seenArcs],
     );
     // Target rings carry `hit` so the layer can draw a target a plan is actually firing
     // on solid, and a live-but-unreached target (out of range / saturated) faint.
     const planTargetsFC = useMemo(
         () =>
-            battlePreview?.targets?.length
+            seenTargets.length
                 ? {
                       type: "FeatureCollection",
-                      features: battlePreview.targets.map((t) => ({
+                      features: seenTargets.map((t) => ({
                           type: "Feature",
                           properties: {hit: t.hit ? 1 : 0},
                           geometry: {type: "Point", coordinates: [t.lng, t.lat]},
                       })),
                   }
                 : EMPTY_FC,
-        [battlePreview],
+        [seenTargets],
     );
     // Attacker origins — a small dot on each platform the plan commands, marking who
     // fires (`assigned`) versus who's drawn into the plan but holding.

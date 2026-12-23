@@ -7,6 +7,7 @@ import {AUDIO_SPATIAL} from "../../constants/games/GameConstants.js";
 import {EXPLOSION_LIFE_MS} from "../../constants/maps/EffectConstants.js";
 import {sfx} from "../../services/audio/AudioService.js";
 import {clampSym} from "../../utils/math/MathUtility.js";
+import {createBurstReader} from "../../utils/maps/BurstKindUtility.js";
 import {byId} from "../../utils/collections/CollectionUtility.js";
 
 // Most sounds of one map event type per tick, so a 200-hit salvo can't play 200 booms.
@@ -18,7 +19,11 @@ const CAPPED_SFX = new Set(["hit", "destroy", "miss", "fizzle", "launch", "mirv"
 // expired so the setState it feeds bails out without a re-render.
 const pruneExplosions = (list, now) => (list.some((x) => x.until <= now) ? list.filter((x) => x.until > now) : list);
 
-export function useEventEffects({w, mySlot, mapRef, setErr, setExplosions, onGameEnd}) {
+export function useEventEffects({w, mySlot, mapRef, visUnitsRef, flash, setExplosions, onGameEnd}) {
+    const bursts = useRef(null);
+    if (!bursts.current) bursts.current = createBurstReader();
+    // The units the player could see on the tick before, since a destroyed one has already left the list.
+    const sawUnits = useRef(new Set());
     // Seed with whatever the world already carries (loaded saves keep their last
     // 60 events) so mount doesn't replay a backlog of explosions and sounds.
     const seen = useRef(null);
@@ -81,6 +86,7 @@ export function useEventEffects({w, mySlot, mapRef, setErr, setExplosions, onGam
     useEffect(() => {
         const now = performance.now();
         const fresh = [];
+        bursts.current.read(w.projectiles);
         const cityDeaths = [];
         // Per-type sound budget for this drain (see CAPPED_SFX above).
         const sfxCount = {};
@@ -98,8 +104,7 @@ export function useEventEffects({w, mySlot, mapRef, setErr, setExplosions, onGam
                 (e.type === "launch" && e.tgtSlot === mySlot && e.seen?.includes(mySlot)) ||
                 (e.type === "detected" && e.slot === mySlot)
             ) {
-                setErr({msg: "Launch detected. Missile inbound.", kind: "err"});
-                setTimeout(() => setErr(null), 2600);
+                flash("Launch detected. Missile inbound.", "err", 2600);
             }
             // A new fallout cloud over one of the player's cities warns once, even from the player's own strike.
             if (
@@ -108,8 +113,7 @@ export function useEventEffects({w, mySlot, mapRef, setErr, setExplosions, onGam
                     (c) => c.alive && c.slot === mySlot && haversine(e.lng, e.lat, c.lng, c.lat) <= FALLOUT.radiusKm,
                 )
             ) {
-                setErr({msg: "Radioactive fallout over your territory.", kind: "warn"});
-                setTimeout(() => setErr(null), 3000);
+                flash("Radioactive fallout over your territory.", "warn", 3000);
             }
             // Each explosion carries its own expiry stamp; the batched prune
             // below (not a per-explosion timer) removes it once it's played out.
@@ -141,9 +145,17 @@ export function useEventEffects({w, mySlot, mapRef, setErr, setExplosions, onGam
                     until: now + EXPLOSION_LIFE_MS,
                 });
             else if (e.type === "hit" || e.type === "destroy") {
-                fresh.push({id: e.id, lng: e.lng, lat: e.lat, kind: e.type, alt: 0, until: now + EXPLOSION_LIFE_MS});
+                fresh.push({
+                    id: e.id,
+                    lng: e.lng,
+                    lat: e.lat,
+                    kind: bursts.current.kindOf(e),
+                    alt: 0,
+                    until: now + EXPLOSION_LIFE_MS,
+                });
                 // A kill mark over the fireball sets a kill apart from a hit. Cities have their own toast.
-                if (e.type === "destroy" && e.kind === "unit")
+                // A unit the player's sensors never saw gets no mark, or its loss would give it away.
+                if (e.type === "destroy" && e.kind === "unit" && sawUnits.current.has(e.cityId))
                     fresh.push({
                         id: `${e.id}-kill`,
                         lng: e.lng,
@@ -161,12 +173,8 @@ export function useEventEffects({w, mySlot, mapRef, setErr, setExplosions, onGam
             const mineLost = mine.map((d) => d.name);
             const enemyLost = cityDeaths.filter((d) => !d.mine).map((d) => d.name);
             if (mineLost.length)
-                setErr({
-                    msg: `Lost ${fmtList(mineLost)}${mine.every((d) => d.fallout) ? " to fallout" : ""}`,
-                    kind: "err",
-                });
-            else if (enemyLost.length) setErr({msg: `${fmtList(enemyLost)} destroyed`, kind: "info"});
-            setTimeout(() => setErr(null), 3200);
+                flash(`Lost ${fmtList(mineLost)}${mine.every((d) => d.fallout) ? " to fallout" : ""}`, "err", 3200);
+            else if (enemyLost.length) flash(`${fmtList(enemyLost)} destroyed`, "info", 3200);
         }
         if (seen.current.size > 500) seen.current = new Set(w.events.map((e) => e.id));
         if (w.over && !seen.current.has("over")) {
@@ -174,6 +182,7 @@ export function useEventEffects({w, mySlot, mapRef, setErr, setExplosions, onGam
             sfx(w.winnerSlot === mySlot ? "win" : "lose");
             onGameEnd?.({result: w.winnerSlot === mySlot ? "win" : "loss"});
         }
+        sawUnits.current = new Set(visUnitsRef.current.map((u) => u.id));
         // Prune finished explosions here, once per tick: a timer per explosion would turn a barrage into
         // hundreds of full renders.
         setExplosions((list) => {
@@ -183,6 +192,9 @@ export function useEventEffects({w, mySlot, mapRef, setErr, setExplosions, onGam
         // The drain stalls with the tick (pause, game over), so one coarse
         // fallback per batch sweeps the stragglers once their animations end.
         if (fresh.length)
-            setTimeout(() => setExplosions((list) => pruneExplosions(list, performance.now())), EXPLOSION_LIFE_MS + 100);
+            setTimeout(
+                () => setExplosions((list) => pruneExplosions(list, performance.now())),
+                EXPLOSION_LIFE_MS + 100,
+            );
     }, [w.time]);
 }

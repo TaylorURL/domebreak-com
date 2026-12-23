@@ -25,6 +25,7 @@ import {
     WARHEADS,
 } from "../../../../models/worlds/World.js";
 import {CAPTURE, NEUTRAL, WARHEAD_ICON} from "../../../../constants/games/GameConstants.js";
+import {holdHUDBox} from "../../../../services/hud/HUDBoxService.js";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 import {clamp01} from "../../../../utils/math/MathUtility.js";
 import {fmtKm, fmtPct, shareOfPct} from "../../../../utils/formatting/FormatUtility.js";
@@ -194,6 +195,7 @@ export default function SelectionPanel({
 
     return (
         <div
+            ref={holdHUDBox}
             role="region"
             aria-label="Selected unit"
             className="absolute right-[72px] top-[60px] z-6 w-[336px] pointer-events-auto motion-safe:animate-[dbPop_180ms_var(--ease-out)]"

@@ -1,6 +1,7 @@
 import Icon from "../../../../components/icons/Icon.jsx";
 import HUDTooltip from "./HUDTooltip.jsx";
 import {HUD_PANELS} from "../../../../services/hud/HUDLayoutService.js";
+import {holdHUDBox} from "../../../../services/hud/HUDBoxService.js";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 import {useDisclosure} from "../../../../hooks/disclosures/useDisclosure.js";
 
@@ -14,7 +15,7 @@ export default function HUDLayoutMenu({layout, onToggle, onResetAll, panels = HU
     const hiddenCount = panels.filter((p) => layout[p.id]?.hidden).length;
 
     return (
-        <div className="relative pointer-events-auto">
+        <div ref={holdHUDBox} className="relative pointer-events-auto">
             {open && (
                 <div
                     className="db-hud-panel db-hud-solid absolute bottom-0 right-full mr-2 w-[224px] motion-safe:animate-[dbPop_120ms_var(--ease-out)]"

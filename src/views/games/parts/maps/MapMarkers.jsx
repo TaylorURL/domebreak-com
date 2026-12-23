@@ -1,11 +1,16 @@
 // GameView re-renders this about 30 times a second. Each marker is a memo component with
 // stable props, so a marker that hasn't changed costs almost nothing.
 import {memo, useMemo, useRef} from "react";
-import {Marker} from "react-map-gl/maplibre";
+import {Marker, useMap} from "react-map-gl/maplibre";
 import UnitMark from "../../../../components/maps/UnitMark.jsx";
 import KillMark from "../../../../components/maps/KillMark.jsx";
 import FalloutCloud from "../../../../components/maps/FalloutCloud.jsx";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
+import {groupUnits} from "../../../../utils/maps/UnitGroupUtility.js";
+import {hudBoxes} from "../../../../services/hud/HUDBoxService.js";
+import {markScaleAt} from "../../../../utils/maps/MarkScaleUtility.js";
+import {useMapStep} from "../../../../hooks/maps/useMapStep.js";
+import {PLATE_PX} from "../../../../services/maps/EffectSpriteService.js";
 import {falloutIntensity, UNIT_ICON, UNITS} from "../../../../models/worlds/World.js";
 import {fmtPct} from "../../../../utils/formatting/FormatUtility.js";
 
@@ -15,6 +20,11 @@ const ORBIT_LIFT_PX = 34;
 // Icons turn in steps of this many degrees, smoothed by CSS, so a turning unit re-renders
 // a few times instead of every frame.
 const HEADING_STEP_DEG = 2;
+
+// Below this zoom a badge is too small to carry a readable count.
+const COUNT_ZOOM = 2.8;
+// Screen pixels one degree covers at zoom 0.
+const DEG_PX = 512 / 360;
 
 const SIDE_OF = {war: "hostile", ally: "ally"};
 
@@ -81,6 +91,9 @@ const UnitMarker = memo(function UnitMarker({
     selected,
     color,
     side,
+    count,
+    dx,
+    dy,
     labelOf,
     nationName,
     events,
@@ -100,8 +113,8 @@ const UnitMarker = memo(function UnitMarker({
                     "db-unit relative grid place-items-center cursor-pointer opacity-(--db-unit-opacity,1)",
                     selected && "scale-[1.25] z-1 transition-transform duration-[140ms] ease-out-db",
                 )}
-                title={label}
-                aria-label={`${label}, ${nationName(slot)}`}
+                title={count > 1 ? `${label} and ${count - 1} more` : label}
+                aria-label={`${label}, ${nationName(slot)}${count > 1 ? `, and ${count - 1} more here` : ""}`}
                 onClick={(e) => events.click(id, e)}
                 onContextMenu={(e) => events.menu(id, e)}
                 onMouseEnter={(e) => events.enter(id, e)}
@@ -117,15 +130,20 @@ const UnitMarker = memo(function UnitMarker({
                     turn={heading}
                     style={air ? iconStyle : undefined}
                 />
+                {count > 1 && (
+                    <span className={cn("db-mark-count", side)} aria-hidden="true">
+                        {count}
+                    </span>
+                )}
                 {/* Outside the rotating icon, so the box stays square to the screen whatever
                     way the unit faces. */}
                 {selected && SELECTION_MARK}
             </div>
         );
-    }, [id, type, slot, air, alt, vis, heading, orbital, selected, color, side, labelOf, nationName, events]);
+    }, [id, type, slot, air, alt, vis, heading, orbital, selected, color, side, count, labelOf, nationName, events]);
     // Satellites float above their ground spot by orbitLift pixels, on the flat map and
     // the globe alike.
-    const offset = useMemo(() => (orbital ? [0, -lift] : air ? [0, -alt * 30] : undefined), [orbital, lift, air, alt]);
+    const offset = useMemo(() => [dx, dy - (orbital ? lift : air ? alt * 30 : 0)], [dx, dy, orbital, lift, air, alt]);
     return (
         <Marker longitude={lng} latitude={lat} anchor="center" opacityWhenCovered="0" offset={offset}>
             {children}
@@ -173,11 +191,42 @@ export default function MapMarkers({
     placing,
     moving,
     explosions,
+    globe,
 }) {
     // One handler object, made once, reads current state from this ref so the memos hold.
     // The cursor position goes in a ref, not state, so moving the mouse doesn't re-render.
     const ctxRef = useRef(null);
-    ctxRef.current = {w, onUnitClick, openUnitMenu, setHover, hoverPos, placing, moving};
+    const map = useMap().current;
+    // A capture badge is left out while a HUD box covers part of it.
+    const uncovered = (c) => {
+        const p = map?.project([c.lng, c.lat]);
+        return (
+            !p ||
+            !hudBoxes().some(
+                (b) => p.x + 58 > b.left && p.x - 58 < b.left + b.w && p.y > b.top && p.y - 44 < b.top + b.h,
+            )
+        );
+    };
+    const {zoom, lat} = useMapStep();
+    const {badges, groups} = useMemo(() => {
+        // On the globe a degree covers the same distance everywhere; on the flat map it grows toward the poles.
+        const span = DEG_PX * 2 ** zoom;
+        const pxPerDeg = (at) => span / Math.max(0.2, Math.cos(((globe ? lat : at) * Math.PI) / 180));
+        const free = [],
+            standing = [];
+        for (const u of visUnits) (UNITS[u.type].airSpeed || UNITS[u.type].orbital ? free : standing).push(u);
+        const badges = groupUnits(standing, {
+            pxPerDeg,
+            badge: PLATE_PX * markScaleAt(zoom).unit,
+            sideOf: (u) => u.slot,
+            selectedId: selUnit,
+        });
+        return {
+            badges: [...badges, ...free.map((unit) => ({unit, members: [unit], dx: 0, dy: 0}))],
+            groups: new Map(badges.map((b) => [b.unit.id, b.members])),
+        };
+    }, [visUnits, zoom, lat, globe, selUnit]);
+    ctxRef.current = {w, onUnitClick, openUnitMenu, setHover, hoverPos, placing, moving, selUnit, groups};
     const unitEvents = useMemo(() => {
         const unitById = (id) => ctxRef.current.w.units.find((u) => u.id === id);
         const trackPos = (e) => {
@@ -194,8 +243,12 @@ export default function MapMarkers({
         };
         return {
             click: (id, e) => {
-                const u = unitById(id);
-                if (u) ctxRef.current.onUnitClick(u, e);
+                const {selUnit, groups, onUnitClick} = ctxRef.current;
+                // Clicking a shared badge again steps to the next unit in it.
+                const members = groups.get(id) || [];
+                const ids = members.map((m) => m.id).sort();
+                const u = unitById(id === selUnit && ids.length > 1 ? ids[(ids.indexOf(id) + 1) % ids.length] : id);
+                if (u) onUnitClick(u, e);
             },
             menu: (id, e) => {
                 const u = unitById(id);
@@ -224,7 +277,7 @@ export default function MapMarkers({
             {/* A badge over each city being captured, in the attacker's color with its
                 progress. */}
             {w.cities
-                .filter((c) => c.alive && c.capture && c.capture.progress > 0.02)
+                .filter((c) => c.alive && c.capture && c.capture.progress > 0.02 && uncovered(c))
                 .map((c) => (
                     <CaptureMarker
                         key={`cap-${c.id}`}
@@ -235,7 +288,7 @@ export default function MapMarkers({
                         label={c.capture.assault ? "Assault" : c.slot === mySlot ? "Losing" : "Capturing"}
                     />
                 ))}
-            {visUnits.map((u) => {
+            {badges.map(({unit: u, members, dx, dy}) => {
                 const def = UNITS[u.type];
                 const air = !!(def.airSpeed && u.baseId);
                 if (air && (!u.phase || u.phase === "ground")) return null; // housed in the base — not on the map
@@ -257,6 +310,9 @@ export default function MapMarkers({
                         lift={orbital ? Math.round((def.orbitLift || 1) * ORBIT_LIFT_PX) : 0}
                         selected={u.id === selUnit}
                         color={unitColor(u)}
+                        count={zoom >= COUNT_ZOOM ? members.length : 1}
+                        dx={dx}
+                        dy={dy}
                         side={u.slot === mySlot ? "own" : SIDE_OF[relation(u.slot)] || "neutral"}
                         labelOf={labelOf}
                         nationName={nationName}

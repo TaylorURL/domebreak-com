@@ -71,7 +71,7 @@ function Stat({value, label, delta, score, className, children, ...rest}) {
             <b className={cn("font-semibold tabular-nums", score ? "text-[18px] text-text" : "text-[15px] text-text")}>
                 {value}
             </b>
-            {delta && <span className="text-[12px] tabular-nums text-dim">{delta}</span>}
+            {delta && <span className="text-[12px] tabular-nums text-dim @max-[1100px]:hidden">{delta}</span>}
             {children}
         </div>
     );
@@ -82,7 +82,7 @@ function Gauge({label, read, frac, warn, className, children, ...rest}) {
     return (
         <div
             className={cn(
-                "relative flex flex-col justify-center gap-[6px] w-[128px] max-[1359px]:w-[112px]",
+                "relative flex flex-col justify-center gap-[6px] w-[128px] @max-[1359px]:w-[112px]",
                 className,
             )}
             {...rest}
@@ -179,7 +179,7 @@ export default function StatusStrip({world, api, myNation, mySlot, keys, online,
     return (
         <div
             className={cn(
-                "relative w-full h-[48px] flex items-stretch bg-panel-solid border-b border-line pointer-events-auto [-webkit-app-region:drag]",
+                "@container relative w-full h-[48px] flex items-stretch bg-panel-solid border-b border-line pointer-events-auto [-webkit-app-region:drag]",
                 SHELL === "darwin" && !fullScreen && "pl-[80px]",
                 SHELL === "win32" && !fullScreen && "pr-[140px]",
             )}
@@ -187,12 +187,15 @@ export default function StatusStrip({world, api, myNation, mySlot, keys, online,
         >
             <div
                 ref={homeRef}
-                className="relative self-center flex items-center gap-[10px] min-w-0 h-7 ml-4 mr-5 cursor-help [-webkit-app-region:no-drag]"
+                className="relative self-center flex items-center gap-[10px] min-w-0 h-7 ml-4 mr-5 @max-[1100px]:mr-3 cursor-help [-webkit-app-region:no-drag]"
                 onMouseEnter={() => setInfo("home")}
                 onMouseLeave={() => setInfo(null)}
             >
                 {myNation?.iso && <Flag iso={myNation.iso} className="w-[27px] h-[18px] flex-none rounded-[2px]" />}
-                <b className="text-[15px] font-semibold leading-none truncate">{myNation?.name || "Command"}</b>
+                {/* The flag alone says it on a narrow window. */}
+                <b className="text-[15px] font-semibold leading-none truncate @max-[1100px]:hidden">
+                    {myNation?.name || "Command"}
+                </b>
                 {info === "home" && (
                     <Breakdown anchor={homeRef} align="start" title="Your Nation" read={`${powers} powers left`}>
                         <Line label="Territories Held" value={`${held} of ${mine.length}`} />
@@ -205,9 +208,9 @@ export default function StatusStrip({world, api, myNation, mySlot, keys, online,
                 )}
             </div>
 
-            <div className="flex items-center gap-4 pl-5 border-l border-line my-[10px]">
+            <div className="flex items-center gap-4 pl-5 @max-[1100px]:gap-2 @max-[1100px]:pl-3 border-l border-line my-[10px]">
                 {/* As wide as the widest date, so the speed control beside it never shifts. */}
-                <span className="min-w-[13ch] text-[14px] tabular-nums text-dim whitespace-nowrap">
+                <span className="min-w-[13ch] @max-[1100px]:min-w-[11ch] text-[14px] tabular-nums text-dim whitespace-nowrap">
                     <b className="font-semibold text-text">{date.split(",")[0]}</b> {time}
                 </span>
                 {online ? (
@@ -252,7 +255,7 @@ export default function StatusStrip({world, api, myNation, mySlot, keys, online,
                 )}
             </div>
 
-            <div className="flex items-stretch ml-auto min-w-0 gap-7 max-[1359px]:gap-5 pr-5">
+            <div className="flex items-stretch ml-auto min-w-0 gap-7 @max-[1359px]:gap-5 @max-[1100px]:gap-3 pr-5 @max-[1100px]:pr-3">
                 <Stat
                     score
                     value={Math.floor(myNation?.points ?? 0).toLocaleString()}
