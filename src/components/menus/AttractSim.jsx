@@ -12,6 +12,7 @@ import {atWar, createWorld, declareWar, falloutIntensity, UNIT_ICON, UNITS} from
 import {buildSetup} from "../../models/games/NewGame.js";
 import {circle, geoCircle, GEODESIC_MAX_KM} from "../../utils/geo/GeodesicUtility.js";
 import {norm01} from "../../utils/math/MathUtility.js";
+import {createBurstReader} from "../../utils/maps/BurstKindUtility.js";
 import {EXPLOSION_LIFE_MS} from "../../constants/maps/EffectConstants.js";
 import {MAX_SLOTS} from "../../constants/games/GameConstants.js";
 import {useEngine} from "../../hooks/games/useEngine.js";
@@ -132,10 +133,13 @@ function AttractWorld({data, onOver, framed, onReady}) {
         return () => clearInterval(t);
     }, [w]);
 
+    const bursts = useRef(null);
+    if (!bursts.current) bursts.current = createBurstReader();
     // Omniscient explosion feed — same event contract GameView consumes, no
     // per-slot visibility filter and no sound.
     useEffect(() => {
         const fresh = [];
+        bursts.current.read(w.projectiles);
         for (const e of w.events) {
             if (seen.current.has(e.id)) continue;
             seen.current.add(e.id);
@@ -145,7 +149,13 @@ function AttractWorld({data, onOver, framed, onReady}) {
                 // Blasts in the air (a MIRV split, a missed interception) are drawn at their height;
                 // the rest sit on the ground.
                 const alt = e.type === "mirv" || e.type === "miss" ? e.alt || 0 : 0;
-                fresh.push({id: e.id, lng: e.lng, lat: e.lat, kind: e.type, alt});
+                fresh.push({
+                    id: e.id,
+                    lng: e.lng,
+                    lat: e.lat,
+                    kind: alt || !e.cityId ? e.type : bursts.current.kindOf(e),
+                    alt,
+                });
                 // Confirmed unit kill: the "target eliminated" reticle over the fireball.
                 if (e.type === "destroy" && e.kind === "unit")
                     fresh.push({id: `${e.id}-kill`, lng: e.lng, lat: e.lat, kind: "kill", alt: 0});

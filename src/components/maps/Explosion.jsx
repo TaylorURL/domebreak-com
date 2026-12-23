@@ -17,13 +17,16 @@ export default function Explosion({kind = "hit", life = 850}) {
     useLayoutEffect(() => {
         const still = calmMotion();
         const running = [...(ref.current?.children || [])].map((el, i) => {
-            const {to, ms} = layers[i];
+            const {to, ms, x, y, flat, delay} = layers[i];
+            const place = `translate(${x}px, ${y}px)`;
             const keys = to.map((k) => ({
                 offset: k.offset,
                 opacity: still ? k.opacity * 0.7 : k.opacity,
-                ...(still ? {} : {transform: `translateY(${-k.rise * 100}%) rotate(${k.turn}deg) scale(${k.scale})`}),
+                transform: still
+                    ? `${place} scaleY(${flat})`
+                    : `${place} translateY(${-k.rise * 100}%) scaleY(${flat}) rotate(${k.turn}deg) scale(${k.scale})`,
             }));
-            const run = el.animate?.(keys, {duration: ms, easing: "ease-out", fill: "both"});
+            const run = el.animate?.(keys, {duration: ms, delay, easing: "ease-out", fill: "both"});
             if (run) run.onfinish = () => (el.style.display = "none");
             return run;
         });

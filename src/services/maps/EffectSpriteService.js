@@ -178,6 +178,28 @@ export function sparkSprite(hex) {
     });
 }
 
+// The path of a hypersonic strike in its last instant: a needle of light, brightest at the ground.
+export function lanceSprite() {
+    return painted("lance", 256, (ctx, s) => {
+        for (const [half, alpha] of [
+            [9, 0.16],
+            [5, 0.4],
+            [2, 1],
+        ]) {
+            const g = ctx.createLinearGradient(0, 0, 0, s);
+            g.addColorStop(0, "rgba(214,230,255,0)");
+            g.addColorStop(0.55, `rgba(226,238,255,${alpha * 0.4})`);
+            g.addColorStop(1, `rgba(255,255,255,${alpha})`);
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.moveTo(s / 2, 0);
+            ctx.lineTo(s / 2 + half, s);
+            ctx.lineTo(s / 2 - half, s);
+            ctx.fill();
+        }
+    });
+}
+
 const PLATES = {
     own: {fill: "#2b64f0", line: "#e3ecff"},
     hostile: {fill: "#a9342e", line: "#ff9d96"},
@@ -228,8 +250,9 @@ export function prepareSprites() {
         ...Object.keys(PLATES).map((side) => () => plateSprite(side)),
         ...["#ffffff", "#5fa8ff", "#ff5a50", "#9ecbff", "#ffd9b8"].map((c) => () => glowSprite(c)),
         ...["#ffd9b8", "#9ecbff", "#ffffff"].map((c) => () => lightSprite(c)),
-        ...["#ffd9b8", "#9ecbff"].map((c) => () => ringSprite(c)),
-        ...["#ffd9b8", "#9ecbff"].map((c) => () => sparkSprite(c)),
+        ...["#ffd9b8", "#9ecbff", "#ffffff"].map((c) => () => ringSprite(c)),
+        ...["#ffd9b8", "#9ecbff", "#ffffff"].map((c) => () => sparkSprite(c)),
+        () => lanceSprite(),
         ...[1, 2, 3].map((n) => () => fireSprite(n)),
         ...[3, 4].map((n) => () => fireSprite(n, true)),
         ...[1, 2, 3, 5].map((n) => () => smokeSprite(n)),
