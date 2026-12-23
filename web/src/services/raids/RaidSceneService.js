@@ -33,7 +33,7 @@ const VIEW = {lng: -77, lat: 33.5, distanceKm: 4600, pitch: 38, bearing: 0};
 // What the demonstration plays: a seed for the raid and where its batteries go. The first one
 // opens part way through, on the moment the still picture shows.
 export const DEMOS = [
-    {seed: 280, at: {battery: [-73.6, 41.9], patriot: [-81.4, 28.4], thaad: [-78.4, 37.6]}},
+    {seed: 280, at: {battery: [-75.4, 42.3], patriot: [-81.4, 28.4], thaad: [-78.4, 37.6]}},
     {seed: 78, at: {battery: [-78.9, 35.2], patriot: [-75.6, 40.6], thaad: [-81.6, 32.6]}},
 ];
 const STILL_AT = 10.05;
@@ -297,12 +297,14 @@ export async function createRaidScene({canvas, safeArea, calm, onChange}) {
         if (!w || !h) return;
         const dpr = Math.min(2, window.devicePixelRatio || 1);
         if (w === size.w && h === size.h && dpr === size.dpr) return;
-        size = {w, h, dpr, k: w < 640 ? 0.8 : 1.15};
+        const open = safeArea(w, h);
+        // Tokens shrink with the map on a short screen, so they don't cover the cities.
+        size = {w, h, dpr, k: w < 640 ? 0.8 : Math.min(1.15, Math.max(0.8, open.height / 430))};
         canvas.width = base.width = Math.round(w * dpr);
         canvas.height = base.height = Math.round(h * dpr);
         camera.frame(
             raid.cities.map((c) => [c.lng, c.lat, 0]),
-            safeArea(w, h),
+            open,
         );
         const g = base.getContext("2d");
         g.setTransform(dpr, 0, 0, dpr, 0, 0);

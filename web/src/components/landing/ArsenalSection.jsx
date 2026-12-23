@@ -5,15 +5,14 @@ import ReachGlobe from "./ReachGlobe.jsx";
 import {CATEGORIES_WITH_UNITS, UNIT_COUNT} from "../../constants/wiki/WikiConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 
-const EVERYWHERE_KM = 20000;
+// Long values take a line of their own.
+const WIDE_VALUE = 20;
 
-const km = (n) => `${n.toLocaleString("en-US")} km`;
+const NO_REACH = "It has no weapon or radar of its own.";
 
-function reachLine(unit) {
-    if (!unit.reach) return "No weapon or radar of its own.";
-    if (unit.reach.km >= EVERYWHERE_KM) return "From Washington, it reaches anywhere on Earth.";
-    const inner = unit.reach.minKm ? ` It can't hit anything closer than ${km(unit.reach.minKm)}.` : "";
-    return `From Washington, it reaches ${km(unit.reach.km)}.${inner}`;
+function drawnNote(reach) {
+    if (!reach) return null;
+    return reach.orbit ? "Drawn at one point on its orbit, to scale" : "Drawn around Washington, to scale";
 }
 
 // Every unit in the game as a hand of cards, one category at a time, with the chosen one's
@@ -47,10 +46,12 @@ export default function ArsenalSection() {
         ["Build time", `${unit.buildTime} s`],
         ["Upkeep", `${unit.upkeep} pts/s`],
         ["Hit points", unit.hp],
-        // The wing is a sentence of its own, too long for a cell.
-        ...unit.stats.filter(([k]) => k !== "Fields the wing"),
-    ].slice(0, 10);
-    const wing = unit.stats.find(([k]) => k === "Fields the wing")?.[1];
+        ...unit.stats,
+        unit.requiresUnit && ["Needs", unit.requiresUnit],
+        unit.deployedFrom && ["Flies from", unit.deployedFrom],
+        unit.maxCount && ["Build limit", unit.maxCount],
+    ].filter(Boolean);
+    const drawn = drawnNote(unit.reach);
 
     return (
         <section id="features" className="db-section">
@@ -112,29 +113,25 @@ export default function ArsenalSection() {
             </div>
 
             <div aria-live="polite" className="db-inspect db-cut">
-                <div className="db-inspect-globe">
-                    <ReachGlobe reach={unit.reach} className="h-[260px] lg:h-full" />
-                </div>
-                <div className="db-inspect-words">
+                <div className="db-inspect-head">
                     <h3 className="font-display text-[26px] font-bold leading-tight text-text lg:text-[30px]">
                         {unit.label}
                     </h3>
                     <p className="mt-2 text-[16px] leading-relaxed text-soft">{unit.summary || category.blurb}</p>
-                    <p className="mt-3 text-[15px] leading-relaxed text-dim">{reachLine(unit)}</p>
-                    {wing && (
-                        <p className="mt-3 text-[15px] leading-relaxed text-dim">
-                            Carries: {wing.split(" · ").join(", ")}.
-                        </p>
-                    )}
-                    <dl className="db-stats">
-                        {stats.map(([k, v]) => (
-                            <div key={k}>
-                                <dt>{k}</dt>
-                                <dd>{v}</dd>
-                            </div>
-                        ))}
-                    </dl>
+                    <p className="mt-2 text-[15px] leading-relaxed text-dim">{unit.reach?.note ?? NO_REACH}</p>
                 </div>
+                <div className="db-inspect-globe">
+                    <ReachGlobe reach={unit.reach} className="h-[260px] lg:h-full" />
+                    {drawn && <p className="db-inspect-drawn">{drawn}</p>}
+                </div>
+                <dl className="db-stats">
+                    {stats.map(([k, v]) => (
+                        <div key={k} className={cn(String(v).length > WIDE_VALUE && "is-wide")}>
+                            <dt>{k}</dt>
+                            <dd>{v}</dd>
+                        </div>
+                    ))}
+                </dl>
             </div>
         </section>
     );

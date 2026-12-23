@@ -32,7 +32,7 @@ native application, not in the browser.
 
 ## Facts
 
-- Platforms: macOS 10.13 or newer, Windows 10 or newer.
+- Platforms: macOS 13 or later, Windows 10 or later.
 - Price: free. There is no purchase and no paywall.
 - Nations: 222, placed on real geography.
 - Powers per match: up to twelve, of which up to eleven are rivals.

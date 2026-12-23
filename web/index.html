@@ -343,8 +343,7 @@
                                 return response;
                             },
                             function (error) {
-                                // Cancelled requests aren't errors. MapLibre cancels tiles often
-                                // enough to use up the ten-report limit.
+                                // Cancelled requests aren't errors.
                                 if (!quiet && (!error || error.name !== "AbortError")) {
                                     report(
                                         "network",

@@ -21,7 +21,7 @@
 .db-raid-board {
     order: 2;
     position: relative;
-    height: clamp(330px, 46svh, 440px);
+    height: clamp(320px, 43svh, 440px);
     overflow: hidden;
     background: #000000;
     border-block: 1px solid var(--line);
@@ -30,8 +30,6 @@
 .db-raid-hand {
     order: 3;
     padding: 10px 20px 0;
-    /* Holds the taller result, so the page under it stays still when a raid ends. */
-    min-height: 142px;
 }
 
 .db-raid-cta {
@@ -44,7 +42,12 @@
 }
 
 .db-raid-cta.is-over {
-    visibility: hidden;
+    display: none;
+}
+
+/* As tall as the cards and button it stands in for, so the page under it stays still. */
+.db-raid-hand.is-over {
+    min-height: 294px;
 }
 
 .db-raid-still,
@@ -90,13 +93,16 @@
     pointer-events: none;
 }
 
-.db-raid-city > span:first-child {
+.db-raid-name {
     position: absolute;
     left: 28px;
     top: 50%;
     transform: translateY(-50%);
     font: 600 13px/1 var(--sans);
     color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 6px;
     white-space: nowrap;
     text-shadow:
         0 0 4px #000000,
@@ -111,9 +117,6 @@
 }
 
 .db-raid-pips {
-    position: absolute;
-    left: 28px;
-    top: 24px;
     display: flex;
     gap: 3px;
     pointer-events: none;
@@ -129,7 +132,7 @@
 
 .db-raid-bar {
     display: flex;
-    min-height: 36px;
+    min-height: 40px;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
@@ -138,6 +141,11 @@
     font-weight: 600;
     line-height: 1.25;
     color: var(--text);
+}
+
+.db-raid-bar:focus,
+.db-raid-result:focus {
+    outline: none;
 }
 
 .db-raid-bar > button {
@@ -328,7 +336,7 @@
         position: relative;
         display: grid;
         grid-template-columns: 440px 1fr;
-        grid-template-rows: 1fr auto;
+        grid-template-rows: 1fr 196px;
         width: min(1240px, 100% - 64px);
         height: 100%;
         margin-inline: auto;
@@ -368,20 +376,24 @@
         padding: 0 0 0 48px;
     }
 
-    .db-raid-city > span:first-child {
+    .db-raid-name {
         left: 32px;
         font-size: 15px;
     }
 
-    .db-raid-pips {
-        left: 32px;
-        top: 26px;
+    .db-raid-hand.is-over {
+        min-height: 0;
     }
 
+    /* Solid, because the southern domes reach down behind it. */
     .db-raid-bar {
+        min-height: 54px;
         margin-bottom: 10px;
-        font-size: 17px;
-        text-shadow: 0 0 8px #000000;
+        padding: 6px 8px 6px 16px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: var(--panel-solid);
+        font-size: 16px;
     }
 
     .db-raid-cards {

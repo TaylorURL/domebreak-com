@@ -5,7 +5,7 @@ import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {button, input, label as labelCva, panel} from "../../constants/styles/VariantConstants.js";
 import {AUTH_RULES} from "../../constants/accounts/AuthRuleConstants.js";
 import {useAccount} from "../../hooks/accounts/useAccount.js";
-import GameIcon from "../icons/GameIcon.jsx";
+import DomeMark from "../brand/DomeMark.jsx";
 
 // Sign in / sign up with a DomeBreak game account. Email + password (username on
 // sign-up), same as the in-game login. Uses the shared account context.
@@ -103,7 +103,7 @@ export default function AuthModal({open, onClose, initialMode = "signin"}) {
                         </button>
 
                         <div className="flex items-center gap-2 text-dim">
-                            <GameIcon name="dome" size={22} />
+                            <DomeMark className="h-[18px]" />
                             <span className="flex items-center gap-2 text-[12px] font-medium text-faint">
                                 <span className="db-led db-led-accent" />
                                 {signup ? "Create account" : "Sign in"}

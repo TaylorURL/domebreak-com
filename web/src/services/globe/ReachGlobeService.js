@@ -64,6 +64,7 @@ export function createReachGlobe({canvas, calm}) {
             step: wide ? 15 : 5,
         });
         const [x, y] = camera.project(...HOME);
+        if (reach?.orbit) drawOrbit();
         if (reach) {
             const all = reach.km >= HALF_WORLD_KM;
             const ring = (km) => {
@@ -103,6 +104,28 @@ export function createReachGlobe({canvas, calm}) {
         ctx.arc(x, y, 6, 0, 7);
         ctx.fill();
         ctx.stroke();
+    }
+
+    // The line of latitude a satellite passes over, on the side of the globe that faces the page.
+    function drawOrbit() {
+        ctx.beginPath();
+        let drawing = false;
+        for (let i = 0; i <= 180; i++) {
+            const lng = HOME[0] - 180 + i * 2;
+            if (camera.isHidden(lng, HOME[1])) {
+                drawing = false;
+                continue;
+            }
+            const [px, py] = camera.projectGround(lng, HOME[1]);
+            if (drawing) ctx.lineTo(px, py);
+            else ctx.moveTo(px, py);
+            drawing = true;
+        }
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = C.friendly;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.setLineDash([]);
     }
 
     function show(next) {

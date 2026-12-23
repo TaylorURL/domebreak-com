@@ -11,24 +11,28 @@ const STEPS = [
         body: `Take any of 222 nations, each with its real borders and cities. A match has ${NEUTRAL.minActive} to ${NEUTRAL.maxActive} powers, and the rest of the world stays neutral until someone takes it.`,
         shot: "command-map",
         alt: "The command map over North America, with the build bar along the bottom",
+        phone: {src: "/shots/command-map-phone.webp", width: 900, height: 720},
     },
     {
         title: "Build The Dome",
-        body: `You open with ${START_POINTS} points. Spend them on radar, batteries, bases and the factories that pay for the next ones.`,
+        body: `You open with ${START_POINTS} points by default. Spend them on radar, batteries, bases and the factories that pay for the next ones.`,
         shot: "radar-coverage",
         alt: "Radar coverage drawn over North America",
+        phone: {src: "/shots/radar-coverage-phone.webp", width: 900, height: 720},
     },
     {
         title: "Plan The Strike",
-        body: "Pick the launchers, choose the targets and check each missile's path before you commit. After that it flies in real time.",
+        body: "Pick the launchers, choose the targets and see the paths on the map before you commit. Then the missiles fly in real time.",
         shot: "battle-plan",
         alt: "The battle plan panel open beside the map",
+        phone: {src: "/shots/battle-plan-phone.webp", width: 780, height: 978},
     },
     {
         title: "Win The War",
-        body: `Be the last power standing, or hold ${Math.round(DIPLOMACY.dominationPopFrac * 100)}% of the world's surviving population.`,
+        body: `Be the last power standing, or hold ${Math.round(DIPLOMACY.dominationPopFrac * 100)}% of the world's surviving population, a share you can change.`,
         shot: "wartime-command",
         alt: "The map at war, with a missile inbound on New England",
+        phone: {src: "/shots/wartime-command-phone.webp", width: 767, height: 614},
     },
 ];
 
@@ -38,6 +42,18 @@ const taskLine = (task) =>
         : `${task.need} × ${UNITS[task.type].label}`;
 
 const OBJECTIVE_ICON = ["bunker", "radar", "factory", "battery", "thaad", "silo"];
+
+// The whole screen can't be read at a phone's width, so a phone gets the part that matters.
+function PhoneShot({step}) {
+    const {src, width, height} = step.phone;
+    return (
+        <div className="mb-5 mt-3 lg:hidden">
+            <figure className="db-shot">
+                <img src={src} alt={step.alt} width={width} height={height} loading="lazy" decoding="async" />
+            </figure>
+        </div>
+    );
+}
 
 function Shot({step, className}) {
     return (
@@ -82,8 +98,7 @@ export default function MatchSection() {
                                         <span className="db-step-body">{s.body}</span>
                                     </span>
                                 </button>
-                                {/* On a phone the picture opens under its own step, where it can be seen. */}
-                                {i === open && <Shot step={s} className="mb-4 lg:hidden" />}
+                                {i === open && <PhoneShot step={s} />}
                             </li>
                         ))}
                     </ol>

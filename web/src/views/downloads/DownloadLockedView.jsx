@@ -3,7 +3,7 @@ import {Loader2} from "lucide-react";
 import Nav from "../../components/layout/Nav.jsx";
 import Footer from "../../components/layout/Footer.jsx";
 import FirstLaunch from "../../components/downloads/FirstLaunch.jsx";
-import {REQUIREMENTS} from "../../constants/releases/RequirementConstants.js";
+import {SYSTEMS} from "../../constants/releases/RequirementConstants.js";
 import {button} from "../../constants/styles/VariantConstants.js";
 
 // Shown instead of downloads to signed-out visitors. `checking` shows a quiet wait, so a
@@ -29,7 +29,7 @@ export default function DownloadLockedView({onSignIn, onShowShortcuts, checking 
                         </div>
                     ) : (
                         <>
-                            <div className="db-get">
+                            <div className="db-get db-get-download">
                                 <div>
                                     <h1 className="text-[38px] font-bold leading-[1.02] lg:text-[60px] lg:leading-[0.98]">
                                         Download DomeBreak
@@ -54,21 +54,29 @@ export default function DownloadLockedView({onSignIn, onShowShortcuts, checking 
                                             Sign In
                                         </button>
                                     </div>
+                                    <div className="mt-9">
+                                        <figure className="db-shot">
+                                            <picture>
+                                                <source
+                                                    media="(max-width: 767px)"
+                                                    srcSet="/shots/radar-coverage-phone.webp"
+                                                    width="900"
+                                                    height="720"
+                                                />
+                                                <img
+                                                    src="/shots/radar-coverage-900w.webp"
+                                                    srcSet="/shots/radar-coverage-900w.webp 900w, /shots/radar-coverage-1600w.webp 1600w"
+                                                    sizes="(min-width: 1024px) 612px, 100vw"
+                                                    alt="Playing as the United States, with radar coverage drawn over the map"
+                                                    width="2600"
+                                                    height="1626"
+                                                    decoding="async"
+                                                />
+                                            </picture>
+                                        </figure>
+                                    </div>
                                 </div>
-                                <dl className="db-needs">
-                                    {REQUIREMENTS.map(([name, main, more]) => (
-                                        <div key={name}>
-                                            <dt>{name}</dt>
-                                            <dd>
-                                                {main}
-                                                <span>{more}</span>
-                                            </dd>
-                                        </div>
-                                    ))}
-                                </dl>
-                            </div>
-                            <div className="mt-14 lg:mt-20">
-                                <FirstLaunch />
+                                <FirstLaunch systems={SYSTEMS} />
                             </div>
                         </>
                     )}

@@ -12,12 +12,12 @@ export default function RaidBoard({canvasRef, state, ready, onTap, onHover, onLe
     return (
         <div className="db-raid-board">
             <picture>
-                <source media="(min-width: 1024px)" srcSet="/shots/raid-wide.webp" width="1440" height="860" />
+                <source media="(min-width: 1024px)" srcSet="/shots/raid-wide.webp" width="1440" height="899" />
                 <img
                     src="/shots/raid-tall.webp"
                     alt="Missiles crossing the Atlantic toward the American East Coast, with three domes of interceptors standing over it"
                     width="780"
-                    height="800"
+                    height="722"
                     fetchPriority="high"
                     className="db-raid-still"
                 />
@@ -43,11 +43,13 @@ export default function RaidBoard({canvasRef, state, ready, onTap, onHover, onLe
                         style={{left: c.x, top: c.y}}
                         className={cn("db-raid-city", c.share <= 0 && "is-fallen")}
                     >
-                        <span>{c.label}</span>
-                        <span aria-hidden className="db-raid-pips">
-                            {Array.from({length: c.inbound}, (_, i) => (
-                                <i key={i} />
-                            ))}
+                        <span className="db-raid-name">
+                            {c.label}
+                            <span aria-hidden className="db-raid-pips">
+                                {Array.from({length: c.inbound}, (_, i) => (
+                                    <i key={i} />
+                                ))}
+                            </span>
                         </span>
                     </button>
                 ))}

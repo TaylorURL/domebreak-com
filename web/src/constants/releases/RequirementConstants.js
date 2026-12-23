@@ -3,6 +3,12 @@
 export const OLDEST_MACOS = "macOS 13 or later";
 export const OLDEST_WINDOWS = "Windows 10 or later";
 
+// Each system's own needs, and the installers it has.
+export const SYSTEMS = [
+    {name: "Mac", needs: OLDEST_MACOS, installers: "Installers for Apple Silicon and Intel"},
+    {name: "Windows", needs: OLDEST_WINDOWS, installers: "Installers for 64-bit PCs and Windows on ARM"},
+];
+
 export const REQUIREMENTS = [
     ["Mac", OLDEST_MACOS, "Apple Silicon or Intel"],
     ["Windows", OLDEST_WINDOWS, "64-bit or ARM"],

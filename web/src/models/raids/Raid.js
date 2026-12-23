@@ -2,7 +2,6 @@
 // stepCombat and stepInterceptors in the game's WorldTickPhases.js): a battery fires when a
 // missile is inside its reach, each type fires once at each missile, then it reloads.
 import {UNITS} from "@game/constants/units/UnitConstants.js";
-import {WARHEADS} from "@game/constants/warheads/WarheadConstants.js";
 import {
     CAPITAL_HP,
     CITY_HP,
@@ -13,9 +12,7 @@ import {
     MISSILE_SPEED,
 } from "@game/constants/games/GameConstants.js";
 import {bearing, geoDest, haversine, interpGC} from "@game/utils/geo/GeodesicUtility.js";
-import {RAID, RAID_CITIES} from "../../constants/raids/RaidConstants.js";
-
-const WARHEAD_DAMAGE = UNITS.silo.damage * WARHEADS.standard.dmgMult;
+import {RAID, RAID_CITIES, RAID_DAMAGE} from "../../constants/raids/RaidConstants.js";
 
 // Small seeded generator, so a demonstration always plays the same way.
 function randomFrom(seed) {
@@ -87,11 +84,11 @@ export function createRaid(seed) {
     return {rand, time: 0, cities, missiles, batteries: [], interceptors: [], events: [], nextId: 1};
 }
 
-// Adds a battery, moved clear of any city that is closer than the game allows.
+// Adds a battery, moved clear of any city or battery that is closer than the game allows.
 export function placeBattery(raid, type, lng, lat) {
     const def = UNITS[type];
     let at = [lng, lat];
-    for (const c of raid.cities) {
+    for (const c of [...raid.batteries, ...raid.cities]) {
         if (haversine(at[0], at[1], c.lng, c.lat) >= MIN_SEP) continue;
         // Inland when the point is the city itself, which has no direction of its own.
         const away = haversine(at[0], at[1], c.lng, c.lat) < 1 ? 290 : bearing(c.lng, c.lat, at[0], at[1]);
@@ -162,7 +159,7 @@ function stepMissiles(raid, dt) {
             m.state = "hit";
             const city = raid.cities[m.cityIndex];
             const stood = city.hp > 0;
-            city.hp = Math.max(0, city.hp - WARHEAD_DAMAGE);
+            city.hp = Math.max(0, city.hp - RAID_DAMAGE);
             city.inbound -= 1;
             raid.events.push({type: "hit", city, fell: stood && city.hp === 0, lng: city.lng, lat: city.lat, alt: 0});
         }

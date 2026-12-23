@@ -9,7 +9,7 @@ import {useHotkeys} from "../../hooks/input/useHotkeys.js";
 import {RAID_BATTERIES} from "../../constants/raids/RaidConstants.js";
 import {button} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
-import {raidAnnouncement, raidInstruction} from "../../utils/raids/RaidWordsUtility.js";
+import {HIT_RULE, raidAnnouncement, raidInstruction} from "../../utils/raids/RaidWordsUtility.js";
 
 const WIDE = 1024;
 
@@ -27,6 +27,7 @@ export default function RaidSection() {
     const sectionRef = useRef(null);
     const canvasRef = useRef(null);
     const againRef = useRef(false);
+    const keysRef = useRef(false);
     const calm = useReducedMotion();
     const safeArea = useCallback((w, h) => openMap(sectionRef.current, w, h), []);
     const {state, ready, act, peek} = useRaid({canvasRef, safeArea, calm: !!calm});
@@ -39,6 +40,15 @@ export default function RaidSection() {
             RAID_BATTERIES.map((b) => [b.hotkey, () => window.scrollY < window.innerHeight / 2 && select(b.type)]),
         ),
     );
+
+    // The city buttons switch off as the raid starts and the cards leave when it ends. A visitor
+    // on the keyboard is moved along with it instead of being dropped at the top of the page.
+    useEffect(() => {
+        if (!keysRef.current || demo) return;
+        if (phase === "flying") sectionRef.current.querySelector(".db-raid-bar")?.focus({preventScroll: true});
+        if (phase === "done") sectionRef.current.querySelector(".db-raid-result")?.focus({preventScroll: true});
+        if (phase !== "planning") keysRef.current = phase !== "done";
+    }, [phase, demo]);
 
     // The result takes the place of the cards, so focus follows a visitor who asks for another go.
     useEffect(() => {
@@ -56,7 +66,10 @@ export default function RaidSection() {
                 onTap={(x, y) => act((scene) => scene.tap(x, y))}
                 onHover={(x, y) => peek((scene) => scene.hover(x, y))}
                 onLeave={() => peek((scene) => scene.leave())}
-                onCity={(id) => act((scene) => scene.placeNear(id))}
+                onCity={(id) => {
+                    keysRef.current = true;
+                    act((scene) => scene.placeNear(id));
+                }}
             />
 
             <div className="db-raid-frame">
@@ -65,8 +78,8 @@ export default function RaidSection() {
                         Can you hold the East Coast?
                     </h1>
                     <p className="mt-2 text-[15px] leading-snug text-soft lg:mt-5 lg:max-w-[400px] lg:text-[18px] lg:leading-normal">
-                        DomeBreak is a free real-time strategy game of missile defense. Try a raid: three batteries,
-                        twelve missiles, and you can lose no more than one city.
+                        DomeBreak is a free real-time strategy game of missile defense. Try a raid: stop twelve missiles
+                        with three batteries. {HIT_RULE} Lose more than one and the coast is lost.
                     </p>
                 </div>
 
@@ -75,7 +88,7 @@ export default function RaidSection() {
                     <p className="text-[14px] text-dim">For Mac and Windows</p>
                 </div>
 
-                <div className="db-raid-hand">
+                <div className={cn("db-raid-hand", over && "is-over")}>
                     {over ? (
                         <RaidResult
                             state={state}
@@ -86,7 +99,7 @@ export default function RaidSection() {
                         />
                     ) : (
                         <>
-                            <div className="db-raid-bar">
+                            <div tabIndex={-1} className="db-raid-bar">
                                 {phase === "planning" || demo ? (
                                     <p>{raidInstruction(state)}</p>
                                 ) : (

@@ -44,7 +44,7 @@ export default function useRaid({canvasRef, safeArea, calm}) {
             .catch(() => {
                 // Without its code the still picture stays up, and the next touch tries again.
                 loading.current = null;
-                if (touched.current) setState({...STILL, demo: false, note: LOAD_FAILED});
+                if (touched.current) setState({...STILL, demo: false, note: LOAD_FAILED, batteries: []});
                 return null;
             });
         return loading.current;

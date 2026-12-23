@@ -1,6 +1,8 @@
 // The playable raid on the home page. Reach, odds and reload come from the game's own unit
 // list; only the raid itself (which cities, how many missiles) is set here.
 import {UNITS, UNIT_ICON} from "@game/constants/units/UnitConstants.js";
+import {CAPITAL_HP, CITY_HP} from "@game/constants/games/GameConstants.js";
+import {WARHEADS} from "@game/constants/warheads/WarheadConstants.js";
 
 // One of each. The game lets a type fire once at each missile, so three different
 // batteries are worth more than three alike.
@@ -24,6 +26,11 @@ export const RAID_CITIES = [
     {id: "jacksonville", label: "Jacksonville", lng: -81.66, lat: 30.33},
     {id: "miami", label: "Miami", lng: -80.19, lat: 25.77},
 ];
+
+// Damage one missile does, and how many hits bring a city or the capital down.
+export const RAID_DAMAGE = UNITS.silo.damage * WARHEADS.standard.dmgMult;
+export const CITY_HITS = Math.ceil(CITY_HP / RAID_DAMAGE);
+export const CAPITAL_HITS = Math.ceil(CAPITAL_HP / RAID_DAMAGE);
 
 export const RAID = {
     missiles: 12,

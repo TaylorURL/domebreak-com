@@ -49,9 +49,7 @@
        the page's black. */
     --chrome: rgba(0, 0, 0, 0.72);
     --chrome-strong: rgba(0, 0, 0, 0.86);
-    --chrome-soft: rgba(0, 0, 0, 0.55);
     --chrome-veil: rgba(0, 0, 0, 0.7);
-    --chrome-deep: rgba(0, 0, 0, 0.94);
     --scrim: rgba(0, 0, 0, 0.72);
     --scrim-thin: rgba(0, 0, 0, 0.08);
     --field: #0c0f14;
@@ -129,9 +127,7 @@
     --color-btn-bg-2: var(--btn-bg-2);
     --color-chrome: var(--chrome);
     --color-chrome-strong: var(--chrome-strong);
-    --color-chrome-soft: var(--chrome-soft);
     --color-chrome-veil: var(--chrome-veil);
-    --color-chrome-deep: var(--chrome-deep);
     --color-scrim: var(--scrim);
     --color-scrim-thin: var(--scrim-thin);
     --color-field: var(--field);

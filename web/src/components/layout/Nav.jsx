@@ -41,12 +41,12 @@ export default function Nav({onSignIn}) {
                 scrolled ? "border-line bg-bg" : "border-transparent bg-bg lg:bg-transparent",
             )}
         >
-            <div className="mx-auto flex h-14 w-[min(1240px,100%-40px)] items-center justify-between lg:h-16 lg:w-[min(1240px,100%-64px)]">
+            <div className="mx-auto flex h-14 w-[min(1240px,100%-40px)] items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] lg:h-16 lg:w-[min(1240px,100%-64px)]">
                 <a
                     href="#/"
                     onClick={() => window.scrollTo({top: 0, behavior: "smooth"})}
                     aria-label="DomeBreak home"
-                    className="flex h-11 items-center gap-2.5"
+                    className="flex h-11 items-center gap-2.5 justify-self-start"
                 >
                     <DomeMark className="h-[18px] text-text" />
                     <Wordmark className="text-[17px]" />
@@ -58,7 +58,7 @@ export default function Nav({onSignIn}) {
                     ))}
                 </nav>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 justify-self-end">
                     {offerPlay && <PlayNavLink />}
                     {loading ? (
                         <div className="hidden h-9 w-16 md:block" />

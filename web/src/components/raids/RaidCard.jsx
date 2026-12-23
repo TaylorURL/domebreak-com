@@ -27,10 +27,7 @@ export default function RaidCard({battery, selected, placed, disabled, onSelect}
                     <span className="hidden xl:inline">{battery.label}</span>
                 </span>
                 <span className="db-raid-card-stats">
-                    <span>
-                        <span className="xl:hidden">{battery.range} km</span>
-                        <span className="hidden xl:inline">{reach}</span>
-                    </span>
+                    <span className="whitespace-nowrap">{reach}</span>
                     <span>{battery.odds}% hit</span>
                     {placed && !disabled && <span className="sr-only">On the map. Choose to move it.</span>}
                 </span>

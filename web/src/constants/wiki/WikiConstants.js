@@ -1,6 +1,7 @@
 // Wiki data, built from the game's UnitConstants.js so the wiki always matches the game.
 import {UNITS, UNIT_ICON} from "@game/constants/units/UnitConstants.js";
 import {WARHEADS} from "@game/constants/warheads/WarheadConstants.js";
+import {unitReach} from "../../utils/wiki/UnitReachUtility.js";
 
 // `include` lists the units each section shows, in order. Units listed nowhere are
 // hidden on purpose, since players can't get them yet.
@@ -121,6 +122,13 @@ function buildStats(u) {
     if (u.radarKm && !u.detect) rows.push(["Organic radar", fmt(u.radarKm, "km")]);
     if (u.sonarKm) rows.push(["ASW sonar", fmt(u.sonarKm, "km")]);
 
+    // Deck guns, which fire on other ships only.
+    if (u.surfaceKm && u.surfaceDamage) {
+        rows.push(["Deck gun range", fmt(u.surfaceKm, "km")]);
+        rows.push(["Deck gun damage", fmt(u.surfaceDamage)]);
+    }
+    if (u.sortieKm) rows.push(["Bomber range", fmt(u.sortieKm, "km")]);
+
     // Naval logistics.
     if (u.capacity) rows.push(["Embark capacity", `${u.capacity} ground units`]);
 
@@ -154,14 +162,6 @@ function buildStats(u) {
     return rows;
 }
 
-// How far a unit shoots or sees, in kilometers, or null for one that does neither. The
-// smaller figure is the zone it can't hit, close to itself.
-function reachOf(u) {
-    if (u.intercept != null || u.damage != null || u.detect) return {km: u.range, minKm: u.minRange || 0};
-    if (u.sortieKm) return {km: u.sortieKm, minKm: 0};
-    return null;
-}
-
 // A single wiki row, denormalized from the source unit so the view layer never
 // touches the game registry directly.
 function buildEntry(id) {
@@ -180,7 +180,7 @@ function buildEntry(id) {
         buildTime: u.buildTime,
         hp: u.hp,
         maxCount: u.maxCount || null,
-        reach: reachOf(u),
+        reach: unitReach(id),
         // A hangar unit "deploys" its aircraft; a ground unit "requires" a base. Only the
         // one that applies is shown.
         deployedFrom,
