@@ -154,6 +154,14 @@ function buildStats(u) {
     return rows;
 }
 
+// How far a unit shoots or sees, in kilometers, or null for one that does neither. The
+// smaller figure is the zone it can't hit, close to itself.
+function reachOf(u) {
+    if (u.intercept != null || u.damage != null || u.detect) return {km: u.range, minKm: u.minRange || 0};
+    if (u.sortieKm) return {km: u.sortieKm, minKm: 0};
+    return null;
+}
+
 // A single wiki row, denormalized from the source unit so the view layer never
 // touches the game registry directly.
 function buildEntry(id) {
@@ -172,6 +180,7 @@ function buildEntry(id) {
         buildTime: u.buildTime,
         hp: u.hp,
         maxCount: u.maxCount || null,
+        reach: reachOf(u),
         // A hangar unit "deploys" its aircraft; a ground unit "requires" a base. Only the
         // one that applies is shown.
         deployedFrom,
@@ -186,6 +195,8 @@ export const CATEGORIES_WITH_UNITS = CATEGORIES.map((c) => ({
     ...c,
     units: c.include.map(buildEntry).filter(Boolean),
 })).filter((c) => c.units.length > 0);
+
+export const UNIT_COUNT = CATEGORIES_WITH_UNITS.reduce((n, c) => n + c.units.length, 0);
 
 // The highest value of each stat across the wiki. Bars are a share of these, so the same
 // bar length means the same thing on every card.

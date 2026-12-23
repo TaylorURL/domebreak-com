@@ -1,0 +1,116 @@
+import {useState} from "react";
+import {OBJECTIVES} from "@game/models/objectives/Objectives.js";
+import {UNITS, UNIT_ICON} from "@game/constants/units/UnitConstants.js";
+import {DIPLOMACY, NEUTRAL, START_POINTS} from "@game/constants/games/GameConstants.js";
+import GameIcon from "../icons/GameIcon.jsx";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
+
+const STEPS = [
+    {
+        title: "Pick A Nation",
+        body: `Take any of 222 nations, each with its real borders and cities. A match has ${NEUTRAL.minActive} to ${NEUTRAL.maxActive} powers, and the rest of the world stays neutral until someone takes it.`,
+        shot: "command-map",
+        alt: "The command map over North America, with the build bar along the bottom",
+    },
+    {
+        title: "Build The Dome",
+        body: `You open with ${START_POINTS} points. Spend them on radar, batteries, bases and the factories that pay for the next ones.`,
+        shot: "radar-coverage",
+        alt: "Radar coverage drawn over North America",
+    },
+    {
+        title: "Plan The Strike",
+        body: "Pick the launchers, choose the targets and check each missile's path before you commit. After that it flies in real time.",
+        shot: "battle-plan",
+        alt: "The battle plan panel open beside the map",
+    },
+    {
+        title: "Win The War",
+        body: `Be the last power standing, or hold ${Math.round(DIPLOMACY.dominationPopFrac * 100)}% of the world's surviving population.`,
+        shot: "wartime-command",
+        alt: "The map at war, with a missile inbound on New England",
+    },
+];
+
+const taskLine = (task) =>
+    task.kind === "coverage"
+        ? `Radar over ${Math.round(task.need * 100)}% of your land`
+        : `${task.need} × ${UNITS[task.type].label}`;
+
+const OBJECTIVE_ICON = ["bunker", "radar", "factory", "battery", "thaad", "silo"];
+
+function Shot({step, className}) {
+    return (
+        <figure className={cn("db-shot", className)}>
+            <img
+                key={step.shot}
+                src={`/shots/${step.shot}.webp`}
+                srcSet={`/shots/${step.shot}-900w.webp 900w, /shots/${step.shot}-1600w.webp 1600w, /shots/${step.shot}.webp 2600w`}
+                sizes="(min-width: 1024px) 780px, 100vw"
+                alt={step.alt}
+                width="2600"
+                height="1626"
+                loading="lazy"
+                decoding="async"
+            />
+        </figure>
+    );
+}
+
+export default function MatchSection() {
+    const [open, setOpen] = useState(0);
+    const step = STEPS[open];
+
+    return (
+        <div className="border-y border-line bg-bg-2">
+            <section id="doctrine" className="db-section">
+                <h2 className="db-h2">How A Match Goes</h2>
+
+                <div className="db-match">
+                    <ol className="db-steps">
+                        {STEPS.map((s, i) => (
+                            <li key={s.title}>
+                                <button
+                                    type="button"
+                                    aria-pressed={i === open}
+                                    onClick={() => setOpen(i)}
+                                    className={cn("db-step", i === open && "is-open")}
+                                >
+                                    <span className="db-step-number">{i + 1}</span>
+                                    <span>
+                                        <span className="db-step-title">{s.title}</span>
+                                        <span className="db-step-body">{s.body}</span>
+                                    </span>
+                                </button>
+                                {/* On a phone the picture opens under its own step, where it can be seen. */}
+                                {i === open && <Shot step={s} className="mb-4 lg:hidden" />}
+                            </li>
+                        ))}
+                    </ol>
+                    <Shot step={step} className="hidden lg:block" />
+                </div>
+
+                <h3 className="mt-12 font-display text-[22px] font-semibold text-text lg:mt-14 lg:text-[24px]">
+                    Six objectives get you from an empty map to a full defense
+                </h3>
+                <ol className="db-objectives">
+                    {OBJECTIVES.map((o, i) => (
+                        <li key={o.id}>
+                            <GameIcon name={UNIT_ICON[OBJECTIVE_ICON[i]]} size={26} className="text-cyan" />
+                            <span className="mt-3 block font-display text-[18px] font-semibold leading-tight text-text">
+                                {o.title}
+                            </span>
+                            <span className="mt-1.5 block text-[14px] leading-snug text-dim">
+                                {o.tasks.map((t) => (
+                                    <span key={t.id} className="block">
+                                        {taskLine(t)}
+                                    </span>
+                                ))}
+                            </span>
+                        </li>
+                    ))}
+                </ol>
+            </section>
+        </div>
+    );
+}

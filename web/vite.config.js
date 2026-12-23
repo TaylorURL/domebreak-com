@@ -6,13 +6,10 @@ import {dirname, resolve} from "node:path";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-// `@game` points at the game's source, so the hero reuses the game's real code. No version
+// `@game` points at the game's source, so the site reads its units and rules straight from the game's code. No version
 // is built in; useReleaseVersion.js reads the released one at runtime.
 export default defineConfig({
     plugins: [react(), tailwindcss()],
-    // maplibre-gl uses BigInt, which esbuild can't convert to es2017. It's only in the
-    // lazy-loaded hero chunk, so old browsers just skip the globe.
-    esbuild: {supported: {bigint: true}},
     resolve: {
         alias: {"@game": resolve(here, "../src")},
         // Vercel installs only web's packages, so game code must use these copies; it also
@@ -22,9 +19,6 @@ export default defineConfig({
             "react-dom",
             "react/jsx-runtime",
             "react/jsx-dev-runtime",
-            "react-map-gl",
-            "maplibre-gl",
-            "pmtiles",
             "clsx",
             "tailwind-merge",
             "class-variance-authority",
