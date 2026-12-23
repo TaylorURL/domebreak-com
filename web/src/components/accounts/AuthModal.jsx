@@ -5,7 +5,7 @@ import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {button, input, label as labelCva, panel} from "../../constants/styles/VariantConstants.js";
 import {AUTH_RULES} from "../../constants/accounts/AuthRuleConstants.js";
 import {useAccount} from "../../hooks/accounts/useAccount.js";
-import GameIcon from "../icons/GameIcon.jsx";
+import {DomeMark} from "../brand/DomeMark.jsx";
 
 // Sign in / sign up with a DomeBreak game account. Email + password (username on
 // sign-up), same as the in-game login. Uses the shared account context.
@@ -83,7 +83,7 @@ export default function AuthModal({open, onClose, initialMode = "signin"}) {
                     exit={{opacity: 0}}
                     transition={{duration: 0.18}}
                 >
-                    <div aria-hidden className="absolute inset-0 bg-scrim backdrop-blur-[4px]" onClick={onClose} />
+                    <div aria-hidden className="absolute inset-0 bg-scrim" onClick={onClose} />
                     <motion.div
                         role="dialog"
                         aria-modal="true"
@@ -97,22 +97,16 @@ export default function AuthModal({open, onClose, initialMode = "signin"}) {
                         <button
                             onClick={onClose}
                             aria-label="Close"
-                            className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center border border-line text-dim transition-[color,border-color] duration-[var(--dur-fast)] ease-out-db hover:border-line-2 hover:text-text"
+                            className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-sm border border-line text-dim transition-[color,border-color] duration-[var(--dur-fast)] ease-out-db hover:border-line-2 hover:text-text"
                         >
                             <X size={15} />
                         </button>
 
-                        <div className="flex items-center gap-2 text-dim">
-                            <GameIcon name="dome" size={22} />
-                            <span className="flex items-center gap-2 text-[12px] font-medium text-faint">
-                                <span className="db-led db-led-accent" />
-                                {signup ? "Create account" : "Sign in"}
-                            </span>
-                        </div>
+                        <DomeMark size={32} className="text-text" />
                         <h2 className="mt-4 text-[22px] font-semibold tracking-[-0.01em] text-text">
                             {signup ? "Create your account" : "Sign in"}
                         </h2>
-                        <p className="mt-2 text-[13px] leading-relaxed text-dim">
+                        <p className="mt-2 text-[15px] leading-[1.5] text-dim">
                             {signup
                                 ? "Your DomeBreak account keeps your profile and match history in sync across the game and this site."
                                 : "Use your DomeBreak game account. It's the same login everywhere."}
@@ -174,7 +168,7 @@ export default function AuthModal({open, onClose, initialMode = "signin"}) {
                             </div>
 
                             <div className="min-h-[16px]">
-                                {status === "error" && <p className="text-[12.5px] text-danger">{error}</p>}
+                                {status === "error" && <p className="text-[14px] text-danger">{error}</p>}
                             </div>
 
                             <button
@@ -202,7 +196,7 @@ export default function AuthModal({open, onClose, initialMode = "signin"}) {
                                     setStatus("idle");
                                     setError("");
                                 }}
-                                className="text-[12.5px] text-dim transition-colors hover:text-text"
+                                className="min-h-11 cursor-pointer text-[14px] text-dim transition-colors hover:text-text"
                             >
                                 {signup ? "Already have an account? Sign in" : "New here? Create an account"}
                             </button>
