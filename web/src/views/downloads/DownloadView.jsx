@@ -6,6 +6,8 @@ import GameIcon from "../../components/icons/GameIcon.jsx";
 import {Eyebrow} from "../../components/brand/Eyebrow.jsx";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {button, chip, panel} from "../../constants/styles/VariantConstants.js";
+import FirstLaunch from "../../components/downloads/FirstLaunch.jsx";
+import {OLDEST_MACOS, OLDEST_WINDOWS} from "../../constants/releases/RequirementConstants.js";
 import useReleaseVersion from "../../hooks/releases/useReleaseVersion.js";
 
 // These links always reach the newest installers: web/vercel.json forwards them to the latest
@@ -19,7 +21,7 @@ const PLATFORMS = [
         id: "mac-arm64",
         os: "macOS",
         icon: "carrier",
-        note: "macOS 10.13+",
+        note: OLDEST_MACOS,
         arch: "Apple Silicon",
         sub: "M1 and newer",
         file: "DomeBreak-mac-arm64.dmg",
@@ -28,7 +30,7 @@ const PLATFORMS = [
         id: "mac-x64",
         os: "macOS",
         icon: "carrier",
-        note: "macOS 10.13+",
+        note: OLDEST_MACOS,
         arch: "Intel",
         sub: "64-bit",
         file: "DomeBreak-mac-x64.dmg",
@@ -37,7 +39,7 @@ const PLATFORMS = [
         id: "win-x64",
         os: "Windows",
         icon: "factory",
-        note: "Windows 10+",
+        note: OLDEST_WINDOWS,
         arch: "x64",
         sub: "64-bit, most PCs",
         file: "DomeBreak-win-x64.exe",
@@ -46,7 +48,7 @@ const PLATFORMS = [
         id: "win-arm64",
         os: "Windows",
         icon: "factory",
-        note: "Windows 10+",
+        note: OLDEST_WINDOWS,
         arch: "ARM64",
         sub: "Windows on ARM",
         file: "DomeBreak-win-arm64.exe",
@@ -100,11 +102,11 @@ function PlatformCard({platform, version, mine}) {
             <div>
                 <h2 className="text-[18px] font-semibold tracking-[-0.01em] text-text">
                     {platform.os}
-                    <span className="mt-1 block text-[13px] font-normal leading-[20px] text-dim">{platform.arch}</span>
+                    <span className="mt-1 block text-[15px] font-normal leading-[20px] text-dim">{platform.arch}</span>
                 </h2>
             </div>
 
-            <p className="text-[12.5px] leading-[18px] text-faint">
+            <p className="text-[14px] leading-[18px] text-faint">
                 {platform.sub} · {platform.note}
             </p>
 
@@ -162,7 +164,7 @@ export default function DownloadView({onSignIn, onShowShortcuts}) {
                             </h1>
                             <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-dim">
                                 Free to play. Pick your platform: installers are served straight from the DomeBreak
-                                server. See First launch below the first time you open the game.
+                                server. See First Launch below the first time you open the game.
                             </p>
                         </Reveal>
                     </div>
@@ -177,37 +179,11 @@ export default function DownloadView({onSignIn, onShowShortcuts}) {
                         ))}
                     </div>
 
-                    <Reveal>
-                        <div className={cn(panel(), "mt-12 bg-bg-2 p-6")}>
-                            <h3 className="text-[15px] font-semibold text-text">First launch</h3>
-                            <p className="mt-3 text-[13px] leading-relaxed text-dim">
-                                DomeBreak is not code-signed, so your OS asks you to confirm the first time you open it.
-                                It is a one-time step per install.
-                            </p>
-                            <dl className="mt-4 grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2">
-                                <div className="border-t border-hair pt-3">
-                                    <dt className="text-[13px] font-semibold text-text">macOS</dt>
-                                    <dd className="mt-1 text-[13px] leading-relaxed text-dim">
-                                        Drag DomeBreak to Applications and open it. If macOS says it can't verify the
-                                        developer, go to System Settings → Privacy &amp; Security, scroll down, and
-                                        click
-                                        <span className="text-text"> Open Anyway</span>.
-                                    </dd>
-                                </div>
-                                <div className="border-t border-hair pt-3">
-                                    <dt className="text-[13px] font-semibold text-text">Windows</dt>
-                                    <dd className="mt-1 text-[13px] leading-relaxed text-dim">
-                                        Run the installer. If Windows SmartScreen warns about an unknown publisher,
-                                        click
-                                        <span className="text-text"> More info</span> then
-                                        <span className="text-text"> Run anyway</span>.
-                                    </dd>
-                                </div>
-                            </dl>
-                        </div>
-                    </Reveal>
+                    <div className="mt-14">
+                        <FirstLaunch />
+                    </div>
 
-                    <p className="mt-10 text-center text-[12.5px] text-faint">
+                    <p className="mt-10 text-center text-[14px] text-faint">
                         All versions ·{" "}
                         <a
                             href="https://download.domebreak.com/"
