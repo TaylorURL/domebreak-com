@@ -1,130 +1,126 @@
-import {UNIT_ICON, unitLabel, unitLockReason, WARHEAD_ORDER, WARHEADS} from "../../../../models/worlds/World.js";
+import {useEffect, useState} from "react";
+import {UNIT_ICON, unitLabel, unitLockReason, UNITS, WARHEAD_ORDER, WARHEADS} from "../../../../models/worlds/World.js";
 import {WARHEAD_ICON} from "../../../../constants/games/GameConstants.js";
+import {DECK_TABS, deckTabOf} from "../../../../constants/hotbar/DeckConstants.js";
+import {hotbarKeyOf} from "../../../../constants/hotbar/HotbarConstants.js";
+import BuildCard from "../../../../components/cards/BuildCard.jsx";
 import UnitIcon from "../../../../components/icons/UnitIcon.jsx";
 import HUDTooltip from "./HUDTooltip.jsx";
-import {prodLabel, prodTime} from "../../../../utils/production/ProductionLabelUtility.js";
+import {prodEta, prodLabel} from "../../../../utils/production/ProductionLabelUtility.js";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
-import {HOTBAR} from "../../../../constants/hotbar/HotbarConstants.js";
 import {unitPhrase} from "../../../../utils/news/NewsHeadlineUtility.js";
 
-// An empty stock is dimmed. The cell shows a short code, or nothing on narrow windows, so
-// the tooltip has the full name.
+// A card is too narrow for "(SSN)" and the like; its tooltip and label keep the full name.
+const cardName = (label) => label.replace(/ \(.+\)$/, "");
+
 function Round({type, count}) {
     const wh = WARHEADS[type];
     return (
         <HUDTooltip label={wh.name} detail={`${count} in the stockpile`}>
             <div
-                className={cn(
-                    "flex flex-col items-center justify-center gap-[3px] w-[54px] max-[1439px]:w-[44px] h-[72px]",
-                    count > 0 ? "text-accent" : "text-faint",
-                )}
+                className={cn("flex items-center gap-[5px] px-[7px]", count > 0 ? "text-text" : "text-faint")}
                 role="img"
                 aria-label={`${wh.name}: ${count} held`}
             >
-                <UnitIcon name={WARHEAD_ICON[type]} size={24} />
-                <b
-                    className={cn(
-                        "font-mono text-[17px] font-semibold tabular-nums leading-none",
-                        count === 0 && "text-faint",
-                    )}
-                >
-                    {count}
-                </b>
-                <small className="text-[12px] leading-none text-faint max-[1439px]:hidden">{wh.short}</small>
+                <UnitIcon name={WARHEAD_ICON[type]} size={17} color={count > 0 ? "var(--cyan)" : "currentColor"} />
+                <b className="font-mono text-[14px] font-semibold leading-none">{count}</b>
             </div>
         </HUDTooltip>
     );
 }
 
-// A hotbar slot shows a short name, so its tooltip gives the full name and, if locked,
-// what it needs.
+// Everything the player can build, dealt as a hand of cards along the bottom, one tab at a time. Keys 1 to 8
+// work from any tab, and the tab follows whatever they arm.
 export default function CommandDeck({world, mySlot, myNation, placing, onPlace}) {
+    const [tab, setTab] = useState(DECK_TABS[0].id);
+    useEffect(() => {
+        const to = placing && deckTabOf(placing);
+        if (to) setTab(to);
+    }, [placing]);
+
     const ammo = myNation?.ammo || {};
+    const points = myNation?.points ?? 0;
     const cur = myNation?.prod?.current || null;
     const queue = myNation?.prod?.queue || [];
-    const eta = cur ? Math.max(0, Math.ceil(prodTime(cur.item) * (1 - cur.progress))) : 0;
+    const {types} = DECK_TABS.find((t) => t.id === tab);
 
     return (
-        <div
-            className="db-hud-panel relative flex items-stretch w-full h-[96px] pointer-events-auto"
-            role="group"
-            aria-label="Command deck"
-        >
-            <div
-                className="flex items-center gap-[6px] max-[1439px]:gap-[4px] px-[14px] max-[1439px]:px-[12px] border-r border-line"
-                role="group"
-                aria-label="Warhead stockpile"
-            >
-                {WARHEAD_ORDER.map((t) => (
-                    <Round key={t} type={t} count={ammo[t] ?? 0} />
-                ))}
+        <div className="flex flex-col items-center gap-2 w-full" role="group" aria-label="Command deck">
+            <div className="db-hud-panel flex items-stretch h-[38px] max-w-full pointer-events-auto">
+                <div className="flex pl-1" role="tablist" aria-label="Build cards">
+                    {DECK_TABS.map((t) => (
+                        <button
+                            type="button"
+                            key={t.id}
+                            role="tab"
+                            aria-selected={tab === t.id}
+                            className={cn(
+                                "relative px-3 font-display text-[14px] font-semibold transition-colors duration-[var(--dur-fast)] focus-visible:outline-offset-[-3px]",
+                                tab === t.id
+                                    ? "text-text shadow-[inset_0_-3px_0_var(--accent)]"
+                                    : "text-dim hover:text-text",
+                            )}
+                            onClick={() => setTab(t.id)}
+                        >
+                            {t.label}
+                        </button>
+                    ))}
+                </div>
+                <div
+                    className="flex items-stretch px-1 ml-1 border-l border-line"
+                    role="group"
+                    aria-label="Warhead stockpile"
+                >
+                    {WARHEAD_ORDER.map((t) => (
+                        <Round key={t} type={t} count={ammo[t] ?? 0} />
+                    ))}
+                </div>
+                <div
+                    className="flex items-center gap-2 pl-3 pr-5 w-[208px] border-l border-line text-[13px] whitespace-nowrap"
+                    aria-live="polite"
+                >
+                    <span className={cn("truncate font-semibold", cur ? "text-text" : "text-faint")}>
+                        {cur ? prodLabel(cur.item, myNation?.iso) : "Nothing building"}
+                    </span>
+                    {cur && <span className="font-mono text-dim">{prodEta(cur)}s</span>}
+                    {queue.length > 0 && <span className="ml-auto text-dim">+{queue.length}</span>}
+                </div>
             </div>
-
             <div
-                className="flex-1 min-w-0 flex items-center gap-[6px] px-[14px]"
+                className="db-hand flex justify-center gap-[6px] w-full max-w-[1240px]"
                 role="group"
                 aria-label="Build hotbar"
             >
-                {HOTBAR.map((s, i) => {
-                    const lock = unitLockReason(world, mySlot, s.type);
-                    const on = placing === s.type;
-                    const building = cur?.item.kind === "unit" && cur.item.type === s.type;
-                    const label = unitLabel(s.type);
+                {types.map((type) => {
+                    const lock = unitLockReason(world, mySlot, type);
+                    const label = unitLabel(type, myNation?.iso);
+                    const key = hotbarKeyOf(type);
+                    const building = cur?.item.kind === "unit" && cur.item.type === type;
+                    const queued = queue.filter((it) => it.kind === "unit" && it.type === type).length;
                     return (
-                        <HUDTooltip key={s.type} label={label} hint={i + 1} detail={lock}>
-                            <button
-                                type="button"
-                                className={cn(
-                                    "relative flex-1 min-w-[48px] max-w-[70px] h-[72px] flex flex-col items-center justify-center gap-[5px] border text-dim transition-[border-color,color,background-color] duration-[var(--dur-fast)] ease-out-db focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--accent)]",
-                                    on
-                                        ? "border-accent bg-accent-soft text-accent"
-                                        : "border-line hover:border-line-2 hover:text-text",
-                                    lock && "opacity-40",
-                                )}
-                                onClick={() => onPlace?.(s.type)}
-                                aria-pressed={on}
+                        <HUDTooltip key={type} label={label} hint={key} detail={lock || UNITS[type].desc}>
+                            <BuildCard
+                                className="pointer-events-auto"
+                                icon={UNIT_ICON[type]}
+                                name={cardName(label)}
+                                cost={UNITS[type].cost}
+                                hotkey={key}
+                                locked={!!lock}
+                                armed={placing === type}
+                                afford={points >= UNITS[type].cost}
+                                queued={queued + (building ? 1 : 0)}
+                                progress={building ? cur.progress || 0 : null}
+                                onClick={() => onPlace?.(type)}
+                                aria-pressed={placing === type}
                                 aria-label={
-                                    lock ? `${label}, locked: ${lock}` : `Place ${unitPhrase(label)}, key ${i + 1}`
+                                    lock
+                                        ? `${label}, locked: ${lock}`
+                                        : `Place ${unitPhrase(label)}${key ? `, key ${key}` : ""}`
                                 }
-                            >
-                                <span
-                                    className="absolute left-[5px] top-[5px] inline-grid place-items-center min-w-[14px] h-[14px] px-[3px] border border-line-2 font-mono text-[12px] leading-none text-faint"
-                                    aria-hidden="true"
-                                >
-                                    {i + 1}
-                                </span>
-                                <UnitIcon name={UNIT_ICON[s.type]} size={24} />
-                                <small className={cn("text-[12px] font-medium leading-none truncate max-w-full px-1")}>
-                                    {s.short}
-                                </small>
-                                {building && (
-                                    <i
-                                        className="absolute left-[6px] right-[6px] bottom-[5px] h-[2px] bg-line"
-                                        aria-hidden="true"
-                                    >
-                                        <i
-                                            className="block h-full bg-accent"
-                                            style={{width: `${Math.round((cur.progress || 0) * 100)}%`}}
-                                        />
-                                    </i>
-                                )}
-                            </button>
+                            />
                         </HUDTooltip>
                     );
                 })}
-            </div>
-
-            <div
-                className="flex flex-col justify-center gap-1 px-4 w-[132px] border-l border-line text-[12px] text-faint max-[1599px]:hidden"
-                aria-live="polite"
-            >
-                <span>Building</span>
-                <b className="truncate text-[13px] font-semibold text-text">
-                    {cur ? `${prodLabel(cur.item, myNation?.iso)} · ${eta}s` : "Idle"}
-                </b>
-                <span className="truncate text-dim">
-                    {queue.length ? `${queue.length} in queue` : "Nothing queued"}
-                </span>
             </div>
         </div>
     );

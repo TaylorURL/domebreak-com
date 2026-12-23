@@ -20,6 +20,7 @@ import {fmtGdp, fmtNet, fmtPop} from "../../../../utils/formatting/FormatUtility
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 import Flag from "../../../../components/icons/Flag.jsx";
 import Icon from "../../../../components/icons/Icon.jsx";
+import NationFlags from "./NationFlags.jsx";
 import PopTrend from "../../../../components/stats/PopTrend.jsx";
 import HUDTooltip, {HudFloat} from "./HUDTooltip.jsx";
 import {popoverCard, segment, segmentItem} from "../../../../constants/styles/VariantConstants.js";
@@ -60,56 +61,41 @@ function leadWord(lead) {
     return "Secure";
 }
 
-// One stat cell: the glyph, the figure, and the label carrying its delta.
+const CELL = "relative flex flex-col justify-center gap-[4px] px-[14px] border-l border-line first:border-l-0";
+
+// One stat cell: the figure over its name, with how fast it changes beside the name.
 function Stat({icon, value, label, delta, score, className, children, ...rest}) {
     return (
-        <div
-            className={cn(
-                "relative flex items-center gap-[10px] px-[18px] border-l border-line max-[1801px]:px-[12px]",
-                className,
-            )}
-            {...rest}
-        >
-            <Icon name={icon} size={18} className="text-dim" />
-            <div className="leading-none">
-                <div
-                    className={cn(
-                        "font-mono tabular-nums leading-none",
-                        score ? "text-[22px] font-semibold text-accent" : "text-[16px] font-semibold text-text",
-                    )}
-                >
-                    {value}
-                </div>
-                <div className="mt-[4px] flex items-center gap-[6px] text-[12px] leading-none text-faint">
-                    {label}
-                    {delta && <span className="font-mono tabular-nums text-[12px] text-dim">{delta}</span>}
-                </div>
+        <div className={cn(CELL, className)} {...rest}>
+            <div
+                className={cn(
+                    "flex items-center gap-[7px] h-[21px] font-display font-semibold tabular-nums leading-none whitespace-nowrap text-text",
+                    score ? "text-[22px]" : "text-[17px]",
+                )}
+            >
+                <Icon name={icon} size={score ? 17 : 15} className={score ? "text-accent-hi" : "text-faint"} />
+                {value}
+            </div>
+            <div className="flex items-center gap-[6px] text-[12px] leading-none text-faint whitespace-nowrap">
+                {label}
+                {delta && <span className="font-mono text-[12px] text-dim">{delta}</span>}
             </div>
             {children}
         </div>
     );
 }
 
-// One vitals bar: a label, a mono figure, and a 4px track filled in the accent.
-// `warn` turns the figure and the fill red, which is the strip's only alarm.
+// One vitals bar: a figure and its name over a track. `warn` turns the figure and the fill red, which is the
+// cluster's only alarm.
 function Gauge({label, read, frac, warn, className, children, ...rest}) {
     return (
-        <div
-            className={cn(
-                "relative flex flex-col justify-center gap-[5px] px-[18px] border-l border-line min-w-[176px]",
-                "max-[1801px]:min-w-[136px] max-[1801px]:px-[12px] max-[1281px]:min-w-[112px]",
-                className,
-            )}
-            {...rest}
-        >
-            <div className="flex items-baseline justify-between gap-3 text-[12px] leading-none text-faint">
+        <div className={cn(CELL, "w-[116px] min-[1440px]:w-[126px]", className)} {...rest}>
+            <div className="flex items-baseline justify-between gap-2 text-[12px] leading-none text-faint">
                 <span>{label}</span>
-                <b className={cn("font-mono text-[12px] font-semibold tabular-nums", warn ? "text-red" : "text-text")}>
-                    {read}
-                </b>
+                <b className={cn("font-mono text-[13px] font-semibold", warn ? "text-red" : "text-text")}>{read}</b>
             </div>
             <div
-                className="h-[4px] bg-line"
+                className="h-[6px] bg-line rounded-[1px] overflow-hidden"
                 role="progressbar"
                 aria-label={label}
                 aria-valuemin={0}
@@ -136,7 +122,7 @@ function Breakdown({anchor, title, read, children}) {
         <HudFloat
             anchor={anchor}
             side="bottom"
-            align="end"
+            align="center"
             className={cn(popoverCard(), "w-[248px] text-left cursor-default")}
         >
             <header className="flex items-center justify-between gap-3 px-[13px] py-[8px]">
@@ -163,9 +149,22 @@ function Line({label, detail, value, tone}) {
     );
 }
 
-// On desktop the strip is the window's drag area, so its controls opt out of dragging. It
-// leaves room for the window buttons that electron/main.cjs places.
-export default function StatusStrip({world, api, myNation, mySlot, keys, online, meBadge}) {
+const PLATE = "db-hud-panel pointer-events-auto [-webkit-app-region:drag]";
+
+// The top of the screen in three plates: the player's nation, their resources over the date and speed, and the
+// other powers. On desktop the plates are the window's drag area, so their controls opt out of dragging, and
+// the outer two leave room for the window buttons that electron/main.cjs places.
+export default function StatusStrip({
+    world,
+    api,
+    myNation,
+    mySlot,
+    keys,
+    online,
+    meBadge,
+    onOpenCountry,
+    onOpenPlayers,
+}) {
     const K = resolveKeys(keys);
     const fullScreen = useFullScreen();
     const [info, setInfo] = useState(null); // "gdp" | "lead" | "stab" | null
@@ -192,203 +191,222 @@ export default function StatusStrip({world, api, myNation, mySlot, keys, online,
     const {date, time} = gameDate(world.time);
     const leadExposed = !!lead && lead.exposed && lead.atWar;
 
+    const windowed = SHELL && !fullScreen;
+
     return (
-        <div
-            className={cn(
-                "relative w-full h-[52px] flex items-stretch bg-panel-solid border-b border-line pointer-events-auto [-webkit-app-region:drag]",
-                SHELL === "darwin" && !fullScreen && "pl-[80px]",
-                SHELL === "win32" && !fullScreen && "pr-[140px]",
-            )}
-            aria-label="National status"
-        >
-            <div className="flex items-center gap-3 min-w-0 px-[22px] max-[1441px]:px-[14px] border-r border-line">
-                {myNation?.iso && <Flag iso={myNation.iso} className="w-[30px] h-[20px] flex-none" />}
+        <div className="relative w-full h-[104px] pointer-events-none" aria-label="National status">
+            <div
+                className={cn(
+                    PLATE,
+                    "absolute top-4 left-4 h-[46px] max-w-[300px] max-[1439px]:max-w-[256px] flex items-center gap-3 px-3 pr-5",
+                    windowed && SHELL === "darwin" && "left-[88px] max-[1439px]:max-w-[220px]",
+                )}
+            >
+                {myNation?.iso && <Flag iso={myNation.iso} className="w-[36px] h-[24px] flex-none rounded-[2px]" />}
                 <div className="min-w-0">
-                    <b className="block text-[15px] font-semibold leading-tight truncate">
+                    <b className="block font-display text-[15px] font-semibold leading-[18px] truncate">
                         {myNation?.name || "Command"}
                     </b>
-                    <small className="block text-[12px] leading-tight text-faint truncate max-[1401px]:hidden">
-                        Your command · {held} of {mine.length} territories
+                    <small className="block text-[12px] leading-[14px] text-dim truncate">
+                        {held} of {mine.length} territories
                     </small>
                 </div>
             </div>
 
-            <div className="flex items-center gap-[18px] max-[1441px]:gap-3 px-[22px] max-[1441px]:px-[14px] border-r border-line">
-                {/* Fixed to the widest date in ch, so the speed control beside it never
-                    shifts as the date changes. */}
-                <span className="min-w-[20ch] max-[1441px]:min-w-[14ch] font-mono text-[13.5px] font-medium tabular-nums text-dim whitespace-nowrap">
-                    <b className="font-semibold text-text">
-                        <span className="max-[1441px]:hidden">{date}</span>
-                        <span className="hidden max-[1441px]:inline">{date.split(",")[0]}</span>
-                    </b>{" "}
-                    · {time}
-                </span>
-                {online ? (
-                    <span className="flex items-center gap-[7px] whitespace-nowrap" aria-live="polite">
-                        <span className="db-led db-led-ok" aria-hidden="true" />
-                        <span className="font-mono text-[12px] font-semibold tabular-nums text-dim">
-                            {world.startsIn > 0 ? `Battle begins in ${world.startsIn}s` : "Live · 1×"}
-                        </span>
-                    </span>
-                ) : (
-                    <span
-                        className={cn(segment(), "[-webkit-app-region:no-drag]")}
-                        role="group"
-                        aria-label="Game speed"
+            <div className="absolute top-4 left-1/2 -translate-x-1/2 flex flex-col items-center">
+                <div className={cn(PLATE, "flex items-stretch h-[54px]")}>
+                    <Stat
+                        score
+                        icon="star"
+                        value={Math.floor(myNation?.points ?? 0).toLocaleString()}
+                        label="Points"
+                        delta={`${fmtNet(net, 1)}/s`}
+                    />
+                    <Stat
+                        ref={gdpRef}
+                        icon="coin"
+                        value={fmtGdp(gdp)}
+                        label="GDP"
+                        className="cursor-help [-webkit-app-region:no-drag]"
+                        onMouseEnter={() => setInfo("gdp")}
+                        onMouseLeave={() => setInfo(null)}
                     >
-                        <HUDTooltip label="Pause" hint={keyLabel(K.pause)} side="bottom">
-                            <button
-                                type="button"
-                                className={cn(segmentItem({on: world.paused}), "min-w-[36px]")}
-                                onClick={world.paused ? api.play : api.pause}
-                                aria-pressed={world.paused}
-                                aria-label="Pause"
-                            >
-                                <Icon name="pause" size={13} />
-                            </button>
-                        </HUDTooltip>
-                        {GAME_SPEEDS.map((s) => (
-                            <button
-                                type="button"
-                                key={s}
-                                className={cn(
-                                    segmentItem({on: !world.paused && world.speed === s}),
-                                    "min-w-[36px] tabular-nums",
-                                )}
-                                aria-pressed={!world.paused && world.speed === s}
-                                onClick={() => api.setSpeed(s)}
-                            >
-                                {speedLabel(s)}
-                            </button>
-                        ))}
+                        {info === "gdp" && (
+                            <Breakdown anchor={gdpRef} title="Gross Domestic Product" read={fmtGdp(gdp)}>
+                                <Line label="Income" value={`+${income.toFixed(1)}/s`} />
+                                <Line label="Upkeep" value={`−${upkeep.toFixed(1)}/s`} />
+                                <Line label="Net" value={`${fmtNet(net, 1)}/s`} tone={net < 0 ? "danger" : undefined} />
+                                <Line
+                                    label="Industry Output"
+                                    detail={`${indUsed} of ${indCap} slots in use`}
+                                    value={`+${indOut.toFixed(1)}/s`}
+                                />
+                            </Breakdown>
+                        )}
+                    </Stat>
+                    <Stat
+                        icon="factory"
+                        value={
+                            <>
+                                {indUsed} <span className="text-[12px] text-faint">/ {indCap}</span>
+                            </>
+                        }
+                        label="Industry"
+                        delta={indOut > 0 ? `+${indOut.toFixed(1)}/s` : "idle"}
+                    />
+                    <Stat
+                        icon="people"
+                        value={fmtPop(pop)}
+                        label="Population"
+                        delta={
+                            <PopTrend
+                                rate={popRate}
+                                base={pop}
+                                label
+                                className="text-[12px] [-webkit-app-region:no-drag]"
+                            />
+                        }
+                        className="max-[1439px]:hidden"
+                    />
+                    <Stat
+                        icon="map"
+                        value={<span aria-live="polite">{powers}</span>}
+                        label="Powers"
+                        className="max-[1599px]:hidden"
+                    />
+                    {lead && (
+                        <Gauge
+                            ref={leadRef}
+                            label="Leadership"
+                            read={
+                                leadExposed ? "Exposed" : leadWord(lead) === "Secure" ? `${lead.pct}%` : leadWord(lead)
+                            }
+                            frac={leadExposed ? 1 : lead.pct / 100}
+                            warn={leadExposed}
+                            className="cursor-help [-webkit-app-region:no-drag]"
+                            onMouseEnter={() => setInfo("lead")}
+                            onMouseLeave={() => setInfo(null)}
+                        >
+                            {info === "lead" && (
+                                <Breakdown anchor={leadRef} title="National Leadership" read={`${lead.pct}%`}>
+                                    <div className="text-[12px] text-faint">
+                                        {lead.total - lead.lost} of {lead.total} tokens intact
+                                    </div>
+                                    {lead.atCities.map((c) => (
+                                        <Line key={c.name} label={c.name} value={c.n} />
+                                    ))}
+                                    {lead.sheltered > 0 && <Line label="In the Bunker" value={lead.sheltered} />}
+                                    {lead.inTransit > 0 && <Line label="In Transit" value={lead.inTransit} />}
+                                    {lead.lost > 0 && <Line label="Killed" value={lead.lost} tone="danger" />}
+                                    {!lead.atCities.length && !lead.sheltered && !lead.inTransit && !lead.lost && (
+                                        <div className="text-faint">No leaders located.</div>
+                                    )}
+                                </Breakdown>
+                            )}
+                        </Gauge>
+                    )}
+                    {stab && (
+                        <Gauge
+                            ref={stabRef}
+                            label="Stability"
+                            read={`${stab.pct}%`}
+                            frac={stab.pct / 100}
+                            className="cursor-help [-webkit-app-region:no-drag]"
+                            onMouseEnter={() => setInfo("stab")}
+                            onMouseLeave={() => setInfo(null)}
+                        >
+                            {info === "stab" && stabInfo && (
+                                <Breakdown anchor={stabRef} title="National Stability" read={`${stabInfo.pct}%`}>
+                                    {stabInfo.factors.length ? (
+                                        stabInfo.factors.map((f) => (
+                                            <Line
+                                                key={f.key}
+                                                label={f.label}
+                                                detail={f.detail}
+                                                value={`−${f.penalty}`}
+                                                tone="danger"
+                                            />
+                                        ))
+                                    ) : (
+                                        <div className="text-faint">No active pressures. Holding steady.</div>
+                                    )}
+                                    <div className="mt-[3px] pt-[8px] border-t border-hair">
+                                        <Line label="Trending toward" value={`${stabInfo.target}%`} />
+                                    </div>
+                                </Breakdown>
+                            )}
+                        </Gauge>
+                    )}
+                </div>
+                <div
+                    className={cn(
+                        PLATE,
+                        "relative -mt-px flex items-center gap-4 h-[34px] pl-4 pr-[5px] rounded-tr-none [border-top-color:var(--panel)]",
+                    )}
+                >
+                    {/* As wide as the widest date, so the speed control beside it never shifts. */}
+                    <span className="min-w-[13ch] font-mono text-[14px] font-medium text-dim whitespace-nowrap">
+                        <b className="font-semibold text-text">{date.split(",")[0]}</b> · {time}
                     </span>
-                )}
+                    {online ? (
+                        <span className="flex items-center gap-[7px] whitespace-nowrap" aria-live="polite">
+                            <span className="db-led db-led-ok" aria-hidden="true" />
+                            <span className="font-mono text-[12px] font-semibold tabular-nums text-dim">
+                                {world.startsIn > 0 ? `Battle begins in ${world.startsIn}s` : "Live · 1×"}
+                            </span>
+                        </span>
+                    ) : (
+                        <span
+                            className={cn(segment(), "[-webkit-app-region:no-drag]")}
+                            role="group"
+                            aria-label="Game speed"
+                        >
+                            <HUDTooltip label="Pause" hint={keyLabel(K.pause)} side="bottom">
+                                <button
+                                    type="button"
+                                    className={cn(segmentItem({on: world.paused}), "min-w-[36px]")}
+                                    onClick={world.paused ? api.play : api.pause}
+                                    aria-pressed={world.paused}
+                                    aria-label="Pause"
+                                >
+                                    <Icon name="pause" size={13} />
+                                </button>
+                            </HUDTooltip>
+                            {GAME_SPEEDS.map((s) => (
+                                <button
+                                    type="button"
+                                    key={s}
+                                    className={cn(
+                                        segmentItem({on: !world.paused && world.speed === s}),
+                                        "min-w-[36px] tabular-nums",
+                                    )}
+                                    aria-pressed={!world.paused && world.speed === s}
+                                    onClick={() => api.setSpeed(s)}
+                                >
+                                    {speedLabel(s)}
+                                </button>
+                            ))}
+                        </span>
+                    )}
+                </div>
             </div>
 
-            <div className="flex items-stretch ml-auto min-w-0">
-                <Stat
-                    score
-                    icon="star"
-                    value={Math.floor(myNation?.points ?? 0).toLocaleString()}
-                    label="Points"
-                    delta={`${fmtNet(net, 1)}/s`}
-                />
-                <Stat
-                    ref={gdpRef}
-                    icon="coin"
-                    value={fmtGdp(gdp)}
-                    label="GDP"
-                    className="cursor-help [-webkit-app-region:no-drag]"
-                    onMouseEnter={() => setInfo("gdp")}
-                    onMouseLeave={() => setInfo(null)}
-                >
-                    {info === "gdp" && (
-                        <Breakdown anchor={gdpRef} title="Gross Domestic Product" read={fmtGdp(gdp)}>
-                            <Line label="Income" value={`+${income.toFixed(1)}/s`} />
-                            <Line label="Upkeep" value={`−${upkeep.toFixed(1)}/s`} />
-                            <Line label="Net" value={`${fmtNet(net, 1)}/s`} tone={net < 0 ? "danger" : undefined} />
-                            <Line
-                                label="Industry Output"
-                                detail={`${indUsed} of ${indCap} slots in use`}
-                                value={`+${indOut.toFixed(1)}/s`}
-                            />
-                        </Breakdown>
-                    )}
-                </Stat>
-                <Stat
-                    icon="factory"
-                    value={
-                        <>
-                            {indUsed} <span className="text-[12px] text-faint">/ {indCap}</span>
-                        </>
-                    }
-                    label="Industry"
-                    delta={indOut > 0 ? `+${indOut.toFixed(1)}/s` : "idle"}
-                    className="max-[1281px]:hidden"
-                />
-                <Stat
-                    icon="people"
-                    value={fmtPop(pop)}
-                    label="Population"
-                    delta={
-                        <PopTrend
-                            rate={popRate}
-                            base={pop}
-                            label
-                            className="text-[12px] [-webkit-app-region:no-drag]"
-                        />
-                    }
-                    className="max-[1681px]:hidden"
-                />
-                <Stat
-                    icon="map"
-                    value={<span aria-live="polite">{powers}</span>}
-                    label="Powers in the War"
-                    className="max-[1681px]:hidden"
-                />
-                {lead && (
-                    <Gauge
-                        ref={leadRef}
-                        label="Leadership"
-                        read={leadExposed ? "Exposed" : leadWord(lead) === "Secure" ? `${lead.pct}%` : leadWord(lead)}
-                        frac={leadExposed ? 1 : lead.pct / 100}
-                        warn={leadExposed}
-                        className="cursor-help [-webkit-app-region:no-drag]"
-                        onMouseEnter={() => setInfo("lead")}
-                        onMouseLeave={() => setInfo(null)}
-                    >
-                        {info === "lead" && (
-                            <Breakdown anchor={leadRef} title="National Leadership" read={`${lead.pct}%`}>
-                                <div className="text-[12px] text-faint">
-                                    {lead.total - lead.lost} of {lead.total} tokens intact
-                                </div>
-                                {lead.atCities.map((c) => (
-                                    <Line key={c.name} label={c.name} value={c.n} />
-                                ))}
-                                {lead.sheltered > 0 && <Line label="In the Bunker" value={lead.sheltered} />}
-                                {lead.inTransit > 0 && <Line label="In Transit" value={lead.inTransit} />}
-                                {lead.lost > 0 && <Line label="Killed" value={lead.lost} tone="danger" />}
-                                {!lead.atCities.length && !lead.sheltered && !lead.inTransit && !lead.lost && (
-                                    <div className="text-faint">No leaders located.</div>
-                                )}
-                            </Breakdown>
-                        )}
-                    </Gauge>
+            <div
+                className={cn(
+                    PLATE,
+                    "absolute top-4 right-4 h-[46px] flex items-stretch",
+                    windowed && SHELL === "win32" && "right-[156px]",
                 )}
-                {stab && (
-                    <Gauge
-                        ref={stabRef}
-                        label="Stability"
-                        read={`${stab.pct}%`}
-                        frac={stab.pct / 100}
-                        className="cursor-help [-webkit-app-region:no-drag]"
-                        onMouseEnter={() => setInfo("stab")}
-                        onMouseLeave={() => setInfo(null)}
-                    >
-                        {info === "stab" && stabInfo && (
-                            <Breakdown anchor={stabRef} title="National Stability" read={`${stabInfo.pct}%`}>
-                                {stabInfo.factors.length ? (
-                                    stabInfo.factors.map((f) => (
-                                        <Line
-                                            key={f.key}
-                                            label={f.label}
-                                            detail={f.detail}
-                                            value={`−${f.penalty}`}
-                                            tone="danger"
-                                        />
-                                    ))
-                                ) : (
-                                    <div className="text-faint">No active pressures. Holding steady.</div>
-                                )}
-                                <div className="mt-[3px] pt-[8px] border-t border-hair">
-                                    <Line label="Trending toward" value={`${stabInfo.target}%`} />
-                                </div>
-                            </Breakdown>
-                        )}
-                    </Gauge>
-                )}
+            >
+                <NationFlags
+                    world={world}
+                    myNation={myNation}
+                    max={windowed && SHELL === "win32" ? 3 : 6}
+                    onOpenCountry={onOpenCountry}
+                    onOpenAll={onOpenPlayers}
+                />
                 {online && meBadge && (
-                    <div className="flex items-center pl-3 pr-2 border-l border-line [-webkit-app-region:no-drag]">
+                    <div className="flex items-center px-1 border-l border-line [-webkit-app-region:no-drag]">
                         {meBadge}
                     </div>
                 )}

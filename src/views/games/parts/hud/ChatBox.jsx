@@ -64,7 +64,7 @@ export default function ChatBox({net, mySlot, overlayOpen}) {
     return (
         <div className="pointer-events-auto">
             {open ? (
-                <div className="db-hud-panel relative w-[300px] flex flex-col overflow-hidden motion-safe:animate-[dbPop_120ms_var(--ease-out)]">
+                <div className="db-hud-panel relative w-full flex flex-col overflow-hidden motion-safe:animate-[dbPop_120ms_var(--ease-out)]">
                     <button
                         type="button"
                         className="flex items-center gap-[7px] w-full px-[10px] h-[30px] text-[12px] font-semibold text-dim border-b border-hair transition-colors duration-[var(--dur-fast)] hover:text-text"
@@ -84,7 +84,7 @@ export default function ChatBox({net, mySlot, overlayOpen}) {
                             const el = listRef.current;
                             if (el) stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
                         }}
-                        className="db-scroll h-[150px] overflow-y-auto px-[10px] py-[6px] text-[12px] leading-[1.45]"
+                        className="db-scroll h-[132px] max-[1439px]:h-[76px] overflow-y-auto px-[10px] py-[6px] text-[12px] leading-[1.45]"
                         aria-live="polite"
                         aria-label="Match chat"
                     >
@@ -93,7 +93,7 @@ export default function ChatBox({net, mySlot, overlayOpen}) {
                         )}
                         {messages.map((m) => (
                             <div key={m.id} className="break-words py-px">
-                                <span className="font-mono text-[9.5px] text-faint mr-[6px] tabular-nums">
+                                <span className="font-mono text-[12px] text-faint mr-[6px] tabular-nums">
                                     {hhmm(m.ts)}
                                 </span>
                                 <span

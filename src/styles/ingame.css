@@ -84,40 +84,148 @@
         color: var(--dim);
     }
 
-    /* A build tile. Selected takes the blue border and the accent wash;
-       locked goes dark and reads its requirement where the cost sits. */
-    .db-tile {
+    /* BuildCard.jsx: a picture over a name and a cost. Armed rises out of the hand in blue; a locked one goes
+       grey; `short` means the player can't pay for it yet. */
+    .db-build {
         position: relative;
         display: flex;
         flex-direction: column;
-        gap: 6px;
-        min-height: 112px;
-        padding: 10px 10px 9px;
+        min-width: 0;
+        height: 126px;
         text-align: left;
         color: var(--text);
         background: var(--raise);
-        border: 1px solid var(--line);
+        border: 1px solid var(--line-2);
         border-radius: var(--radius);
         border-top-right-radius: var(--cut);
         corner-top-right-shape: bevel;
+        overflow: hidden;
         transition:
+            translate var(--dur-fast) var(--ease-out),
             border-color var(--dur-fast) var(--ease-out),
             background-color var(--dur-fast) var(--ease-out);
     }
 
-    .db-tile:hover:not(:disabled) {
-        border-color: var(--line-2);
+    .db-build-art {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(155deg, #223a6b 0 46%, #1a2d55 46% 74%, #14233f 74%);
     }
 
-    .db-tile.sel {
-        border-color: var(--accent);
-        background: var(--accent-soft);
+    .db-build-name {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+        min-height: 30px;
+        margin: 5px 8px 0;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 15px;
     }
 
-    .db-tile.locked {
+    .db-build-cost {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 2px 8px 6px;
+        font: 600 14px/17px var(--mono);
+        color: var(--cyan);
+    }
+
+    .db-build-count {
+        position: absolute;
+        right: 14px;
+        top: 6px;
+        font: 700 13px/18px var(--mono);
+        color: var(--text);
+    }
+
+    .db-build-bar {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 4px;
+        background: var(--sunk);
+    }
+
+    .db-build-bar i {
+        display: block;
+        height: 100%;
+        background: var(--accent-hi);
+    }
+
+    .db-build:hover:not(:disabled) {
+        border-color: var(--accent-hi);
+        background: var(--raise-2);
+    }
+
+    .db-build:focus-visible {
+        outline-offset: -3px;
+    }
+
+    .db-build.armed {
+        border-color: var(--accent-hi);
+        background: var(--accent-fill);
+    }
+
+    .db-build.armed .db-build-art {
+        background: linear-gradient(155deg, #5b8bff 0 46%, #3d76ff 46% 74%, #2b64f0 74%);
+    }
+
+    .db-build.armed .db-build-cost,
+    .db-build.armed .db-build-cost span {
+        color: var(--accent-ink);
+    }
+
+    .db-build.short .db-build-cost {
+        color: var(--red);
+    }
+
+    .db-build.short .db-build-art > :first-child {
+        opacity: 0.6;
+    }
+
+    .db-build.locked {
         color: var(--faint);
         background: var(--panel);
-        cursor: not-allowed;
+        border-color: var(--line);
+    }
+
+    .db-build.locked .db-build-art {
+        color: var(--line-2);
+        background: linear-gradient(155deg, #151b25 0 46%, #11161f 46% 74%, #0e131a 74%);
+    }
+
+    .db-build.locked .db-build-art .db-kbd,
+    .db-build.locked .db-build-art svg {
+        color: var(--faint);
+    }
+
+    .db-build.locked .db-build-cost {
+        color: var(--faint);
+    }
+
+    /* The deck deals its cards in a row; one lifts when the pointer is on it or it is armed. */
+    .db-hand .db-build {
+        flex: 1 1 0;
+        min-width: 88px;
+        max-width: 122px;
+    }
+
+    .db-hand .db-build:hover,
+    .db-hand .db-build.armed {
+        translate: 0 -8px;
+    }
+
+    .db-build .db-kbd {
+        background: #0c0f14;
+        border-color: transparent;
+        color: var(--text);
     }
 
     /* The log's 6px square marker: faint for a routine report, red for a war
@@ -136,13 +244,13 @@
 
     @media (prefers-reduced-motion: reduce) {
         .db-tab,
-        .db-tile {
+        .db-build {
             transition: none;
         }
     }
 
     [data-reduce-motion="true"] .db-tab,
-    [data-reduce-motion="true"] .db-tile {
+    [data-reduce-motion="true"] .db-build {
         transition: none;
     }
 }

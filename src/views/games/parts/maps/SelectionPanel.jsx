@@ -1,6 +1,7 @@
-// The card for the selected unit or city. Full stats sit behind Details, so the card
+// The card for the selected unit. `beside` moves it over to make room for an open drawer. Full stats sit behind Details, so the card
 // stays short and the map under it stays readable.
 import {useMemo, useState} from "react";
+import UnitToken from "../../../../components/icons/UnitToken.jsx";
 import UnitIcon from "../../../../components/icons/UnitIcon.jsx";
 import Icon from "../../../../components/icons/Icon.jsx";
 import Meter from "../../../../components/stats/Meter.jsx";
@@ -31,8 +32,7 @@ import {fmtKm, fmtPct, shareOfPct} from "../../../../utils/formatting/FormatUtil
 // Past this distance the nearest city says nothing useful, so only the owner is shown.
 const PLACE_KM = 600;
 
-// Two-column label/value sheet: Inter labels over mono figures, the readout
-// every instrument in the HUD shares.
+// Two-column label/value sheet, the readout every instrument in the HUD shares.
 function StatRows({rows, className}) {
     return (
         <div className={cn("grid grid-cols-2 gap-x-[14px] gap-y-[7px]", className)}>
@@ -113,6 +113,7 @@ export default function SelectionPanel({
     attackMode,
     setAttackMode,
     flash,
+    beside,
 }) {
     const def = UNITS[selectedUnit.type];
     const mine = selectedUnit.slot === mySlot;
@@ -194,16 +195,24 @@ export default function SelectionPanel({
         <div
             role="region"
             aria-label="Selected unit"
-            className="absolute left-[480px] bottom-[128px] z-5 w-[360px] pointer-events-auto motion-safe:animate-[dbPop_180ms_var(--ease-out)]"
+            className={cn(
+                "absolute top-[72px] z-5 w-[344px] pointer-events-auto motion-safe:animate-[dbSlideIn_200ms_var(--ease-drawer)]",
+                beside ? "right-[488px] max-[1359px]:right-[452px]" : "right-[88px]",
+            )}
         >
-            <div className="db-hud-panel db-scroll max-h-[min(640px,calc(100vh-260px))] overflow-y-auto px-[14px] pt-3 pb-[14px]">
-                <div className="flex items-center gap-[10px]">
-                    <UnitIcon name={UNIT_ICON[selectedUnit.type]} color={teamColor(selectedUnit.slot)} size={26} />
+            <div className="db-hud-panel db-scroll max-h-[calc(100vh-268px)] overflow-y-auto px-4 pt-4 pb-4">
+                <div className="flex items-center gap-3 pr-2">
+                    <UnitToken
+                        name={UNIT_ICON[selectedUnit.type]}
+                        color={teamColor(selectedUnit.slot)}
+                        size={56}
+                        health={hpFrac}
+                    />
                     <div className="min-w-0">
-                        <b className="block text-[15px] font-semibold leading-[1.25] truncate">
+                        <b className="block font-display text-[19px] font-semibold leading-[1.2]">
                             {labelOf(selectedUnit.type, selectedUnit.slot)}
                         </b>
-                        <small className="block text-[12px] text-faint leading-[1.3] truncate">{sub}</small>
+                        <small className="block mt-[2px] text-[13px] text-dim leading-[1.3] truncate">{sub}</small>
                     </div>
                 </div>
 
@@ -255,7 +264,7 @@ export default function SelectionPanel({
                             frac={hpFrac}
                             fillClass={hpFrac <= 0.35 ? "bg-danger" : "bg-accent"}
                             ariaLabel="Integrity"
-                            className="mt-1.5 h-[4px]"
+                            className="mt-1.5 h-[6px]"
                         />
                     </div>
                 )}
@@ -385,7 +394,7 @@ function PayloadPicker({unit, def, myNation, api}) {
                             )}
                             <UnitIcon name={WARHEAD_ICON[k]} size={20} />
                             <span className="font-mono text-[12px] font-semibold">{wh.short}</span>
-                            <span className="text-[9.5px] text-faint">{wh.role}</span>
+                            <span className="text-[12px] text-faint">{wh.role}</span>
                             <span className={cn("font-mono tabular-nums text-[12px]", empty ? "text-red" : "text-dim")}>
                                 {stock}
                             </span>

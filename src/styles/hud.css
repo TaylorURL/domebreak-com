@@ -64,6 +64,14 @@
         animation: none;
     }
 
+    /* A drawer or a selection card comes in from the right edge. */
+    @keyframes dbSlideIn {
+        from {
+            opacity: 0;
+            transform: translateX(24px);
+        }
+    }
+
     @keyframes dbDropInY {
         from {
             opacity: 0;

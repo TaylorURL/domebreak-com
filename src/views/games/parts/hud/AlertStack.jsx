@@ -34,20 +34,20 @@ function nameList(names) {
 function Alert({tone, icon, title, body, action, onDismiss, dismissLabel}) {
     return (
         <div
-            className="relative flex items-center gap-[14px] pl-[18px] pr-[14px] py-3 bg-panel border border-line pointer-events-auto motion-safe:animate-[dbPop_200ms_var(--ease-out)]"
+            className="relative flex items-center gap-3 pl-4 pr-3 py-[10px] db-cut bg-panel border border-line pointer-events-auto motion-safe:animate-[dbPop_200ms_var(--ease-out)]"
             role={tone === "danger" ? "alert" : "status"}
             aria-live={tone === "danger" ? "assertive" : "polite"}
         >
             <i
                 className={cn(
-                    "absolute -left-px -top-px -bottom-px w-[3px]",
+                    "absolute -left-px -top-px -bottom-px w-[5px] rounded-l",
                     tone === "danger" ? "bg-red" : "bg-accent",
                 )}
                 aria-hidden="true"
             />
             <Icon name={icon} size={24} className={cn("flex-none", tone === "danger" ? "text-red" : "text-text")} />
             <div className="flex-1 min-w-0">
-                <b className="block text-[13.5px] font-semibold leading-tight">{title}</b>
+                <b className="block font-display text-[16px] font-semibold leading-tight">{title}</b>
                 <span className="block mt-px text-[13px] leading-snug text-dim">{body}</span>
             </div>
             {action}
@@ -65,7 +65,7 @@ function Alert({tone, icon, title, body, action, onDismiss, dismissLabel}) {
 }
 
 // A card leaves when its problem ends or the player dismisses it.
-export default function AlertStack({world, api, mySlot, onOpenPanel, onOpenCountry, flash}) {
+export default function AlertStack({world, api, mySlot, onOpenPanel, onOpenCountry, flash, max = MAX_CARDS}) {
     const [dismissed, setDismissed] = useState({});
     const drop = (key) => setDismissed((d) => ({...d, [key]: true}));
 
@@ -247,11 +247,10 @@ export default function AlertStack({world, api, mySlot, onOpenPanel, onOpenCount
     }
 
     if (!cards.length || !me) return null;
-    // GameView owns the lane this sits in — a column over the map, clear of the
-    // dock, the drawer and the objective tracker — so the stack only sizes itself.
+    // GameView owns the lane this sits in, so the stack only sizes itself.
     return (
-        <div className="flex flex-col gap-2 w-[560px] max-w-full" aria-label="Alerts">
-            {cards.slice(0, MAX_CARDS)}
+        <div className="flex flex-col gap-2 w-full max-w-[540px]" aria-label="Alerts">
+            {cards.slice(0, max)}
         </div>
     );
 }
