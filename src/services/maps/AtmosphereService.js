@@ -86,10 +86,16 @@ export function startAtmosphere(map) {
     map.getCanvas().after(rim);
 
     let last = "";
+    // The size is kept, because reading it back every frame makes the browser lay out the whole page again.
+    let w = box.clientWidth,
+        h = box.clientHeight;
+    const measure = () => {
+        w = box.clientWidth;
+        h = box.clientHeight;
+        follow();
+    };
     const follow = () =>
         safeMap(map, (m) => {
-            const h = box.clientHeight,
-                w = box.clientWidth;
             const globe = m.getProjection?.()?.type === "globe";
             const {lng, lat} = m.getCenter();
             // The planet grows with latitude to match the flat map's scale, and the camera stands 1.5 screen
@@ -105,10 +111,15 @@ export function startAtmosphere(map) {
             rim.style.display = show ? "" : "none";
             if (show) rim.style.transform = t;
         });
-    map.on("render", follow);
+    const FOLLOWED = ["move", "projectiontransition", "idle"];
+    map.on("resize", measure);
+    for (const e of FOLLOWED) map.on(e, follow);
     follow();
     return () => {
-        safeMap(map, (m) => m.off("render", follow));
+        safeMap(map, (m) => {
+            m.off("resize", measure);
+            for (const e of FOLLOWED) m.off(e, follow);
+        });
         rim.remove();
     };
 }

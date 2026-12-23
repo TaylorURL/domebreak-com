@@ -338,9 +338,10 @@ function drawTracer(ctx, pts, now) {
 function update(map, data, canvas, tracks) {
     if (!map || !data || !canvas) return;
     const {projectiles, interceptors, aircraft, mySlot, relation} = data;
-    const c = map.getContainer();
-    const w = c.clientWidth,
-        hgt = c.clientHeight,
+    // The size comes from the camera, because asking the page makes it lay out again on every frame.
+    const box = map.transform || map.getCanvas();
+    const w = box.width,
+        hgt = box.height,
         dpr = Math.min(MAX_DPR, window.devicePixelRatio || 1);
     // Anchor longitude unwrapping to the camera's world copy (see projGeom).
     const refLng = map.getCenter().lng;

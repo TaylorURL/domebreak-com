@@ -115,8 +115,11 @@ function scaleWithZoom(map) {
         [z1, unit1, fx1] = ZOOM_SCALE[i];
     const t = (z - z0) / (z1 - z0);
     const style = map.getContainer().style;
-    style.setProperty("--db-unit-scale", (unit0 + (unit1 - unit0) * t).toFixed(2));
-    style.setProperty("--db-fx-scale", (fx0 + (fx1 - fx0) * t).toFixed(2));
+    const unit = (unit0 + (unit1 - unit0) * t).toFixed(2),
+        fx = (fx0 + (fx1 - fx0) * t).toFixed(2);
+    // Every marker restyles when these change, so a zoom that lands on the same step writes nothing.
+    if (style.getPropertyValue("--db-unit-scale") !== unit) style.setProperty("--db-unit-scale", unit);
+    if (style.getPropertyValue("--db-fx-scale") !== fx) style.setProperty("--db-fx-scale", fx);
 }
 
 // The longitude the opening view of the menu and lobby stands over.
