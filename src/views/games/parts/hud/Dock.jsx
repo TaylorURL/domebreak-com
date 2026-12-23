@@ -22,6 +22,7 @@ export default function Dock({panel, keys, onPanel, onPause, bare, children}) {
     const K = resolveKeys(keys);
     return (
         <nav
+            data-hud-fixed=""
             className="db-hud-panel absolute right-4 top-[72px] z-7 w-[64px] flex flex-col items-center pointer-events-auto"
             aria-label="Command"
         >

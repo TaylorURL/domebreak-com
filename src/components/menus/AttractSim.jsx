@@ -7,6 +7,7 @@ import WorldMap from "../maps/WorldMap.jsx";
 import SkyLayer from "../maps/SkyLayer.jsx";
 import Explosion from "../maps/Explosion.jsx";
 import KillMark from "../maps/KillMark.jsx";
+import {createBurstFeed} from "../../utils/effects/BurstFeedUtility.js";
 import FalloutCloud from "../maps/FalloutCloud.jsx";
 import UnitToken from "../icons/UnitToken.jsx";
 import {
@@ -121,6 +122,8 @@ function AttractWorld({data, onOver, framed, onReady}) {
     const [mapReady, setMapReady] = useState(0);
     const [explosions, setExplosions] = useState([]);
     const seen = useRef(new Set());
+    const readBursts = useRef(null);
+    if (!readBursts.current) readBursts.current = createBurstFeed();
 
     // One color per nation, as in a real match, used for its cities and units.
     const relSig = w.nations.reduce((acc, n) => {
@@ -145,28 +148,15 @@ function AttractWorld({data, onOver, framed, onReady}) {
     // Omniscient explosion feed — same event contract GameView consumes, no
     // per-slot visibility filter and no sound.
     useEffect(() => {
-        const fresh = [];
-        for (const e of w.events) {
-            if (seen.current.has(e.id)) continue;
-            seen.current.add(e.id);
-            if (e.type === "intercept") {
-                fresh.push({id: e.id, lng: e.lng, lat: e.lat, kind: "intercept", alt: e.alt || 0});
-            } else if (e.type === "hit" || e.type === "destroy" || e.type === "mirv" || e.type === "miss") {
-                // Blasts in the air (a MIRV split, a missed interception) are drawn at their height;
-                // the rest sit on the ground.
-                const alt = e.type === "mirv" || e.type === "miss" ? e.alt || 0 : 0;
-                fresh.push({id: e.id, lng: e.lng, lat: e.lat, kind: e.type, alt});
-                // Confirmed unit kill: the "target eliminated" reticle over the fireball.
-                if (e.type === "destroy" && e.kind === "unit")
-                    fresh.push({id: `${e.id}-kill`, lng: e.lng, lat: e.lat, kind: "kill", alt: 0});
-            }
-        }
+        const events = w.events.filter((e) => !seen.current.has(e.id));
+        for (const e of events) seen.current.add(e.id);
+        const fresh = readBursts.current(w, events, performance.now());
         if (seen.current.size > 500) seen.current = new Set(w.events.map((e) => e.id));
         if (w.over) onOver?.();
         if (!fresh.length) return;
         setExplosions((list) => [...list, ...fresh]);
         for (const e of fresh) {
-            setTimeout(() => setExplosions((list) => list.filter((x) => x.id !== e.id)), 850);
+            setTimeout(() => setExplosions((list) => list.filter((x) => x.id !== e.id)), e.life);
         }
     }, [w.time]);
 
@@ -435,7 +425,7 @@ function AttractWorld({data, onOver, framed, onReady}) {
                         opacityWhenCovered="0"
                         offset={[0, -(e.alt || 0) * 70]}
                     >
-                        {e.kind === "kill" ? <KillMark /> : <Explosion kind={e.kind} />}
+                        {e.kind === "kill" ? <KillMark /> : <Explosion kind={e.kind} aim={e.aim} />}
                     </Marker>
                 ))}
             </WorldMap>

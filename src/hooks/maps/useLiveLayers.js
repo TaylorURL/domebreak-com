@@ -19,6 +19,7 @@ import {
 } from "../../models/worlds/World.js";
 import {CAPTURE, NEUTRAL} from "../../constants/games/GameConstants.js";
 import {inboundMissiles} from "../../utils/alerts/InboundMissileUtility.js";
+import {foldNum, foldStr} from "../../utils/math/ChecksumUtility.js";
 import {clamp} from "../../utils/math/MathUtility.js";
 import {circle, gcTrail, geoCircle, GEODESIC_MAX_KM, withinKm} from "../../utils/geo/GeodesicUtility.js";
 
@@ -31,14 +32,6 @@ const coverageRing = (globe, lng, lat, km, steps, innerKm = 0) =>
 // MapLibre paint runs in its own worker, which can't read CSS variables.
 const SENSOR_INK = "#9ecbff";
 const STRIKE_INK = "#ffffff";
-
-// Checksums of what each layer draws, so on a tick where nothing moved a memo returns its old object
-// and the map skips its deep compare.
-const foldNum = (sig, n) => (Math.imul(sig, 31) + n) | 0;
-const foldStr = (sig, s) => {
-    for (let i = 0; i < s.length; i++) sig = (Math.imul(sig, 31) + s.charCodeAt(i)) | 0;
-    return sig;
-};
 
 // Shared empty FeatureCollection: a stable identity for "nothing to draw", so
 // idle overlays hand the map the same object every tick. Never mutated.
@@ -304,30 +297,34 @@ export function useLiveLayers({w, mySlot, backdrop, layers, selUnit, teamColor, 
         return {type: "FeatureCollection", features: f};
     }, [w.units, w.time, selUnit, mySlot, globe]);
 
-    const cmdLines = useMemo(
-        () => ({
-            type: "FeatureCollection",
-            features: w.units
-                .filter((u) => u.slot === mySlot && u.targetId)
-                .map((u) => {
-                    const t = w.cities.find((c) => c.id === u.targetId) || w.units.find((x) => x.id === u.targetId);
-                    return t
-                        ? {
-                              type: "Feature",
-                              properties: {},
-                              geometry: {type: "LineString", coordinates: gcTrail(u.lng, u.lat, t.lng, t.lat, 1, 18)},
-                          }
-                        : null;
-                })
-                .filter(Boolean),
-        }),
-        [w.units, w.time, mySlot],
-    );
-    // The whole path of each missile coming at the player, to a mark on what it is aimed at. A path never
-    // changes, so this rebuilds only when a missile joins or leaves.
+    // Where each unit the player has orders against was last seen. An order line ends there once the target leaves
+    // cover, and one against a unit never seen isn't drawn.
+    const lastSeenRef = useRef(new Map());
+    const cmdLines = useMemo(() => {
+        const ordered = w.units.filter((u) => u.slot === mySlot && u.targetId);
+        const kept = new Map();
+        const features = [];
+        for (const u of ordered) {
+            const t =
+                w.cities.find((c) => c.id === u.targetId) ||
+                visUnits.find((x) => x.id === u.targetId) ||
+                lastSeenRef.current.get(u.targetId);
+            if (!t) continue;
+            kept.set(u.targetId, {lng: t.lng, lat: t.lat});
+            features.push({
+                type: "Feature",
+                properties: {},
+                geometry: {type: "LineString", coordinates: gcTrail(u.lng, u.lat, t.lng, t.lat, 1, 18)},
+            });
+        }
+        lastSeenRef.current = kept;
+        return {type: "FeatureCollection", features};
+    }, [w.units, w.time, mySlot, visUnits]);
+    // The whole path of each missile coming at the player, to a mark on what it is aimed at. It
+    // rebuilds only when a missile joins or leaves or its target moves.
     const inbound = inboundMissiles(w, mySlot);
     const inboundSig = inbound
-        .map((m) => m.id)
+        .map((m) => `${m.id}@${m.target.lng.toFixed(2)},${m.target.lat.toFixed(2)}`)
         .sort()
         .join();
     const inboundFC = useMemo(
@@ -387,22 +384,33 @@ export function useLiveLayers({w, mySlot, backdrop, layers, selUnit, teamColor, 
 
     // Battle plan preview, from the same solve the reconciler fires (planPreview in BattlePlan.js), so the
     // lines match the real orders. Empty while the Battle Planning panel is closed.
+    // A plan can aim at units out of the player's sight; those stay off the map.
+    const hiddenSpots = useMemo(() => {
+        const out = new Set();
+        if (!battlePreview?.targets?.length) return out;
+        const seen = new Set(visUnits.map((u) => u.id));
+        const cities = new Set(w.cities.map((c) => c.id));
+        for (const t of battlePreview.targets) if (!seen.has(t.id) && !cities.has(t.id)) out.add(`${t.lng},${t.lat}`);
+        return out;
+    }, [battlePreview, visUnits, w.cities]);
     const planArcsFC = useMemo(
         () =>
             battlePreview?.arcs?.length
                 ? {
                       type: "FeatureCollection",
-                      features: battlePreview.arcs.map((a) => ({
-                          type: "Feature",
-                          properties: {},
-                          geometry: {
-                              type: "LineString",
-                              coordinates: gcTrail(a.from[0], a.from[1], a.to[0], a.to[1], 1, 18),
-                          },
-                      })),
+                      features: battlePreview.arcs
+                          .filter((a) => !hiddenSpots.has(a.to.join()))
+                          .map((a) => ({
+                              type: "Feature",
+                              properties: {},
+                              geometry: {
+                                  type: "LineString",
+                                  coordinates: gcTrail(a.from[0], a.from[1], a.to[0], a.to[1], 1, 18),
+                              },
+                          })),
                   }
                 : EMPTY_FC,
-        [battlePreview],
+        [battlePreview, hiddenSpots],
     );
     // Target rings carry `hit` so the layer can draw a target a plan is actually firing
     // on solid, and a live-but-unreached target (out of range / saturated) faint.
@@ -411,14 +419,16 @@ export function useLiveLayers({w, mySlot, backdrop, layers, selUnit, teamColor, 
             battlePreview?.targets?.length
                 ? {
                       type: "FeatureCollection",
-                      features: battlePreview.targets.map((t) => ({
-                          type: "Feature",
-                          properties: {hit: t.hit ? 1 : 0},
-                          geometry: {type: "Point", coordinates: [t.lng, t.lat]},
-                      })),
+                      features: battlePreview.targets
+                          .filter((t) => !hiddenSpots.has(`${t.lng},${t.lat}`))
+                          .map((t) => ({
+                              type: "Feature",
+                              properties: {hit: t.hit ? 1 : 0},
+                              geometry: {type: "Point", coordinates: [t.lng, t.lat]},
+                          })),
                   }
                 : EMPTY_FC,
-        [battlePreview],
+        [battlePreview, hiddenSpots],
     );
     // Attacker origins — a small dot on each platform the plan commands, marking who
     // fires (`assigned`) versus who's drawn into the plan but holding.

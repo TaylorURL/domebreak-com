@@ -1,11 +1,18 @@
-import {useMemo} from "react";
+import {useMemo, useState} from "react";
+import FoldButton from "./FoldButton.jsx";
+import {useMediaQuery} from "../../../../hooks/lifecycle/useMediaQuery.js";
 import Icon from "../../../../components/icons/Icon.jsx";
 import {evaluateObjectives} from "../../../../models/worlds/World.js";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 
+// On a small window it folds to one line until it is opened.
+const ROOMY = "(min-width: 1400px) and (min-height: 800px)";
+
 // One goal scans the whole map, so goals are checked once per game second, not every
 // frame. The full list is in the Goals drawer.
 export default function ObjectiveTracker({world, mySlot, onOpenGoals}) {
+    const roomy = useMediaQuery(ROOMY);
+    const [open, setOpen] = useState(false);
     const second = Math.floor(world.time);
     const objectives = useMemo(
         () => evaluateObjectives(world, mySlot),
@@ -20,6 +27,25 @@ export default function ObjectiveTracker({world, mySlot, onOpenGoals}) {
     const next = active[1];
     const queued = Math.max(0, active.length - 2);
 
+    const fold = !roomy && (
+        <FoldButton open={open} onToggle={() => setOpen((v) => !v)} label="objective tracker" className="top-[5px]" />
+    );
+    if (fold && !open)
+        return (
+            <div
+                className="db-hud-panel relative flex items-center gap-2 w-full h-[36px] pl-3 pr-9 text-[13px] pointer-events-auto"
+                role="region"
+                aria-label="Objective tracker"
+            >
+                <Icon name="target" size={15} className="flex-none text-text" />
+                <span className="min-w-0 truncate font-medium">{current?.title ?? "All objectives complete"}</span>
+                <span className="ml-auto flex-none font-mono text-[12px] tabular-nums text-dim">
+                    {doneCount}/{objectives.length}
+                </span>
+                {fold}
+            </div>
+        );
+
     return (
         <div
             className="db-hud-panel relative w-full px-3 py-[10px] pointer-events-auto"
@@ -31,7 +57,7 @@ export default function ObjectiveTracker({world, mySlot, onOpenGoals}) {
                 <b className="font-medium text-dim">
                     {current ? `Objective ${objectives.indexOf(current) + 1} of ${objectives.length}` : "Objectives"}
                 </b>
-                <span className="ml-auto" aria-live="polite">
+                <span className={cn("ml-auto", fold && "mr-6")} aria-live="polite">
                     {doneCount} done
                 </span>
             </div>
@@ -101,6 +127,7 @@ export default function ObjectiveTracker({world, mySlot, onOpenGoals}) {
                 </span>
                 <Icon name="chevron-down" size={15} className="flex-none -rotate-90" />
             </button>
+            {fold}
         </div>
     );
 }

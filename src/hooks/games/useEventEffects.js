@@ -6,11 +6,9 @@ import {FALLOUT, haversine} from "../../models/worlds/World.js";
 import {AUDIO_SPATIAL} from "../../constants/games/GameConstants.js";
 import {sfx} from "../../services/audio/AudioService.js";
 import {clampSym} from "../../utils/math/MathUtility.js";
+import {createBurstFeed} from "../../utils/effects/BurstFeedUtility.js";
 import {byId} from "../../utils/collections/CollectionUtility.js";
 
-// Explosion marker lifetime (ms). The fireball CSS animations all finish and
-// hold invisible before this, so unmounting a little late is never visible.
-const EXPLOSION_MS = 850;
 // Most sounds of one map event type per tick, so a 200-hit salvo can't play 200 booms.
 // Normal play never reaches it.
 const SFX_PER_TYPE = 4;
@@ -28,6 +26,9 @@ export function useEventEffects({w, mySlot, mapRef, setErr, setExplosions, onGam
         seen.current = new Set(w.events.map((e) => e.id));
         if (w.over) seen.current.add("over");
     }
+
+    const readBursts = useRef(null);
+    if (!readBursts.current) readBursts.current = createBurstFeed();
 
     // Pans and fades a sound by where it lands on screen. Returns undefined for no position (play at full),
     // null when off-screen (stay silent), or {pan, gain}.
@@ -82,12 +83,18 @@ export function useEventEffects({w, mySlot, mapRef, setErr, setExplosions, onGam
 
     useEffect(() => {
         const now = performance.now();
-        const fresh = [];
+        const events = w.events.filter((e) => !seen.current.has(e.id));
+        // Each burst carries its own expiry stamp; the prune below removes it once it has played out.
+        const fresh = readBursts
+            .current(w, events, now, (e) => !e.seen || e.seen.includes(mySlot))
+            .map((b) => ({
+                ...b,
+                until: now + b.life,
+            }));
         const cityDeaths = [];
         // Per-type sound budget for this drain (see CAPPED_SFX above).
         const sfxCount = {};
-        for (const e of w.events) {
-            if (seen.current.has(e.id)) continue;
+        for (const e of events) {
             seen.current.add(e.id);
             if (!CAPPED_SFX.has(e.type) || (sfxCount[e.type] = (sfxCount[e.type] || 0) + 1) <= SFX_PER_TYPE)
                 eventSound(e);
@@ -104,48 +111,6 @@ export function useEventEffects({w, mySlot, mapRef, setErr, setExplosions, onGam
             ) {
                 setErr({msg: "Radioactive fallout over your territory.", kind: "warn"});
                 setTimeout(() => setErr(null), 3000);
-            }
-            // Each explosion carries its own expiry stamp; the batched prune
-            // below (not a per-explosion timer) removes it once it's played out.
-            if (e.type === "intercept")
-                fresh.push({
-                    id: e.id,
-                    lng: e.lng,
-                    lat: e.lat,
-                    kind: "intercept",
-                    alt: e.alt || 0,
-                    until: now + EXPLOSION_MS,
-                });
-            else if (e.type === "miss")
-                fresh.push({
-                    id: e.id,
-                    lng: e.lng,
-                    lat: e.lat,
-                    kind: "miss",
-                    alt: e.alt || 0,
-                    until: now + EXPLOSION_MS,
-                });
-            else if (e.type === "mirv" && (!e.seen || e.seen.includes(mySlot)))
-                fresh.push({
-                    id: e.id,
-                    lng: e.lng,
-                    lat: e.lat,
-                    kind: "mirv",
-                    alt: e.alt || 0,
-                    until: now + EXPLOSION_MS,
-                });
-            else if (e.type === "hit" || e.type === "destroy") {
-                fresh.push({id: e.id, lng: e.lng, lat: e.lat, kind: e.type, alt: 0, until: now + EXPLOSION_MS});
-                // A kill mark over the fireball sets a kill apart from a hit. Cities have their own toast.
-                if (e.type === "destroy" && e.kind === "unit")
-                    fresh.push({
-                        id: `${e.id}-kill`,
-                        lng: e.lng,
-                        lat: e.lat,
-                        kind: "kill",
-                        alt: 0,
-                        until: now + EXPLOSION_MS,
-                    });
             }
         }
         // One city-death toast per tick, so a MIRV raises one notice. The player's own losses win the slot.
@@ -177,6 +142,9 @@ export function useEventEffects({w, mySlot, mapRef, setErr, setExplosions, onGam
         // The drain stalls with the tick (pause, game over), so one coarse
         // fallback per batch sweeps the stragglers once their animations end.
         if (fresh.length)
-            setTimeout(() => setExplosions((list) => pruneExplosions(list, performance.now())), EXPLOSION_MS + 100);
+            setTimeout(
+                () => setExplosions((list) => pruneExplosions(list, performance.now())),
+                Math.max(...fresh.map((b) => b.life)) + 100,
+            );
     }, [w.time]);
 }

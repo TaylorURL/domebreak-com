@@ -43,7 +43,7 @@ export default function SplashView({reduceMotion, onDone}) {
                         src="/brand/taylorurl-logo.png"
                         alt="TaylorURL"
                     />
-                    <div className="mt-0.5 text-[13px] font-medium text-[#6a7280]">A TaylorURL game</div>
+                    <div className="mt-0.5 text-[13px] font-medium text-[#5b6472]">A TaylorURL game</div>
                 </div>
             ) : (
                 <div className={cardCls} key="credit">
@@ -58,7 +58,10 @@ export default function SplashView({reduceMotion, onDone}) {
                 </div>
             )}
             <div
-                className="absolute bottom-5 left-0 right-0 text-center text-[12px] font-medium text-faint"
+                className={cn(
+                    "absolute bottom-5 left-0 right-0 text-center text-[12px] font-medium",
+                    step === 0 ? "text-[#5b6472]" : "text-faint",
+                )}
                 role="button"
                 tabIndex={0}
                 aria-label="Skip intro"

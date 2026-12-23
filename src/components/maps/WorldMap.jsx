@@ -11,9 +11,12 @@ import {startGlobeAtmosphere} from "../../services/maps/GlobeAtmosphereService.j
 import {
     BARE_LAND,
     BORDER_INK,
+    BORDER_OPACITY,
+    BORDER_WIDTH,
     COUNTRY_FILL_OPACITY,
     COUNTRY_TINT_OPACITY,
     EDGE_OFFSET,
+    EDGE_OPACITY,
     EDGE_WIDTH,
     GRATICULE_LINE,
     LAND_TONES,
@@ -112,9 +115,11 @@ const MERC_LAT = 85.05112878;
 
 const OCEAN_DEPTH_COLOR = ["match", ["get", "depth"], ...SEA_DEPTHS.flatMap((c, depth) => [depth, c]), SEA];
 
-// Relief only shows close in, through the thinned land fill.
-// Fades out again close in, where the picture's own pixels would show.
-const RELIEF_OPACITY = ["interpolate", ["linear"], ["zoom"], 3.6, 0, 4.8, 0.9, 5.2, 0.9, 6.2, 0];
+// Relief only shows close in, through the thinned land fill, and never goes again. The picture softens as it is
+// enlarged, so closer in it gets more contrast, and darker so the land keeps its owner's color.
+const RELIEF_CONTRAST = ["interpolate", ["linear"], ["zoom"], 5, 0.35, 7, 0.8];
+const RELIEF_BRIGHTNESS = ["interpolate", ["linear"], ["zoom"], 5, 0.8, 6.2, 0.5, 7, 0.42];
+const RELIEF_OPACITY = ["interpolate", ["linear"], ["zoom"], 3.6, 0, 4.8, 0.9, 5.2, 0.9, 8, 0.9];
 
 // Meridians and parallels every 15 degrees, bent into short steps so they curve with the globe.
 const GRATICULE = {
@@ -158,8 +163,8 @@ function buildStyle(globe) {
                 paint: {
                     "raster-opacity": RELIEF_OPACITY,
                     "raster-saturation": -1,
-                    "raster-brightness-max": 0.9,
-                    "raster-contrast": 0.35,
+                    "raster-brightness-max": RELIEF_BRIGHTNESS,
+                    "raster-contrast": RELIEF_CONTRAST,
                     "raster-resampling": "linear",
                     "raster-fade-duration": 250,
                 },
@@ -224,7 +229,12 @@ function buildStyle(globe) {
                 source: "countries",
                 "source-layer": "countries",
                 layout: {"line-join": "round"},
-                paint: {"line-color": NEUTRAL_LINE, "line-width": EDGE_WIDTH, "line-offset": EDGE_OFFSET},
+                paint: {
+                    "line-color": NEUTRAL_LINE,
+                    "line-width": EDGE_WIDTH,
+                    "line-offset": EDGE_OFFSET,
+                    "line-opacity": EDGE_OPACITY,
+                },
             },
             {
                 id: "country-border",
@@ -233,7 +243,8 @@ function buildStyle(globe) {
                 "source-layer": "countries",
                 paint: {
                     "line-color": BORDER_INK,
-                    "line-width": ["interpolate", ["linear"], ["zoom"], 1.5, 0.5, 6, 1.6],
+                    "line-width": BORDER_WIDTH,
+                    "line-opacity": BORDER_OPACITY,
                 },
             },
         ],

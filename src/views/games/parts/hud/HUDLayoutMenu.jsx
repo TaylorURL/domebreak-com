@@ -4,12 +4,12 @@ import {HUD_PANELS} from "../../../../services/hud/HUDLayoutService.js";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 import {useDisclosure} from "../../../../hooks/disclosures/useDisclosure.js";
 
-// Shows hidden panels and resets the layout, even when every panel is hidden. `panels`
+// Shows, hides and resets each panel, or resets the whole layout, even when every panel is hidden. `panels`
 // lists only the panels on screen, such as no chat in solo play.
 const ROW =
     "flex items-center justify-between gap-2 w-full px-2 py-[7px] border border-transparent text-left text-[12px] text-dim transition-[background,color,border-color] duration-[var(--dur-fast)] ease-out-db hover:bg-accent-soft hover:border-line-2 hover:text-text focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--accent)]";
 
-export default function HUDLayoutMenu({layout, onToggle, onResetAll, panels = HUD_PANELS}) {
+export default function HUDLayoutMenu({layout, onToggle, onReset, onResetAll, panels = HUD_PANELS}) {
     const {open, toggle} = useDisclosure(false);
     const hiddenCount = panels.filter((p) => layout[p.id]?.hidden).length;
 
@@ -26,22 +26,33 @@ export default function HUDLayoutMenu({layout, onToggle, onResetAll, panels = HU
                         {panels.map((p) => {
                             const hidden = !!layout[p.id]?.hidden;
                             return (
-                                <button
-                                    key={p.id}
-                                    type="button"
-                                    role="menuitemcheckbox"
-                                    aria-checked={!hidden}
-                                    className={ROW}
-                                    onClick={() => onToggle(p.id, {hidden: !hidden})}
-                                    title={hidden ? `Show ${p.label}` : `Hide ${p.label}`}
-                                >
-                                    <span className={cn("truncate", hidden && "text-faint")}>{p.label}</span>
-                                    <Icon
-                                        name={hidden ? "eye-off" : "eye"}
-                                        size={14}
-                                        className={cn("flex-none", hidden ? "text-faint" : "text-accent")}
-                                    />
-                                </button>
+                                <div key={p.id} className="flex items-stretch">
+                                    <button
+                                        type="button"
+                                        role="menuitemcheckbox"
+                                        aria-checked={!hidden}
+                                        className={cn(ROW, "flex-1 min-w-0")}
+                                        onClick={() => onToggle(p.id, {hidden: !hidden})}
+                                        title={hidden ? `Show ${p.label}` : `Hide ${p.label}`}
+                                    >
+                                        <span className={cn("truncate", hidden && "text-faint")}>{p.label}</span>
+                                        <Icon
+                                            name={hidden ? "eye-off" : "eye"}
+                                            size={14}
+                                            className={cn("flex-none", hidden ? "text-faint" : "text-accent")}
+                                        />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        role="menuitem"
+                                        className={cn(ROW, "flex-none w-8 justify-center")}
+                                        onClick={() => onReset(p.id)}
+                                        title={`Reset ${p.label}`}
+                                        aria-label={`Reset ${p.label}`}
+                                    >
+                                        <Icon name="reset" size={13} />
+                                    </button>
+                                </div>
                             );
                         })}
                         <button

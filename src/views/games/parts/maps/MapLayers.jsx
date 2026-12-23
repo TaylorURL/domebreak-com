@@ -5,6 +5,7 @@ import {useEffect} from "react";
 import {Layer, Source, useMap} from "react-map-gl/maplibre";
 import {CITY_DOT, CITY_HEALTH, CITY_RUIN} from "../../../../constants/maps/CityPaintConstants.js";
 import DomeLayer from "./DomeLayer.jsx";
+import ReliefLayer from "./ReliefLayer.jsx";
 import RadarPulse from "./RadarPulse.jsx";
 import {safeMap} from "../../../../utils/maps/SafeMapUtility.js";
 import {COUNTRY_TINT_OPACITY} from "../../../../constants/maps/MapPaintConstants.js";
@@ -54,6 +55,7 @@ export default function MapLayers({
 
     return (
         <>
+            <ReliefLayer />
             {/* Recolors WorldMap.jsx's `country-tint` layer. It hides by opacity, not by
                 unmounting, so the layers placed relative to it stay. */}
             <Layer
@@ -67,6 +69,16 @@ export default function MapLayers({
                     "fill-opacity": layers.countries ? COUNTRY_TINT_OPACITY : 0,
                     "fill-antialias": false,
                 }}
+            />
+            {/* A lift of the whole country. An outline would trace every fjord and island of it. */}
+            <Layer
+                id="region-hover"
+                type="fill"
+                source="countries"
+                source-layer="countries"
+                beforeId="country-line"
+                filter={["==", ["get", "GID_0"], hoveredGid || "__none__"]}
+                paint={{"fill-color": WHITE, "fill-opacity": 0.045, "fill-antialias": false}}
             />
             <Source id="db-regions" type="vector" url={REGIONS_URL}>
                 {/* Captured land, drawn under the borders so they stay visible. */}
@@ -89,7 +101,7 @@ export default function MapLayers({
                         paint={{"line-color": INK, "line-width": REGION_OWNER_LINE_WIDTH}}
                     />
                 )}
-                {/* Diplomacy filter: whole countries in the base colors but stronger, drawn
+                {/* Diplomacy filter: whole countries lit by their standing, drawn
                     under the borders. */}
                 {layers.diplomacy && (
                     <Layer
@@ -105,6 +117,7 @@ export default function MapLayers({
                         id="region-all"
                         type="line"
                         source-layer="regions"
+                        beforeId="country-line"
                         paint={{
                             "line-color": WHITE,
                             "line-opacity": 0.16,
@@ -112,13 +125,6 @@ export default function MapLayers({
                         }}
                     />
                 )}
-                <Layer
-                    id="region-hover"
-                    type="line"
-                    source-layer="regions"
-                    filter={["==", ["get", "GID_0"], hoveredGid || "__none__"]}
-                    paint={{"line-color": WHITE, "line-opacity": 0.38, "line-width": 1}}
-                />
             </Source>
             {layers.pop && (
                 <Source id="pop-src" type="geojson" data={popFC}>

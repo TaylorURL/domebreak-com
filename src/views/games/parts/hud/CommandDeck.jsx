@@ -18,7 +18,10 @@ function Round({type, count}) {
     return (
         <HUDTooltip label={wh.name} detail={`${count} in the stockpile`}>
             <div
-                className={cn("flex items-center gap-[5px] px-[7px]", count > 0 ? "text-text" : "text-faint")}
+                className={cn(
+                    "flex items-center gap-[5px] px-[7px] max-[1199px]:px-[5px]",
+                    count > 0 ? "text-text" : "text-faint",
+                )}
                 role="img"
                 aria-label={`${wh.name}: ${count} held`}
             >
@@ -58,7 +61,7 @@ export default function CommandDeck({world, mySlot, myNation, placing, onPlace})
                             role="tab"
                             aria-selected={tab === t.id}
                             className={cn(
-                                "relative px-3 font-display text-[14px] font-semibold transition-colors duration-[var(--dur-fast)] focus-visible:outline-offset-[-3px]",
+                                "relative px-3 max-[1199px]:px-[8px] font-display text-[14px] font-semibold transition-colors duration-[var(--dur-fast)] focus-visible:outline-offset-[-3px]",
                                 tab === t.id
                                     ? "text-text shadow-[inset_0_-3px_0_var(--accent)]"
                                     : "text-dim hover:text-text",
@@ -79,7 +82,7 @@ export default function CommandDeck({world, mySlot, myNation, placing, onPlace})
                     ))}
                 </div>
                 <div
-                    className="flex items-center gap-2 pl-3 pr-5 w-[208px] border-l border-line text-[13px] whitespace-nowrap"
+                    className="flex items-center gap-2 pl-3 pr-5 w-[208px] min-w-0 overflow-hidden border-l border-line text-[13px] whitespace-nowrap"
                     aria-live="polite"
                 >
                     <span className={cn("truncate font-semibold", cur ? "text-text" : "text-faint")}>

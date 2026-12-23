@@ -61,7 +61,8 @@ function leadWord(lead) {
     return "Secure";
 }
 
-const CELL = "relative flex flex-col justify-center gap-[4px] px-[14px] border-l border-line first:border-l-0";
+const CELL =
+    "relative flex flex-col justify-center gap-[4px] px-[14px] max-[1199px]:px-[10px] border-l border-line first:border-l-0";
 
 // One stat cell: the figure over its name, with how fast it changes beside the name.
 function Stat({icon, value, label, delta, score, className, children, ...rest}) {
@@ -78,7 +79,7 @@ function Stat({icon, value, label, delta, score, className, children, ...rest}) 
             </div>
             <div className="flex items-center gap-[6px] text-[12px] leading-none text-faint whitespace-nowrap">
                 {label}
-                {delta && <span className="font-mono text-[12px] text-dim">{delta}</span>}
+                {delta && <span className="font-mono text-[12px] text-dim max-[1199px]:hidden">{delta}</span>}
             </div>
             {children}
         </div>
@@ -89,7 +90,7 @@ function Stat({icon, value, label, delta, score, className, children, ...rest}) 
 // cluster's only alarm.
 function Gauge({label, read, frac, warn, className, children, ...rest}) {
     return (
-        <div className={cn(CELL, "w-[142px]", className)} {...rest}>
+        <div className={cn(CELL, "w-[142px] max-[1199px]:w-[124px]", className)} {...rest}>
             <div className="flex items-baseline justify-between gap-2 text-[12px] leading-none text-faint">
                 <span>{label}</span>
                 <b className={cn("font-mono text-[13px] font-semibold", warn ? "text-red" : "text-text")}>{read}</b>
@@ -194,18 +195,20 @@ export default function StatusStrip({
     const windowed = SHELL && !fullScreen;
     // Read at render, which the running match does many times a second.
     const wide = typeof window !== "undefined" && window.innerWidth >= 1600;
+    const narrow = typeof window !== "undefined" && window.innerWidth < 1200;
 
     return (
         <div className="relative w-full h-[104px] pointer-events-none" aria-label="National status">
             <div
+                title={myNation ? `${myNation.name}, ${held} of ${mine.length} territories` : undefined}
                 className={cn(
                     PLATE,
-                    "absolute top-4 left-4 h-[46px] max-w-[300px] max-[1439px]:max-w-[256px] flex items-center gap-3 px-3 pr-5",
+                    "absolute top-4 left-4 h-[46px] max-w-[300px] max-[1439px]:max-w-[256px] flex items-center gap-3 px-3 pr-5 max-[1199px]:pr-3",
                     windowed && SHELL === "darwin" && "left-[88px] max-[1439px]:max-w-[220px]",
                 )}
             >
                 {myNation?.iso && <Flag iso={myNation.iso} className="w-[36px] h-[24px] flex-none rounded-[2px]" />}
-                <div className="min-w-0">
+                <div className="min-w-0 max-[1199px]:hidden">
                     <b className="block font-display text-[15px] font-semibold leading-[18px] truncate">
                         {myNation?.name || "Command"}
                     </b>
@@ -215,7 +218,12 @@ export default function StatusStrip({
                 </div>
             </div>
 
-            <div className="absolute top-4 left-1/2 -translate-x-1/2 flex flex-col items-center">
+            <div
+                className={cn(
+                    "absolute top-4 left-1/2 -translate-x-1/2 flex flex-col items-center",
+                    windowed && SHELL === "win32" && "max-[1199px]:-ml-12",
+                )}
+            >
                 <div className={cn(PLATE, "flex items-stretch h-[54px]")}>
                     <Stat
                         score
@@ -403,7 +411,7 @@ export default function StatusStrip({
                 <NationFlags
                     world={world}
                     myNation={myNation}
-                    max={windowed && SHELL === "win32" ? 3 : wide ? 8 : online ? 4 : 5}
+                    max={(windowed && SHELL === "win32") || narrow ? 3 : wide ? 8 : online ? 4 : 5}
                     onOpenCountry={onOpenCountry}
                     onOpenAll={onOpenPlayers}
                 />
