@@ -22,28 +22,25 @@ export default function ObjectiveTracker({world, mySlot, onOpenGoals}) {
 
     return (
         <div
-            className="db-hud-panel relative w-[340px] px-[14px] py-3 pointer-events-auto"
+            className="db-hud-panel relative w-[300px] px-[14px] pt-3 pb-[10px] pointer-events-auto"
             role="region"
             aria-label="Objective tracker"
         >
-            <div className="flex items-center gap-2 text-[11.5px] leading-none text-faint">
-                <Icon name="target" size={15} className="text-text" />
-                <b className="font-medium text-dim">
-                    {current ? `Objective ${objectives.indexOf(current) + 1} of ${objectives.length}` : "Objectives"}
-                </b>
-                <span className="ml-auto" aria-live="polite">
-                    {doneCount} done
+            <div className="flex items-center justify-between text-[12px] leading-none text-dim">
+                <span>{current ? "Objective" : "Objectives"}</span>
+                <span aria-live="polite">
+                    {doneCount} of {objectives.length} Done
                 </span>
             </div>
 
             {current ? (
                 <>
-                    <h3 className="mt-1 mb-2 text-[15px] font-semibold leading-tight">{current.title}</h3>
+                    <h3 className="mt-[7px] mb-2 text-[15px] font-semibold leading-tight">{current.title}</h3>
                     {current.tasks.map((t, i) => (
                         <div key={t.id} className={cn("flex items-center gap-[10px] text-[13px]", i > 0 && "mt-[6px]")}>
                             <span
                                 className={cn(
-                                    "relative flex-none grid place-items-center w-[15px] h-[15px] border",
+                                    "relative flex-none grid place-items-center w-[15px] h-[15px] rounded-[4px] border",
                                     t.done ? "border-good text-good" : "border-line-2 text-transparent",
                                 )}
                                 aria-hidden="true"
@@ -53,11 +50,11 @@ export default function ObjectiveTracker({world, mySlot, onOpenGoals}) {
                             <span className={cn("flex-1 min-w-0 truncate", t.done ? "text-dim" : "text-text")}>
                                 {t.label}
                             </span>
-                            <span className="flex-none font-mono text-[12px] tabular-nums text-dim">{t.detail}</span>
+                            <span className="flex-none text-[12px] tabular-nums text-dim">{t.detail}</span>
                         </div>
                     ))}
                     <div
-                        className="h-[4px] mt-[10px] bg-line"
+                        className="h-[3px] mt-[10px] rounded-full bg-line overflow-hidden"
                         role="progressbar"
                         aria-label={`${current.title} progress`}
                         aria-valuemin={0}
@@ -69,7 +66,7 @@ export default function ObjectiveTracker({world, mySlot, onOpenGoals}) {
                         )}
                     >
                         <i
-                            className="block h-full bg-accent transition-[width] duration-300 ease-out-db"
+                            className="block h-full rounded-full bg-accent transition-[width] duration-300 ease-out-db"
                             style={{
                                 width: `${
                                     (current.tasks.reduce((a, t) => a + Math.min(1, t.progress || 0), 0) /
@@ -89,7 +86,7 @@ export default function ObjectiveTracker({world, mySlot, onOpenGoals}) {
 
             <button
                 type="button"
-                className="flex items-center justify-between gap-2 w-full mt-[10px] text-left text-[12px] text-faint transition-colors duration-[var(--dur-fast)] hover:text-text"
+                className="flex items-center justify-between gap-2 w-full mt-[10px] text-left text-[12px] text-dim transition-colors duration-[var(--dur-fast)] hover:text-text"
                 onClick={() => onOpenGoals?.()}
                 title="Open the Goals drawer"
             >

@@ -13,8 +13,8 @@ function Key({children, mouse}) {
     return (
         <span
             className={cn(
-                "min-w-[22px] h-[23px] py-0 px-[7px] inline-flex items-center justify-center border border-line-2 bg-sunk text-text font-mono text-[11.5px] leading-none whitespace-nowrap",
-                mouse && "mouse text-dim text-[10.5px]",
+                "min-w-[22px] h-[23px] py-0 px-[7px] inline-flex items-center justify-center border border-line-2 bg-sunk text-text font-mono text-[12px] leading-none whitespace-nowrap rounded-sm",
+                mouse && "mouse text-dim text-[12px]",
             )}
         >
             {children}
@@ -29,7 +29,7 @@ function Keys({combo, chord}) {
             {combo.map((k, i) => (
                 <span key={i} className="db-kbd-wrap inline-flex items-center gap-[3px]">
                     {i > 0 && (
-                        <span className={chord ? "db-kbd-plus text-faint text-[11px]" : "db-kbd-sep w-0.5"}>
+                        <span className={chord ? "db-kbd-plus text-faint text-[12px]" : "db-kbd-sep w-0.5"}>
                             {chord ? "+" : ""}
                         </span>
                     )}

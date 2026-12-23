@@ -1,9 +1,18 @@
-// The bottom stops above the event log so they never overlap. The background is solid so
-// map labels don't show through the rows.
-export default function Drawer({label, children}) {
+import {holdHUDBox} from "../../../../services/hud/HUDBoxService.js";
+import {cn} from "../../../../utils/styles/ClassNameUtility.js";
+
+// The sheet a command screen opens in, standing on the command bar. `hidden` puts it away without losing its
+// place, so a tab or a search is still there when it returns.
+export default function Drawer({label, wide, short, hidden, children}) {
     return (
         <aside
-            className="absolute left-[72px] top-[52px] bottom-[128px] z-6 w-[392px] flex flex-col bg-panel-solid border-r border-b border-line pointer-events-auto motion-safe:animate-[dbRailIn_220ms_var(--ease-drawer)]"
+            ref={holdHUDBox}
+            className={cn(
+                "db-hud-panel db-hud-solid flex-col w-full overflow-hidden pointer-events-auto motion-safe:animate-[dbSheetIn_220ms_var(--ease-drawer)]",
+                short ? "h-[min(396px,calc(100vh-372px))]" : "h-[min(430px,calc(100vh-372px))]",
+                wide ? "max-w-[880px]" : "max-w-[640px]",
+                hidden ? "hidden" : "flex",
+            )}
             aria-label={label}
         >
             {children}

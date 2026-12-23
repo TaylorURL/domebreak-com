@@ -49,7 +49,7 @@ export const START_CAM = {
 // Map zoom limits (lower is further out). GameView passes `min` to keep play close in; the menu and
 // lobby use `menuMin` so they can show the whole globe.
 export const WORLD_ZOOM = {
-    min: 3.54, // gameplay zoom-out floor
+    min: 2.3, // gameplay zoom-out floor: the whole planet in view
     menuMin: 1.1, // permissive floor for attract/lobby so their wide framing isn't clamped
     max: 7, // closest zoom-in allowed
 };

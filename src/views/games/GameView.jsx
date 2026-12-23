@@ -38,6 +38,8 @@ import {useContextMenus} from "../../hooks/menus/useContextMenus.js";
 import {useMapBoot} from "../../hooks/maps/useMapBoot.js";
 import {useMapVisualEffects} from "../../hooks/maps/useMapVisualEffects.js";
 import {button, miniButton, overlay, card, sub} from "../../constants/styles/VariantConstants.js";
+import {labelPlacer} from "../../utils/maps/LabelSpotUtility.js";
+import {holdHUDBox, hudBoxes} from "../../services/hud/HUDBoxService.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import ProductionPanel from "./parts/drawer/ProductionPanel.jsx";
 import DiplomacyPanel from "./parts/drawer/DiplomacyPanel.jsx";
@@ -76,9 +78,9 @@ const DESKTOP = typeof window !== "undefined" && !!window.dbShell;
 // A targeting prompt in the lane over the map: what the next click will do, and
 // the control that calls it off.
 const PROMPT =
-    "flex items-center gap-[10px] bg-panel border border-line-2 text-text py-2 px-[14px] text-[13px] backdrop-blur-[10px] pointer-events-auto motion-safe:animate-[dbPop_200ms_var(--ease-out)]";
+    "flex items-center gap-[10px] bg-panel border border-line-2 text-text py-2 px-[14px] text-[13px] pointer-events-auto motion-safe:animate-[dbPop_200ms_var(--ease-out)] rounded-sm";
 
-// What the drawer is called when the dock opens it, for the region label.
+// What the sheet is called when the command bar opens it, for the region label.
 const DRAWER_LABEL = {
     production: "Build",
     battle: "Plan",
@@ -221,7 +223,7 @@ export default function GameView({
                   ? "#e0574f"
                   : relation(slot) === "ally"
                     ? "#5fa8ff"
-                    : "#8a8a8a",
+                    : "#a9b6ca",
         [mySlot, relation],
     );
     // A transport is blue while it carries leaders and dim grey when empty, so the player
@@ -229,7 +231,7 @@ export default function GameView({
     const unitColor = useCallback(
         (u) => {
             if (u.slot !== mySlot) return teamColor(u.slot);
-            if (u.mission?.role === "leadershipFerry") return u.mission.cargo > 0 ? "#5fa8ff" : "#8a8a8a";
+            if (u.mission?.role === "leadershipFerry") return u.mission.cargo > 0 ? "#5fa8ff" : "#a9b6ca";
             if (u.mission?.role === "leadershipEscort") return "#c8c8c8";
             return teamColor(u.slot);
         },
@@ -242,10 +244,15 @@ export default function GameView({
     const unitStats = useUnitStats({w, mySlot, armOf});
     // Screen-space unit heading for map-marker rotation — see useUnitHeading.
     const unitHeading = useUnitHeading(mapRef);
+    // Each notice clears only itself, so an old one running out never takes a newer one with it.
+    const notify = (msg, kind = "err", ms = 1800) => {
+        const mine = {msg, kind};
+        setErr(mine);
+        setTimeout(() => setErr((cur) => (cur === mine ? null : cur)), ms);
+    };
     const flash = (m, kind = "err") => {
         sfx(kind === "err" ? "error" : "confirm");
-        setErr({msg: m, kind});
-        setTimeout(() => setErr(null), 1800);
+        notify(m, kind);
     };
     const toggleLayer = (id) => setLayers((L) => ({...L, [id]: !L[id]}));
     // The hotbar, its 1-8 keys and the Build drawer all start a placement here. Picking the
@@ -302,7 +309,8 @@ export default function GameView({
 
     // Battle audio + toast/explosion pipeline for fresh world.events — see
     // useEventEffects.
-    useEventEffects({w, mySlot, mapRef, setErr, setExplosions, onGameEnd});
+    const visUnitsRef = useRef([]);
+    useEventEffects({w, mySlot, mapRef, visUnitsRef, flash: notify, setExplosions, onGameEnd});
 
     // In single-player, a war popup pauses the game until closed, unless it was already
     // paused. Online matches never pause.
@@ -394,6 +402,7 @@ export default function GameView({
         activeGids,
         wipedGids,
         conquered: ownership.conquered,
+        tint: ownership.tint,
     });
 
     // Strike lines for the open plan, from the same math as the real orders so they match.
@@ -431,6 +440,7 @@ export default function GameView({
         globe,
         battlePreview,
     });
+    visUnitsRef.current = visUnits;
     // Diplomacy map filter: recolor every nation by your standing (see useDiplomacyLayer).
     const diplomacy = useDiplomacyLayer(w, mySlot);
 
@@ -680,7 +690,7 @@ export default function GameView({
     const movingUnit = w.units.find((u) => u.id === moving);
     const selectedCity = w.cities.find((c) => c.id === selCity);
     // The readout hides when a popup, menu or placement is up, and for the selected unit.
-    // An open drawer doesn't hide it, since the map beside it still works.
+    // An open sheet doesn't hide it, since the map beside it still works.
     const warModal = !w.over && ((!net && hasWarPopup) || (net && !!allyOfferPop) || !!warAlert);
     const hoverMuted =
         !!placing ||
@@ -738,6 +748,7 @@ export default function GameView({
                 />
                 <PlacementGhost ref={ghostRef} placing={placing} moving={moving} w={w} globe={globe} />
                 <MapMarkers
+                    globe={globe}
                     selectedCity={selectedCity}
                     w={w}
                     mySlot={mySlot}
@@ -745,6 +756,7 @@ export default function GameView({
                     visUnits={visUnits}
                     unitHeading={unitHeading}
                     unitColor={unitColor}
+                    relation={relation}
                     labelOf={labelOf}
                     nationName={nationName}
                     selUnit={selUnit}
@@ -766,9 +778,14 @@ export default function GameView({
                     (it) => it.slot === mySlot || sensorsCover(mySensors, it.lng, it.lat),
                 )}
                 aircraft={visUnits.filter((u) => u.baseId && u.hp > 0 && (u.alt || 0) > 0.02)}
+                explosions={explosions}
                 tick={w.time}
             />
-            <CountryLabels map={mapRef.current} labels={labels} />
+            <CountryLabels
+                map={mapRef.current}
+                labels={labels}
+                makePlacer={() => labelPlacer(mapRef.current, visUnitsRef.current, hudBoxes())}
+            />
 
             {/* 1 Status strip. On desktop it is also the window's drag handle, so the plain
                 band stands in when it is hidden or moved. */}
@@ -781,10 +798,10 @@ export default function GameView({
                 origin="top center"
                 resizeDir={{x: 0, y: 1}}
                 clickThrough
-                edgeSnap={false}
+                spans={1024}
                 className="absolute inset-x-0 top-0 z-6"
                 contentClass="w-full"
-                tabAlign="center"
+                tabAlign="right"
             >
                 <StatusStrip
                     world={w}
@@ -797,145 +814,106 @@ export default function GameView({
                 />
             </AdjustablePanel>
 
-            {/* 3 Dock and its one drawer. Fixed furniture: the dock is the only
-                way into five of the six command screens, so neither moves. */}
-            {!hudHidden && (
-                <Dock
-                    panel={panel}
-                    keys={keys}
-                    onPanel={(id) => setPanel((p) => (p === id ? null : id))}
-                    onPause={onPause}
-                />
-            )}
-            {!hudHidden && panel && (
-                <Drawer label={DRAWER_LABEL[panel]}>
-                    {panel === "production" && (
-                        <ProductionPanel
-                            world={w}
-                            api={api}
-                            mySlot={mySlot}
-                            placing={placing}
-                            setPlacing={(t) => {
-                                setPlacing(t);
-                                setMoving(null);
-                                setSelUnit(null);
-                            }}
-                            onClose={() => setPanel(null)}
-                        />
-                    )}
-                    {panel === "battle" && (
-                        <BattlePlanPanel world={w} mySlot={mySlot} bp={bp} onClose={() => setPanel(null)} />
-                    )}
-                    {panel === "diplomacy" && (
-                        <DiplomacyPanel
-                            world={w}
-                            api={api}
-                            mySlot={mySlot}
-                            online={!!net}
-                            players={net?.players}
-                            onClose={() => setPanel(null)}
-                        />
-                    )}
-                    {panel === "nation" && (
-                        <NationPanel
-                            world={w}
-                            mySlot={mySlot}
-                            myNation={myNation}
-                            onFocus={goPin}
-                            onClose={() => setPanel(null)}
-                        />
-                    )}
-                    {panel === "goals" && (
-                        <GoalsPanel world={w} api={api} mySlot={mySlot} flash={flash} onClose={() => setPanel(null)} />
-                    )}
-                    {panel === "log" && (
-                        <LogPanel world={w} mySlot={mySlot} onFocus={goPin} onClose={() => setPanel(null)} />
-                    )}
-                </Drawer>
-            )}
-
-            {/* 2 Alerts, targeting prompt and last rejection. The lane moves right when a drawer
-                opens and stops before the objective tracker, so nothing overlaps. */}
+            {/* 2 Alerts, targeting prompt and last rejection. The lane runs between the tracker and the
+                selection card, so nothing overlaps. */}
             <div
                 className={cn(
-                    "absolute top-[66px] right-[372px] z-7 flex flex-col items-center gap-2 pointer-events-none",
-                    panel && !hudHidden ? "left-[480px]" : "left-[88px]",
+                    "absolute top-[60px] left-[332px] z-7 flex flex-col items-center gap-[6px] pointer-events-none",
+                    selectedUnit ? "right-[420px]" : "right-[332px]",
                 )}
             >
-                {!hudHidden && (
-                    <AlertStack
-                        world={w}
-                        api={api}
-                        mySlot={mySlot}
-                        onOpenPanel={setPanel}
-                        onOpenCountry={setCountryPopupSlot}
-                        flash={flash}
-                    />
-                )}
-                {eliminated && spectating && (
-                    <div className={PROMPT} role="status" aria-live="polite">
-                        <span className="text-dim">Spectating</span>
-                        <button className={miniButton()} onClick={onLeave}>
-                            Leave
-                        </button>
-                    </div>
-                )}
-                {moving && (
-                    <div className={PROMPT} role="status" aria-live="polite">
-                        {UNITS[movingUnit?.type]?.navalSpeed
-                            ? "Set sail: click an open-ocean destination."
-                            : UNITS[movingUnit?.type]?.landSpeed
-                              ? "March: click a land destination."
-                              : isSea(movingUnit?.type)
-                                ? "Relocating: click in your coastal waters."
-                                : "Relocating: click inside your territory, on land."}
-                        <button className={miniButton()} onClick={() => setMoving(null)}>
-                            Cancel
-                        </button>
-                    </div>
-                )}
-                {following && (
-                    <div className={PROMPT} role="status" aria-live="polite">
-                        Follow: click one of your ships to keep station on.
-                        <button className={miniButton()} onClick={() => setFollowing(null)}>
-                            Cancel
-                        </button>
-                    </div>
-                )}
-                {disembarkId && (
-                    <div className={PROMPT} role="status" aria-live="polite">
-                        Landing: click a coastal point inside your territory.
-                        <button className={miniButton()} onClick={() => setDisembarkId(null)}>
-                            Cancel
-                        </button>
-                    </div>
-                )}
-                {err && (
-                    <div
-                        className={cn(
-                            "bg-panel-2 border text-text py-[9px] px-[18px] text-[12.5px] backdrop-blur-[8px] motion-safe:animate-[dbPop_200ms_var(--ease-out)]",
-                            err.kind === "err" ? "border-danger" : "border-line-2",
-                        )}
-                        role="alert"
-                        aria-live={err.kind === "err" ? "assertive" : "polite"}
-                    >
-                        {err.msg}
-                    </div>
-                )}
+                <div ref={holdHUDBox} className="max-w-full flex flex-col items-center gap-[6px]">
+                    {!hudHidden && (
+                        <AlertStack
+                            world={w}
+                            api={api}
+                            mySlot={mySlot}
+                            onOpenPanel={setPanel}
+                            onOpenCountry={setCountryPopupSlot}
+                            flash={flash}
+                        />
+                    )}
+                    {eliminated && spectating && (
+                        <div className={PROMPT} role="status" aria-live="polite">
+                            <span className="text-dim">Spectating</span>
+                            <button className={miniButton()} onClick={onLeave}>
+                                Leave
+                            </button>
+                        </div>
+                    )}
+                    {placing && (
+                        <div className={PROMPT} role="status" aria-live="polite">
+                            <span>
+                                Placing <b className="font-semibold">{labelOf(placing, mySlot)}</b>: click{" "}
+                                {UNITS[placing].coastal
+                                    ? "your coastline"
+                                    : UNITS[placing].domain === "sea"
+                                      ? "your coastal waters"
+                                      : "your territory"}
+                                . Hold Shift to place several.
+                            </span>
+                            <button className={miniButton()} onClick={() => setPlacing(null)}>
+                                Cancel
+                            </button>
+                        </div>
+                    )}
+                    {moving && (
+                        <div className={PROMPT} role="status" aria-live="polite">
+                            {UNITS[movingUnit?.type]?.navalSpeed
+                                ? "Set sail: click an open-ocean destination."
+                                : UNITS[movingUnit?.type]?.landSpeed
+                                  ? "March: click a land destination."
+                                  : isSea(movingUnit?.type)
+                                    ? "Relocating: click in your coastal waters."
+                                    : "Relocating: click inside your territory, on land."}
+                            <button className={miniButton()} onClick={() => setMoving(null)}>
+                                Cancel
+                            </button>
+                        </div>
+                    )}
+                    {following && (
+                        <div className={PROMPT} role="status" aria-live="polite">
+                            Follow: click one of your ships to keep station on.
+                            <button className={miniButton()} onClick={() => setFollowing(null)}>
+                                Cancel
+                            </button>
+                        </div>
+                    )}
+                    {disembarkId && (
+                        <div className={PROMPT} role="status" aria-live="polite">
+                            Landing: click a coastal point inside your territory.
+                            <button className={miniButton()} onClick={() => setDisembarkId(null)}>
+                                Cancel
+                            </button>
+                        </div>
+                    )}
+                    {err && (
+                        <div
+                            className={cn(
+                                "bg-panel-2 border text-text py-[9px] px-[18px] text-[13px] motion-safe:animate-[dbPop_200ms_var(--ease-out)]",
+                                err.kind === "err" ? "border-danger" : "border-line-2",
+                            )}
+                            role="alert"
+                            aria-live={err.kind === "err" ? "assertive" : "polite"}
+                        >
+                            {err.msg}
+                        </div>
+                    )}
+                </div>
             </div>
 
-            {/* 4 The right column: the objective tracker over the player's pins. */}
-            <div className="absolute top-[66px] right-4 z-5 flex flex-col items-end gap-2">
+            {/* 4 The top left column: the objective tracker over the player's pins. */}
+            <div className="absolute top-[60px] left-4 z-5 flex flex-col items-start gap-2">
                 {!hudHidden && (
                     <AdjustablePanel
                         panel={hud.tracker}
                         onChange={(p) => setHud("tracker", p)}
                         onReset={() => resetHudPanel("tracker")}
                         label="Objective Tracker"
-                        origin="top right"
-                        resizeDir={{x: -1, y: 1}}
+                        origin="top left"
+                        resizeDir={{x: 1, y: 1}}
                         className="relative"
-                        tabAlign="right"
+                        tabAlign="left"
                     >
                         <ObjectiveTracker world={w} mySlot={mySlot} onOpenGoals={() => setPanel("goals")} />
                     </AdjustablePanel>
@@ -947,41 +925,137 @@ export default function GameView({
                 />
             </div>
 
-            {/* 5 Command deck: the stockpile, the hotbar, and what the line is
-                turning out. It owns the bottom band right of the drawer. */}
-            {!hudHidden && (
-                <AdjustablePanel
-                    panel={hud.deck}
-                    onChange={(p) => setHud("deck", p)}
-                    onReset={() => resetHudPanel("deck")}
-                    label="Command Deck"
-                    origin="bottom center"
-                    resizeDir={{x: 0, y: -1}}
-                    className="absolute left-[480px] right-[440px] bottom-4 z-5 max-[1919px]:right-4"
-                    contentClass="w-full"
-                    tabAlign="center"
+            {/* 5 The command area, bottom center: the deck (stockpile and hotbar) on the command bar, and the one
+                sheet that opens above them. The sheet steps aside for the selection card, and for match chat. */}
+            {!hudHidden && panel && (
+                <div
+                    className={cn(
+                        "absolute bottom-[150px] z-6 flex justify-center pointer-events-none",
+                        net ? "left-[332px]" : selectedUnit ? "left-4" : "left-[72px]",
+                        selectedUnit ? "right-[420px]" : net ? "right-[332px]" : "right-[72px]",
+                    )}
                 >
-                    <CommandDeck world={w} mySlot={mySlot} myNation={myNation} placing={placing} onPlace={armPlacing} />
-                </AdjustablePanel>
+                    <Drawer
+                        label={DRAWER_LABEL[panel]}
+                        wide={panel === "production" || panel === "nation"}
+                        short={panel === "production"}
+                        hidden={!!placing}
+                    >
+                        {panel === "production" && (
+                            <ProductionPanel
+                                world={w}
+                                api={api}
+                                mySlot={mySlot}
+                                placing={placing}
+                                setPlacing={(t) => {
+                                    setPlacing(t);
+                                    setMoving(null);
+                                    setSelUnit(null);
+                                }}
+                                onClose={() => setPanel(null)}
+                            />
+                        )}
+                        {panel === "battle" && (
+                            <BattlePlanPanel world={w} mySlot={mySlot} bp={bp} onClose={() => setPanel(null)} />
+                        )}
+                        {panel === "diplomacy" && (
+                            <DiplomacyPanel
+                                world={w}
+                                api={api}
+                                mySlot={mySlot}
+                                online={!!net}
+                                players={net?.players}
+                                onClose={() => setPanel(null)}
+                            />
+                        )}
+                        {panel === "nation" && (
+                            <NationPanel
+                                world={w}
+                                mySlot={mySlot}
+                                myNation={myNation}
+                                onFocus={goPin}
+                                onClose={() => setPanel(null)}
+                            />
+                        )}
+                        {panel === "goals" && (
+                            <GoalsPanel
+                                world={w}
+                                api={api}
+                                mySlot={mySlot}
+                                flash={flash}
+                                onClose={() => setPanel(null)}
+                            />
+                        )}
+                        {panel === "log" && (
+                            <LogPanel world={w} mySlot={mySlot} onFocus={goPin} onClose={() => setPanel(null)} />
+                        )}
+                    </Drawer>
+                </div>
+            )}
+            {!hudHidden && (
+                <div className="absolute left-1/2 -translate-x-1/2 bottom-3 z-5 w-(--db-bar) flex flex-col gap-[6px] pointer-events-none">
+                    <AdjustablePanel
+                        panel={hud.deck}
+                        onChange={(p) => setHud("deck", p)}
+                        onReset={() => resetHudPanel("deck")}
+                        label="Command Deck"
+                        origin="bottom center"
+                        resizeDir={{x: 0, y: -1}}
+                        className="relative"
+                        contentClass="w-full"
+                        tabAlign="center"
+                    >
+                        <CommandDeck
+                            world={w}
+                            mySlot={mySlot}
+                            myNation={myNation}
+                            placing={placing}
+                            onPlace={armPlacing}
+                        />
+                    </AdjustablePanel>
+                    <Dock
+                        panel={panel}
+                        keys={keys}
+                        onPanel={(id) => setPanel((p) => (p === id ? null : id))}
+                        onPause={onPause}
+                    />
+                </div>
             )}
 
-            {/* 9 The corner log: the last three events. The Log drawer holds the rest. */}
-            <AdjustablePanel
-                panel={hud.log}
-                onChange={(p) => setHud("log", p)}
-                onReset={() => resetHudPanel("log")}
-                label="Event Log"
-                origin="bottom left"
-                resizeDir={{x: 1, y: -1}}
-                className="absolute left-[88px] bottom-4 z-5"
-                tabAlign="left"
-            >
-                <EventLog world={w} mySlot={mySlot} />
-            </AdjustablePanel>
+            {/* 9 The bottom left column: match chat over the last three events. The Log screen holds the rest.
+                Chat stays after the war ends so players can still talk on the outcome screen. */}
+            <div className="absolute left-4 bottom-3 z-6 flex flex-col items-start gap-3 pointer-events-none">
+                {net && (
+                    <AdjustablePanel
+                        panel={hud.comms}
+                        onChange={(p) => setHud("comms", p)}
+                        onReset={() => resetHudPanel("comms")}
+                        label="Comms"
+                        origin="bottom left"
+                        resizeDir={{x: 1, y: -1}}
+                        className="relative"
+                        tabAlign="left"
+                    >
+                        <ChatBox net={net} mySlot={mySlot} overlayOpen={overlayOpen} />
+                    </AdjustablePanel>
+                )}
+                <AdjustablePanel
+                    panel={hud.log}
+                    onChange={(p) => setHud("log", p)}
+                    onReset={() => resetHudPanel("log")}
+                    label="Event Log"
+                    origin="bottom left"
+                    resizeDir={{x: 1, y: -1}}
+                    className="relative"
+                    tabAlign="left"
+                >
+                    <EventLog world={w} mySlot={mySlot} />
+                </AdjustablePanel>
+            </div>
 
-            {/* 7 Layer row and HUD hub. The hub is outside the movable panels so it stays when
-                they are hidden; both move above the deck on narrow windows. */}
-            <div className="absolute right-4 bottom-4 z-6 flex items-end gap-2 max-[1919px]:bottom-[128px]">
+            {/* 7 Layer column and HUD hub, bottom right. The hub is outside the movable panels so it stays when
+                they are hidden. */}
+            <div className="absolute right-4 bottom-3 z-6 flex flex-col items-end gap-[6px]">
                 <AdjustablePanel
                     panel={hud.layers}
                     onChange={(p) => setHud("layers", p)}
@@ -1038,22 +1112,6 @@ export default function GameView({
                 teamColor={teamColor}
             />
 
-            {/* Online chat. It stays after the war ends so players can still talk on the
-                outcome screen. */}
-            {net && (
-                <AdjustablePanel
-                    panel={hud.comms}
-                    onChange={(p) => setHud("comms", p)}
-                    onReset={() => resetHudPanel("comms")}
-                    label="Comms"
-                    origin="bottom right"
-                    resizeDir={{x: -1, y: -1}}
-                    className="absolute bottom-[72px] right-4 z-6 max-[1919px]:bottom-[184px]"
-                    tabAlign="right"
-                >
-                    <ChatBox net={net} mySlot={mySlot} overlayOpen={overlayOpen} />
-                </AdjustablePanel>
-            )}
             {!w.over && !net && hasWarPopup && <WarOutcomeModal world={w} api={api} />}
             {!w.over && net && allyOfferPop && <WarOutcomeModal world={w} api={api} pop={allyOfferPop} />}
             {/* War-declaration heads-up, behind any offer/outcome modal so only one shows. */}

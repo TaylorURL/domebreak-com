@@ -129,7 +129,7 @@ export default function FriendsPanel({onClose, presence, partyCtl}) {
               ? `Last online ${relTime(friend.other.last_seen)}`
               : "Offline";
         return (
-            <span className="flex items-center gap-1.5 text-[11px] text-dim mt-[3px]">
+            <span className="flex items-center gap-1.5 text-[12px] text-dim mt-[3px]">
                 <span className={cn("db-led", online ? "db-led-ok" : "text-line")} />
                 <span className="truncate">{text}</span>
             </span>
@@ -154,7 +154,7 @@ export default function FriendsPanel({onClose, presence, partyCtl}) {
         const isLeader = party.leader === meId;
         const me = members.find((m) => m.user_id === meId);
         return (
-            <div className="px-[10px] py-2 bg-bg-2 border border-line">
+            <div className="px-[10px] py-2 bg-bg-2 border border-line rounded-sm">
                 <div role="list" aria-labelledby="db-party-roster-h">
                     {members.map((m) => (
                         <div
@@ -292,7 +292,7 @@ export default function FriendsPanel({onClose, presence, partyCtl}) {
                 </div>
                 <div aria-live="assertive">
                     {addErr && (
-                        <p className="text-danger bg-[rgba(224,87,79,0.12)] border border-danger px-3 py-2 text-[12.5px] mt-[10px] mb-0">
+                        <p className="text-danger bg-[rgba(224,87,79,0.12)] border border-danger px-3 py-2 text-[13px] mt-[10px] mb-0 rounded-sm">
                             {addErr}
                         </p>
                     )}
@@ -312,7 +312,7 @@ export default function FriendsPanel({onClose, presence, partyCtl}) {
                 {/* Loading and the empty roster sit where the friends list will, in
                     a box of their own, rather than flush under the party button. */}
                 {(loading || friends.length === 0) && (
-                    <p className="mt-4 mb-0 px-3 py-4 bg-bg-2 border border-line text-[12.5px] leading-[1.5] text-dim text-center">
+                    <p className="mt-4 mb-0 px-3 py-4 bg-bg-2 border border-line text-[13px] leading-[1.5] text-dim text-center rounded-sm">
                         {loading ? "Loading allies…" : "No allies yet. Add a commander by name."}
                     </p>
                 )}
@@ -328,7 +328,7 @@ export default function FriendsPanel({onClose, presence, partyCtl}) {
                                 return (
                                     <div
                                         key={f.id}
-                                        className="flex items-center justify-between gap-2 px-[10px] py-2 bg-bg-2 border border-line mt-[6px] motion-safe:animate-[dbRowIn_220ms_var(--ease-out)_both]"
+                                        className="flex items-center justify-between gap-2 px-[10px] py-2 bg-bg-2 border border-line mt-[6px] motion-safe:animate-[dbRowIn_220ms_var(--ease-out)_both] rounded-sm"
                                         role="listitem"
                                         aria-label={`${uname}, incoming request`}
                                     >
@@ -371,7 +371,7 @@ export default function FriendsPanel({onClose, presence, partyCtl}) {
                                 return (
                                     <div
                                         key={f.id}
-                                        className="flex items-center justify-between gap-2 px-[10px] py-2 bg-bg-2 border border-line mt-[6px] motion-safe:animate-[dbRowIn_220ms_var(--ease-out)_both]"
+                                        className="flex items-center justify-between gap-2 px-[10px] py-2 bg-bg-2 border border-line mt-[6px] motion-safe:animate-[dbRowIn_220ms_var(--ease-out)_both] rounded-sm"
                                         role="listitem"
                                         aria-label={`${uname}, pending request`}
                                     >
@@ -417,7 +417,7 @@ export default function FriendsPanel({onClose, presence, partyCtl}) {
                                 return (
                                     <div
                                         key={f.id}
-                                        className="flex items-center justify-between gap-2 px-[10px] py-2 bg-bg-2 border border-line mt-[6px] motion-safe:animate-[dbRowIn_220ms_var(--ease-out)_both]"
+                                        className="flex items-center justify-between gap-2 px-[10px] py-2 bg-bg-2 border border-line mt-[6px] motion-safe:animate-[dbRowIn_220ms_var(--ease-out)_both] rounded-sm"
                                         role="listitem"
                                         aria-label={`${uname}, ${online ? "online" : "offline"}`}
                                     >

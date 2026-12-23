@@ -1,28 +1,38 @@
-// The map is grey; color appears only when it means something. Allies and sensor rings
-// are pale blue, and enemies are red.
+// Everything the war draws on the planet. The player is blue and white, allies and sensor rings pale blue,
+// enemies red, and nobody else is lit.
 import {Layer, Source} from "react-map-gl/maplibre";
 import {vitPaint} from "../../../../utils/vitality/VitalityUtility.js";
 import RadarPulse from "./RadarPulse.jsx";
 
 const REGIONS_URL = `pmtiles://${typeof window !== "undefined" ? window.location.origin : ""}/assets/regions.pmtiles`;
-// The colors have their own alpha, so this curve only fades the tint as the camera zooms in.
-const COUNTRY_TINT_OPACITY = ["interpolate", ["linear"], ["zoom"], 2, 1, 3.4, 0.82, 5, 0];
 // Controlled-territory tint: strong enough to read the controller at the whole-earth
 // view, easing off as you zoom in and the real relief takes over.
-const REGION_OWNER_OPACITY = ["interpolate", ["linear"], ["zoom"], 2, 0.62, 4, 0.46, 5.5, 0.28];
+const REGION_OWNER_OPACITY = ["interpolate", ["linear"], ["zoom"], 2, 0.42, 4, 0.36, 5.5, 0.28];
 const REGION_OWNER_LINE_WIDTH = ["interpolate", ["linear"], ["zoom"], 2, 0.6, 6, 1.4];
 // Diplomacy filter tint: strong when zoomed out, fading as the camera zooms in.
-const REGION_DIPLO_OPACITY = ["interpolate", ["linear"], ["zoom"], 2, 0.78, 4, 0.6, 6, 0.38];
-// Literal colors, since MapLibre can't read CSS variables. The map avoids the UI's blue
-// accent because blue means an ally there.
+const REGION_DIPLO_OPACITY = ["interpolate", ["linear"], ["zoom"], 2, 0.62, 4, 0.52, 6, 0.36];
+// Literal colors, since MapLibre can't read CSS variables.
 const WHITE = "#ffffff";
 // The dim grey, same source: a bordering neutral city rings in it, so a city you
 // could march on reads apart from one of your own without taking a colour.
-const DIM = "#a3a3a3";
+const DIM = "#b1bccd";
 // Hostile and danger.
 const RED = "#e0574f";
 // The ground everything is drawn over.
-const INK = "#000000";
+const INK = "#04060b";
+// Hides the plain border under the lit ones' glow at world zoom and keeps it slim close in.
+const EDGE_WIDTH = ["interpolate", ["linear"], ["zoom"], 2, 0.5, 4, 0.7, 6, 1, 8, 1.8];
+// Kept faint far out, where the islands and inlets of a broken coast would add up to one bright smear.
+const EDGE_OPACITY = ["interpolate", ["linear"], ["zoom"], 2, 0.36, 4, 0.32, 6, 0.42, 8, 0.8];
+const GLOW_WIDTH = ["interpolate", ["linear"], ["zoom"], 2, 2.5, 4, 6, 6, 10, 8, 16];
+// The player's own rings are drawn a little bluer than their white badges, so rings and badges don't mix.
+const RING_COLOR = ["match", ["get", "color"], WHITE, "#8fb4ff", ["get", "color"]];
+
+// A circle radius from the smallest town to the largest city, half that at world zoom.
+const bySize = (small, large) => {
+    const r = ["+", small, ["*", ["get", "size"], large - small]];
+    return ["interpolate", ["linear"], ["zoom"], 2, ["*", r, 0.5], 4.5, r, 7, ["*", r, 1.5]];
+};
 
 export default function MapLayers({
     layers,
@@ -50,19 +60,34 @@ export default function MapLayers({
 }) {
     return (
         <>
-            {/* Recolors WorldMap.jsx's `country-tint` layer. It hides by opacity, not by
-                unmounting, so the layers placed relative to it stay. */}
-            <Layer
-                id="country-tint"
-                type="fill"
-                source="countries"
-                source-layer="countries"
-                beforeId="country-line"
-                paint={{
-                    "fill-color": ownership.tint,
-                    "fill-opacity": layers.countries ? COUNTRY_TINT_OPACITY : 0,
-                }}
-            />
+            {/* The nations in the war, their borders lit in the color of where they stand. */}
+            {layers.countries && (
+                <Layer
+                    id="nation-glow"
+                    type="line"
+                    source="countries"
+                    source-layer="countries"
+                    filter={["in", ["get", "GID_0"], ["literal", ownership.edge.ids]]}
+                    layout={{"line-join": "round", "line-sort-key": ownership.edge.order}}
+                    paint={{
+                        "line-color": ownership.edge.color,
+                        "line-width": GLOW_WIDTH,
+                        "line-blur": GLOW_WIDTH,
+                        "line-opacity": ["interpolate", ["linear"], ["zoom"], 2, 0.1, 4, 0.08, 6, 0.08, 8, 0.3],
+                    }}
+                />
+            )}
+            {layers.countries && (
+                <Layer
+                    id="nation-edge"
+                    type="line"
+                    source="countries"
+                    source-layer="countries"
+                    filter={["in", ["get", "GID_0"], ["literal", ownership.edge.ids]]}
+                    layout={{"line-join": "round", "line-sort-key": ownership.edge.order}}
+                    paint={{"line-color": ownership.edge.color, "line-width": EDGE_WIDTH, "line-opacity": EDGE_OPACITY}}
+                />
+            )}
             <Source id="db-regions" type="vector" url={REGIONS_URL}>
                 {/* Captured land, drawn under the borders so they stay visible. */}
                 {layers.countries && (
@@ -102,8 +127,8 @@ export default function MapLayers({
                         source-layer="regions"
                         paint={{
                             "line-color": WHITE,
-                            "line-opacity": 0.12,
-                            "line-width": 0.5,
+                            "line-opacity": 0.22,
+                            "line-width": 0.6,
                         }}
                     />
                 )}
@@ -112,7 +137,7 @@ export default function MapLayers({
                     type="line"
                     source-layer="regions"
                     filter={["==", ["get", "GID_0"], hoveredGid || "__none__"]}
-                    paint={{"line-color": WHITE, "line-opacity": 0.6, "line-width": 1}}
+                    paint={{"line-color": "#cfe0ff", "line-opacity": 0.38, "line-width": 1}}
                 />
             </Source>
             {layers.pop && (
@@ -124,21 +149,21 @@ export default function MapLayers({
                             "heatmap-weight": ["get", "wt"],
                             "heatmap-intensity": 1.1,
                             "heatmap-radius": ["interpolate", ["linear"], ["zoom"], 1, 8, 6, 42],
-                            "heatmap-opacity": 0.75,
+                            "heatmap-opacity": 0.8,
                             "heatmap-color": [
                                 "interpolate",
                                 ["linear"],
                                 ["heatmap-density"],
                                 0,
-                                "rgba(0,0,0,0)",
-                                0.2,
-                                "#3a3a3a",
-                                0.45,
-                                "#6e6e6e",
+                                "rgba(43,100,240,0)",
+                                0.15,
+                                "rgba(43,100,240,0.4)",
+                                0.4,
+                                "#3d76ff",
                                 0.7,
-                                "#adadad",
+                                "#9ecbff",
                                 1,
-                                "#f4f4f4",
+                                "#ffffff",
                             ],
                         }}
                     />
@@ -150,9 +175,9 @@ export default function MapLayers({
                         id="backdrop-cities"
                         type="circle"
                         paint={{
-                            "circle-radius": ["case", ["==", ["get", "cap"], 1], 2.3, 1.3],
-                            "circle-color": "#5e5e5e",
-                            "circle-opacity": 0.5,
+                            "circle-radius": ["case", ["==", ["get", "cap"], 1], 2, 1.1],
+                            "circle-color": "#dbe4f2",
+                            "circle-opacity": 0.45,
                         }}
                     />
                 </Source>
@@ -160,14 +185,18 @@ export default function MapLayers({
             {layers.radar && (
                 <Source id="radar-src" type="geojson" data={radarFC}>
                     {/* Subtle covered-area tint under the ring. */}
-                    <Layer id="radar-fill" type="fill" paint={{"fill-color": ["get", "color"], "fill-opacity": 0.05}} />
+                    <Layer
+                        id="radar-fill"
+                        type="fill"
+                        paint={{"fill-color": ["get", "color"], "fill-opacity": 0.025}}
+                    />
                     <Layer
                         id="radar-cov"
                         type="line"
                         paint={{
                             "line-color": ["get", "color"],
-                            "line-opacity": 0.4,
-                            "line-width": 0.9,
+                            "line-opacity": 0.38,
+                            "line-width": 1,
                             "line-dasharray": [3, 3],
                         }}
                     />
@@ -177,15 +206,11 @@ export default function MapLayers({
             {layers.radar && <RadarPulse emitters={radarEmitters} globe={globe} />}
             {layers.defense && (
                 <Source id="defall-src" type="geojson" data={defenseFC}>
-                    <Layer
-                        id="defall-fill"
-                        type="fill"
-                        paint={{"fill-color": ["get", "color"], "fill-opacity": 0.05}}
-                    />
+                    <Layer id="defall-fill" type="fill" paint={{"fill-color": RING_COLOR, "fill-opacity": 0.045}} />
                     <Layer
                         id="defall-line"
                         type="line"
-                        paint={{"line-color": ["get", "color"], "line-opacity": 0.4, "line-width": 0.8}}
+                        paint={{"line-color": RING_COLOR, "line-opacity": 0.42, "line-width": 1}}
                     />
                 </Source>
             )}
@@ -196,7 +221,7 @@ export default function MapLayers({
                     filter={["!=", ["get", "radar"], 1]}
                     paint={{
                         "fill-color": ["get", "color"],
-                        "fill-opacity": ["case", ["==", ["get", "sel"], 1], 0.1, 0.05],
+                        "fill-opacity": ["case", ["==", ["get", "sel"], 1], 0.05, 0.04],
                     }}
                 />
                 <Layer
@@ -337,8 +362,8 @@ export default function MapLayers({
                     id="fallout-haze"
                     type="fill"
                     paint={{
-                        "fill-color": "#8a8a8a",
-                        "fill-opacity": ["*", ["get", "intensity"], 0.16],
+                        "fill-color": "#b1bccd",
+                        "fill-opacity": ["*", ["get", "intensity"], 0.13],
                     }}
                 />
                 <Layer
@@ -348,7 +373,7 @@ export default function MapLayers({
                         "line-color": DIM,
                         "line-width": 1,
                         "line-dasharray": [2, 2],
-                        "line-opacity": ["*", ["get", "intensity"], 0.5],
+                        "line-opacity": ["*", ["get", "intensity"], 0.7],
                     }}
                 />
             </Source>
@@ -374,19 +399,52 @@ export default function MapLayers({
                 />
             </Source>
             <Source id="live-src" type="geojson" data={liveFC}>
-                {/* Destroyed city: a black crater inside a red scar ring, drawn
-                    larger than a live city so a ruin reads unmistakably at map scale. */}
+                {/* A dead city: scorched ground, a ring of embers still burning, and a black hole where
+                    the lights were. */}
+                <Layer
+                    id="live-city-scorch"
+                    type="circle"
+                    filter={["==", ["get", "dead"], 1]}
+                    paint={{
+                        "circle-radius": bySize(15, 24),
+                        "circle-color": INK,
+                        "circle-blur": 0.75,
+                        "circle-opacity": 0.85,
+                    }}
+                />
+                <Layer
+                    id="live-city-ember"
+                    type="circle"
+                    filter={["==", ["get", "dead"], 1]}
+                    paint={{
+                        "circle-radius": bySize(9, 14),
+                        "circle-color": RED,
+                        "circle-blur": 0.9,
+                        "circle-opacity": 0.8,
+                    }}
+                />
                 <Layer
                     id="live-city-ruin"
                     type="circle"
                     filter={["==", ["get", "dead"], 1]}
                     paint={{
-                        "circle-radius": ["case", ["==", ["get", "cap"], 1], 9, 7],
-                        "circle-color": "#0a0a0a",
-                        "circle-opacity": 0.88,
+                        "circle-radius": bySize(3.4, 5.4),
+                        "circle-color": INK,
+                        "circle-opacity": 0.95,
                         "circle-stroke-color": RED,
-                        "circle-stroke-width": 1.6,
-                        "circle-stroke-opacity": 0.85,
+                        "circle-stroke-width": 1.5,
+                    }}
+                />
+                {/* The light a living city throws, in its owner's color and as wide as it is big. */}
+                <Layer
+                    id="live-city-glow"
+                    type="circle"
+                    filter={["==", ["get", "dead"], 0]}
+                    paint={{
+                        "circle-radius": bySize(7, 17),
+                        "circle-color": ["match", ["get", "color"], WHITE, "#6f9bff", ["get", "color"]],
+                        "circle-blur": 1,
+                        "circle-opacity": 0.55,
                     }}
                 />
                 {/* A damaged city gets a ring that grows thicker and redder as its health
@@ -396,7 +454,7 @@ export default function MapLayers({
                     type="circle"
                     filter={["<", ["get", "vit"], 0.999]}
                     paint={{
-                        "circle-radius": ["case", ["==", ["get", "cap"], 1], 8, 6],
+                        "circle-radius": bySize(5.5, 8.5),
                         "circle-color": "rgba(0,0,0,0)",
                         "circle-stroke-width": ["interpolate", ["linear"], ["get", "vit"], 0, 3, 1, 0.6],
                         "circle-stroke-color": vitPaint(),
@@ -406,27 +464,13 @@ export default function MapLayers({
                 <Layer
                     id="live-cities"
                     type="circle"
+                    filter={["==", ["get", "dead"], 0]}
                     paint={{
-                        "circle-radius": ["case", ["==", ["get", "cap"], 1], 5, 3],
+                        "circle-radius": bySize(1.9, 4.4),
                         "circle-color": ["get", "color"],
-                        // Own cities ring white, neutral cities the player can take ring dim
-                        // grey, and the rest match the ground.
-                        "circle-stroke-color": [
-                            "case",
-                            ["==", ["get", "mine"], 1],
-                            WHITE,
-                            ["==", ["get", "neutral"], 1],
-                            DIM,
-                            INK,
-                        ],
-                        "circle-stroke-width": [
-                            "case",
-                            ["==", ["get", "mine"], 1],
-                            1.4,
-                            ["==", ["get", "neutral"], 1],
-                            1.1,
-                            0.6,
-                        ],
+                        // A neutral city the player can take rings dim; the rest match the ground.
+                        "circle-stroke-color": ["case", ["==", ["get", "neutral"], 1], DIM, INK],
+                        "circle-stroke-width": ["case", ["==", ["get", "neutral"], 1], 1.1, 0.8],
                     }}
                 />
             </Source>

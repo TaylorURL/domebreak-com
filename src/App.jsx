@@ -690,7 +690,7 @@ export default function App() {
             )}
             {netStatus === "rejoining" && screen === "playing" && (
                 <div
-                    className="fixed top-16 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2.5 px-4 py-2 border border-line bg-panel-2 text-[13px] text-text"
+                    className="fixed bottom-[156px] left-1/2 -translate-x-1/2 z-40 flex items-center gap-2.5 px-4 py-2 border border-line bg-panel-2 text-[13px] text-text rounded-sm"
                     role="status"
                 >
                     <span className="db-led db-led-warn" />

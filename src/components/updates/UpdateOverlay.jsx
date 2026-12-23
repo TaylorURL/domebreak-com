@@ -59,12 +59,12 @@ export default function UpdateOverlay({currentVersion, latestVersion, forced = f
     const canDismiss = forced ? phase === "error" || !canSelfUpdate : !busy;
     return (
         <div
-            className="fixed inset-0 z-50 grid place-items-center p-6 bg-[rgba(0,0,0,0.76)] backdrop-blur-[6px] pointer-events-auto"
+            className="fixed inset-0 z-50 grid place-items-center p-6 bg-[rgba(0,0,0,0.76)] pointer-events-auto"
             role="dialog"
             aria-modal="true"
             aria-labelledby="db-update-title"
         >
-            <div className="relative w-[min(520px,94vw)] grid gap-3 px-7 py-[24px] border border-line bg-panel-2 text-text motion-safe:animate-[dbPop_220ms_var(--ease-out)]">
+            <div className="relative w-[min(520px,94vw)] grid gap-3 px-7 py-[24px] border border-line bg-panel-2 text-text motion-safe:animate-[dbPop_220ms_var(--ease-out)] rounded-sm">
                 <div id="db-update-title" className="text-[20px] font-semibold tracking-[-0.01em] text-center">
                     {forced ? "Update Required" : "Update Available"}
                 </div>

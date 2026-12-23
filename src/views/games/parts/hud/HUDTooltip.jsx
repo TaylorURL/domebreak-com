@@ -183,7 +183,7 @@ export default function HUDTooltip({
                         {label}
                         {hint && <kbd className="db-kbd ml-auto">{hint}</kbd>}
                     </span>
-                    {detail && <span className="block mt-[2px] text-[11px] leading-[1.35] text-faint">{detail}</span>}
+                    {detail && <span className="block mt-[2px] text-[12px] leading-[1.35] text-faint">{detail}</span>}
                 </HudFloat>
             )}
         </>

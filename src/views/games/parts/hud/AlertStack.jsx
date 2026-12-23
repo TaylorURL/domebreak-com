@@ -9,8 +9,6 @@ import {plural} from "../../../../utils/formatting/FormatUtility.js";
 
 // How long the end-of-grace card stays up before it retires itself.
 const GRACE_END_MS = 6000;
-// The stack never grows past three cards; anything further down waits.
-const MAX_CARDS = 3;
 
 // hh:mm:ss countdown, fixed width so the seconds tick without the label moving.
 function formatHms(sec) {
@@ -34,21 +32,17 @@ function nameList(names) {
 function Alert({tone, icon, title, body, action, onDismiss, dismissLabel}) {
     return (
         <div
-            className="relative flex items-center gap-[14px] pl-[18px] pr-[14px] py-3 bg-panel border border-line backdrop-blur-[10px] pointer-events-auto motion-safe:animate-[dbPop_200ms_var(--ease-out)]"
+            className={cn(
+                "relative flex items-center gap-3 pl-[14px] pr-2 py-[9px] bg-panel border rounded-lg pointer-events-auto motion-safe:animate-[dbPop_200ms_var(--ease-out)]",
+                tone === "danger" ? "border-red" : "border-line-2",
+            )}
             role={tone === "danger" ? "alert" : "status"}
             aria-live={tone === "danger" ? "assertive" : "polite"}
         >
-            <i
-                className={cn(
-                    "absolute -left-px -top-px -bottom-px w-[3px]",
-                    tone === "danger" ? "bg-red" : "bg-accent",
-                )}
-                aria-hidden="true"
-            />
-            <Icon name={icon} size={24} className={cn("flex-none", tone === "danger" ? "text-red" : "text-text")} />
+            <Icon name={icon} size={20} className={cn("flex-none", tone === "danger" ? "text-red" : "text-text")} />
             <div className="flex-1 min-w-0">
-                <b className="block text-[13.5px] font-semibold leading-tight">{title}</b>
-                <span className="block mt-px text-[12.5px] leading-snug text-dim">{body}</span>
+                <b className="block text-[13px] font-semibold leading-tight">{title}</b>
+                <span className="block mt-[2px] text-[12px] leading-snug text-dim">{body}</span>
             </div>
             {action}
             <button
@@ -64,10 +58,23 @@ function Alert({tone, icon, title, body, action, onDismiss, dismissLabel}) {
     );
 }
 
-// A card leaves when its problem ends or the player dismisses it.
+// What is left of the leadership card once it is dismissed: the order that saves the player's leaders stays one
+// click away for as long as they are exposed.
+function ShelterLine({children}) {
+    return (
+        <div className="self-center flex items-center gap-3 pl-[14px] pr-2 py-[6px] bg-panel border border-line-2 rounded-lg pointer-events-auto">
+            <Icon name="crown" size={16} className="flex-none text-text" />
+            <span className="text-[13px]">Leadership is exposed</span>
+            {children}
+        </div>
+    );
+}
+
+// A card leaves when its problem ends or the player dismisses it. A dismissal lasts only as long as the problem
+// it was for, so the next one always shows.
 export default function AlertStack({world, api, mySlot, onOpenPanel, onOpenCountry, flash}) {
     const [dismissed, setDismissed] = useState({});
-    const drop = (key) => setDismissed((d) => ({...d, [key]: true}));
+    const drop = (...keys) => setDismissed((d) => ({...d, ...Object.fromEntries(keys.map((k) => [k, true]))}));
 
     const lead = leadershipStatus(world, mySlot);
     const me = world.nations.find((n) => n.slot === mySlot);
@@ -100,16 +107,28 @@ export default function AlertStack({world, api, mySlot, onOpenPanel, onOpenCount
 
     const cards = [];
 
-    // War. Keyed on the enemy roll, so a fresh declaration raises the card again
-    // after the last one was dismissed.
-    const warKey = `war:${enemies
-        .map((n) => n.slot)
-        .sort((a, b) => a - b)
-        .join(",")}`;
-    if (enemies.length && !dismissed[warKey]) {
+    // Dismissed enemy by enemy, so a fresh declaration raises the card again.
+    const warKeys = enemies.map((n) => `war:${n.slot}`);
+    const leadKey = !lead
+        ? null
+        : lead.atWar && lead.exposed && lead.mode !== "shelter"
+          ? "lead:exposed"
+          : !lead.atWar && lead.sheltered > 0 && lead.mode !== "release"
+            ? "lead:home"
+            : null;
+    const current = [...warKeys, leadKey, graceOn && "grace"].filter(Boolean).join();
+    useEffect(() => {
+        const keep = new Set(current.split(","));
+        setDismissed((d) => {
+            const left = Object.keys(d).filter((k) => keep.has(k));
+            return left.length === Object.keys(d).length ? d : Object.fromEntries(left.map((k) => [k, true]));
+        });
+    }, [current]);
+
+    if (warKeys.some((k) => !dismissed[k])) {
         cards.push(
             <Alert
-                key={warKey}
+                key="war"
                 tone="danger"
                 icon="alert"
                 title="War declared"
@@ -143,7 +162,7 @@ export default function AlertStack({world, api, mySlot, onOpenPanel, onOpenCount
                     </button>
                 }
                 dismissLabel="Dismiss the war alert"
-                onDismiss={() => drop(warKey)}
+                onDismiss={() => drop(...warKeys)}
             />,
         );
     }
@@ -151,10 +170,7 @@ export default function AlertStack({world, api, mySlot, onOpenPanel, onOpenCount
     // Leadership. Exposed during a war is the alarm; sheltered in peacetime is
     // the standing offer to bring them home.
     if (lead) {
-        const sheltering = lead.mode === "shelter";
-        const releasing = lead.mode === "release";
-        const exposed = lead.atWar && lead.exposed && !sheltering;
-        const homeable = !lead.atWar && lead.sheltered > 0 && !releasing;
+        const exposed = leadKey === "lead:exposed";
         const where = lead.sites.length
             ? lead.sites.slice(0, 3).join(", ") +
               (lead.sites.length > 3
@@ -167,8 +183,22 @@ export default function AlertStack({world, api, mySlot, onOpenPanel, onOpenCount
               ? "Build an Airstrip to fly the airlift."
               : null;
         const canShelter = !infra && lead.exposed;
-        const leadKey = exposed ? "lead:exposed" : homeable ? "lead:home" : null;
-        if (leadKey && !dismissed[leadKey]) {
+        const shelter = (
+            <button
+                type="button"
+                className={cn(
+                    button({variant: canShelter ? "primary" : "default"}),
+                    "flex-none h-7 px-[10px] text-[12px]",
+                )}
+                disabled={!canShelter}
+                onClick={() => act(api.shelterLeadership)}
+                title="Airlift exposed leaders into the bunker."
+            >
+                Shelter
+            </button>
+        );
+        if (exposed && dismissed[leadKey]) cards.push(<ShelterLine key={leadKey}>{shelter}</ShelterLine>);
+        else if (leadKey && !dismissed[leadKey]) {
             cards.push(
                 <Alert
                     key={leadKey}
@@ -182,18 +212,7 @@ export default function AlertStack({world, api, mySlot, onOpenPanel, onOpenCount
                     }
                     action={
                         exposed ? (
-                            <button
-                                type="button"
-                                className={cn(
-                                    button({variant: canShelter ? "primary" : "default"}),
-                                    "flex-none h-7 px-[10px] text-[12px]",
-                                )}
-                                disabled={!canShelter}
-                                onClick={() => act(api.shelterLeadership)}
-                                title="Airlift exposed leaders into the bunker."
-                            >
-                                Shelter
-                            </button>
+                            shelter
                         ) : (
                             <button
                                 type="button"
@@ -232,7 +251,7 @@ export default function AlertStack({world, api, mySlot, onOpenPanel, onOpenCount
                 onDismiss={() => drop("grace")}
             />,
         );
-    } else if (graceEnded && !dismissed["grace-end"]) {
+    } else if (graceEnded) {
         cards.push(
             <Alert
                 key="grace-end"
@@ -241,17 +260,17 @@ export default function AlertStack({world, api, mySlot, onOpenPanel, onOpenCount
                 title="Grace period ended"
                 body="Any power can now declare war."
                 dismissLabel="Dismiss the grace notice"
-                onDismiss={() => drop("grace-end")}
+                onDismiss={() => setGraceEnded(false)}
             />,
         );
     }
 
     if (!cards.length || !me) return null;
-    // GameView owns the lane this sits in — a column over the map, clear of the
-    // dock, the drawer and the objective tracker — so the stack only sizes itself.
+    // GameView owns the lane this sits in, clear of the tracker and the selection card, so the stack
+    // only sizes itself.
     return (
-        <div className="flex flex-col gap-2 w-[560px] max-w-full" aria-label="Alerts">
-            {cards.slice(0, MAX_CARDS)}
+        <div className="flex flex-col gap-[6px] w-[520px] max-w-full" aria-label="Alerts">
+            {cards}
         </div>
     );
 }

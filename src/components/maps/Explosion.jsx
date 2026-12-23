@@ -1,39 +1,61 @@
-// An explosion animation. It uses only transform and opacity so many can play at once, and it must finish
-// within the 850ms after which GameView and AttractSim remove it.
+// A burst played as elements: light on the ground, a flash, fire, a shock ring, then smoke. Styles are inline
+// because the website draws this too, with its own style sheet. In the game, SkyLayer paints bursts instead.
+import {useLayoutEffect, useRef} from "react";
+import {burstLayers, calmMotion} from "../../services/maps/BurstService.js";
+import {spriteURL} from "../../services/maps/EffectSpriteService.js";
 
-// Eight sparks with set distances and sizes, worked out once so they look the same every time.
-const SPARKS = Array.from({length: 8}, (_, i) => ({
-    a: Math.round(i * 137.5) % 360,
-    dist: 7 + (i % 3) * 3, // 7 / 10 / 13 px throw
-    sz: 1.5 + ((i * 7) % 3) * 0.6, // 1.5 / 2.1 / 2.7 px
-    delay: 60 + (i % 4) * 12, // slight stagger, ms
-}));
+let count = 0;
 
-export default function Explosion({kind = "hit"}) {
+export default function Explosion({kind = "hit", life = 850}) {
+    const ref = useRef(null);
+    const turnRef = useRef(null);
+    // Steps through the circle instead of random angles, so bursts side by side never look alike.
+    if (turnRef.current == null) turnRef.current = (count++ * 137) % 360;
+    const layers = burstLayers(kind, turnRef.current, life);
+
+    // Before paint, or the first frame shows every layer at full size.
+    useLayoutEffect(() => {
+        const still = calmMotion();
+        const running = [...(ref.current?.children || [])].map((el, i) => {
+            const {to, ms, x, y, flat, delay} = layers[i];
+            const place = `translate(${x}px, ${y}px)`;
+            const keys = to.map((k) => ({
+                offset: k.offset,
+                opacity: still ? k.opacity * 0.7 : k.opacity,
+                transform: still
+                    ? `${place} scaleY(${flat})`
+                    : `${place} translateY(${-k.rise * 100}%) scaleY(${flat}) rotate(${k.turn}deg) scale(${k.scale})`,
+            }));
+            const run = el.animate?.(keys, {duration: ms, delay, easing: "ease-out", fill: "both"});
+            if (run) run.onfinish = () => (el.style.display = "none");
+            return run;
+        });
+        return () => running.forEach((a) => a?.cancel());
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- one burst per mount
+    }, []);
+
     return (
-        <div className={`db-boom ${kind}`}>
-            <span className="db-boom-flash" />
-            <span className="db-boom-ring" />
-            <span className="db-boom-ring r2" />
-            <span className="db-boom-ring r3" />
-            <span className="db-boom-fire f1" />
-            <span className="db-boom-fire f2" />
-            <span className="db-boom-fire f3" />
-            <span className="db-boom-core" />
-            <span className="db-boom-smoke" />
-            <span className="db-boom-smoke s2" />
-            {SPARKS.map((s, i) => (
-                <i
-                    key={i}
-                    className="db-boom-spark"
-                    style={{
-                        "--a": `${s.a}deg`,
-                        "--dist": `${s.dist}px`,
-                        "--sz": `${s.sz}px`,
-                        "--delay": `${s.delay}ms`,
-                    }}
-                />
-            ))}
+        <div
+            ref={ref}
+            aria-hidden="true"
+            style={{position: "relative", width: 0, height: 0, pointerEvents: "none", scale: "var(--db-fx-scale, 1)"}}
+        >
+            {layers.map(({src, px: d}, i) => {
+                return (
+                    <span
+                        key={i}
+                        style={{
+                            position: "absolute",
+                            left: -d / 2,
+                            top: -d / 2,
+                            width: d,
+                            height: d,
+                            opacity: 0,
+                            background: `url(${spriteURL(src)}) center / 100% 100% no-repeat`,
+                        }}
+                    />
+                );
+            })}
         </div>
     );
 }

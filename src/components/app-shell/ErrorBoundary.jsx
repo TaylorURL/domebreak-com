@@ -21,7 +21,7 @@ export default class ErrorBoundary extends Component {
         if (!this.state.error) return this.props.children;
         return (
             <div className="fixed inset-0 z-[100] grid place-items-center bg-bg text-center p-8">
-                <div className="relative max-w-[460px] border border-danger bg-panel-2 p-7 text-left">
+                <div className="relative max-w-[460px] border border-danger bg-panel-2 p-7 text-left rounded-sm">
                     <div className="text-danger text-[20px] font-semibold tracking-[-0.01em] mb-3 flex items-center gap-2.5">
                         <span className="db-led db-led-live" />
                         Match error
@@ -29,7 +29,7 @@ export default class ErrorBoundary extends Component {
                     <p className="text-dim text-[13px] mb-4">
                         The match view hit a render error. Full details are in the console.
                     </p>
-                    <pre className="text-left text-[11px] text-faint bg-sunk border border-line p-3 overflow-auto max-h-[220px] whitespace-pre-wrap font-mono">
+                    <pre className="text-left text-[12px] text-faint bg-sunk border border-line p-3 overflow-auto max-h-[220px] whitespace-pre-wrap font-mono rounded-sm">
                         {String(this.state.error?.stack || this.state.error?.message || this.state.error)}
                     </pre>
                     {this.props.onReset && (

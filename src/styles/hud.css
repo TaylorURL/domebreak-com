@@ -1,6 +1,26 @@
 /* The in-match HUD. Imported by index.css, which holds the shared tokens and keyframes.
    New rules go inside the @layer vfx block so they win over Tailwind's utilities. */
 
+@layer base {
+    /* The command area's width, and what that leaves for a column on either side of it. */
+    :root {
+        --db-bar: 720px;
+        --db-side: min(360px, calc((100vw - var(--db-bar)) / 2 - 32px));
+    }
+
+    @media (min-width: 1440px) {
+        :root {
+            --db-bar: 800px;
+        }
+    }
+
+    @media (min-width: 1600px) {
+        :root {
+            --db-bar: 920px;
+        }
+    }
+}
+
 @layer vfx {
     /* Put db-scroll on any dark scrolling area so it never shows the white browser
        scrollbar. .db-savelist is the same thing for the save list. */
@@ -25,7 +45,7 @@
     .db-savelist::-webkit-scrollbar-thumb,
     .db-scroll::-webkit-scrollbar-thumb {
         background: rgba(255, 255, 255, 0.24);
-        border-radius: 0;
+        border-radius: 8px;
         border: 3px solid transparent;
         background-clip: padding-box;
     }
@@ -42,7 +62,7 @@
         background-clip: padding-box;
     }
 
-    /* These menus sit right on the map, so they get a solid background instead of glass.
+    /* These menus sit right on the map, so nothing shows through them.
        A Tailwind bg-* class can't do it, because .db-hud-panel's rule wins. */
     .db-hud-panel.db-hud-solid {
         background: var(--panel-solid);
@@ -70,6 +90,13 @@
         animation: none;
     }
 
+    @keyframes dbSheetIn {
+        from {
+            opacity: 0;
+            transform: translateY(16px);
+        }
+    }
+
     @keyframes dbDropInY {
         from {
             opacity: 0;
@@ -90,4 +117,10 @@
             transform: scale(0.96) translateY(-4px);
         }
     }
+}
+
+/* The panel being adjusted, and the column it sits in, stand over the other HUD boxes. */
+.db-adjusting,
+:has(> .db-in-lane) {
+    z-index: 30;
 }

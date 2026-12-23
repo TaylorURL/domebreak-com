@@ -2,6 +2,7 @@
 import {useEffect} from "react";
 import {START_CAM} from "../../constants/games/GameConstants.js";
 import {unwrapLng} from "../../utils/geo/GeoUtility.js";
+import {setNightOver} from "../../services/maps/AtmosphereService.js";
 import {safeMap} from "../../utils/maps/SafeMapUtility.js";
 
 export function useMapBoot({w, mySlot, mapRef, setMapReady, setBooting}) {
@@ -29,6 +30,7 @@ export function useMapBoot({w, mySlot, mapRef, setMapReady, setBooting}) {
         }
         dLat *= START_CAM.spanPad;
         dLng *= START_CAM.spanPad;
+        setNightOver(m, cap.lng);
         safeMap(m, (mm) =>
             mm.fitBounds(
                 [

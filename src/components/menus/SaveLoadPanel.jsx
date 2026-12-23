@@ -58,7 +58,7 @@ export default function SaveLoadPanel({mode, onSave, onLoad, onClose}) {
                         return (
                             <div
                                 key={slot}
-                                className="db-saverow flex items-center gap-2 py-2.5 px-3 bg-bg-2 border border-line"
+                                className="db-saverow flex items-center gap-2 py-2.5 px-3 bg-bg-2 border border-line rounded-sm"
                                 role="listitem"
                                 aria-label={summary}
                             >
@@ -66,7 +66,7 @@ export default function SaveLoadPanel({mode, onSave, onLoad, onClose}) {
                                     <b className="text-sm font-semibold">Slot {slot}</b>
                                     <span
                                         className={cn(
-                                            "text-[11px] whitespace-nowrap overflow-hidden text-ellipsis",
+                                            "text-[12px] whitespace-nowrap overflow-hidden text-ellipsis",
                                             s?.outdated ? "text-danger" : "text-dim",
                                         )}
                                     >
@@ -112,7 +112,7 @@ export default function SaveLoadPanel({mode, onSave, onLoad, onClose}) {
                     })}
                     {auto && mode === "load" && (
                         <div
-                            className="db-saverow flex items-center gap-2 py-2.5 px-3 bg-bg-2 border border-line"
+                            className="db-saverow flex items-center gap-2 py-2.5 px-3 bg-bg-2 border border-line rounded-sm"
                             role="listitem"
                             aria-label={`Autosave: ${fmt(auto.meta)}`}
                         >
@@ -120,7 +120,7 @@ export default function SaveLoadPanel({mode, onSave, onLoad, onClose}) {
                                 <b className="text-sm font-semibold">Autosave</b>
                                 <span
                                     className={cn(
-                                        "text-[11px] whitespace-nowrap overflow-hidden text-ellipsis",
+                                        "text-[12px] whitespace-nowrap overflow-hidden text-ellipsis",
                                         auto.outdated ? "text-danger" : "text-dim",
                                     )}
                                 >

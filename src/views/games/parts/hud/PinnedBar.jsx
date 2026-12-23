@@ -1,4 +1,5 @@
 import {colorForSlot} from "../../../../constants/games/GameConstants.js";
+import {holdHUDBox} from "../../../../services/hud/HUDBoxService.js";
 import HUDTooltip from "./HUDTooltip.jsx";
 
 // The player's saved map points. A name that gets cut off shows in full in a tooltip to
@@ -6,7 +7,7 @@ import HUDTooltip from "./HUDTooltip.jsx";
 export default function PinnedBar({pins, onGo, onRemove}) {
     if (!pins.length) return null;
     return (
-        <div className="db-hud-panel relative w-[190px] pointer-events-auto">
+        <div ref={holdHUDBox} className="db-hud-panel relative w-[190px] pointer-events-auto">
             <header className="flex items-center px-[10px] h-[30px]">Pinned</header>
             <div className="px-[8px] py-[6px]">
                 {pins.map((p) => (

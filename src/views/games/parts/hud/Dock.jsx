@@ -1,8 +1,9 @@
 import Icon from "../../../../components/icons/Icon.jsx";
 import {keyLabel, resolveKeys} from "../../../../utils/keybindings/KeybindingUtility.js";
+import {holdHUDBox} from "../../../../services/hud/HUDBoxService.js";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 
-// `id` names both the drawer and its key action in KEY_ACTIONS, so the badge and hotkey
+// `id` names both the screen and its key action in KEY_ACTIONS, so the letter shown and the hotkey
 // always match.
 const DOCK_ITEMS = [
     {id: "production", label: "Build", icon: "factory"},
@@ -14,17 +15,15 @@ const DOCK_ITEMS = [
 ];
 
 const ITEM =
-    "relative w-[60px] h-[64px] flex flex-col items-center justify-center gap-[5px] text-[10px] font-medium text-dim transition-[color,background-color] duration-[var(--dur-fast)] ease-out-db hover:text-text focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--accent)]";
-const BADGE =
-    "absolute right-1 top-1 inline-grid place-items-center min-w-[14px] h-[14px] px-[3px] border border-line-2 font-mono text-[9px] leading-none text-faint";
+    "relative flex-1 min-w-0 h-full flex items-center justify-center gap-2 text-[13px] font-medium text-dim rounded-sm transition-[color,background-color] duration-[var(--dur-fast)] ease-out-db hover:text-text hover:bg-hair focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--accent)]";
 
-// Items show their name and key, so they need no tooltip. The background is solid so the
-// map never shows through.
+// The command bar, bottom center. Each tab opens its screen in the sheet above and closes it again.
 export default function Dock({panel, keys, onPanel, onPause}) {
     const K = resolveKeys(keys);
     return (
         <nav
-            className="absolute left-0 top-[52px] bottom-0 z-7 w-[72px] flex flex-col items-center gap-1 py-[10px] bg-panel-solid border-r border-line pointer-events-auto"
+            ref={holdHUDBox}
+            className="db-hud-panel relative flex items-stretch w-full h-[46px] p-1 gap-[2px] pointer-events-auto"
             aria-label="Command"
         >
             {DOCK_ITEMS.map((it) => {
@@ -33,27 +32,23 @@ export default function Dock({panel, keys, onPanel, onPause}) {
                     <button
                         type="button"
                         key={it.id}
-                        className={cn(ITEM, on && "bg-accent-soft text-accent shadow-[inset_2px_0_0_var(--accent)]")}
+                        className={cn(ITEM, on && "bg-accent-soft text-text shadow-[inset_0_-2px_0_var(--accent)]")}
                         onClick={() => onPanel?.(it.id)}
                         aria-pressed={on}
                     >
+                        <Icon name={it.icon} size={17} className={cn(on && "text-accent")} />
+                        {it.label}
                         {K[it.id] && (
-                            <span className={BADGE} aria-hidden="true">
+                            <span className="text-[12px] text-faint" aria-hidden="true">
                                 {keyLabel(K[it.id])}
                             </span>
                         )}
-                        <Icon name={it.icon} size={22} />
-                        {it.label}
                     </button>
                 );
             })}
-            <button
-                type="button"
-                className={cn(ITEM, "mt-auto")}
-                onClick={() => onPause?.()}
-                aria-label="Open the pause menu"
-            >
-                <Icon name="gear" size={22} />
+            <span className="w-px my-[7px] mx-1 bg-line" aria-hidden="true" />
+            <button type="button" className={ITEM} onClick={() => onPause?.()} aria-label="Open the pause menu">
+                <Icon name="gear" size={17} />
                 Menu
             </button>
         </nav>

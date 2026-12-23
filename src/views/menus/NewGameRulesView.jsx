@@ -44,7 +44,7 @@ export default function NewGameRulesView({data, iso, initialRules, onStart, onBa
                     <button
                         type="button"
                         className={cn(
-                            "w-full flex items-center justify-between gap-2 px-3 py-2 border border-line bg-sunk text-left transition-colors duration-[var(--dur-fast)] hover:border-line-2",
+                            "w-full flex items-center justify-between gap-2 px-3 py-2 border border-line bg-sunk text-left transition-colors duration-[var(--dur-fast)] hover:border-line-2 rounded-sm",
                             aiOpen && "border-accent bg-accent-soft",
                         )}
                         onClick={() => setAiOpen((o) => !o)}
@@ -64,8 +64,8 @@ export default function NewGameRulesView({data, iso, initialRules, onStart, onBa
                         />
                     </button>
                     {aiOpen && (
-                        <div id="db-newgame-ai-nations" className="border border-line bg-sunk p-3">
-                            <p className="mt-0 mb-2.5 text-[11.5px] leading-snug text-faint">
+                        <div id="db-newgame-ai-nations" className="border border-line bg-sunk p-3 rounded-sm">
+                            <p className="mt-0 mb-2.5 text-[12px] leading-snug text-faint">
                                 Pin the nations you want to fight. Pinned nations always join the war; any remaining
                                 Active Nations slots are filled at random. Leave empty for a fully random cast.
                             </p>

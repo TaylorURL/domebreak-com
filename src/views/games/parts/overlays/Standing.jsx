@@ -6,7 +6,7 @@ import {standingOf} from "../../../../utils/formatting/FormatUtility.js";
 export default function Standing({rel, className}) {
     const s = standingOf(rel);
     return (
-        <span className={cn("inline-flex items-center gap-[6px] text-[11.5px] whitespace-nowrap", s.tone, className)}>
+        <span className={cn("inline-flex items-center gap-[6px] text-[12px] whitespace-nowrap", s.tone, className)}>
             {s.led && <i className={cn("db-led", s.led)} aria-hidden="true" />}
             {s.label}
         </span>
