@@ -14,7 +14,7 @@ export function raidInstruction({phase, demo, selected, note}) {
     if (note) return note;
     if (phase === "planning" && selected) {
         const {label, short, minRange} = RAID_BATTERIES.find((b) => b.type === selected);
-        if (minRange) return `Place your ${short}. It can't hit inside its dashed ring.`;
+        if (minRange) return `Place your ${short}. It can't hit inside its inner ring.`;
         return `Tap the map to place your ${label}.`;
     }
     return "Raid inbound.";
