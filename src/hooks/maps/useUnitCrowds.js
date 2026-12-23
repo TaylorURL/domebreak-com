@@ -9,7 +9,7 @@ const TOKEN_PX = 36;
 const STEPS = 4;
 const RAD = Math.PI / 180;
 
-export function useUnitCrowds({map, units, held}) {
+export function useUnitCrowds({map, units, held, cities}) {
     const [view, setView] = useState({step: 0, lat: 0});
     useEffect(() => {
         if (!map) return undefined;
@@ -35,7 +35,7 @@ export function useUnitCrowds({map, units, held}) {
         const world = (512 * 2 ** zoom) / 360;
         const globe = map?.getProjection?.()?.type === "globe";
         const pxPerDeg = (lat) => world / Math.cos((globe ? view.lat : lat) * RAD);
-        return crowdUnits(units, {zoom, size: TOKEN_PX * unitScaleAt(zoom), pxPerDeg, held});
+        return crowdUnits(units, {zoom, size: TOKEN_PX * unitScaleAt(zoom), pxPerDeg, held, cities});
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [sig, view, held, map]);
 }

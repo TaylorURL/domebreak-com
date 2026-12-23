@@ -184,7 +184,7 @@ export default function MapMarkers({
         () => visUnits.filter((u) => !UNITS[u.type].orbital && !(UNITS[u.type].airSpeed && u.baseId)),
         [visUnits],
     );
-    const {groups, hidden, shifts} = useUnitCrowds({map, units: standing, held: selUnit});
+    const {groups, hidden, shifts} = useUnitCrowds({map, units: standing, held: selUnit, cities: w.cities});
     // One handler object, made once, reads current state from this ref so the memos hold.
     // The cursor position goes in a ref, not state, so moving the mouse doesn't re-render.
     const ctxRef = useRef(null);

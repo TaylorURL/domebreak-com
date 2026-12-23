@@ -3,8 +3,10 @@
 const RAD = Math.PI / 180;
 // Below this zoom crowded tokens are grouped; from here in, each one shows.
 export const GROUP_ZOOM = 5;
-// Centers closer than this share of a token's width are grouped.
-const GROUP_AT = 0.72;
+// Marks closer than this share of a token's width are grouped, which leaves room for the count.
+const GROUP_AT = 1.15;
+// px between a token's edge and a city's center.
+const CITY_CLEAR = 4;
 const CLEAR = 0.96;
 const PASSES = 14;
 
@@ -16,8 +18,8 @@ function leaderOf(members) {
 }
 
 // `size` is a token's width in px and `pxPerDeg(lat)` the map's scale there. `held`, the selected unit, is never
-// grouped or moved. Returns the groups by the unit that stands for each, the ids they hide, and each token's shift.
-export function crowdUnits(units, {zoom, size, pxPerDeg, held}) {
+// grouped or moved, and `cities` are the dots to stand clear of. Returns the groups by the unit that stands for each, the ids they hide, and each token's shift.
+export function crowdUnits(units, {zoom, size, pxPerDeg, held, cities = []}) {
     const groups = new Map();
     const hidden = new Set();
     const shifts = new Map();
@@ -28,59 +30,76 @@ export function crowdUnits(units, {zoom, size, pxPerDeg, held}) {
         else if (east < -180) east += 360;
         return [east * Math.cos(a.lat * RAD) * k, (a.lat - b.lat) * k];
     };
-    const taken = new Set();
-    const marks = [];
-    for (const u of units) {
-        if (taken.has(u.id)) continue;
-        taken.add(u.id);
-        const members = [u];
-        if (zoom < GROUP_ZOOM && u.id !== held)
-            for (const o of units) {
-                if (taken.has(o.id) || o.slot !== u.slot || o.id === held || Math.abs(o.lat - u.lat) > 20) continue;
-                const [x, y] = offset(u, o);
-                if (Math.hypot(x, y) >= size * GROUP_AT) continue;
-                taken.add(o.id);
-                members.push(o);
+    // Marks of one owner join, nearest pair first, until none of them touch.
+    let marks = units.map((u) => ({u, members: [u], x: 0, y: 0}));
+    if (zoom < GROUP_ZOOM)
+        for (;;) {
+            let pair = null;
+            let least = size * GROUP_AT;
+            for (let i = 0; i < marks.length; i++) {
+                const a = marks[i];
+                if (a.u.id === held) continue;
+                for (let j = i + 1; j < marks.length; j++) {
+                    const b = marks[j];
+                    if (a.u.slot !== b.u.slot || b.u.id === held || Math.abs(a.u.lat - b.u.lat) > 20) continue;
+                    const [x, y] = offset(a.u, b.u);
+                    const d = Math.hypot(x + b.x - a.x, y + b.y - a.y);
+                    if (d < least) {
+                        least = d;
+                        pair = [a, b];
+                    }
+                }
             }
-        const lead = leaderOf(members);
-        let x = 0;
-        let y = 0;
-        if (members.length > 1) {
-            groups.set(lead.id, members);
+            if (!pair) break;
+            const members = [...pair[0].members, ...pair[1].members];
+            const lead = leaderOf(members);
+            let x = 0;
+            let y = 0;
             for (const m of members) {
-                if (m !== lead) hidden.add(m.id);
                 const d = offset(lead, m);
                 x += d[0] / members.length;
                 y += d[1] / members.length;
             }
+            marks = marks.filter((m) => !pair.includes(m));
+            marks.push({u: lead, members, x, y});
         }
-        marks.push({u: lead, x, y, fromX: x, fromY: y});
+    for (const m of marks) {
+        m.fromX = m.x;
+        m.fromY = m.y;
+        if (m.members.length < 2) continue;
+        groups.set(m.u.id, m.members);
+        for (const u of m.members) if (u !== m.u) hidden.add(u.id);
     }
 
+    // A city's dot is held in place, and tokens move off it.
+    const dots = cities.map((c) => ({u: c, x: 0, y: 0, dot: true}));
+    const clearOf = (b) => (b.dot ? size * 0.5 + CITY_CLEAR : size * CLEAR);
     const near = [];
+    const all = [...marks, ...dots];
     for (let i = 0; i < marks.length; i++)
-        for (let j = i + 1; j < marks.length; j++) {
-            if (Math.abs(marks[i].u.lat - marks[j].u.lat) > 20) continue;
-            const [x, y] = offset(marks[i].u, marks[j].u);
-            if (Math.hypot(x, y) < size * 4) near.push([marks[i], marks[j], x, y]);
+        for (let j = i + 1; j < all.length; j++) {
+            if (Math.abs(marks[i].u.lat - all[j].u.lat) > 20) continue;
+            const [x, y] = offset(marks[i].u, all[j].u);
+            if (Math.hypot(x, y) < size * 4) near.push([marks[i], all[j], x, y]);
         }
-    const most = size * (zoom < GROUP_ZOOM ? 0.55 : 1.6);
+    const most = size * (zoom < GROUP_ZOOM ? 0.8 : 1.6);
     for (let pass = 0; pass < PASSES; pass++)
         for (const [a, b, x, y] of near) {
             let dx = x + b.x - a.x;
             let dy = y + b.y - a.y;
             let d = Math.hypot(dx, dy);
-            if (d >= size * CLEAR) continue;
+            const clear = clearOf(b);
+            if (d >= clear) continue;
             if (d < 0.5) {
                 const turn = marks.indexOf(b) * 2.4;
                 [dx, dy, d] = [Math.cos(turn), Math.sin(turn), 1];
             }
-            const push = (size * CLEAR - d) / d / (a.u.id === held || b.u.id === held ? 1 : 2);
+            const push = (clear - d) / d / (a.u.id === held || b.u.id === held || b.dot ? 1 : 2);
             for (const [m, sign] of [
                 [a, -1],
                 [b, 1],
             ]) {
-                if (m.u.id === held) continue;
+                if (m.dot || m.u.id === held) continue;
                 m.x += dx * push * sign;
                 m.y += dy * push * sign;
                 const gone = Math.hypot(m.x - m.fromX, m.y - m.fromY);

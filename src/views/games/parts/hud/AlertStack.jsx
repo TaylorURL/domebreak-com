@@ -130,6 +130,15 @@ export default function AlertStack({
         return () => clearTimeout(t);
     }, [graceOn, grace]);
 
+    // A new war brings back every card the player had put away.
+    const atWarWith = enemies.map((n) => n.slot).join(",");
+    const lastWar = useRef(atWarWith);
+    useEffect(() => {
+        const before = lastWar.current.split(",");
+        lastWar.current = atWarWith;
+        if (atWarWith && atWarWith.split(",").some((slot) => !before.includes(slot))) setDismissed({});
+    }, [atWarWith]);
+
     // Fire a leadership order and surface whatever the engine rejects it with.
     const act = (fn) => {
         const r = fn();
@@ -200,8 +209,10 @@ export default function AlertStack({
         ]);
     }
 
-    // Leaders in the open during a war. It stays up while missiles are on the way.
-    if (exposed && !joined && (underFire || !dismissed["lead:exposed"]))
+    // Leaders in the open during a war. It stays up while missiles are on the way, and put away it still leaves its
+    // button.
+    const putAway = exposed && !joined && !underFire && !!dismissed["lead:exposed"];
+    if (exposed && !joined && !putAway)
         cards.push([
             "lead:exposed",
             {
@@ -316,13 +327,20 @@ export default function AlertStack({
             },
         ]);
 
-    if (!cards.length || !me) return null;
+    if ((!cards.length && !putAway) || !me) return null;
     const room = roomy ? max : 1;
     const folded = cards.length - room;
     const shown = unfolded ? cards : cards.slice(0, room);
     // GameView owns the lane this sits in, so the stack only sizes itself.
     return (
         <div className="flex flex-col gap-2 w-full max-w-[540px]" aria-label="Alerts">
+            {putAway && (
+                <div className="self-center flex items-center gap-2 h-9 pl-3 pr-1 db-cut border border-line bg-panel pointer-events-auto">
+                    <Icon name="crown" size={16} />
+                    <span className="text-[13px] font-medium">Leaders Exposed</span>
+                    {shelterButton}
+                </div>
+            )}
             {shown.map(([key, props], i) => (
                 <Alert
                     key={key}

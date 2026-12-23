@@ -10,7 +10,14 @@ import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 function DrawerHead({title, caption, onClose, id}) {
     return (
         <div className="flex items-center gap-3 flex-none pl-4 pr-3 h-[50px] border-b border-line">
-            <h3 className="m-0 font-display font-semibold text-[20px] leading-[21px] text-text" id={id}>
+            <h3
+                className={cn(
+                    "m-0 min-w-0 truncate font-display font-semibold leading-[24px] text-text",
+                    caption && title.length > 18 ? "text-[17px]" : "text-[20px]",
+                )}
+                id={id}
+                title={title}
+            >
                 {title}
             </h3>
             {caption && (

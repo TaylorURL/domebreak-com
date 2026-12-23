@@ -84,11 +84,14 @@ function front(ctx, near, k, reach, ink, weight = 1, tilt = TILT, y = 0) {
     ctx.ellipse(0, y, r - wall, (r - wall) * tilt, 0, from + Math.PI, from, true);
     ctx.fill();
     ctx.globalAlpha = Math.min(1, left * 2.2);
-    ctx.strokeStyle = k < 0.45 ? WHITE : ink.pale;
-    ctx.lineWidth = lip * (near ? 1.25 : 0.8);
+    ctx.fillStyle = k < 0.45 ? WHITE : ink.pale;
+    // Even at the sides, where the halves meet, and heavier toward the viewer.
+    const side = Math.min(lip * 0.4, r);
+    const deep = Math.min(lip * (near ? 0.62 : 0.34), r * tilt);
     ctx.beginPath();
-    ctx.ellipse(0, y, r, r * tilt, 0, from, from + Math.PI);
-    ctx.stroke();
+    ctx.ellipse(0, y, r + side, r * tilt + deep, 0, from, from + Math.PI);
+    ctx.ellipse(0, y, r - side, r * tilt - deep, 0, from + Math.PI, from, true);
+    ctx.fill();
 }
 
 // A lump of overlapping balls, `[x, y, r]`, in flat tones. Each tone is a smaller set of the same balls moved by

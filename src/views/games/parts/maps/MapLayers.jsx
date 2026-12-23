@@ -5,6 +5,7 @@ import {useEffect} from "react";
 import {Layer, Source, useMap} from "react-map-gl/maplibre";
 import {CITY_DOT, CITY_HEALTH, CITY_RUIN} from "../../../../constants/maps/CityPaintConstants.js";
 import DomeLayer from "./DomeLayer.jsx";
+import ReliefLayer from "./ReliefLayer.jsx";
 import RadarPulse from "./RadarPulse.jsx";
 import {safeMap} from "../../../../utils/maps/SafeMapUtility.js";
 import {COUNTRY_TINT_OPACITY} from "../../../../constants/maps/MapPaintConstants.js";
@@ -54,6 +55,7 @@ export default function MapLayers({
 
     return (
         <>
+            <ReliefLayer />
             {/* Recolors WorldMap.jsx's `country-tint` layer. It hides by opacity, not by
                 unmounting, so the layers placed relative to it stay. */}
             <Layer
