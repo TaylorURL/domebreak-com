@@ -110,10 +110,10 @@ export default function WarOutcomeModal({world, api, pop: popOverride, onDismiss
                         <Flag iso={foeNation.iso} className="text-[26px]" />
                     </span>
                 )}
-                <div id="db-war-title" className="mb-2.5 text-[22px] font-semibold leading-[1.2] tracking-[-0.01em]">
+                <div id="db-war-title" className="mb-2 font-display text-[32px] font-bold leading-[36px]">
                     {title}
                 </div>
-                <p className="m-0 mb-5 text-sm leading-[1.5] text-dim">{body}</p>
+                <p className="m-0 mb-5 text-[15px] leading-[1.5] text-dim">{body}</p>
                 {isOffer || isAllyOffer ? (
                     <div className="flex gap-[10px]">
                         <button

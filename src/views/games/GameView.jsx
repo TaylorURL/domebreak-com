@@ -1122,7 +1122,7 @@ export default function GameView({
                         <div
                             id="db-outcome-title"
                             className={cn(
-                                "text-[34px] font-semibold tracking-tight text-center mb-3",
+                                "font-display text-[56px] font-bold leading-[60px] text-center mb-2",
                                 w.winnerSlot === mySlot
                                     ? "text-good"
                                     : w.winnerSlot === null

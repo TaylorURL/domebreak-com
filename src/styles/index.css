@@ -314,3 +314,8 @@
         }
     }
 }
+
+/* MapLibre sets its own font on everything inside the map. Doubled so it wins over that stylesheet. */
+.maplibregl-map.maplibregl-map {
+    font-family: inherit;
+}

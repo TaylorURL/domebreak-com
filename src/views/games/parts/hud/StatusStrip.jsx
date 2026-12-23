@@ -89,7 +89,7 @@ function Stat({icon, value, label, delta, score, className, children, ...rest}) 
 // cluster's only alarm.
 function Gauge({label, read, frac, warn, className, children, ...rest}) {
     return (
-        <div className={cn(CELL, "w-[116px] min-[1440px]:w-[126px]", className)} {...rest}>
+        <div className={cn(CELL, "w-[142px]", className)} {...rest}>
             <div className="flex items-baseline justify-between gap-2 text-[12px] leading-none text-faint">
                 <span>{label}</span>
                 <b className={cn("font-mono text-[13px] font-semibold", warn ? "text-red" : "text-text")}>{read}</b>

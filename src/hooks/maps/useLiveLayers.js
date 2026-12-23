@@ -335,21 +335,22 @@ export function useLiveLayers({w, mySlot, backdrop, layers, selUnit, teamColor, 
             inbound.length
                 ? {
                       type: "FeatureCollection",
-                      features: inbound.flatMap(({p}) => {
-                          const path = gcTrail(p.fromLng, p.fromLat, p.toLng, p.toLat, 1, 32);
-                          return [
-                              {
-                                  type: "Feature",
-                                  properties: {},
-                                  geometry: {type: "LineString", coordinates: path},
+                      features: [
+                          ...inbound.map(({p}) => ({
+                              type: "Feature",
+                              properties: {},
+                              geometry: {
+                                  type: "LineString",
+                                  coordinates: gcTrail(p.fromLng, p.fromLat, p.toLng, p.toLat, 1, 32),
                               },
-                              {
-                                  type: "Feature",
-                                  properties: {},
-                                  geometry: {type: "Point", coordinates: path[path.length - 1]},
-                              },
-                          ];
-                      }),
+                          })),
+                          // One mark to a target, however many warheads are on it.
+                          ...[...new Set(inbound.map((m) => m.target))].map((t) => ({
+                              type: "Feature",
+                              properties: {},
+                              geometry: {type: "Point", coordinates: [t.lng, t.lat]},
+                          })),
+                      ],
                   }
                 : EMPTY_FC,
         [inboundSig],
