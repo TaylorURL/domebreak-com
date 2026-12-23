@@ -24,7 +24,7 @@ function MenuRow({primary, onClick, children, ...rest}) {
             onClick={onClick}
             {...rest}
         >
-            <span className="truncate">{children}</span>
+            <span className="truncate leading-[1.3]">{children}</span>
             <Icon
                 name="chevron-down"
                 size={18}

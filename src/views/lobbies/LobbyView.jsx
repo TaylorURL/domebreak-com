@@ -23,7 +23,7 @@ import {cn} from "../../utils/styles/ClassNameUtility.js";
 const LOBBY_BEAT_MS = 3000; // each beat lets db-lobby check whether to launch
 
 const RAIL_PAD = 400; // left projection padding so the globe clears the rail
-const MINE_COLOR = "#ffffff"; // white for YOUR own claimed nation — unmistakable against the grey map
+const MINE_COLOR = "#3d76ff"; // your own land is blue here too, as it is in the war
 
 // Average lng/lat of a nation's cities — a good-enough centroid to fly the globe
 // to when the player claims that country.
@@ -159,15 +159,15 @@ export default function LobbyView({lobbyId, me, connecting, onLaunch, onLeft, da
     useEffect(() => {
         const m = mapRef.current;
         // MapLibre throws while its style loads or unloads, and with no error boundary
-        // that blanks the app, so check isStyleLoaded and catch.
-        if (!m || !m.isStyleLoaded?.()) return;
+        // that blanks the app, so catch. isStyleLoaded is false while tiles load, which is no reason to skip.
+        if (!m) return;
         try {
             if (!m.getLayer("lobby-pick")) return;
             const picks = {};
             for (const mem of members) {
                 const gid = toGid3(mem.iso);
                 if (!gid) continue; // dedupe by GID_0 (match labels must be unique)
-                // Your own pick is white; opponents keep their slot colour.
+                // Your own pick is blue; opponents keep their slot colour.
                 picks[gid] = me?.id === mem.userId ? MINE_COLOR : SLOT_COLOR[mem.slot] || "#8ecae6";
             }
             // Paint the optimistic pick immediately, before the lobby echo lands.
@@ -211,7 +211,11 @@ export default function LobbyView({lobbyId, me, connecting, onLaunch, onLeft, da
                         type: "fill",
                         source: "countries",
                         "source-layer": "countries",
-                        paint: {"fill-color": "rgba(0,0,0,0)", "fill-opacity": 0.72},
+                        paint: {
+                            "fill-color": "rgba(0,0,0,0)",
+                            "fill-color-transition": {duration: 0},
+                            "fill-opacity": 0.5,
+                        },
                     },
                     "country-line",
                 );
@@ -222,7 +226,12 @@ export default function LobbyView({lobbyId, me, connecting, onLaunch, onLeft, da
                         type: "line",
                         source: "countries",
                         "source-layer": "countries",
-                        paint: {"line-color": "rgba(0,0,0,0)", "line-width": 2.2, "line-opacity": 0.95},
+                        paint: {
+                            "line-color": "rgba(0,0,0,0)",
+                            "line-color-transition": {duration: 0},
+                            "line-width": 1.6,
+                            "line-opacity": 0.95,
+                        },
                     },
                     "country-line",
                 );

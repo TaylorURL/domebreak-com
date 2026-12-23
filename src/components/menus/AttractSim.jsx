@@ -15,6 +15,7 @@ import {
     createWorld,
     declareWar,
     falloutIntensity,
+    step,
     unitLabel,
     UNITS,
     vitalityOf,
@@ -26,12 +27,18 @@ import {BLASTS, KILL_MARK_MS} from "../../constants/maps/BlastConstants.js";
 import {MAX_SLOTS} from "../../constants/games/GameConstants.js";
 import {useStrikes} from "../../hooks/games/useStrikes.js";
 import {useEngine} from "../../hooks/games/useEngine.js";
+import {useLatestRef} from "../../hooks/lifecycle/useLatestRef.js";
 import {vitPaint} from "../../utils/vitality/VitalityUtility.js";
 import {STIPPLE_PATTERN} from "../../services/maps/MapPatternService.js";
 import {buildPoliticalTint, SOLID, standingInk} from "../../utils/maps/PoliticalTintUtility.js";
 
 const CAST_SIZE = MAX_SLOTS; // fill every belligerent slot the engine supports (16)
 const SIM_SPEED = 4; // wall-clock drama without the 10× blur
+// Beside a menu the build-up before the featured nation's first strike is played ahead a little in every frame, so
+// there is a war to watch within seconds. It gives up after this much game time.
+const OPENING_MAX_SEC = 420;
+const OPENING_STEP_SEC = 0.1;
+const OPENING_BUDGET_MS = 6;
 const OPENING_FRONTS = 6; // wars lit immediately so the whole globe is alight
 const LEAD_FRONTS = 4; // how many of those the featured nation is in, so its colors and timeline have a war to show
 const ESCALATE_MS = 7000; // a new front roughly every 7s of wall time
@@ -52,6 +59,10 @@ const LAT_PERIOD_S = 74;
 // Unit sprites fade in as the camera pushes past the whole-earth view and fade
 // out as it pulls back, so the wide end of the breath stays clean.
 const UNIT_FADE = [2.05, 2.75];
+// Beside a menu the globe swings to and fro over the featured nation, so its war stays in view.
+const SWING_DEG = 26;
+const SWING_PERIOD_S = 80;
+const SWING_ZOOM_MIN = 2.2;
 
 const ORBIT_LIFT_PX = 34; // screen lift per unit of orbitLift, matching the live map
 
@@ -127,6 +138,20 @@ function AttractWorld({data, onOver, framed, onReady}) {
     const ended = useRef(false);
     const lead = w.nations.find((n) => n.slot === w.mySlot);
     const strikes = useStrikes({w, mySlot: w.mySlot, projectiles: w.projectiles});
+
+    const underway = strikes.inbound.length > 0 || strikes.outbound.length > 0;
+    useEffect(() => {
+        if (!framed || underway) return;
+        let raf;
+        const ahead = () => {
+            const end = performance.now() + OPENING_BUDGET_MS;
+            const quiet = () => !w.projectiles.some((p) => p.slot === w.mySlot) && w.time < OPENING_MAX_SEC;
+            while (!w.paused && !w.over && quiet() && performance.now() < end) step(w, OPENING_STEP_SEC);
+            if (w.time < OPENING_MAX_SEC) raf = requestAnimationFrame(ahead);
+        };
+        raf = requestAnimationFrame(ahead);
+        return () => cancelAnimationFrame(raf);
+    }, [w, framed, underway]);
 
     // One color per nation, as in a real match, used for its land, cities and units: the player's nation
     // blue, enemies red, allies pale blue, others slate.
@@ -217,11 +242,23 @@ function AttractWorld({data, onOver, framed, onReady}) {
 
     // The camera loop, based on time so it moves at the same speed at any frame rate. It also fades units
     // by zoom, and leaves the menu padding alone.
-    const cam = useRef({lng: 24, started: null, last: 0, paintAcc: 0});
+    // Unframed, it opens over the featured nation, which the spin then carries slowly out of view.
+    const home = useMemo(() => {
+        const own = w.cities.filter((c) => c.slot === w.mySlot);
+        const c = own.find((x) => x.cap) || own[0];
+        return {lng: c?.lng ?? 24, lat: c?.lat ?? LAT_BASE};
+    }, [w]);
+    const framedRef = useLatestRef(framed);
+    const cam = useRef({
+        lng: home.lng - 12,
+        started: null,
+        last: 0,
+        paintAcc: 0,
+    });
     useEffect(() => {
         let raf;
         const RENDER_HZ = 30; // MapLibre repaint cap — cheaper than repainting every rAF frame
-        const step = (t) => {
+        const frame = (t) => {
             const m = mapRef.current;
             if (m) {
                 const st = cam.current;
@@ -239,7 +276,7 @@ function AttractWorld({data, onOver, framed, onReady}) {
                     document.visibilityState !== "hidden" && r.bottom > 0 && r.top < vh && r.right > 0 && r.left < vw;
                 if (!onScreen) {
                     w.paused = true;
-                    raf = requestAnimationFrame(step);
+                    raf = requestAnimationFrame(frame);
                     return;
                 }
                 if (w.paused) w.paused = false;
@@ -249,9 +286,13 @@ function AttractWorld({data, onOver, framed, onReady}) {
                 st.paintAcc += dt;
                 if (st.paintAcc >= 1 / RENDER_HZ) {
                     st.paintAcc = 0;
-                    const zoom =
-                        ZOOM_MID + ZOOM_AMP * Math.sin(elapsed * ((2 * Math.PI) / ZOOM_PERIOD_S) - Math.PI / 2);
-                    const lat = LAT_BASE + LAT_AMP * Math.sin(elapsed * ((2 * Math.PI) / LAT_PERIOD_S));
+                    let zoom = ZOOM_MID + ZOOM_AMP * Math.sin(elapsed * ((2 * Math.PI) / ZOOM_PERIOD_S) - Math.PI / 2);
+                    let lat = LAT_BASE + LAT_AMP * Math.sin(elapsed * ((2 * Math.PI) / LAT_PERIOD_S));
+                    if (framedRef.current) {
+                        st.lng = home.lng - SWING_DEG * Math.cos(elapsed * ((2 * Math.PI) / SWING_PERIOD_S));
+                        lat = home.lat * 0.75 + (lat - LAT_BASE) * 0.4;
+                        zoom = Math.max(zoom, SWING_ZOOM_MIN);
+                    }
                     try {
                         m.jumpTo({center: [st.lng, lat], zoom});
                         const [lo, hi] = UNIT_FADE;
@@ -263,9 +304,9 @@ function AttractWorld({data, onOver, framed, onReady}) {
                     }
                 }
             }
-            raf = requestAnimationFrame(step);
+            raf = requestAnimationFrame(frame);
         };
-        raf = requestAnimationFrame(step);
+        raf = requestAnimationFrame(frame);
         return () => cancelAnimationFrame(raf);
     }, []);
 
