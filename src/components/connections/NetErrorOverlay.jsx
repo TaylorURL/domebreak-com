@@ -34,7 +34,7 @@ export default function NetErrorOverlay({title, message, details, onRetry, onDis
 
     return (
         <div
-            className="fixed inset-0 z-50 grid place-items-center p-6 bg-[rgba(0,0,0,0.76)] backdrop-blur-[6px] pointer-events-auto"
+            className="fixed inset-0 z-50 grid place-items-center p-6 bg-[rgba(0,0,0,0.76)] pointer-events-auto"
             role="dialog"
             aria-modal="true"
             aria-labelledby="db-neterror-title"
@@ -49,7 +49,7 @@ export default function NetErrorOverlay({title, message, details, onRetry, onDis
                 </div>
                 {message && <p className="text-center text-[13px] text-dim m-0">{message}</p>}
                 {details && (
-                    <pre className="db-card-scroll text-left text-[11px] leading-[1.55] text-faint bg-sunk border border-line p-3 overflow-auto max-h-[240px] whitespace-pre-wrap font-mono select-text">
+                    <pre className="db-card-scroll text-left text-[12px] leading-[1.55] text-faint bg-sunk border border-line p-3 overflow-auto max-h-[240px] whitespace-pre-wrap font-mono select-text">
                         {details}
                     </pre>
                 )}

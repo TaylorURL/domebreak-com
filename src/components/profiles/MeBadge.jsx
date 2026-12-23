@@ -32,11 +32,11 @@ function AvatarPicker({avatar, onPick, onClose}) {
     return (
         <div className="mt-[10px] pt-[10px] border-t border-line-soft">
             <div className="flex items-baseline justify-between mb-1.5">
-                <span className="text-[11px] font-medium text-faint" id="db-avatar-h">
+                <span className="text-[12px] font-medium text-faint" id="db-avatar-h">
                     Profile Picture
                 </span>
                 <button
-                    className="text-[11px] font-medium text-dim hover:text-text transition-colors"
+                    className="text-[12px] font-medium text-dim hover:text-text transition-colors"
                     onClick={onClose}
                 >
                     Done
@@ -135,16 +135,16 @@ function MeBadgePopover({
                         <span className="font-semibold text-sm text-text truncate" id={titleId}>
                             {profile?.username || "—"}
                         </span>
-                        <span className="text-[11px] font-medium text-faint shrink-0">Commander</span>
+                        <span className="text-[12px] font-medium text-faint shrink-0">Commander</span>
                     </div>
-                    <div className="text-faint text-[11px] mt-[2px]">{profile ? `Since ${since || "—"}` : "—"}</div>
+                    <div className="text-faint text-[12px] mt-[2px]">{profile ? `Since ${since || "—"}` : "—"}</div>
                 </div>
             </div>
             {picking && onSetAvatar && (
                 <AvatarPicker avatar={avatar} onPick={onSetAvatar} onClose={() => setPicking(false)} />
             )}
             <div
-                className="flex flex-wrap gap-x-[10px] gap-y-1 mt-[10px] pt-[10px] border-t border-line text-[11px] text-dim [&_b]:font-mono [&_b]:tabular-nums [&_b]:font-medium [&_b]:text-text"
+                className="flex flex-wrap gap-x-[10px] gap-y-1 mt-[10px] pt-[10px] border-t border-line text-[12px] text-dim [&_b]:font-mono [&_b]:tabular-nums [&_b]:font-medium [&_b]:text-text"
                 role="group"
                 aria-label="Career record"
             >
@@ -172,7 +172,7 @@ function MeBadgePopover({
             </div>
             {inGame && players?.length > 0 && (
                 <div className="mt-[10px] pt-[10px] border-t border-line-soft">
-                    <div className="text-[11px] font-medium text-faint mb-1.5" id="db-mebadge-roster-h">
+                    <div className="text-[12px] font-medium text-faint mb-1.5" id="db-mebadge-roster-h">
                         In This War
                     </div>
                     <div role="list" aria-labelledby="db-mebadge-roster-h">
@@ -235,7 +235,7 @@ export default function MeBadge({profile, stats, onSignOut, inGame, players, onS
         <div ref={rootRef} className={cn("z-20", inGame ? "static" : "fixed top-[42px] right-4")}>
             <button
                 className={cn(
-                    "relative flex items-center gap-2 h-[38px] border border-line bg-panel text-text backdrop-blur-[8px] transition-[border-color] duration-[var(--dur-fast)] ease-out-db hover:border-text",
+                    "relative flex items-center gap-2 h-[38px] border border-line bg-panel text-text transition-[border-color] duration-[var(--dur-fast)] ease-out-db hover:border-text",
                     inGame ? "w-[38px] p-0 justify-center" : "p-0 pr-3",
                 )}
                 onClick={popover.toggle}
@@ -245,7 +245,7 @@ export default function MeBadge({profile, stats, onSignOut, inGame, players, onS
             >
                 <AvatarCircle avatar={profile?.avatar ?? null} initial={initial} className={inGame ? "" : "ml-1"} />
                 {!inGame && (
-                    <span className="text-[12.5px] font-semibold whitespace-nowrap max-w-[140px] overflow-hidden text-ellipsis">
+                    <span className="text-[13px] font-semibold whitespace-nowrap max-w-[140px] overflow-hidden text-ellipsis">
                         {profile?.username || "—"}
                     </span>
                 )}

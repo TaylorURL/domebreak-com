@@ -36,10 +36,10 @@ export default function StartMenuView({
             <div className="absolute inset-0 -z-1 bg-[radial-gradient(ellipse_120%_100%_at_66%_46%,transparent_46%,rgba(0,0,0,0.5)_82%,rgba(0,0,0,0.8)_100%)]" />
             <aside
                 className="absolute top-0 left-0 bottom-0 w-96 max-w-[84vw] flex flex-col pt-[46px] pr-[46px] pb-[26px] pl-10 text-left pointer-events-none animate-[dbRailIn_520ms_var(--ease-out-db)_both] motion-reduce:animate-none
-                before:content-[''] before:absolute before:inset-0 before:-z-1 before:bg-[linear-gradient(90deg,rgba(0,0,0,0.88)_0%,rgba(0,0,0,0.64)_52%,rgba(0,0,0,0)_100%)] before:backdrop-blur-[9px] before:[mask-image:linear-gradient(90deg,#000_58%,transparent_100%)]"
+                before:content-[''] before:absolute before:inset-0 before:-z-1 before:bg-[linear-gradient(90deg,rgba(0,0,0,0.88)_0%,rgba(0,0,0,0.64)_52%,rgba(0,0,0,0)_100%)] before:[mask-image:linear-gradient(90deg,#000_58%,transparent_100%)]"
             >
                 <div className="mb-[34px]">
-                    <div className="flex items-center gap-2 mb-4 text-[11px] font-medium text-faint">
+                    <div className="flex items-center gap-2 mb-4 text-[12px] font-medium text-faint">
                         <span className="db-led db-led-ok" />
                         System Online
                     </div>
@@ -87,7 +87,7 @@ export default function StartMenuView({
                                 Play
                             </button>
                             <div
-                                className="flex items-center gap-2 px-1 py-0.5 text-[11px] font-medium text-faint"
+                                className="flex items-center gap-2 px-1 py-0.5 text-[12px] font-medium text-faint"
                                 aria-label={
                                     onlineCount != null
                                         ? `${onlineCount} commanders online`
@@ -141,18 +141,18 @@ export default function StartMenuView({
                     <div className="flex items-center justify-between gap-2">
                         <span className="font-semibold text-[13px] text-text">{profile?.username || "—"}</span>
                         <button
-                            className="text-[11px] font-medium text-faint bg-transparent border border-line rounded-none px-2 py-[3px] transition-colors hover:text-danger hover:border-danger"
+                            className="text-[12px] font-medium text-faint bg-transparent border border-line rounded px-2 py-[3px] transition-colors hover:text-danger hover:border-danger"
                             onClick={onSignOut}
                             aria-label="Sign out of commander account"
                         >
                             Sign Out
                         </button>
                     </div>
-                    <div className="text-faint text-[11px] mt-1">
+                    <div className="text-faint text-[12px] mt-1">
                         {profile ? `Commander since ${since || "—"}` : "—"}
                     </div>
                     <div
-                        className="flex flex-wrap gap-x-2.5 gap-y-1 mt-2 text-[11px] text-dim [&_b]:font-mono [&_b]:tabular-nums [&_b]:font-medium [&_b]:text-text"
+                        className="flex flex-wrap gap-x-2.5 gap-y-1 mt-2 text-[12px] text-dim [&_b]:font-mono [&_b]:tabular-nums [&_b]:font-medium [&_b]:text-text"
                         role="group"
                         aria-label="Career record"
                     >
@@ -182,7 +182,7 @@ export default function StartMenuView({
                         </span>
                     </div>
                 </div>
-                <div className="mt-auto mb-0 flex items-center gap-3 text-[11px] pointer-events-auto text-faint">
+                <div className="mt-auto mb-0 flex items-center gap-3 text-[12px] pointer-events-auto text-faint">
                     <span className="font-mono tabular-nums">v{__APP_VERSION__}</span>
                     <a
                         href={WEBSITE_URL}

@@ -19,7 +19,7 @@ export default function CountryInfoPopup({world, api, mySlot, online, targetSlot
     if (!n) {
         return (
             <PanelFrame title="Unknown Power" onClose={onClose}>
-                <p className="text-[12.5px] text-dim">This power is no longer in the roster.</p>
+                <p className="text-[13px] text-dim">This power is no longer in the roster.</p>
             </PanelFrame>
         );
     }
@@ -78,7 +78,7 @@ export default function CountryInfoPopup({world, api, mySlot, online, targetSlot
         <span className="flex items-center justify-end gap-[8px] flex-wrap">
             <span
                 className={cn(
-                    "inline-block px-[8px] py-[2px] text-[10.5px] font-medium border whitespace-nowrap",
+                    "inline-block px-[8px] py-[2px] text-[12px] font-medium border whitespace-nowrap",
                     seatCls,
                 )}
             >
@@ -100,7 +100,7 @@ export default function CountryInfoPopup({world, api, mySlot, online, targetSlot
                 </div>
 
                 <div className="flex flex-col gap-[8px]">
-                    <span className="pb-1.5 border-b border-hair text-[11px] font-medium text-faint">Diplomacy</span>
+                    <span className="pb-1.5 border-b border-hair text-[12px] font-medium text-faint">Diplomacy</span>
                     {!canAct ? (
                         <p className="text-[12px] leading-[1.5] text-dim">
                             {isMe
@@ -164,7 +164,7 @@ export default function CountryInfoPopup({world, api, mySlot, online, targetSlot
 function StatCell({label, value}) {
     return (
         <div className="flex flex-col-reverse gap-[3px] px-[14px] py-3 bg-sunk border border-line">
-            <span className="text-[10.5px] text-faint">{label}</span>
+            <span className="text-[12px] text-faint">{label}</span>
             <b className="font-mono tabular-nums text-lg font-semibold leading-[1.2]">{value}</b>
         </div>
     );

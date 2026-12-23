@@ -14,9 +14,9 @@ const DOCK_ITEMS = [
 ];
 
 const ITEM =
-    "relative w-[60px] h-[64px] flex flex-col items-center justify-center gap-[5px] text-[10px] font-medium text-dim transition-[color,background-color] duration-[var(--dur-fast)] ease-out-db hover:text-text focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--accent)]";
+    "relative w-[60px] h-[64px] flex flex-col items-center justify-center gap-[5px] text-[12px] font-medium text-dim transition-[color,background-color] duration-[var(--dur-fast)] ease-out-db hover:text-text focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--accent)]";
 const BADGE =
-    "absolute right-1 top-1 inline-grid place-items-center min-w-[14px] h-[14px] px-[3px] border border-line-2 font-mono text-[9px] leading-none text-faint";
+    "absolute right-1 top-1 inline-grid place-items-center min-w-[14px] h-[14px] px-[3px] border border-line-2 font-mono text-[12px] leading-none text-faint";
 
 // Items show their name and key, so they need no tooltip. The background is solid so the
 // map never shows through.
