@@ -3,7 +3,7 @@ import {cva} from "class-variance-authority";
 // imports, so it is globally present; no per-module CSS import here.
 
 /**
- * Shared styles, each a `cva()` call: black and white, one blue button per screen, red only for delete.
+ * Shared styles, each a `cva()` call: white on navy-black, one blue button per screen, red only for delete.
  * Class names are written out in full so Tailwind can find them. Use: `className={button({variant: "primary"})}`.
  */
 
@@ -11,7 +11,7 @@ import {cva} from "class-variance-authority";
  * The button. Hover uses `not-disabled:`, not `enabled:`, so links styled as buttons get it too.
  */
 export const button = cva(
-    "inline-flex items-center justify-center gap-2 min-h-8 px-[14px] py-[6px] rounded-none border text-[12.5px] font-semibold leading-[1.4] whitespace-nowrap transition-[border-color,background-color,color] duration-[var(--dur-fast)] ease-out-db disabled:opacity-50 disabled:cursor-not-allowed",
+    "inline-flex items-center justify-center gap-2 min-h-8 px-[14px] py-[6px] rounded-sm border text-[13px] font-semibold leading-[1.4] whitespace-nowrap transition-[border-color,background-color,color] duration-[var(--dur-fast)] ease-out-db disabled:opacity-50 disabled:cursor-not-allowed",
     {
         variants: {
             variant: {
@@ -28,7 +28,7 @@ export const button = cva(
 
 /** The button at the size a card's inline controls take. */
 export const miniButton = cva(
-    "inline-flex items-center justify-center gap-1.5 rounded-none border px-[10px] py-1 text-[11px] font-semibold leading-[1.5] transition-[border-color,background-color,color] duration-[var(--dur-fast)] ease-out-db disabled:opacity-40 disabled:cursor-not-allowed",
+    "inline-flex items-center justify-center gap-1.5 rounded-sm border px-[10px] py-1 text-[12px] font-semibold leading-[1.5] transition-[border-color,background-color,color] duration-[var(--dur-fast)] ease-out-db disabled:opacity-40 disabled:cursor-not-allowed",
     {
         variants: {
             danger: {
@@ -42,7 +42,7 @@ export const miniButton = cva(
 
 /** A square control holding one glyph. */
 export const iconButton = cva(
-    "grid place-items-center w-[38px] h-[38px] rounded-none border border-line-2 bg-panel text-text text-[17px] backdrop-blur-[8px] transition-[border-color,color] duration-[var(--dur-fast)] ease-out-db hover:border-text",
+    "grid place-items-center w-[38px] h-[38px] rounded-sm border border-line-2 bg-panel text-text text-[17px] transition-[border-color,color] duration-[var(--dur-fast)] ease-out-db hover:border-text",
 );
 
 /*
@@ -56,7 +56,7 @@ export const popoverCard = cva(
  * Buttons at menu size. `section` is a plain heading, kept here because it always sits with menu buttons.
  */
 export const menuButton = cva(
-    "block text-center rounded-none border px-[18px] py-[12px] text-[13px] font-semibold leading-[1.4] transition-[border-color,background-color,color] duration-[var(--dur-fast)] ease-out-db disabled:opacity-50 disabled:cursor-not-allowed",
+    "block text-center rounded-sm border px-[18px] py-[12px] text-[13px] font-semibold leading-[1.4] transition-[border-color,background-color,color] duration-[var(--dur-fast)] ease-out-db disabled:opacity-50 disabled:cursor-not-allowed",
     {
         variants: {
             variant: {
@@ -66,7 +66,7 @@ export const menuButton = cva(
                 back: "bg-transparent border-transparent text-dim mt-1 not-disabled:hover:text-text",
                 danger: "bg-transparent border-danger text-danger not-disabled:hover:bg-[rgba(224,87,79,0.12)]",
                 section:
-                    "border-0 border-b border-line text-[11px] font-medium text-faint text-left px-0.5 pt-0 pb-1.5 mb-0.5",
+                    "border-0 border-b border-line text-[12px] font-medium text-faint text-left px-0.5 pt-0 pb-1.5 mb-0.5",
             },
         },
         defaultVariants: {variant: "default"},
@@ -76,10 +76,10 @@ export const menuButton = cva(
 /**
  * A row of choices in one box, the chosen one blue. `segment` is the box; `segmentItem` is each choice.
  */
-export const segment = cva("inline-flex border border-line-2 rounded-none");
+export const segment = cva("inline-flex overflow-hidden border border-line-2 rounded-sm");
 
 export const segmentItem = cva(
-    "grid place-items-center h-7 px-[10px] border-r border-line last:border-r-0 font-mono text-[12px] font-semibold transition-[background-color,color] duration-[var(--dur-fast)] ease-out-db",
+    "grid place-items-center h-7 px-[10px] border-r border-line rounded-none last:border-r-0 font-mono text-[12px] font-semibold transition-[background-color,color] duration-[var(--dur-fast)] ease-out-db",
     {
         variants: {
             on: {
@@ -92,7 +92,7 @@ export const segmentItem = cva(
 );
 
 /** A small state label: a count, a tag, a mode. */
-export const chip = cva("inline-flex items-center gap-1.5 rounded-none border px-3 py-[5px] text-[11px] font-medium", {
+export const chip = cva("inline-flex items-center gap-1.5 rounded-sm border px-3 py-[5px] text-[12px] font-medium", {
     variants: {
         subtle: {
             true: "border-line text-dim bg-transparent",
@@ -103,10 +103,10 @@ export const chip = cva("inline-flex items-center gap-1.5 rounded-none border px
 });
 
 /**
- * A dialog box. The `db-card` class gets its glass look from styles/menus.css.
+ * A dialog box. The `db-card` class gets its surface from styles/menus.css.
  */
 export const card = cva(
-    "db-card relative pointer-events-auto text-text border border-line rounded-none p-[26px] w-[min(560px,94vw)] motion-safe:animate-[dbPop_180ms_var(--ease-out)]",
+    "db-card relative pointer-events-auto text-text border border-line rounded-lg p-[26px] w-[min(560px,94vw)] motion-safe:animate-[dbPop_180ms_var(--ease-out)]",
     {
         variants: {
             size: {
@@ -123,7 +123,7 @@ export const card = cva(
 // `fixed` so a dialog opened inside MeBadge still covers the whole screen; z-40 puts it above menus, badge
 // and HUD (z-30 and below). no-drag stops the status bar's drag area from blocking clicks on the dialog.
 export const overlay = cva(
-    "fixed inset-0 z-40 flex pointer-events-none [-webkit-app-region:no-drag] before:content-[''] before:absolute before:inset-0 before:-z-1 before:bg-[rgba(0,0,0,0.66)] before:pointer-events-none",
+    "fixed inset-0 z-40 flex pointer-events-none [-webkit-app-region:no-drag] before:content-[''] before:absolute before:inset-0 before:-z-1 before:bg-[rgba(4,6,11,0.66)] before:pointer-events-none",
     {
         variants: {
             placement: {
@@ -136,9 +136,9 @@ export const overlay = cva(
     },
 );
 
-/** A text field: sunk ground, hairline box, square corners. */
+/** A text field: sunk ground and a hairline box. */
 export const input = cva(
-    "w-full bg-sunk border border-line text-text rounded-none px-[14px] py-3 text-[14px] outline-none placeholder:text-faint transition-[border-color] duration-150 ease-out-db focus:border-accent",
+    "w-full bg-sunk border border-line text-text rounded-sm px-[14px] py-3 text-[14px] outline-none placeholder:text-faint transition-[border-color] duration-150 ease-out-db focus:border-accent",
     {
         variants: {
             mono: {
@@ -151,7 +151,7 @@ export const input = cva(
 );
 
 /** The label over a field. */
-export const label = cva("block text-[11px] font-medium text-faint mb-[7px]");
+export const label = cva("block text-[12px] font-medium text-faint mb-[7px]");
 
 /** The sentence under a heading. */
 export const sub = cva("text-dim m-0 mb-5 text-sm leading-[1.5]");
@@ -162,18 +162,15 @@ export const sub = cva("text-dim m-0 mb-5 text-sm leading-[1.5]");
 export const row = cva("flex gap-[10px] mt-4");
 
 /** A name tag beside a player. */
-export const badge = cva(
-    "inline-block text-[11px] font-medium text-dim px-[10px] py-1 border border-line rounded-none",
-    {
-        variants: {
-            you: {
-                true: "you text-text border-line-2 bg-accent-soft",
-                false: "",
-            },
+export const badge = cva("inline-block text-[12px] font-medium text-dim px-[10px] py-1 border border-line rounded-sm", {
+    variants: {
+        you: {
+            true: "you text-text border-line-2 bg-accent-soft",
+            false: "",
         },
-        defaultVariants: {you: false},
     },
-);
+    defaultVariants: {you: false},
+});
 
 /* Menu chrome, shared across the centered menu screens (Lobby, Searching, ...). */
 
@@ -181,19 +178,18 @@ export const badge = cva(
 export const menuScreen = cva("absolute inset-0 z-10 grid place-items-center overflow-auto p-6");
 
 /**
- * The ground behind a menu card: a black vignette over a faint 96px grid, the
- * same rule spacing the map draws at.
+ * The ground behind a menu card: a dark vignette, so the globe behind it stays in view at the center.
  */
 export const menuBg = cva(
-    "absolute inset-0 -z-10 bg-[radial-gradient(ellipse_130%_95%_at_50%_42%,transparent_45%,rgba(0,0,0,0.85)_100%)] after:content-[''] after:absolute after:inset-0 after:-z-1 after:opacity-40 after:bg-[linear-gradient(var(--hair)_1px,transparent_1px),linear-gradient(90deg,var(--hair)_1px,transparent_1px)] after:[background-size:96px_96px]",
+    "absolute inset-0 -z-10 bg-[radial-gradient(ellipse_130%_95%_at_50%_42%,transparent_45%,rgba(4,6,11,0.88)_100%)]",
 );
 
 /**
  * The menu card itself: the `--panel-2` surface a standalone screen sits on,
- * one hairline, square corners. `relative` is what the entrance animates over.
+ * one hairline. `relative` is what the entrance animates over.
  */
 export const menuInner = cva(
-    "relative text-center motion-safe:animate-[dbRowIn_400ms_var(--ease-out)_both] pt-[34px] px-[46px] pb-[26px] border border-line bg-panel-2 [backdrop-filter:blur(10px)]",
+    "relative text-center motion-safe:animate-[dbRowIn_400ms_var(--ease-out)_both] pt-[34px] px-[46px] pb-[26px] border border-line rounded-lg bg-panel-2",
 );
 
 /**
@@ -203,7 +199,7 @@ export const menuTitle = cva("db-menu-title m-0 font-semibold text-text tracking
     variants: {
         sm: {
             true: "text-[24px] leading-8",
-            false: "text-[34px] leading-10",
+            false: "text-[34px] leading-10 [font-stretch:112%]",
         },
     },
     defaultVariants: {sm: false},

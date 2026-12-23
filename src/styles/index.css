@@ -1,17 +1,11 @@
-/* Black and white with one blue accent; other colors only where they mean something.
+/* White on navy-black with one blue accent; other colors only where they mean something.
    Reduced motion is turned off twice: by media query and by the in-game data-reduce-motion. */
 
 @import "tailwindcss";
 
-/* Fonts are bundled because the desktop build runs offline. Only Latin and only
-   the weights in use. */
-@import "@fontsource/inter/latin-400.css";
-@import "@fontsource/inter/latin-500.css";
-@import "@fontsource/inter/latin-600.css";
-@import "@fontsource/inter/latin-700.css";
-@import "@fontsource/jetbrains-mono/latin-500.css";
-@import "@fontsource/jetbrains-mono/latin-600.css";
-@import "@fontsource/jetbrains-mono/latin-700.css";
+/* The typeface is bundled because the desktop build runs offline. One variable file covers
+   every weight, and its width axis sets the large titles. */
+@import "@fontsource-variable/archivo/wdth.css";
 
 /* One file per region of the UI. Each carries its own @layer vfx wrapper and
    reads the tokens, utilities and keyframes below. */
@@ -60,8 +54,20 @@
         -webkit-user-select: text;
     }
 
+    button,
+    select,
+    textarea,
+    input:not([type="range"]) {
+        border-radius: var(--radius-sm);
+    }
+
     button {
         cursor: pointer;
+    }
+
+    /* Figures share the text face, so columns line up through its tabular numerals. */
+    .font-mono {
+        font-variant-numeric: tabular-nums;
     }
 
     /* The browser's focus ring can ring the whole screen and follows the system color.
@@ -85,19 +91,19 @@
 /* Design tokens. Every var(--x) in the styles and in inline styles set from JS reads
    from here. */
 :root {
-    --bg: #000000;
-    --bg-2: #0a0a0a;
-    --panel: rgba(6, 6, 6, 0.9);
-    --panel-2: rgba(8, 8, 8, 0.96);
-    --panel-solid: #080808;
-    --sunk: #000000;
-    --line: rgba(255, 255, 255, 0.12);
-    --line-2: rgba(255, 255, 255, 0.24);
-    --line-soft: rgba(255, 255, 255, 0.08);
-    --hair: rgba(255, 255, 255, 0.07);
-    --text: #f4f4f4;
-    --dim: #a3a3a3;
-    --faint: #5e5e5e;
+    --bg: #04060b;
+    --bg-2: #0a0e16;
+    --panel: rgba(10, 14, 22, 0.94);
+    --panel-2: rgba(10, 14, 22, 0.97);
+    --panel-solid: #0a0e16;
+    --sunk: #05080e;
+    --line: rgba(196, 214, 245, 0.13);
+    --line-2: rgba(196, 214, 245, 0.26);
+    --line-soft: rgba(196, 214, 245, 0.09);
+    --hair: rgba(196, 214, 245, 0.08);
+    --text: #f3f6fb;
+    --dim: #b1bccd;
+    --faint: #8b97aa;
     /* Two blues: --accent for lines and text on black, and the darker --accent-fill for
        filled buttons, since white text only meets AA contrast on that one. */
     --accent: #3d76ff;
@@ -109,21 +115,21 @@
     --accent-line: rgba(61, 118, 255, 0.5);
     /* --cyan is only for interceptors and radar rings; --ally is only for allies
        on the map. */
-    --blue: #9a9a9a;
+    --blue: #9aa7bb;
     --cyan: #9ecbff;
     --red: #e0574f;
     --ally: #5fa8ff;
     --good: #5fe39a;
     --danger: #e0574f;
-    --radius: 0px;
-    --radius-sm: 0px;
-    --radius-lg: 0px;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --radius-lg: 10px;
     --shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.66);
     --shadow-sm: 0 10px 26px -12px rgba(0, 0, 0, 0.6);
-    --btn-bg: #0f0f0f;
-    --btn-bg-2: #0a0a0a;
-    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
-    --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --btn-bg: #121826;
+    --btn-bg-2: #0d121d;
+    --mono: "Archivo Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --sans: "Archivo Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     /* Three speeds, so a hover, a state change and an entrance are not timed by
        hand at each call site. --dur-fast is the one a pointer feels. */
     --dur-fast: 120ms;
@@ -189,6 +195,7 @@
         width: 6px;
         height: 6px;
         flex-shrink: 0;
+        border-radius: 50%;
         background: currentColor;
     }
 
@@ -233,15 +240,15 @@
         background: repeating-linear-gradient(90deg, transparent 0 6px, var(--db-seg-gap, var(--sunk)) 6px 8px);
     }
 
-    /* Every panel and menu: dark glass over the map. Use .db-hud-solid in hud.css
-       for a solid one. */
+    /* Every panel and menu over the map. Never blurred: a blur over a moving map costs a
+       full repaint each frame. */
     .db-hud-panel {
         background: var(--panel);
         border: 1px solid var(--line);
-        backdrop-filter: blur(10px);
+        border-radius: var(--radius);
     }
 
-    /* The panel's header strip: the title in Inter over a hairline that
+    /* The panel's header strip: the title over a hairline that
        separates it from the readout below. */
     .db-hud-panel > header {
         font-family: var(--sans);

@@ -2,11 +2,11 @@
    New rules go inside an @layer vfx block so they win over Tailwind's utilities. */
 
 @layer vfx {
-    /* The modal shell, with darker glass so it reads over the map. The drawer doesn't use it. */
+    /* The modal shell. The drawer doesn't use it. */
     .db-screen {
         background: var(--panel-2);
         border: 1px solid var(--line);
-        backdrop-filter: blur(10px);
+        border-radius: var(--radius);
     }
 
     /* The drawer screen fills the drawer the dock opens and scrolls inside it;
@@ -76,8 +76,9 @@
         height: 18px;
         padding: 0 4px;
         border: 1px solid var(--line-2);
-        font: 500 10px var(--mono);
-        color: var(--faint);
+        border-radius: 4px;
+        font: 500 12px var(--mono);
+        color: var(--dim);
     }
 
     /* A build tile. Selected takes the blue border and the accent wash;
@@ -91,8 +92,9 @@
         padding: 10px 10px 9px;
         text-align: left;
         color: var(--text);
-        background: transparent;
+        background: rgba(196, 214, 245, 0.035);
         border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
         transition:
             border-color var(--dur-fast) var(--ease-out),
             background-color var(--dur-fast) var(--ease-out);
@@ -112,12 +114,13 @@
         cursor: not-allowed;
     }
 
-    /* The log's 6px square marker: faint for a routine report, red for a war
+    /* The log's 6px marker: faint for a routine report, red for a war
        event. */
     .db-mark {
         width: 6px;
         height: 6px;
         flex: none;
+        border-radius: 50%;
         background: var(--faint);
     }
 
