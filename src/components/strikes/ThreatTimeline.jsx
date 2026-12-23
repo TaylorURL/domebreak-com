@@ -11,6 +11,8 @@ import Icon from "../icons/Icon.jsx";
 const TICKS = [5, 10, 20, 30, 45, 60, 90, HORIZON_SEC];
 const ROW_PX = 23;
 const TAG_PX = {inbound: 208, outbound: 156};
+// Wide enough for "Last Known Position" and a count.
+const UNSEEN_TAG_PX = 204;
 const MORE_PX = 104;
 const FOCUS = "focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--accent)]";
 
@@ -113,7 +115,7 @@ function Lane({lane, groups, width, nameOf, onFocus, onMore}) {
             ? seatStrikes(groups, {
                   span: width - TAG_PX.inbound,
                   width: width - 4,
-                  tagPx: TAG_PX[lane],
+                  widthOf: (g) => (g.unseen ? UNSEEN_TAG_PX : TAG_PX[lane]),
                   morePx: MORE_PX,
                   rowOf: rowsRef.current,
               })
@@ -139,7 +141,7 @@ function Lane({lane, groups, width, nameOf, onFocus, onMore}) {
                         />
                     ),
             )}
-            {seated.map(({g, x, row}) => {
+            {seated.map(({g, x, w, row}) => {
                 const name = nameOf(g);
                 const help = helpFor(g, name);
                 return (
@@ -152,7 +154,7 @@ function Lane({lane, groups, width, nameOf, onFocus, onMore}) {
                         onClick={() => onFocus({lng: g.lng, lat: g.lat})}
                         style={{
                             transform: `translate(${x.toFixed(1)}px, ${row * ROW_PX + 1}px)`,
-                            width: TAG_PX[lane],
+                            width: w,
                             height: ROW_PX - 1,
                         }}
                         className={cn(

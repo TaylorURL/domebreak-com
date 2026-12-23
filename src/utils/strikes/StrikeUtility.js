@@ -1,4 +1,12 @@
-import {alliedSlots, defenseMinRange, defenseRange, UNITS} from "../../models/worlds/World.js";
+import {
+    airborne,
+    alliedSlots,
+    defenseMinRange,
+    defenseRange,
+    haversine,
+    trackPoint,
+    UNITS,
+} from "../../models/worlds/World.js";
 
 // Seconds of game time until a missile lands, or null when it carries no flight figures. The flight runs at a
 // steady speed, so what is left of the distance says it all.
@@ -59,11 +67,48 @@ export function strikesByTarget({projectiles, targets, mySlot, ownsPoint, sees, 
     return {inbound: all.filter((g) => g.lane === "inbound"), outbound: all.filter((g) => g.lane === "outbound")};
 }
 
-// The working air defense batteries of the player and their allies, each with the
-// nearest and farthest it reaches.
+// The air defenses of the player and their allies that can fire: standing, and for aircraft in the air and not flying
+// escort. The same ones stepCombat (WorldTickPhases.js) lets defend the player.
 export function friendlyBatteries(w, mySlot) {
     const friends = new Set([mySlot, ...alliedSlots(w, mySlot)]);
     return w.units
-        .filter((u) => friends.has(u.slot) && u.hp > 0 && UNITS[u.type].kind === "defense")
-        .map((u) => ({lng: u.lng, lat: u.lat, km: defenseRange(w, u), minKm: defenseMinRange(w, u)}));
+        .filter(
+            (u) =>
+                friends.has(u.slot) &&
+                u.hp > 0 &&
+                UNITS[u.type].kind === "defense" &&
+                airborne(u) &&
+                u.mission?.role !== "leadershipEscort",
+        )
+        .map((u) => ({unit: u, lng: u.lng, lat: u.lat, km: defenseRange(w, u), minKm: defenseMinRange(w, u)}));
+}
+
+// How finely the rest of a flight is walked when asking who can reach it.
+const PATH_STEPS = 24;
+
+// The rest of a missile's flight as points {lng, lat, eta}, for canStop.
+export function pathAhead(p) {
+    const eta = secondsToImpact(p) ?? 0;
+    return Array.from({length: PATH_STEPS + 1}, (_, i) => {
+        const k = i / PATH_STEPS;
+        const [lng, lat] = trackPoint(p, p.progress + (1 - p.progress) * k);
+        return {lng, lat, eta: eta * k};
+    });
+}
+
+const KM_PER_LAT = 110;
+
+// Whether battery `b` still gets a shot at missile `p`, by stepCombat's rules: fighters can't touch a ballistic
+// missile, each kind of battery but a gun fires at a missile once, and the missile has to pass through the
+// battery's reach after it has reloaded. `path` is the missile's pathAhead.
+export function canStop(b, p, path) {
+    const {unit} = b;
+    const def = UNITS[unit.type];
+    if (p.homing || unit.slot === p.slot || (def.airSpeed && UNITS[p.type]?.ballistic)) return false;
+    if (!def.gun && (p.tried?.includes(unit.id) || p.triedTypes?.includes(unit.type))) return false;
+    return path.some((at) => {
+        if (at.eta < (unit.cooldown || 0) || Math.abs(at.lat - b.lat) * KM_PER_LAT > b.km) return false;
+        const km = haversine(b.lng, b.lat, at.lng, at.lat);
+        return km <= b.km && km >= b.minKm;
+    });
 }

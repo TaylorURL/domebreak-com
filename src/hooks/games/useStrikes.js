@@ -1,7 +1,7 @@
 // The strikes the player can see, grouped by target, with what can still stop each inbound one.
 import {useRef} from "react";
-import {haversine, inTerritory, unitVisibleTo} from "../../models/worlds/World.js";
-import {friendlyBatteries, strikesByTarget} from "../../utils/strikes/StrikeUtility.js";
+import {inTerritory, unitVisibleTo} from "../../models/worlds/World.js";
+import {canStop, friendlyBatteries, pathAhead, strikesByTarget} from "../../utils/strikes/StrikeUtility.js";
 
 // Seconds of game time the strikes stay on show after the last one lands.
 const LINGER_SEC = 10;
@@ -28,8 +28,9 @@ export function useStrikes({
     sees = (t) => !t.type || unitVisibleTo(w, mySlot, t),
     lastSeen = () => null,
 }) {
-    // Which batteries reach a target changes slowly, so it is worked out once per game second.
-    const reachRef = useRef({second: -1, byTarget: new Map()});
+    // How many batteries can stop each strike, as {count, at}. It changes slowly, so each is worked out once per
+    // game second, and only one strike is brought up to date at a time.
+    const reachRef = useRef(new Map());
     const lastRef = useRef(-Infinity);
 
     const {inbound, outbound} = strikesByTarget({
@@ -41,22 +42,29 @@ export function useStrikes({
         lastSeen,
     });
 
-    const second = Math.floor(w.time);
-    if (reachRef.current.second !== second) reachRef.current = {second, byTarget: new Map()};
-    const {byTarget} = reachRef.current;
+    const reach = new Map();
+    let stale = null;
+    for (const g of inbound) {
+        const known = reachRef.current.get(g.key);
+        if (!known) continue;
+        reach.set(g.key, known);
+        const age = Math.abs(w.time - known.at);
+        if (age >= 1 && (!stale || age > stale.age)) stale = {key: g.key, age};
+    }
     let batteries = null;
     for (const g of inbound) {
-        if (!byTarget.has(g.key)) {
+        if (!reach.has(g.key) || stale?.key === g.key) {
             batteries ??= friendlyBatteries(w, mySlot);
-            const reaches = (b) => {
-                const km = haversine(b.lng, b.lat, g.lng, g.lat);
-                return km <= b.km && km >= b.minKm;
-            };
-            byTarget.set(g.key, batteries.filter(reaches).length);
+            // Nobody fires at a missile whose target is gone.
+            const missiles = g.target ? projectiles.filter((p) => g.ids.includes(p.id)) : [];
+            const flights = missiles.map((p) => ({p, path: pathAhead(p)}));
+            const count = batteries.filter((b) => flights.some(({p, path}) => canStop(b, p, path))).length;
+            reach.set(g.key, {count, at: w.time});
         }
-        g.batteries = byTarget.get(g.key);
+        g.batteries = reach.get(g.key).count;
         g.interceptors = w.interceptors.filter((it) => it.slot === mySlot && g.ids.includes(it.targetId)).length;
     }
+    reachRef.current = reach;
     if (inbound.length || outbound.length) lastRef.current = w.time;
     return {
         inbound,

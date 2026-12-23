@@ -20,9 +20,11 @@ export default function CityPanel({city, w, mySlot, ownerName, color, strikes, o
     const fallout = falloutDoseAt(w, city.lng, city.lat);
     const inbound = strikes.inbound.find((g) => g.targetId === city.id);
     const outbound = strikes.outbound.find((g) => g.targetId === city.id);
-    const covering =
-        city.slot === mySlot &&
-        friendlyBatteries(w, mySlot).filter((b) => haversine(b.lng, b.lat, city.lng, city.lat) <= b.km).length;
+    const reaches = (b) => {
+        const km = haversine(b.lng, b.lat, city.lng, city.lat);
+        return km <= b.km && km >= b.minKm;
+    };
+    const covering = city.slot === mySlot && friendlyBatteries(w, mySlot).filter(reaches).length;
     return (
         <div
             role="region"

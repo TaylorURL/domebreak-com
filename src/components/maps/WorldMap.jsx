@@ -127,7 +127,8 @@ const OCEAN_DEPTH_COLOR = [
 
 // Level-of-detail: far out keep the current flat command-map look; zooming in
 // fades the real relief in and thins the political wash so terrain shows through.
-const RELIEF_OPACITY = ["interpolate", ["linear"], ["zoom"], 2.4, 0.35, 3.6, 0.85, 5.5, 1];
+// Past zoom 6 one pixel of the relief picture covers dozens on screen, so it gives way to flat land.
+const RELIEF_OPACITY = ["interpolate", ["linear"], ["zoom"], 2.4, 0.35, 3.6, 0.85, 5, 1, 5.4, 1, 6.2, 0];
 const REGIONS_FILL_OPACITY = ["interpolate", ["linear"], ["zoom"], 3, 0.85, 4, 0.82, 5.5, 0.36, 6.5, 0.12];
 // Land is darker than the sea, as on a night chart, so the tint that says whose it is stands out.
 const COUNTRY_FILL_COLOR = "#0e151d";
