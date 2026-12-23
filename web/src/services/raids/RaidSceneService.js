@@ -36,7 +36,7 @@ export const DEMOS = [
     {seed: 280, at: {battery: [-75.4, 42.3], patriot: [-81.4, 28.4], thaad: [-78.4, 37.6]}},
     {seed: 78, at: {battery: [-78.9, 35.2], patriot: [-75.6, 40.6], thaad: [-81.6, 32.6]}},
 ];
-const STILL_AT = 10.05;
+const STILL_AT = 9.98;
 const DEMO_REST = 4;
 
 const TYPES = RAID_BATTERIES.map((b) => b.type);

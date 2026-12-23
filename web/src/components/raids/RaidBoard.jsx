@@ -45,11 +45,13 @@ export default function RaidBoard({canvasRef, state, ready, onTap, onHover, onLe
                     >
                         <span className="db-raid-name">
                             {c.label}
-                            <span aria-hidden className="db-raid-pips">
-                                {Array.from({length: c.inbound}, (_, i) => (
-                                    <i key={i} />
-                                ))}
-                            </span>
+                            {!state.demo && (
+                                <span aria-hidden className="db-raid-pips">
+                                    {Array.from({length: c.inbound}, (_, i) => (
+                                        <i key={i} />
+                                    ))}
+                                </span>
+                            )}
                         </span>
                     </button>
                 ))}
