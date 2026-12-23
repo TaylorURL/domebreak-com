@@ -800,7 +800,7 @@ export default function GameView({
                 spans={1024}
                 className="absolute inset-x-0 top-0 z-6"
                 contentClass="w-full"
-                tabAlign="center"
+                tabAlign="right"
             >
                 <StatusStrip
                     world={w}

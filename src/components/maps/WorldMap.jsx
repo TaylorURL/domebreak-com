@@ -85,9 +85,12 @@ function ensurePmtiles() {
 function tilesUrl(name) {
     // The website hosts the large tile files elsewhere and sets window.__DB_TILES_BASE__; the game leaves it
     // unset and loads them from its own origin.
+    return `pmtiles://${assetBase()}/${name}.pmtiles`;
+}
+
+function assetBase() {
     const override = typeof window !== "undefined" ? window.__DB_TILES_BASE__ : null;
-    const base = override || (typeof window !== "undefined" ? `${window.location.origin}/assets` : "/assets");
-    return `pmtiles://${base}/${name}.pmtiles`;
+    return override || (typeof window !== "undefined" ? `${window.location.origin}/assets` : "/assets");
 }
 
 // Web-Mercator clamp latitude, so the night picture lines up with the map tiles.
@@ -108,6 +111,7 @@ function scaleWithZoom(map) {
 
 // The longitude the opening view of the menu and lobby stands over.
 const START_LNG = 12;
+const GRAIN_ZOOM = 4.6;
 
 function buildStyle(globe) {
     return {
@@ -128,6 +132,9 @@ function buildStyle(globe) {
                     [-180, -MERC_LAT],
                 ],
             },
+            // One seamless picture used for every tile. It keeps the ground crisp close in, where the Earth picture
+            // runs out of detail.
+            grain: {type: "raster", tiles: [`${assetBase()}/land-grain.webp`], tileSize: 512, minzoom: 5, maxzoom: 7},
             countries: {type: "vector", url: tilesUrl("countries")},
         },
         layers: [
@@ -137,6 +144,16 @@ function buildStyle(globe) {
                 type: "raster",
                 source: "earth",
                 paint: {"raster-resampling": "linear", "raster-fade-duration": 200},
+            },
+            {
+                id: "grain",
+                type: "raster",
+                source: "grain",
+                minzoom: GRAIN_ZOOM,
+                paint: {
+                    "raster-opacity": ["interpolate", ["linear"], ["zoom"], GRAIN_ZOOM, 0, 5.6, 0.4, 7, 0.75],
+                    "raster-fade-duration": 200,
+                },
             },
             {id: "night", type: "raster", source: "night", paint: {"raster-fade-duration": 0}},
             // Its edge is sharp at any zoom, so it keeps the coast crisp where the picture softens.

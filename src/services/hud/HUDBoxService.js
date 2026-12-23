@@ -5,6 +5,7 @@ import {HUD_SCALE_MIN} from "./HUDLayoutService.js";
 
 const EDGE = 8; // px a moved panel keeps from the screen edge
 const GAP = 6; // px between two boxes
+const SHARE = {left: 0, center: 0.5, right: 1};
 
 const fixed = new Set();
 const panels = new Set();
@@ -152,6 +153,19 @@ export function addHUDPanel(el, {origin, wide = 0}) {
             return panel.shown;
         },
         shown: () => panel.shown,
+        // Where a toolbar `w` by `h` px can stand: "above" or "below" the panel, clear of every other box when
+        // it can be, or "inside" when the screen has no room on either side.
+        toolbarSpot(w, h, side) {
+            const {box} = panel;
+            if (!box) return "above";
+            const left = box.left + (box.w - w) * SHARE[side];
+            const spots = [
+                ["above", {left, top: box.top - h, w, h}],
+                ["below", {left, top: box.top + box.h, w, h}],
+            ].filter(([, b]) => b.top >= 0 && b.top + h <= window.innerHeight);
+            const clear = spots.find(([, b]) => !places.some((t) => t !== box && hits(b, t, 0)));
+            return (clear || spots[0] || ["inside"])[0];
+        },
         // Moves the panel against its nearest screen edge, so panels never float in the middle of the map.
         toEdge() {
             const {left, top, w, h} = panel.box;

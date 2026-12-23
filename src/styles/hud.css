@@ -118,3 +118,9 @@
         }
     }
 }
+
+/* The panel being adjusted, and the column it sits in, stand over the other HUD boxes. */
+.db-adjusting,
+:has(> .db-in-lane) {
+    z-index: 30;
+}

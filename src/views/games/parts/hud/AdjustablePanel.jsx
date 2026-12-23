@@ -11,6 +11,8 @@ import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 import {clamp} from "../../../../utils/math/MathUtility.js";
 // Drag distance (px) that spans the full resize range floor→ceiling.
 const RESIZE_SENSITIVITY = 320;
+const TOOLBAR = {w: 250, h: 42}; // px at full size, with its gap
+const LINGER_MS = 260; // the Adjust handle outlasts the pointer this long, enough to reach it
 const SHARE = {left: 0, top: 0, center: 0.5, right: 1, bottom: 1};
 
 // The toolbar opens on click and stays open, since a hover toolbar closes before the
@@ -31,9 +33,8 @@ export default function AdjustablePanel({
     children,
 }) {
     const rootRef = useRef(null);
-    // Toolbar drops below the panel when there isn't room for it above (e.g. the
-    // panel is snapped flush to the top edge), so the controls stay on-screen.
-    const [below, setBelow] = useState(false);
+    // "above", "below" or "inside" the panel: wherever the toolbar is on screen and clear of the other boxes.
+    const [spot, setSpot] = useState("above");
     // Holds the value during a drag, so motion is smooth and the save waits for release.
     const [live, setLive] = useState(null);
     // Whether the toolbar is open. Done, an outside click or Escape closes it.
@@ -41,6 +42,8 @@ export default function AdjustablePanel({
     // Purely cosmetic: reveal the small adjust handle while the pointer is over the
     // panel, so it doesn't clutter the map during play but is there when wanted.
     const [hovered, setHovered] = useState(false);
+    const lingerRef = useRef(0);
+    useEffect(() => () => clearTimeout(lingerRef.current), []);
     const boxRef = useRef(null);
     const {dx, dy, scale, hidden} = panel;
     const [ox, oy] = spans ? ["left", "top"] : origin.split(" ").reverse();
@@ -55,14 +58,15 @@ export default function AdjustablePanel({
         if (!hidden) boxRef.current.place({dx, dy, scale});
     }, [dx, dy, scale, hidden, ox, oy, spans]);
 
-    // The toolbar is about 32px tall and 230px wide, so it goes below a panel near the top and grows toward
-    // the middle of the screen from a panel near a side.
+    // The toolbar grows toward the middle of the screen from a panel near a side.
     const [side, setSide] = useState(tabAlign);
     const aimToolbar = useCallback(() => {
         const r = rootRef.current?.getBoundingClientRect();
         if (!r) return;
-        setBelow(r.top < 44);
-        if (tabAlign !== "center") setSide(r.left + r.width / 2 < window.innerWidth / 2 ? "left" : "right");
+        const next = tabAlign === "center" ? tabAlign : r.left + r.width / 2 < window.innerWidth / 2 ? "left" : "right";
+        setSide(next);
+        const {scale: s} = boxRef.current.shown() || {scale: 1};
+        setSpot(boxRef.current.toolbarSpot(TOOLBAR.w * s, TOOLBAR.h * s, next));
     }, [tabAlign]);
     const openToolbar = useCallback(() => {
         aimToolbar();
@@ -150,22 +154,31 @@ export default function AdjustablePanel({
     const gripBtn =
         "w-6 h-6 grid place-items-center text-dim transition-[color,background] duration-[var(--dur-fast)] ease-out-db hover:text-accent hover:bg-accent-soft focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--accent)]";
     const alignJustify = side === "center" ? "justify-center" : side === "right" ? "justify-end" : "justify-start";
-    // Drop below the panel only when there's no room above; the small offset (pt/pb)
-    // floats the handle/toolbar just off the panel edge.
-    const vertCls = below ? "top-full pt-1.5" : "bottom-full pb-1.5";
+    // The small offset (pt/pb) floats the handle and toolbar just off the panel's edge.
+    const vertCls = {above: "bottom-full pb-1.5", below: "top-full pt-1.5", inside: "top-0 pt-1.5"}[spot];
 
     return (
         <div
             ref={rootRef}
-            className={className}
+            // Raised while in hand, so no neighbor covers the handle or toolbar.
+            className={cn(className, (visible || hovered) && (spans ? "db-adjusting" : "db-adjusting db-in-lane"))}
             // pointerover/out bubble up from the children, so hover works even when the
             // wrapper has pointer-events:none.
-            onPointerOver={() => setHovered(true)}
-            onPointerOut={(e) => {
-                if (!(e.relatedTarget instanceof Node) || !rootRef.current?.contains(e.relatedTarget))
-                    setHovered(false);
+            onPointerOver={() => {
+                clearTimeout(lingerRef.current);
+                if (hovered) return;
+                if (!open) aimToolbar();
+                setHovered(true);
             }}
-            onFocusCapture={() => setHovered(true)}
+            onPointerOut={(e) => {
+                if (e.relatedTarget instanceof Node && rootRef.current?.contains(e.relatedTarget)) return;
+                clearTimeout(lingerRef.current);
+                lingerRef.current = setTimeout(() => setHovered(false), LINGER_MS);
+            }}
+            onFocusCapture={() => {
+                if (!open) aimToolbar();
+                setHovered(true);
+            }}
             onBlurCapture={(e) => {
                 if (!(e.relatedTarget instanceof Node) || !rootRef.current?.contains(e.relatedTarget))
                     setHovered(false);
@@ -184,7 +197,14 @@ export default function AdjustablePanel({
             </div>
             {/* The strip lets clicks through; only the handle and toolbar take the pointer,
                 so empty space never blocks the map. */}
-            <div className={cn("absolute left-0 right-0 z-30 flex pointer-events-none", alignJustify, vertCls)}>
+            <div
+                className={cn(
+                    "absolute left-0 right-0 z-30 flex pointer-events-none",
+                    spans && "px-2",
+                    alignJustify,
+                    vertCls,
+                )}
+            >
                 {visible ? (
                     <div
                         className="db-hud-panel db-hud-solid relative pointer-events-auto flex items-center gap-1 px-1.5 py-1 select-none motion-safe:animate-[dbPop_120ms_var(--ease-out)]"
@@ -260,8 +280,10 @@ export default function AdjustablePanel({
                     <button
                         type="button"
                         className={cn(
-                            "pointer-events-auto flex items-center gap-1 h-[19px] px-[7px] bg-panel-solid border border-line text-dim transition-[opacity,color,border-color] duration-[var(--dur-fast)] hover:text-text hover:border-line-2 focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--accent)] rounded-sm",
-                            hovered ? "opacity-100" : "opacity-0 focus-visible:opacity-100",
+                            "flex items-center gap-1 h-[19px] px-[7px] bg-panel-solid border border-line text-dim transition-[opacity,color,border-color] duration-[var(--dur-fast)] hover:text-text hover:border-line-2 focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--accent)] rounded-sm",
+                            hovered
+                                ? "pointer-events-auto opacity-100"
+                                : "pointer-events-none opacity-0 focus-visible:opacity-100",
                         )}
                         onClick={openToolbar}
                         aria-label={`Adjust ${label}: move, resize, fade, or hide`}
