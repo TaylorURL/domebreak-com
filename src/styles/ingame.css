@@ -2,11 +2,14 @@
    New rules go inside an @layer vfx block so they win over Tailwind's utilities. */
 
 @layer vfx {
-    /* The modal shell, with darker glass so it reads over the map. The drawer doesn't use it. */
+    /* The modal shell. The drawer doesn't use it. */
     .db-screen {
+        --cut: 22px;
         background: var(--panel-2);
         border: 1px solid var(--line);
-        backdrop-filter: blur(10px);
+        border-radius: var(--radius);
+        border-top-right-radius: var(--cut);
+        corner-top-right-shape: bevel;
     }
 
     /* The drawer screen fills the drawer the dock opens and scrolls inside it;
@@ -19,7 +22,7 @@
        mono, so a number in it lines up with every other number on screen. */
     .db-cap b {
         color: var(--text);
-        font: 600 12px var(--mono);
+        font: 600 14px var(--mono);
         font-variant-numeric: tabular-nums;
     }
 
@@ -37,13 +40,13 @@
         flex: none;
         padding: 8px 10px 10px;
         font-family: var(--sans);
-        font-size: 12px;
-        font-weight: 500;
+        font-size: 14px;
+        font-weight: 600;
         white-space: nowrap;
         color: var(--dim);
         background: transparent;
         border: 0;
-        border-bottom: 2px solid transparent;
+        border-bottom: 3px solid transparent;
         margin-bottom: -1px;
         transition:
             color var(--dur-fast) var(--ease-out),
@@ -62,8 +65,8 @@
 
     /* A section heading inside a drawer body. */
     .db-sec {
-        font-size: 12px;
-        font-weight: 500;
+        font-size: 14px;
+        font-weight: 600;
         color: var(--dim);
     }
 
@@ -76,12 +79,13 @@
         height: 18px;
         padding: 0 4px;
         border: 1px solid var(--line-2);
-        font: 500 10px var(--mono);
-        color: var(--faint);
+        border-radius: 2px;
+        font: 600 12px/1 var(--mono);
+        color: var(--dim);
     }
 
     /* A build tile. Selected takes the blue border and the accent wash;
-       locked drops to 40% and reads its requirement where the cost sits. */
+       locked goes dark and reads its requirement where the cost sits. */
     .db-tile {
         position: relative;
         display: flex;
@@ -91,8 +95,11 @@
         padding: 10px 10px 9px;
         text-align: left;
         color: var(--text);
-        background: transparent;
+        background: var(--raise);
         border: 1px solid var(--line);
+        border-radius: var(--radius);
+        border-top-right-radius: var(--cut);
+        corner-top-right-shape: bevel;
         transition:
             border-color var(--dur-fast) var(--ease-out),
             background-color var(--dur-fast) var(--ease-out);
@@ -108,7 +115,8 @@
     }
 
     .db-tile.locked {
-        opacity: 0.4;
+        color: var(--faint);
+        background: var(--panel);
         cursor: not-allowed;
     }
 
@@ -118,6 +126,7 @@
         width: 6px;
         height: 6px;
         flex: none;
+        border-radius: 1px;
         background: var(--faint);
     }
 
