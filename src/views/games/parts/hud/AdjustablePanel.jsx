@@ -215,7 +215,7 @@ export default function AdjustablePanel({
             className={className}
             data-hud-panel={id}
             data-hud-loose={loose ? "" : undefined}
-            data-hud-active={visible || hovered ? "" : undefined}
+            data-hud-active={visible ? "open" : hovered ? "hovered" : undefined}
             // pointerover/out bubble up from the children, so hover works even when the
             // wrapper has pointer-events:none.
             onPointerOver={() => setHovered(true)}
@@ -232,7 +232,7 @@ export default function AdjustablePanel({
                 transform: `translate(${eff.dx}px, ${eff.dy}px) scale(${eff.scale})`,
                 transformOrigin: origin,
                 // Its controls stay over the other panels while it is being adjusted.
-                ...(visible || hovered ? {zIndex: 30} : null),
+                ...(visible || hovered ? {zIndex: visible ? 40 : 30} : null),
                 // A full-width wrapper lets clicks through to the map; its content turns
                 // pointer events back on for itself.
                 ...(clickThrough ? {pointerEvents: "none"} : null),

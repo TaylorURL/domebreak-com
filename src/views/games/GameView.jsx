@@ -24,6 +24,7 @@ import BattlePlanPanel from "./parts/drawer/BattlePlanPanel.jsx";
 import GoalsPanel from "./parts/drawer/GoalsPanel.jsx";
 import LogPanel from "./parts/drawer/LogPanel.jsx";
 import {useHUDLayout} from "../../hooks/hud/useHUDLayout.js";
+import {useMediaQuery} from "../../hooks/lifecycle/useMediaQuery.js";
 import {useHUDFit} from "../../hooks/hud/useHUDFit.js";
 import {HUD_PANELS} from "../../services/hud/HUDLayoutService.js";
 import {useBattlePlans} from "../../hooks/battle-plans/useBattlePlans.js";
@@ -705,7 +706,8 @@ export default function GameView({
     const seenMissiles = w.projectiles.filter((p) => p.slot === mySlot || p.seenBy?.includes(mySlot));
     const selectionOpen = !!selectedUnit && !hudHidden;
     const drawerOpen = !!panel && !hudHidden;
-    const crowded = selectionOpen && drawerOpen;
+    const narrow = useMediaQuery("(max-width: 1199px)");
+    const crowded = narrow ? selectionOpen || drawerOpen : selectionOpen && drawerOpen;
     const lane = (
         <>
             {!hudHidden && (
@@ -946,14 +948,18 @@ export default function GameView({
             {/* Holds the alerts' place, so no panel is ever dropped where one will show. */}
             <div
                 data-hud-fixed=""
-                className="absolute top-[116px] inset-x-[332px] mx-auto max-w-[540px] h-[64px] [@media(min-width:1800px)_and_(min-height:1000px)]:h-[140px] pointer-events-none"
+                className="absolute top-[116px] inset-x-[332px] max-[1199px]:right-[96px] mx-auto max-w-[540px] h-[64px] [@media(min-width:1800px)_and_(min-height:1000px)]:h-[140px] pointer-events-none"
                 aria-hidden="true"
             />
             {!crowded && (
                 <div
                     className={cn(
                         "absolute top-[116px] left-[332px] z-7 flex flex-col items-center gap-2 pointer-events-none",
-                        drawerOpen ? "right-[496px]" : selectionOpen ? "right-[448px]" : "right-[332px]",
+                        drawerOpen
+                            ? "right-[496px]"
+                            : selectionOpen
+                              ? "right-[448px]"
+                              : "right-[332px] max-[1199px]:right-[96px]",
                     )}
                 >
                     {lane}
@@ -962,7 +968,7 @@ export default function GameView({
 
             {/* The left column, from the nation plate down to the globe: objectives and pins at the top, chat
                 and the last events at the bottom. */}
-            <div className="absolute top-[72px] left-4 bottom-[252px] z-5 w-[300px] flex flex-col gap-2 pointer-events-none [&>*]:flex-none has-[[data-hud-active]]:z-30">
+            <div className="absolute top-[72px] left-4 bottom-[252px] z-5 w-[300px] flex flex-col gap-2 pointer-events-none [&>*]:flex-none has-[[data-hud-active]]:z-30 has-[[data-hud-active=open]]:z-40">
                 {crowded && lane}
                 {!hudHidden && (
                     <AdjustablePanel
@@ -1033,7 +1039,7 @@ export default function GameView({
                     origin="bottom center"
                     resizeDir={{x: 0, y: -1}}
                     clickThrough
-                    className="absolute left-[256px] right-4 bottom-4 z-5 min-[1800px]:right-[256px]"
+                    className="absolute left-[256px] max-[1199px]:left-[236px] right-4 bottom-4 z-5 min-[1800px]:right-[256px]"
                     contentClass="w-full"
                     tabAlign="center"
                 >

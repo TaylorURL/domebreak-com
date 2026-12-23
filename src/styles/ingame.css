@@ -217,6 +217,13 @@
         max-width: 122px;
     }
 
+    /* The smallest window: all nine cards still fit beside the globe. */
+    @media (max-width: 1199px) {
+        .db-hand .db-build {
+            min-width: 74px;
+        }
+    }
+
     .db-hand .db-build:hover,
     .db-hand .db-build.armed {
         translate: 0 -8px;

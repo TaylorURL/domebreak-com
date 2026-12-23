@@ -66,6 +66,13 @@ export function useHUDFit({layout, update, resetPanel, resetAll, watched}) {
             if (!move || pushed) {
                 // Nowhere is big enough: smaller, then back where it docks. One round changes one panel's size, since the
                 // rest depend on it.
+                const mover = last && id !== last ? layout[last] : null;
+                if (mover && (mover.dx || mover.dy)) {
+                    // The move just made leaves this one no room, so that move is undone.
+                    rounds.current++;
+                    update(last, {dx: 0, dy: 0});
+                    return;
+                }
                 const smaller = panel.scale > HUD_SCALE_MIN;
                 if (smaller || panel.dx || panel.dy) {
                     rounds.current++;

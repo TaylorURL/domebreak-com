@@ -42,8 +42,9 @@ function Alert({tone, icon, title, body, action, onDismiss, dismissLabel, live, 
     return (
         <div
             className={cn(
-                "relative flex items-center gap-3 pl-4 pr-3 py-[10px] db-cut border motion-safe:animate-[dbPop_200ms_var(--ease-out)]",
+                "relative flex flex-wrap items-center gap-x-3 gap-y-2 pl-4 py-[10px] db-cut border motion-safe:animate-[dbPop_200ms_var(--ease-out)]",
                 live ? "border-red" : "border-line",
+                onDismiss ? "pr-9" : "pr-3",
                 through ? "pointer-events-none [&_button]:pointer-events-auto" : "pointer-events-auto",
                 through ? "bg-[#0c0f14b8]" : live ? "bg-[#2a1316]" : "bg-panel",
             )}
@@ -58,16 +59,20 @@ function Alert({tone, icon, title, body, action, onDismiss, dismissLabel, live, 
                 aria-hidden="true"
             />
             <Icon name={icon} size={24} className={cn("flex-none", tone === "danger" ? "text-red" : "text-text")} />
-            <div className="flex-1 min-w-0">
-                <b className="block font-display text-[16px] font-semibold leading-tight">{title}</b>
+            <div className="flex-[1_1_110px] min-w-0">
+                <b className="block truncate font-display text-[16px] font-semibold leading-tight">{title}</b>
                 <span className={cn("block mt-px text-[13px] leading-snug text-dim", live && "truncate")}>{body}</span>
             </div>
-            {action}
-            {more}
+            {(action || more) && (
+                <div className="flex-none flex items-center gap-2">
+                    {action}
+                    {more}
+                </div>
+            )}
             {onDismiss && (
                 <button
                     type="button"
-                    className="flex-none grid place-items-center w-6 h-6 text-faint transition-colors duration-[var(--dur-fast)] hover:text-text"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 grid place-items-center w-6 h-6 text-faint transition-colors duration-[var(--dur-fast)] hover:text-text"
                     onClick={onDismiss}
                     title={dismissLabel}
                     aria-label={dismissLabel}
