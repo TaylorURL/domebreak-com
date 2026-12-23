@@ -43,7 +43,7 @@ const CaptureMarker = memo(function CaptureMarker({lng, lat, pct, col, label}) {
         () => (
             <div className="pointer-events-none flex flex-col items-center gap-[3px]" aria-hidden="true">
                 <div
-                    className="flex items-center gap-1.5 px-1.5 py-[2px] bg-[rgba(0,0,0,0.82)] border backdrop-blur-[3px] text-[10px] leading-[1.5] whitespace-nowrap"
+                    className="flex items-center gap-1.5 px-1.5 py-[2px] bg-[rgba(0,0,0,0.82)] border text-[12px] leading-[1.5] whitespace-nowrap"
                     style={{borderColor: col, color: col}}
                 >
                     <b className="font-mono tabular-nums font-semibold">{pct}%</b>

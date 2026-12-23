@@ -59,10 +59,10 @@ export default function LoginView() {
             <div className="absolute inset-0 -z-1 bg-[radial-gradient(ellipse_120%_100%_at_66%_46%,transparent_46%,rgba(0,0,0,0.5)_82%,rgba(0,0,0,0.8)_100%)]" />
             <aside
                 className="absolute top-0 left-0 bottom-0 w-96 max-w-[88vw] flex flex-col overflow-y-auto pt-[46px] pr-[46px] pb-[26px] pl-10 text-left pointer-events-none animate-[dbRailIn_520ms_var(--ease-out-db)_both] motion-reduce:animate-none
-                before:content-[''] before:absolute before:inset-0 before:-z-1 before:bg-[linear-gradient(90deg,rgba(0,0,0,0.88)_0%,rgba(0,0,0,0.64)_52%,rgba(0,0,0,0)_100%)] before:backdrop-blur-[9px] before:[mask-image:linear-gradient(90deg,#000_58%,transparent_100%)]"
+                before:content-[''] before:absolute before:inset-0 before:-z-1 before:bg-[linear-gradient(90deg,rgba(0,0,0,0.88)_0%,rgba(0,0,0,0.64)_52%,rgba(0,0,0,0)_100%)] before: before:[mask-image:linear-gradient(90deg,#000_58%,transparent_100%)]"
             >
                 <div className="mb-[30px]">
-                    <div className="flex items-center gap-2 mb-4 text-[11px] font-medium text-faint">
+                    <div className="flex items-center gap-2 mb-4 text-[12px] font-medium text-faint">
                         <span className="db-led db-led-warn" />
                         Authorization Required
                     </div>
@@ -159,7 +159,7 @@ export default function LoginView() {
                     <div aria-live="assertive">
                         {error && (
                             <p
-                                className="text-danger bg-[rgba(224,87,79,0.12)] border border-danger px-3 py-2 text-[12.5px] mt-3.5 mb-0"
+                                className="text-danger bg-[rgba(224,87,79,0.12)] border border-danger px-3 py-2 text-[13px] mt-3.5 mb-0"
                                 id="db-login-err"
                             >
                                 {error}
@@ -175,7 +175,7 @@ export default function LoginView() {
                         {busy ? "Standing by…" : mode === "signin" ? "Sign In" : "Create Account"}
                     </button>
 
-                    <p className="text-faint text-[11px] leading-[1.5] mt-4 mb-0">
+                    <p className="text-faint text-[12px] leading-[1.5] mt-4 mb-0">
                         {mode === "signin"
                             ? "Your account carries your callsign, match history, and career stats across every deployment."
                             : "One free account. There is no confirmation email, so you deploy the moment you enlist."}

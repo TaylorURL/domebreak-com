@@ -29,7 +29,7 @@ export default function LogPanel({world, mySlot, onFocus, onClose}) {
                             onClick={() => setKind(k.id)}
                             aria-pressed={kind === k.id}
                             className={cn(
-                                "px-[10px] py-[3px] border text-[11.5px] font-medium transition-[border-color,background-color,color] duration-[var(--dur-fast)] ease-out-db",
+                                "px-[10px] py-[3px] border text-[12px] font-medium transition-[border-color,background-color,color] duration-[var(--dur-fast)] ease-out-db",
                                 kind === k.id
                                     ? "border-accent bg-accent-soft text-text"
                                     : "border-line text-dim hover:border-line-2 hover:text-text",
@@ -51,7 +51,7 @@ export default function LogPanel({world, mySlot, onFocus, onClose}) {
                         const war = r.tone === "danger";
                         const row = (
                             <>
-                                <span className="flex-none min-w-[40px] font-mono text-[11px] font-medium tabular-nums text-faint">
+                                <span className="flex-none min-w-[40px] font-mono text-[12px] font-medium tabular-nums text-faint">
                                     {r.clock}
                                 </span>
                                 <i className={cn("db-mark", war && "war")} aria-hidden="true" />

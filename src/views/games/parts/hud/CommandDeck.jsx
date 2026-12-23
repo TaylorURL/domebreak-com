@@ -30,7 +30,7 @@ function Round({type, count}) {
                 >
                     {count}
                 </b>
-                <small className="text-[10px] leading-none text-faint max-[1439px]:hidden">{wh.short}</small>
+                <small className="text-[12px] leading-none text-faint max-[1439px]:hidden">{wh.short}</small>
             </div>
         </HUDTooltip>
     );
@@ -88,13 +88,13 @@ export default function CommandDeck({world, mySlot, myNation, placing, onPlace})
                                 }
                             >
                                 <span
-                                    className="absolute left-[5px] top-[5px] inline-grid place-items-center min-w-[14px] h-[14px] px-[3px] border border-line-2 font-mono text-[9px] leading-none text-faint"
+                                    className="absolute left-[5px] top-[5px] inline-grid place-items-center min-w-[14px] h-[14px] px-[3px] border border-line-2 font-mono text-[12px] leading-none text-faint"
                                     aria-hidden="true"
                                 >
                                     {i + 1}
                                 </span>
                                 <UnitIcon name={UNIT_ICON[s.type]} size={24} />
-                                <small className={cn("text-[10px] font-medium leading-none truncate max-w-full px-1")}>
+                                <small className={cn("text-[12px] font-medium leading-none truncate max-w-full px-1")}>
                                     {s.short}
                                 </small>
                                 {building && (
@@ -115,7 +115,7 @@ export default function CommandDeck({world, mySlot, myNation, placing, onPlace})
             </div>
 
             <div
-                className="flex flex-col justify-center gap-1 px-4 w-[132px] border-l border-line text-[11px] text-faint max-[1599px]:hidden"
+                className="flex flex-col justify-center gap-1 px-4 w-[132px] border-l border-line text-[12px] text-faint max-[1599px]:hidden"
                 aria-live="polite"
             >
                 <span>Building</span>

@@ -30,10 +30,10 @@ export default function HoverReadout({x, y, header, rows, footer}) {
                 <div className="grid grid-cols-2 gap-x-[14px] gap-y-[7px] mt-[11px]">
                     {rows.map(([label, value, valueClass, wide], i) => (
                         <div key={i} className={cn("flex flex-col min-w-0", wide && "col-span-2")}>
-                            <span className="text-[11px] text-faint leading-[1.3]">{label}</span>
+                            <span className="text-[12px] text-faint leading-[1.3]">{label}</span>
                             <b
                                 className={cn(
-                                    "font-mono tabular-nums text-[12.5px] font-semibold leading-[1.3] truncate",
+                                    "font-mono tabular-nums text-[13px] font-semibold leading-[1.3] truncate",
                                     valueClass,
                                 )}
                             >

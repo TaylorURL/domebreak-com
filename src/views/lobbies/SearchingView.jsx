@@ -113,15 +113,15 @@ export default function SearchingView({onMatched, onCancel, reduceMotion, preQue
                         </div>
                         <div aria-live="assertive">
                             {err && (
-                                <div className="db-friends-err text-danger bg-[rgba(224,87,79,0.12)] border border-danger py-2 px-3 text-[12.5px] mt-2.5 text-left">
+                                <div className="db-friends-err text-danger bg-[rgba(224,87,79,0.12)] border border-danger py-2 px-3 text-[13px] mt-2.5 text-left">
                                     <p className="m-0">Matchmaking is unavailable right now. Try again in a moment.</p>
                                     {/* The raw server error is for bug reports, so it is one
                                         click away. */}
                                     <details className="mt-1.5">
-                                        <summary className="cursor-pointer text-[11px] font-medium text-dim">
+                                        <summary className="cursor-pointer text-[12px] font-medium text-dim">
                                             Details
                                         </summary>
-                                        <pre className="db-card-scroll m-0 mt-1.5 max-h-[96px] overflow-auto whitespace-pre-wrap font-mono text-[10.5px] leading-[1.5] text-faint select-text">
+                                        <pre className="db-card-scroll m-0 mt-1.5 max-h-[96px] overflow-auto whitespace-pre-wrap font-mono text-[12px] leading-[1.5] text-faint select-text">
                                             {err}
                                         </pre>
                                     </details>

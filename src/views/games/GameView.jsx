@@ -76,7 +76,7 @@ const DESKTOP = typeof window !== "undefined" && !!window.dbShell;
 // A targeting prompt in the lane over the map: what the next click will do, and
 // the control that calls it off.
 const PROMPT =
-    "flex items-center gap-[10px] bg-panel border border-line-2 text-text py-2 px-[14px] text-[13px] backdrop-blur-[10px] pointer-events-auto motion-safe:animate-[dbPop_200ms_var(--ease-out)]";
+    "flex items-center gap-[10px] bg-panel border border-line-2 text-text py-2 px-[14px] text-[13px] pointer-events-auto motion-safe:animate-[dbPop_200ms_var(--ease-out)]";
 
 // What the drawer is called when the dock opens it, for the region label.
 const DRAWER_LABEL = {
@@ -913,7 +913,7 @@ export default function GameView({
                 {err && (
                     <div
                         className={cn(
-                            "bg-panel-2 border text-text py-[9px] px-[18px] text-[12.5px] backdrop-blur-[8px] motion-safe:animate-[dbPop_200ms_var(--ease-out)]",
+                            "bg-panel-2 border text-text py-[9px] px-[18px] text-[13px] motion-safe:animate-[dbPop_200ms_var(--ease-out)]",
                             err.kind === "err" ? "border-danger" : "border-line-2",
                         )}
                         role="alert"

@@ -59,7 +59,7 @@ export default function UpdateOverlay({currentVersion, latestVersion, forced = f
     const canDismiss = forced ? phase === "error" || !canSelfUpdate : !busy;
     return (
         <div
-            className="fixed inset-0 z-50 grid place-items-center p-6 bg-[rgba(0,0,0,0.76)] backdrop-blur-[6px] pointer-events-auto"
+            className="fixed inset-0 z-50 grid place-items-center p-6 bg-[rgba(0,0,0,0.76)] pointer-events-auto"
             role="dialog"
             aria-modal="true"
             aria-labelledby="db-update-title"

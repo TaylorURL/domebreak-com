@@ -34,7 +34,7 @@ function nameList(names) {
 function Alert({tone, icon, title, body, action, onDismiss, dismissLabel}) {
     return (
         <div
-            className="relative flex items-center gap-[14px] pl-[18px] pr-[14px] py-3 bg-panel border border-line backdrop-blur-[10px] pointer-events-auto motion-safe:animate-[dbPop_200ms_var(--ease-out)]"
+            className="relative flex items-center gap-[14px] pl-[18px] pr-[14px] py-3 bg-panel border border-line pointer-events-auto motion-safe:animate-[dbPop_200ms_var(--ease-out)]"
             role={tone === "danger" ? "alert" : "status"}
             aria-live={tone === "danger" ? "assertive" : "polite"}
         >
@@ -48,7 +48,7 @@ function Alert({tone, icon, title, body, action, onDismiss, dismissLabel}) {
             <Icon name={icon} size={24} className={cn("flex-none", tone === "danger" ? "text-red" : "text-text")} />
             <div className="flex-1 min-w-0">
                 <b className="block text-[13.5px] font-semibold leading-tight">{title}</b>
-                <span className="block mt-px text-[12.5px] leading-snug text-dim">{body}</span>
+                <span className="block mt-px text-[13px] leading-snug text-dim">{body}</span>
             </div>
             {action}
             <button

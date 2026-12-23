@@ -255,7 +255,7 @@ export default function AdjustablePanel({
             <div className={cn("absolute left-0 right-0 z-30 flex pointer-events-none", alignJustify, vertCls)}>
                 {visible ? (
                     <div
-                        className="db-hud-panel db-hud-solid relative pointer-events-auto flex items-center gap-1 px-1.5 py-1 select-none motion-safe:animate-[dbPop_120ms_var(--ease-out)]"
+                        className="db-hud-panel relative pointer-events-auto flex items-center gap-1 px-1.5 py-1 select-none motion-safe:animate-[dbPop_120ms_var(--ease-out)]"
                         role="toolbar"
                         aria-label={`${label} layout controls`}
                     >
@@ -336,7 +336,7 @@ export default function AdjustablePanel({
                         title={`Adjust ${label}: move, resize, fade, or hide`}
                     >
                         <Icon name="sliders" size={12} />
-                        <span className="text-[10px] font-medium leading-none">Adjust</span>
+                        <span className="text-[12px] font-medium leading-none">Adjust</span>
                     </button>
                 )}
             </div>
