@@ -68,6 +68,16 @@ export default function MapLayers({
                     "fill-antialias": false,
                 }}
             />
+            {/* A lift of the whole country. An outline would trace every fjord and island of it. */}
+            <Layer
+                id="region-hover"
+                type="fill"
+                source="countries"
+                source-layer="countries"
+                beforeId="country-line"
+                filter={["==", ["get", "GID_0"], hoveredGid || "__none__"]}
+                paint={{"fill-color": WHITE, "fill-opacity": 0.045, "fill-antialias": false}}
+            />
             <Source id="db-regions" type="vector" url={REGIONS_URL}>
                 {/* Captured land, drawn under the borders so they stay visible. */}
                 {layers.countries && (
@@ -105,6 +115,7 @@ export default function MapLayers({
                         id="region-all"
                         type="line"
                         source-layer="regions"
+                        beforeId="country-line"
                         paint={{
                             "line-color": WHITE,
                             "line-opacity": 0.16,
@@ -112,13 +123,6 @@ export default function MapLayers({
                         }}
                     />
                 )}
-                <Layer
-                    id="region-hover"
-                    type="line"
-                    source-layer="regions"
-                    filter={["==", ["get", "GID_0"], hoveredGid || "__none__"]}
-                    paint={{"line-color": WHITE, "line-opacity": 0.38, "line-width": 1}}
-                />
             </Source>
             {layers.pop && (
                 <Source id="pop-src" type="geojson" data={popFC}>

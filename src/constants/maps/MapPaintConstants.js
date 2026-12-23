@@ -2,8 +2,8 @@
 
 // Land stays solid at every zoom, so whose it is never fades; close in it thins just enough for the
 // relief to show through.
-export const COUNTRY_FILL_OPACITY = ["interpolate", ["linear"], ["zoom"], 3.6, 1, 5.5, 0.8, 7, 0.72];
-export const COUNTRY_TINT_OPACITY = ["interpolate", ["linear"], ["zoom"], 3.6, 1, 5.5, 0.86, 7, 0.76];
+export const COUNTRY_FILL_OPACITY = ["interpolate", ["linear"], ["zoom"], 3.6, 1, 5.5, 0.8, 7, 0.7];
+export const COUNTRY_TINT_OPACITY = ["interpolate", ["linear"], ["zoom"], 3.6, 1, 5.5, 0.84, 7, 0.7];
 
 // The land tones a country can take, dark to light.
 export const LAND_TONES = ["#222b38", "#293343", "#313c4e", "#3a475b"];
