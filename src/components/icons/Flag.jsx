@@ -8,7 +8,7 @@ export default function Flag({iso, className = "", style}) {
         return (
             <span
                 className={cn(
-                    "db-flag db-flag-x inline-grid place-items-center min-w-[22px] px-1 py-px border border-line bg-sunk font-mono text-[9px] tracking-[0.08em] text-faint",
+                    "db-flag db-flag-x inline-grid place-items-center min-w-[22px] px-1 py-px border border-line bg-sunk font-mono text-[12px] tracking-[0.08em] text-faint",
                     className,
                 )}
                 style={style}

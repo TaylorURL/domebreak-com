@@ -186,11 +186,11 @@ function NeutralReadout({x, y, header, wiped}) {
             header={header}
             footer={
                 <>
-                    <div className="mt-[11px] inline-flex items-center gap-[7px] px-[8px] py-[3px] border border-line text-[11px] text-dim">
+                    <div className="mt-[11px] inline-flex items-center gap-[7px] px-[8px] py-[3px] border border-line text-[12px] text-dim">
                         <i className="db-led text-faint" aria-hidden="true" />
                         <span>{wiped ? "Wiped Out" : "Neutral Territory"}</span>
                     </div>
-                    <p className="mt-[9px] mb-0 text-[11.5px] leading-[1.45] text-dim">
+                    <p className="mt-[9px] mb-0 text-[12px] leading-[1.45] text-dim">
                         {wiped
                             ? "Beaten below the surrender line and knocked out of the war. Its remnant land now lies open."
                             : "Sitting the war out, neutral from first shot to last."}

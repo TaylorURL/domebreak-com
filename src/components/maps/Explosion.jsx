@@ -1,39 +1,55 @@
-// An explosion animation. It uses only transform and opacity so many can play at once, and it must finish
-// within the 850ms after which GameView and AttractSim remove it.
+// An explosion on its own small canvas, styled inline so it looks the same wherever it is mounted. It must
+// finish within the 850ms after which GameView and AttractSim remove it.
+import {useEffect, useRef} from "react";
+import {prefersReducedMotion, startPausableRaf} from "../../services/animation/AnimationFrameService.js";
+import {BURST_REACH, BURSTS, paintBurst} from "../../utils/effects/BurstPaintUtility.js";
 
-// Eight sparks with set distances and sizes, worked out once so they look the same every time.
-const SPARKS = Array.from({length: 8}, (_, i) => ({
-    a: Math.round(i * 137.5) % 360,
-    dist: 7 + (i % 3) * 3, // 7 / 10 / 13 px throw
-    sz: 1.5 + ((i * 7) % 3) * 0.6, // 1.5 / 2.1 / 2.7 px
-    delay: 60 + (i % 4) * 12, // slight stagger, ms
-}));
+const LIFE_MS = 820;
+// The frame shown on its own when motion is reduced: the shockwave open, the fireball still lit.
+const STILL_AT = 0.26;
+const MAX_DPR = 2;
+
+let nextSeed = 1;
 
 export default function Explosion({kind = "hit"}) {
+    const ref = useRef(null);
+    const half = Math.ceil((BURSTS[kind] || BURSTS.hit).r * BURST_REACH);
+
+    useEffect(() => {
+        const canvas = ref.current;
+        const ctx = canvas?.getContext?.("2d");
+        if (!ctx) return undefined;
+        const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+        const seed = nextSeed++;
+        canvas.width = canvas.height = Math.round(half * 2 * dpr);
+        const paint = (t) => {
+            ctx.setTransform(dpr, 0, 0, dpr, half * dpr, half * dpr);
+            ctx.clearRect(-half, -half, half * 2, half * 2);
+            if (t < 1) paintBurst(ctx, kind, t, seed);
+        };
+        if (prefersReducedMotion() || document.documentElement.dataset.reduceMotion) {
+            paint(STILL_AT);
+            return undefined;
+        }
+        const t0 = performance.now();
+        paint(0.02);
+        const stop = startPausableRaf(() => {
+            const t = (performance.now() - t0) / LIFE_MS;
+            paint(t);
+            if (t >= 1) stop();
+        });
+        return stop;
+    }, [kind, half]);
+
     return (
-        <div className={`db-boom ${kind}`}>
-            <span className="db-boom-flash" />
-            <span className="db-boom-ring" />
-            <span className="db-boom-ring r2" />
-            <span className="db-boom-ring r3" />
-            <span className="db-boom-fire f1" />
-            <span className="db-boom-fire f2" />
-            <span className="db-boom-fire f3" />
-            <span className="db-boom-core" />
-            <span className="db-boom-smoke" />
-            <span className="db-boom-smoke s2" />
-            {SPARKS.map((s, i) => (
-                <i
-                    key={i}
-                    className="db-boom-spark"
-                    style={{
-                        "--a": `${s.a}deg`,
-                        "--dist": `${s.dist}px`,
-                        "--sz": `${s.sz}px`,
-                        "--delay": `${s.delay}ms`,
-                    }}
-                />
-            ))}
+        <div
+            aria-hidden="true"
+            style={{position: "relative", width: 0, height: 0, scale: "var(--db-fx-scale, 1)", pointerEvents: "none"}}
+        >
+            <canvas
+                ref={ref}
+                style={{position: "absolute", left: -half, top: -half, width: half * 2, height: half * 2}}
+            />
         </div>
     );
 }
