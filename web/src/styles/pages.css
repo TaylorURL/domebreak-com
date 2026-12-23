@@ -35,7 +35,7 @@
 }
 
 /* The shared bar dims its links past the point where small text can be read. */
-[data-taylorurl-bar] :is(a, [data-tu-right]) {
+body [data-taylorurl-bar] :is(a, [data-tu-right]) {
     color: var(--dim);
     opacity: 1;
 }
