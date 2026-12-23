@@ -6,15 +6,15 @@ import {scrollToId} from "../../utils/navigation/NavigationUtility.js";
 import {button} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import useReleaseVersion from "../../hooks/releases/useReleaseVersion.js";
-import {NAV_MENUS} from "../../constants/navigation/NavMenuConstants.js";
+import {NAV_LINKS} from "../../constants/navigation/NavLinkConstants.js";
 import {useAccount} from "../../hooks/accounts/useAccount.js";
 import {Wordmark} from "../brand/Wordmark.jsx";
-import GameIcon from "../icons/GameIcon.jsx";
-import NavMenuItem from "./NavMenuItem.jsx";
+import DomeMark from "../brand/DomeMark.jsx";
+import NavLink from "./NavLink.jsx";
 import PlayCTA from "../landing/PlayCTA.jsx";
 
-// The drawer renders on <body>, because the header's backdrop-filter would crop it to the
-// header's height. aria-controls links the button to it for screen readers.
+// The drawer renders on <body>, above the header. aria-controls links the button to it for
+// screen readers.
 const DRAWER_ID = "site-menu-drawer";
 
 export default function MobileNav({onSignIn}) {
@@ -57,11 +57,12 @@ export default function MobileNav({onSignIn}) {
                     exit={{opacity: 0}}
                     transition={{duration: 0.18}}
                 >
-                    <div aria-hidden className="absolute inset-0 bg-scrim backdrop-blur-[4px]" onClick={close} />
+                    <div aria-hidden className="absolute inset-0 bg-scrim " onClick={close} />
 
                     <motion.aside
                         id={DRAWER_ID}
-                        role="menu"
+                        role="dialog"
+                        aria-modal="true"
                         aria-label="Site menu"
                         initial={reduce ? {opacity: 0} : {transform: "translateX(100%)"}}
                         animate={reduce ? {opacity: 1} : {transform: "translateX(0%)"}}
@@ -71,30 +72,30 @@ export default function MobileNav({onSignIn}) {
                         // Overscroll stays in the menu instead of scrolling the page.
                         className="db-scroll absolute right-0 top-0 flex h-[100dvh] max-h-[100dvh] w-[min(360px,88vw)] flex-col overflow-y-auto overscroll-contain border-l border-line bg-panel-solid"
                     >
-                        <div className="flex h-16 items-center justify-between border-b border-line px-5">
-                            <div className="flex items-center gap-3">
-                                <GameIcon name="dome" size={20} className="text-text" />
-                                <Wordmark className="text-[15px]" />
+                        <div className="flex h-14 items-center justify-between border-b border-line px-5">
+                            <div className="flex items-center gap-2.5">
+                                <DomeMark className="h-[18px] text-text" />
+                                <Wordmark className="text-[17px]" />
                             </div>
                             <button
                                 onClick={close}
                                 aria-label="Close menu"
-                                className="flex h-11 w-11 items-center justify-center border border-line text-dim transition-colors duration-[var(--dur-fast)] hover:border-line-2 hover:text-text"
+                                className="-mr-2 flex h-11 w-11 items-center justify-center rounded text-text "
                             >
-                                <X size={15} />
+                                <X size={20} />
                             </button>
                         </div>
 
-                        <div className="flex-1 px-3 py-4">
-                            {NAV_MENUS.map((group) => (
-                                <div key={group.label} className="mt-4 first:mt-0">
-                                    <div className="px-3 pb-1 text-[12px] font-medium text-faint">{group.label}</div>
-                                    {group.items.map((it) => (
-                                        <NavMenuItem key={it.label} item={it} onDone={close} />
-                                    ))}
-                                </div>
+                        <nav aria-label="Site" className="flex-1 px-5 py-2">
+                            {NAV_LINKS.map((link) => (
+                                <NavLink
+                                    key={link.route}
+                                    link={link}
+                                    onClick={close}
+                                    className="flex h-14 items-center border-b border-hair font-display text-[22px] font-semibold text-text aria-[current=page]:text-cyan"
+                                />
                             ))}
-                        </div>
+                        </nav>
 
                         <div className="border-t border-hair p-4">
                             <PlayCTA
@@ -113,7 +114,7 @@ export default function MobileNav({onSignIn}) {
                                             <a
                                                 href="#/admin"
                                                 onClick={close}
-                                                className="flex items-center gap-3 border border-transparent px-3 py-3 text-[13px] text-dim transition-colors duration-[var(--dur-fast)] hover:border-line-2 hover:bg-accent-soft hover:text-text"
+                                                className="flex items-center gap-3 border border-transparent px-3 py-3 text-[15px] text-dim transition-colors duration-[var(--dur-fast)] hover:border-line-2 hover:bg-accent-soft hover:text-text"
                                             >
                                                 <ShieldCheck size={15} />
                                                 <span>Admin Panel</span>
@@ -124,7 +125,7 @@ export default function MobileNav({onSignIn}) {
                                                 close();
                                                 signOut();
                                             }}
-                                            className="flex items-center gap-3 border border-transparent px-3 py-3 text-left text-[13px] text-dim transition-colors duration-[var(--dur-fast)] hover:border-[rgba(224,87,79,0.45)] hover:bg-[rgba(224,87,79,0.12)] hover:text-danger"
+                                            className="flex items-center gap-3 border border-transparent px-3 py-3 text-left text-[15px] text-dim transition-colors duration-[var(--dur-fast)] hover:border-[rgba(224,87,79,0.45)] hover:bg-[rgba(224,87,79,0.12)] hover:text-danger"
                                         >
                                             <LogOut size={15} />
                                             <span>Sign Out</span>
@@ -136,7 +137,7 @@ export default function MobileNav({onSignIn}) {
                                             close();
                                             onSignIn();
                                         }}
-                                        className={cn(button({variant: "ghost"}), "w-full")}
+                                        className={cn(button({variant: "default"}), "w-full")}
                                     >
                                         <LogIn size={14} />
                                         <span>Sign In</span>
@@ -145,7 +146,7 @@ export default function MobileNav({onSignIn}) {
                             </div>
 
                             {version && (
-                                <p className="mt-4 border-t border-hair pt-4 text-center font-mono text-[11px] text-faint tabular-nums">
+                                <p className="mt-4 border-t border-hair pt-4 text-center font-mono text-[13px] text-faint tabular-nums">
                                     {`v${version}`}
                                 </p>
                             )}
@@ -161,12 +162,12 @@ export default function MobileNav({onSignIn}) {
             <button
                 onClick={() => setOpen(true)}
                 aria-label="Open menu"
-                aria-haspopup="menu"
+                aria-haspopup="dialog"
                 aria-expanded={open}
                 aria-controls={DRAWER_ID}
-                className="flex h-11 w-11 items-center justify-center border border-line bg-field text-dim transition-colors duration-[var(--dur-fast)] hover:border-line-2 hover:text-text"
+                className="-mr-2 flex h-11 w-11 items-center justify-center rounded text-text "
             >
-                <Menu size={17} />
+                <Menu size={22} />
             </button>
 
             {/* Skipped in the prerender, which has no body, and a closed drawer renders

@@ -1,79 +1,83 @@
 import {useEffect, useState} from "react";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {button} from "../../constants/styles/VariantConstants.js";
-import {scrollToId} from "../../utils/navigation/NavigationUtility.js";
-import {NAV_MENUS} from "../../constants/navigation/NavMenuConstants.js";
+import {NAV_LINKS} from "../../constants/navigation/NavLinkConstants.js";
+import {isHomeRoute, useHashRoute} from "../../hooks/routing/useHashRoute.js";
 import {useAccount} from "../../hooks/accounts/useAccount.js";
 import {Wordmark} from "../brand/Wordmark.jsx";
-import GameIcon from "../icons/GameIcon.jsx";
+import DomeMark from "../brand/DomeMark.jsx";
 import AccountMenu from "../accounts/AccountMenu.jsx";
-import NavDropdown from "./NavDropdown.jsx";
+import NavLink from "./NavLink.jsx";
 import MobileNav from "./MobileNav.jsx";
 import {PlayNavLink} from "../landing/PlayCTA.jsx";
 
+// How far down the home page its own Play Free button is out of sight.
+const PAST_FIRST_SCREEN = 0.75;
+
 export default function Nav({onSignIn}) {
     const {loading, signedIn} = useAccount();
+    const [hash] = useHashRoute();
     const [scrolled, setScrolled] = useState(false);
+    const [past, setPast] = useState(false);
 
     useEffect(() => {
-        const onScroll = () => setScrolled(window.scrollY > 24);
+        const onScroll = () => {
+            setScrolled(window.scrollY > 8);
+            setPast(window.scrollY > window.innerHeight * PAST_FIRST_SCREEN);
+        };
         onScroll();
         window.addEventListener("scroll", onScroll, {passive: true});
         return () => window.removeEventListener("scroll", onScroll);
     }, []);
 
+    // The first screen of the home page has a Play Free button already, and the download page is
+    // where that button goes.
+    const offerPlay = isHomeRoute(hash) ? past : !hash.startsWith("#/download");
+
     return (
         <header
             className={cn(
-                // Once scrolled, the bar gets dark glass and a bottom line. Lighter glass
-                // would let the page behind show through the links.
-                "fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-300 ease-out-db",
-                scrolled
-                    ? "border-b border-line bg-chrome-strong backdrop-blur-[10px]"
-                    : "border-b border-transparent bg-transparent",
+                "fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color] duration-[var(--dur)] ease-out-db",
+                scrolled ? "border-line bg-bg" : "border-transparent bg-bg lg:bg-transparent",
             )}
         >
-            <nav className="mx-auto flex h-16 max-w-[1400px] items-center justify-between px-5 sm:px-8">
-                <button
-                    onClick={() => scrollToId("top")}
-                    // Same height as the menu buttons, so the logo lines up with them.
-                    className="flex h-11 items-center gap-3 cursor-pointer"
+            <div className="mx-auto flex h-14 w-[min(1240px,100%-40px)] items-center justify-between lg:h-16 lg:w-[min(1240px,100%-64px)]">
+                <a
+                    href="#/"
+                    onClick={() => window.scrollTo({top: 0, behavior: "smooth"})}
                     aria-label="DomeBreak home"
+                    className="flex h-11 items-center gap-2.5"
                 >
-                    <GameIcon name="dome" size={22} className="text-text" />
-                    <Wordmark className="text-[16px]" />
-                    <span className="hidden text-[12px] font-medium text-faint lg:inline">Global Missile Command</span>
-                </button>
+                    <DomeMark className="h-[18px] text-text" />
+                    <Wordmark className="text-[17px]" />
+                </a>
 
-                {/* Desktop menu cluster — the grouped dropdowns. The bar's one
-                    call to action is the Play Free button on the right. */}
-                <div className="hidden items-center md:flex">
-                    {NAV_MENUS.map((group) => (
-                        <NavDropdown key={group.label} label={group.label} items={group.items} />
+                <nav aria-label="Site" className="hidden items-center gap-1 md:flex">
+                    {NAV_LINKS.map((link) => (
+                        <NavLink key={link.route} link={link} className="db-nav-link" />
                     ))}
-                </div>
+                </nav>
 
-                <div className="flex items-center gap-2 sm:gap-2">
-                    <PlayNavLink className="hidden sm:inline-flex" />
-
+                <div className="flex items-center gap-2">
+                    {offerPlay && <PlayNavLink />}
                     {loading ? (
-                        <div className="hidden h-9 w-9 border border-line bg-panel md:block" />
+                        <div className="hidden h-9 w-16 md:block" />
                     ) : signedIn ? (
                         <div className="hidden md:block">
                             <AccountMenu />
                         </div>
                     ) : (
                         <button
+                            type="button"
                             onClick={onSignIn}
-                            className={cn(button({variant: "ghost", size: "sm"}), "hidden md:inline-flex")}
+                            className={cn(button({variant: "default", size: "sm"}), "hidden md:inline-flex")}
                         >
                             Sign In
                         </button>
                     )}
-
                     <MobileNav onSignIn={onSignIn} />
                 </div>
-            </nav>
+            </div>
         </header>
     );
 }
