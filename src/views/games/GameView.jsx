@@ -839,7 +839,7 @@ export default function GameView({
                 aircraft={visUnits.filter((u) => u.baseId && u.hp > 0 && (u.alt || 0) > 0.02)}
                 tick={w.time}
             />
-            <CountryLabels map={mapRef.current} labels={labels} />
+            <CountryLabels map={mapRef.current} labels={labels} avoid={w.units} />
 
             {/* On desktop the status strip is also the window's drag handle, so the plain band stands
                 in when it is hidden or moved. */}
