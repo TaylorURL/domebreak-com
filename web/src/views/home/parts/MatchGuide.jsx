@@ -1,4 +1,4 @@
-import {UNITS} from "@game/constants/units/UnitConstants.js";
+import {UNITS, UNIT_ICON} from "@game/constants/units/UnitConstants.js";
 import {DIPLOMACY, NEUTRAL, OBJECTIVES_TUNING} from "@game/constants/games/GameConstants.js";
 import {OBJECTIVES} from "@game/models/objectives/Objectives.js";
 import GameIcon from "../../../components/icons/GameIcon.jsx";
@@ -22,7 +22,7 @@ const GOALS = OBJECTIVES.reduce((list, {id, title, tasks}) => {
 const TOTAL = GOALS.at(-1).ends;
 const MINUTES = Array.from({length: Math.floor(TOTAL / 60) + 1}, (_, i) => i * 60);
 const share = (seconds) => `${(seconds / TOTAL) * 100}%`;
-const iconFor = (type) => (type === "launcher" ? "attack" : type);
+const iconFor = (type) => UNIT_ICON[type] ?? type;
 
 function nameFor(type, count) {
     const name = type === "launcher" ? "Mobile Launcher" : UNITS[type].label;
@@ -95,7 +95,7 @@ const MODES = [
     ],
     ["Clock", "Pause, or run from 0.5× to 10×", "One speed for everyone, no pause"],
     ["Hosting", "Your computer", "One player hosts, the rest connect directly"],
-    ["Leaving", "Save and continue later", "The match goes on"],
+    ["Leaving", "Save and continue later", "The computer takes your nation. With one player left, the match ends"],
 ];
 
 export default function MatchGuide() {
@@ -103,11 +103,11 @@ export default function MatchGuide() {
         <section id="features" className="scroll-mt-[var(--header)] border-t border-line bg-bg">
             <div className={cn(container(), "py-[var(--section)]")}>
                 <div className="grid gap-6 lg:grid-cols-2 lg:gap-16">
-                    <h2 className="max-w-[18ch] text-section leading-[1.06]">Six goals before your first strike</h2>
+                    <h2 className="max-w-[18ch] text-section leading-[1.06]">Six goals to get you started</h2>
                     <p className="max-w-[34rem] text-[17px] leading-[1.55] text-dim lg:pt-2">
-                        You take one of 222 real nations and a production line that builds one thing at a time. The
-                        goals take you from a bunker to your first missile silos. The bars show how long each takes to
-                        build.
+                        You take one of 222 nations, and its production line builds one thing at a time. The goals start
+                        with a bunker and end with missile silos. The bars show build time only: you also have to pay
+                        for each one, and some need research first.
                     </p>
                 </div>
 

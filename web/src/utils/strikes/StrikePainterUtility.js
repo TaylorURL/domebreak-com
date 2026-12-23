@@ -16,6 +16,10 @@ const RING_LABEL_AT = 0.98;
 // Every circle around the target is this many kilometers per second of ballistic flight apart.
 const BALLISTIC_KPS = UNITS.silo.speed;
 
+const NAME_FONT = `600 13px ${CHART_LABEL_FONT}`;
+// How plainly a reach must show before the points are named, from 0 to 1.
+const NAMED_REACH = 0.35;
+
 const NAMES = {
     aegis: "Aegis",
     thaad: "THAAD",
@@ -261,28 +265,46 @@ export function paintStrike(ctx, chart, camera, frame, time, rings) {
             else ctx.moveTo(x, y);
         }
     };
-    const text = (
-        words,
-        x,
-        y,
-        {color = CHART.text, font = `600 13px ${CHART_LABEL_FONT}`, align = "left", plate = true} = {},
-    ) => {
-        // What it names is off the chart, so the name is too.
-        if (x < -20 || x > width + 20 || y < 0 || y > height) return 0;
-        ctx.font = font;
+    // Names wait until everything else is drawn, then take the first of their places that is free. The most important
+    // choose first, and one with no free place is left out.
+    const names = [];
+    const taken = frame.blocks.map(([x, y, w, h]) => [x - 4, y - 4, x + w + 4, y + h + 4]);
+    const name = (words, places, {color = CHART.text, font = NAME_FONT, plate = true, rank = 1, onPlace} = {}) =>
+        names.push({words, places, color, font, plate, rank, onPlace});
+    const beside = (x, y, side, gap) => [
+        [x + side * gap, y, side],
+        [x - side * gap, y, -side],
+    ];
+    // A moving round's clock may also sit a line lower, clear of whatever is beside the round.
+    const trailing = (x, y, side) =>
+        [side, -side].flatMap((to) => [
+            [x + to * 14, y, to],
+            [x + to * 14, y + 24, to],
+        ]);
+    const placeNames = () => {
         ctx.textBaseline = "middle";
-        const wide = ctx.measureText(words).width;
-        const wanted = align === "right" ? x - wide : align === "center" ? x - wide / 2 : x;
-        // A label near the edge slides inward so it is never cut off.
-        const left = Math.max(10, Math.min(wanted, width - wide - 10));
-        if (plate) {
-            ctx.fillStyle = CHART.plate;
-            ctx.fillRect(left - 5, y - 9, wide + 10, 18);
-        }
-        ctx.fillStyle = color;
         ctx.textAlign = "left";
-        ctx.fillText(words, left, y + 0.5);
-        return wide;
+        const top = frame.edgeLabels ? 22 : 2;
+        for (const {words, places, color, font, plate, onPlace} of names.sort((a, b) => b.rank - a.rank)) {
+            ctx.font = font;
+            const wide = ctx.measureText(words).width;
+            for (const [x, y, side] of places) {
+                if (x < 0 || x > width) continue;
+                const left = side > 0 ? x : side < 0 ? x - wide : x - wide / 2;
+                const box = [left - 5, y - 9, left + wide + 5, y + 9];
+                if (box[0] < 4 || box[2] > width - 4 || box[1] < top || box[3] > height) continue;
+                if (taken.some((t) => box[0] < t[2] && box[2] > t[0] && box[1] < t[3] && box[3] > t[1])) continue;
+                taken.push(box);
+                onPlace?.(left - 5, y);
+                if (plate) {
+                    ctx.fillStyle = CHART.plate;
+                    ctx.fillRect(box[0], box[1], wide + 10, 18);
+                }
+                ctx.fillStyle = color;
+                ctx.fillText(words, left, y + 0.5);
+                break;
+            }
+        }
     };
 
     // Seconds to impact at ballistic speed, as rings around the target.
@@ -299,16 +321,10 @@ export function paintStrike(ctx, chart, camera, frame, time, rings) {
     for (const seconds of RING_SECONDS) {
         const r = seconds * BALLISTIC_KPS * scale;
         // Too close to the target, the number would sit under the names there.
-        if (r < 90) continue;
+        if (r < 90 || (!detail && seconds < 20)) continue;
         const x = tx + r * Math.sin(RING_LABEL_AT);
         const y = ty - r * Math.cos(RING_LABEL_AT);
-        if (x > 40 && x < width - 40 && y > frame.inset.top && y < height - frame.inset.bottom)
-            text(`${seconds} s`, x, y, {
-                color: CHART.gridText,
-                font: `11px ${CHART_FONT}`,
-                align: "center",
-                plate: false,
-            });
+        name(`${seconds} s`, [[x, y, 0]], {color: CHART.gridText, font: `11px ${CHART_FONT}`, plate: false, rank: 0});
     }
 
     // The satellite and what it can see.
@@ -361,6 +377,17 @@ export function paintStrike(ctx, chart, camera, frame, time, rings) {
 
     const marker = (icon, [x, y], shape, color, label, side = 1) => {
         const half = shape === "space" ? 15 : 13;
+        const reach = shape === "space" ? half + 3 : half;
+        // It fades out before the edge of the chart, or anything lying over the chart, can cut it in half.
+        const clear = Math.min(
+            x - reach,
+            width - x - reach,
+            y - reach,
+            height - y - reach,
+            ...frame.blocks.map(([bx, by, w, h]) => Math.max(bx - x, x - bx - w, by - y, y - by - h) - reach),
+        );
+        if (clear <= 0) return;
+        ctx.globalAlpha = Math.min(1, clear / 6);
         ctx.fillStyle = CHART.plate;
         ctx.strokeStyle = color;
         ctx.lineWidth = 1.5;
@@ -385,8 +412,35 @@ export function paintStrike(ctx, chart, camera, frame, time, rings) {
         ctx.fillStyle = color;
         ctx.fill(chart.icons[icon], "evenodd");
         ctx.restore();
-        if (label)
-            text(label, x + side * (half + (shape === "space" ? 12 : 9)), y, {align: side > 0 ? "left" : "right"});
+        ctx.globalAlpha = 1;
+        taken.push([x - reach, y - reach, x + reach, y + reach + 2]);
+        if (label) name(label, beside(x, y, side, reach + 9));
+    };
+    // From afar the batteries are only points, so their names stand in a list beside the circles, each on a line to its
+    // own point.
+    const namePoints = () => {
+        const showing = SITES.batteries.filter(({unit}) => rings[unit] > NAMED_REACH);
+        if (!showing.length) return;
+        const points = SITES.batteries.map(({unit, km}) => [unit, at(km)]);
+        if (rings.radar > NAMED_REACH) points.push(["radar", at(SITES.radar.at)]);
+        points.sort((a, b) => a[1][1] - b[1][1]);
+        const start = Math.max(...showing.map(({km, reach}) => at(km)[0] + reach * scale)) + 16;
+        points.forEach(([unit, [x, y]], i) => {
+            const row = ty + 10 - (points.length - 1 - i) * 19;
+            const places = [
+                [start, row, 1],
+                [width - 10, row, -1],
+            ];
+            const onPlace = (left) => {
+                ctx.strokeStyle = CHART.cyan;
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(x + 3, y);
+                ctx.lineTo(left, row);
+                ctx.stroke();
+            };
+            name(NAMES[unit], places, {color: CHART.cyan, rank: 4, onPlace});
+        });
     };
     const mark = (x, y, color, size = 4.5) => {
         ctx.strokeStyle = color;
@@ -415,6 +469,7 @@ export function paintStrike(ctx, chart, camera, frame, time, rings) {
         ctx.globalAlpha = 1;
     };
     const head = (x, y, angle, color) => {
+        taken.push([x - 7, y - 7, x + 7, y + 7]);
         ctx.save();
         ctx.translate(x, y);
         ctx.rotate(angle);
@@ -485,11 +540,8 @@ export function paintStrike(ctx, chart, camera, frame, time, rings) {
         if (shot.hit) {
             burst(x, y, age, CHART.cyan, 20);
             mark(x, y, CHART.cyan);
-            if (age < 14 && (detail || width > 600))
-                text(`${shot.round} stopped`, x + LABEL_SIDE[shot.round] * 14, y, {
-                    color: CHART.cyan,
-                    align: LABEL_SIDE[shot.round] > 0 ? "left" : "right",
-                });
+            if (age < 14)
+                name(`${shot.round} stopped`, beside(x, y, LABEL_SIDE[shot.round], 14), {color: CHART.cyan, rank: 3});
         } else if (age < 3) {
             ctx.globalAlpha = 1 - age / 3;
             ctx.strokeStyle = CHART.cyan;
@@ -523,7 +575,11 @@ export function paintStrike(ctx, chart, camera, frame, time, rings) {
         } else burst(...at(reply.points.at(-1)), time - reply.lands, CHART.own, 26);
     }
 
-    // Launch sites and the satellite.
+    // The satellite, under the launch sites it passes over.
+    if (rings.reconsat > 0.1)
+        marker("reconsat", at(project(...satellite)), "space", CHART.cyan, frame.siteLabels ? NAMES.reconsat : null);
+
+    // Launch sites.
     for (const round of SITES.rounds)
         marker(
             round.unit,
@@ -533,8 +589,6 @@ export function paintStrike(ctx, chart, camera, frame, time, rings) {
             frame.siteLabels && (time < round.launched + 12 || detail) ? NAMES[round.unit] : null,
             LABEL_SIDE[round.id],
         );
-    if (rings.reconsat > 0.1)
-        marker("reconsat", at(project(...satellite)), "space", CHART.cyan, frame.siteLabels ? NAMES.reconsat : null);
 
     // Radar and batteries, as markers up close and points from afar.
     const active = (unit) =>
@@ -551,14 +605,18 @@ export function paintStrike(ctx, chart, camera, frame, time, rings) {
                 battery.km[0] < 0 ? -1 : 1,
             );
     } else {
-        for (const {km, unit} of SITES.batteries) {
+        const points = SITES.batteries.map(({unit, km}) => [unit, km]);
+        if (rings.radar > NAMED_REACH) points.push(["radar", SITES.radar.at]);
+        for (const [unit, km] of points) {
             const [x, y] = at(km);
             ctx.fillStyle = active(unit) ? CHART.text : CHART.cyan;
             ctx.fillRect(x - 3, y - 3, 6, 6);
         }
+        namePoints();
     }
-    if (time > reply.launched - 3)
-        marker("silo", at(reply.points[0]), "structure", CHART.own, detail ? null : "Your Silo", 1);
+    // Up close it would sit on top of the radar.
+    if (time > reply.launched - 3 && !detail)
+        marker("silo", at(reply.points[0]), "structure", CHART.own, "Your Silo", 1);
 
     // The target.
     const hit = time >= 0;
@@ -587,23 +645,25 @@ export function paintStrike(ctx, chart, camera, frame, time, rings) {
         }
         ctx.stroke();
     }
-    text(hit ? `${TARGET.name} ${STRIKE.cityLeft}/${STRIKE.cityHp}` : TARGET.name, tx, ty + 27, {
-        align: "center",
-        color: hit ? CHART.redText : CHART.text,
-        font: `600 14px ${CHART_LABEL_FONT}`,
-    });
+    name(
+        hit ? `${TARGET.name} ${STRIKE.cityLeft}/${STRIKE.cityHp}` : TARGET.name,
+        [
+            [tx, ty + 27, 0],
+            [tx - 18, ty + 14, -1],
+        ],
+        {color: hit ? CHART.redText : CHART.text, font: `600 14px ${CHART_LABEL_FONT}`, rank: 6},
+    );
 
     // Heads and their clocks last, over everything.
+    const covered = ([x, y]) =>
+        x < 0 || y < 0 || frame.blocks.some(([bx, by, w, h]) => x > bx && x < bx + w && y > by && y < by + h);
     for (const {round, now, angle} of inbound) {
         head(...now, angle, CHART.red);
-        const side = LABEL_SIDE[round.id];
-        // Behind the clock, half a label would show past its edge.
-        if (frame.edgeLabels && now[0] < 220 && now[1] < 150) continue;
-        const left = countdownText(round.lands - time);
-        text(`${round.id}  ${left}`, now[0] + side * 14, now[1], {
+        if (covered(now)) continue;
+        name(`${round.id}  ${countdownText(round.lands - time)}`, trailing(...now, LABEL_SIDE[round.id]), {
             color: CHART.redText,
-            align: side > 0 ? "left" : "right",
             font: `12px ${CHART_FONT}`,
+            rank: 5,
         });
     }
     if (time > reply.launched && time < reply.lands) {
@@ -615,6 +675,11 @@ export function paintStrike(ctx, chart, camera, frame, time, rings) {
         const x = mix(ax, bx, g);
         const y = mix(ay, by, g);
         head(x, y, Math.atan2(by - ay, bx - ax), CHART.own);
-        text(`REPLY  ${countdownText(reply.lands - time)}`, x + 14, y, {color: "#b9ceff", font: `12px ${CHART_FONT}`});
+        name(`REPLY  ${countdownText(reply.lands - time)}`, trailing(x, y, 1), {
+            color: "#b9ceff",
+            font: `12px ${CHART_FONT}`,
+            rank: 5,
+        });
     }
+    placeNames();
 }

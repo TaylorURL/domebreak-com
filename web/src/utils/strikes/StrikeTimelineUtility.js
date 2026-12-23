@@ -10,7 +10,7 @@ import {
     RADAR_RANGE_MULT,
 } from "@game/constants/games/GameConstants.js";
 import {UNITS} from "@game/constants/units/UnitConstants.js";
-import {FALLOUT, WARHEADS} from "@game/constants/warheads/WarheadConstants.js";
+import {WARHEADS} from "@game/constants/warheads/WarheadConstants.js";
 import {haversine, interpGC} from "@game/utils/geo/GeodesicUtility.js";
 import {BATTERIES, RADAR, REPLY, SALVO, SATELLITE, TARGET} from "../../constants/strikes/StrikeSiteConstants.js";
 
@@ -87,7 +87,6 @@ function fly(rounds) {
                     round: round.id,
                     from: battery.at,
                     fired: time,
-                    firedAtKm: km,
                     track: [battery.at],
                     ended: null,
                     hit: false,
@@ -143,11 +142,9 @@ function build() {
         cityHp: CITY_HP,
         cityLeft: CITY_HP - last.damage,
         rebuildSec: last.damage / (CITY_HP * CITY_REGEN.hpFracPerSec),
-        falloutKm: FALLOUT.radiusKm,
         slipPast: {ballistic: slipPast(0), hypersonic: slipPast(WARHEADS.hgv.evasion)},
         radar: {...RADAR, km: UNITS[RADAR.unit].range, boost: RADAR_RANGE_MULT},
         satellite: {...SATELLITE, km: UNITS[SATELLITE.unit].radarKm, drift: UNITS[SATELLITE.unit].orbitSpeedDegPerSec},
-        interceptorSpeed: INTERCEPTOR_SPEED,
         /** A point part of the way along a round's flight, from 0 at launch to 1 at impact. */
         pathPoint: (round, f) => interpGC(...round.at, ...(round.to ?? TARGET.at), f),
     };
@@ -155,8 +152,8 @@ function build() {
 
 export const STRIKE = build();
 
-/** Seconds left, never showing zero before the moment itself. */
-export const countdownText = (seconds) => clockText(Math.ceil(seconds - 1e-6));
+/** Seconds left, rounded like every other time on the page but never zero before the moment itself. */
+export const countdownText = (seconds) => clockText(seconds > 0 ? Math.max(1, seconds) : 0);
 
 /** Seconds as the clock shows them: 1:09. */
 export function clockText(seconds) {

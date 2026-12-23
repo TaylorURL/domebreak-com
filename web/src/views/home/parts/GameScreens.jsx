@@ -6,25 +6,25 @@ const SCREENS = [
     {
         id: "command-map",
         name: "Command Map",
-        words: "Every capital, border and city is where it really is, on a globe you can turn and zoom.",
+        words: "Real countries, borders and cities, on a globe you can turn and zoom.",
         alt: "The game's command map centered on North America",
     },
     {
         id: "radar-coverage",
         name: "Radar View",
-        words: "Shade the map by radar, defense range, diplomacy or population to find the gap before a rival does.",
+        words: "Shade the map by radar coverage, defense range, standings or population.",
         alt: "The game's map shaded by radar coverage over North America",
     },
     {
         id: "battle-plan",
         name: "Battle Plan",
-        words: "Pick launchers, choose targets and see each flight path before you commit.",
+        words: "Pick launchers and target nations, and see each flight path drawn on the map.",
         alt: "The game's battle planning panel",
     },
     {
         id: "wartime-command",
         name: "War And Budget",
-        words: "Industry pays for every silo and interceptor. Overreach, and stability at home goes first.",
+        words: "Your economy pays for every silo and battery. Each war after the first lowers stability at home.",
         alt: "The game at war, with a missile inbound and the nation's budget along the top",
     },
 ];
@@ -88,18 +88,25 @@ export default function GameScreens() {
                         aria-labelledby={`${base}-tab-${at}`}
                         className="min-w-0 max-lg:order-1"
                     >
-                        <img
-                            key={shown.id}
-                            src={`/shots/${shown.id}-1600w.webp`}
-                            srcSet={`/shots/${shown.id}-900w.webp 900w, /shots/${shown.id}-1600w.webp 1600w, /shots/${shown.id}.webp 2600w`}
-                            sizes="(min-width: 80rem) 888px, 100vw"
-                            width="1600"
-                            height="1001"
-                            alt={shown.alt}
-                            loading="lazy"
-                            decoding="async"
-                            className="block h-auto w-full rounded-sm border border-line bg-sea"
-                        />
+                        <picture key={shown.id}>
+                            <source
+                                media="(max-width: 47.99rem)"
+                                srcSet={`/shots/${shown.id}-phone.webp`}
+                                width="780"
+                                height="842"
+                            />
+                            <img
+                                src={`/shots/${shown.id}-1600w.webp`}
+                                srcSet={`/shots/${shown.id}-900w.webp 900w, /shots/${shown.id}-1600w.webp 1600w, /shots/${shown.id}.webp 2600w`}
+                                sizes="(min-width: 80rem) 888px, 100vw"
+                                width="1600"
+                                height="1001"
+                                alt={shown.alt}
+                                loading="lazy"
+                                decoding="async"
+                                className="block h-auto w-full rounded-sm border border-line bg-sea"
+                            />
+                        </picture>
                         <p className="mt-4 text-[16px] leading-relaxed text-dim lg:hidden">{shown.words}</p>
                     </div>
                 </div>

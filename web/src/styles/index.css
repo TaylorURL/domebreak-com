@@ -309,7 +309,7 @@ body {
         backdrop-filter: blur(10px);
     }
 
-    /* The panel's header strip: the title in Inter over a hairline that
+    /* The panel's header strip: the title over a hairline that
        separates it from the readout below. */
     .db-hud-panel > header {
         font-family: var(--sans);

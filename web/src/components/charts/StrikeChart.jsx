@@ -11,7 +11,11 @@ import {
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 
 const CHART_URL = "/assets/strike-chart.json";
-const VIEWS = Object.fromEntries([HERO_STEP, ...STEPS].map(({id, view}) => [id, view]));
+const VIEWS = Object.fromEntries([HERO_STEP, ...STEPS].map(({id, view, viewEnd = view}) => [id, [view, viewEnd]]));
+const viewAt = (step, progress) => {
+    const [from, to] = VIEWS[step];
+    return from.map((edge, i) => edge + (to[i] - edge) * progress);
+};
 // The share of the way the camera and the rings move toward where they are going, per second.
 const CAMERA_RATE = 5;
 // More than two canvas pixels per screen pixel costs phones a lot and shows nothing.
@@ -25,7 +29,7 @@ const BESIDE = "(min-width: 64rem)";
 const insetFor = (beside, height) =>
     beside
         ? {top: 64, right: 48, bottom: 178, left: 48}
-        : {top: 26, right: 12, bottom: Math.min(70, height * 0.18), left: 12};
+        : {top: 26, right: 12, bottom: Math.min(84, height * 0.22), left: 12};
 
 function startStage(canvas, chart, clock, onFrame) {
     const ctx = canvas.getContext("2d", {alpha: false});
@@ -57,6 +61,7 @@ function startStage(canvas, chart, clock, onFrame) {
             inset: insetFor(beside, height),
             edgeLabels: beside,
             siteLabels: beside,
+            blocks: [],
         };
         camera = null;
         drawn = "";
@@ -72,7 +77,7 @@ function startStage(canvas, chart, clock, onFrame) {
         let moving = clock.advance(seconds);
         drawing = false;
 
-        const goal = fitCamera(VIEWS[clock.step], frame);
+        const goal = fitCamera(viewAt(clock.step, clock.progress), frame);
         const share = clock.still || !camera ? 1 : 1 - Math.exp(-CAMERA_RATE * seconds);
         const from = camera ?? goal;
         camera = {
@@ -84,6 +89,11 @@ function startStage(canvas, chart, clock, onFrame) {
             Math.abs(goal.scale / camera.scale - 1) < 0.002 && Math.hypot(goal.x - camera.x, goal.y - camera.y) < 4;
         if (settled) camera = goal;
         else moving = true;
+
+        // What lies over the chart, so no name is drawn half under it.
+        frame.blocks = [...canvas.closest("[data-chart]").querySelectorAll("[data-over]")]
+            .filter((over) => over.offsetWidth)
+            .map((over) => [over.offsetLeft, over.offsetTop, over.offsetWidth, over.offsetHeight]);
 
         const targets = ringTargets(clock.step, clock.progress, clock.still);
         const old = rings ?? targets;

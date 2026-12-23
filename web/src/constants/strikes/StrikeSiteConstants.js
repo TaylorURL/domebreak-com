@@ -15,12 +15,12 @@ export const BATTERIES = [
     {unit: "aegis", at: [-107.6, 46.6]},
     {unit: "thaad", at: [-101.9, 43.6]},
     {unit: "patriot", at: [-106.6, 41.7]},
-    {unit: "battery", at: [-103.4, 40.7]},
+    {unit: "battery", at: [-101.8, 40.6]},
 ];
 
 export const RADAR = {unit: "radar", at: [-98.3, 48.7]};
 
 // The satellite keeps its latitude and drifts east.
-export const SATELLITE = {unit: "reconsat", at: [84, 57]};
+export const SATELLITE = {unit: "reconsat", at: [104, 57]};
 
 export const REPLY = {unit: "silo", warhead: "thermo", at: [-101.3, 48.4]};

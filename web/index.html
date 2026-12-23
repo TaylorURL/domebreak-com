@@ -384,7 +384,7 @@
             (function () {
                 var root = window;
 
-                // @supabase/supabase-js and maplibre-gl read `globalThis` with no guard.
+                // @supabase/supabase-js reads `globalThis` with no guard.
                 if (typeof globalThis === "undefined") {
                     try {
                         root.globalThis = root;

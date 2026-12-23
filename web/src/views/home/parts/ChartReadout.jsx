@@ -2,8 +2,8 @@ import {useEffect, useRef} from "react";
 import {Pause, Play} from "lucide-react";
 import {HERO_STEP, STEPS} from "../../../constants/strikes/StrikeStepConstants.js";
 import {useClockReading} from "../../../hooks/strikes/useStrikeClock.js";
-import {stepFrom} from "../../../utils/strikes/StrikeClockUtility.js";
-import {STRIKE, clockText, countdownText} from "../../../utils/strikes/StrikeTimelineUtility.js";
+import {stepOpens} from "../../../utils/strikes/StrikeClockUtility.js";
+import {STRIKE, clockText} from "../../../utils/strikes/StrikeTimelineUtility.js";
 import {cn} from "../../../utils/styles/ClassNameUtility.js";
 
 const NAMES = {aegis: "Aegis", thaad: "THAAD", patriot: "Patriot", battery: "SAM"};
@@ -18,16 +18,9 @@ function statusOf(round, time) {
     return round.stops ? [`Stopped by ${NAMES[round.stops]}`, "text-cyan"] : ["Hit Denver", "text-[#ff8b83]"];
 }
 
-function reading(time) {
-    if (time < 0) return ["Time to impact", countdownText(-time)];
-    if (time < STRIKE.reply.launched) return ["Denver is hit", "0:00"];
-    if (time < STRIKE.reply.lands) return ["Your reply lands in", countdownText(STRIKE.reply.lands - time)];
-    return ["Your reply lands", "0:00"];
-}
-
 function Rounds({time}) {
     return (
-        <table className="absolute right-6 top-8 border-collapse bg-[rgba(5,8,12,0.82)] max-xl:hidden">
+        <table data-over className="absolute right-6 top-8 border-collapse bg-[rgba(5,8,12,0.82)] max-xl:hidden">
             <caption className="sr-only">Where each missile is now</caption>
             <tbody>
                 {STRIKE.rounds.map((round) => {
@@ -65,7 +58,7 @@ function Tracks({clock, eachFrame}) {
         <div aria-hidden className="relative flex">
             <div className="w-[62px] shrink-0 max-lg:hidden">
                 {rows.map(({id}) => (
-                    <div key={id} className="h-[16px] font-mono text-[11px] leading-[16px] text-dim">
+                    <div key={id} className="h-[16px] font-mono text-[12px] leading-[16px] text-dim">
                         {id}
                     </div>
                 ))}
@@ -74,7 +67,7 @@ function Tracks({clock, eachFrame}) {
                 {AXIS.map((time) => (
                     <span
                         key={time}
-                        className={cn("absolute top-0 bottom-0 w-px", time ? "bg-line" : "bg-red/70")}
+                        className={cn("absolute top-0 bottom-4 w-px", time ? "bg-line" : "bg-red/70")}
                         style={{left: `${share(time)}%`}}
                     />
                 ))}
@@ -110,13 +103,20 @@ function Tracks({clock, eachFrame}) {
                         )}
                     </div>
                 ))}
-                <div ref={cursor} className="pointer-events-none absolute inset-0 will-change-transform">
+                <div
+                    ref={cursor}
+                    className="pointer-events-none absolute inset-x-0 top-0 bottom-4 will-change-transform"
+                >
                     <div className="absolute inset-y-0 left-0 w-full bg-[rgba(5,8,12,0.62)]" />
                     <div className="absolute -top-1 bottom-0 left-0 w-px bg-text" />
                 </div>
-                <div className="relative h-4 font-mono text-[10px] text-dim max-lg:hidden">
+                <div className="relative h-4 font-mono text-[11px] leading-none text-dim">
                     {AXIS.map((time) => (
-                        <span key={time} className="absolute top-1 -translate-x-1/2" style={{left: `${share(time)}%`}}>
+                        <span
+                            key={time}
+                            className={cn("absolute top-1.5 -translate-x-1/2 lg:top-1", time % 60 && "max-lg:hidden")}
+                            style={{left: `${share(time)}%`}}
+                        >
                             {time === 0 ? "Impact" : `${time > 0 ? "+" : "\u2212"}${clockText(time)}`}
                         </span>
                     ))}
@@ -126,7 +126,7 @@ function Tracks({clock, eachFrame}) {
     );
 }
 
-function StepTabs({step}) {
+function StepTabs({step, still}) {
     const go = (id) => document.querySelector(`[data-step="${id}"]`)?.scrollIntoView({block: "start"});
     return (
         <div className="mt-3 grid grid-cols-6 border-t border-line max-lg:hidden">
@@ -142,8 +142,8 @@ function StepTabs({step}) {
                     )}
                 >
                     <span className="font-display text-[15px] font-semibold leading-tight">{at.tab}</span>
-                    <span className="mt-0.5 font-mono text-[11px] text-faint">
-                        {stepFrom(at) < 0 ? `\u2212${clockText(stepFrom(at))}` : `+${clockText(STRIKE.reply.launched)}`}
+                    <span className="mt-0.5 font-mono text-[12px] text-faint">
+                        {`${stepOpens(at, still) < 0 ? "\u2212" : "+"}${clockText(stepOpens(at, still))}`}
                     </span>
                 </button>
             ))}
@@ -153,18 +153,21 @@ function StepTabs({step}) {
 
 /** The clock, the state of each missile and the timeline, laid over the chart. */
 export default function ChartReadout({clock, eachFrame}) {
-    const {time, step, playing} = useClockReading(clock);
-    const [words, digits] = reading(time);
-    const looping = step === HERO_STEP.id && !clock.still;
+    const {time, words, digits, step, playing, still} = useClockReading(clock);
+    const looping = step === HERO_STEP.id && !still;
     return (
         <>
-            <div className="absolute left-0 top-0 bg-[rgba(5,8,12,0.82)] py-1.5 pl-5 pr-4 lg:left-6 lg:top-8 lg:px-4 lg:py-3">
+            <div
+                data-over
+                className="absolute left-0 top-0 bg-[rgba(5,8,12,0.82)] py-1.5 pl-5 pr-4 lg:left-6 lg:top-8 lg:px-4 lg:py-3"
+            >
                 <div className="font-display text-[13px] font-semibold text-dim lg:text-[15px]">{words}</div>
                 <div className="font-mono text-[30px] leading-none tabular-nums lg:mt-1 lg:text-clock">{digits}</div>
             </div>
             <Rounds time={time} />
             {looping && (
                 <button
+                    data-over
                     type="button"
                     onClick={clock.toggle}
                     aria-label={playing ? "Pause the attack" : "Run the attack"}
@@ -173,9 +176,12 @@ export default function ChartReadout({clock, eachFrame}) {
                     {playing ? <Pause size={15} aria-hidden /> : <Play size={15} aria-hidden />}
                 </button>
             )}
-            <div className="absolute inset-x-0 bottom-0 bg-[rgba(5,8,12,0.86)] px-5 py-2 lg:border-t lg:border-line lg:px-6 lg:pt-4 lg:pb-3">
+            <div
+                data-over
+                className="absolute inset-x-0 bottom-0 bg-bg px-5 py-2 lg:border-t lg:border-line lg:px-6 lg:pt-4 lg:pb-3"
+            >
                 <Tracks clock={clock} eachFrame={eachFrame} />
-                <StepTabs step={step} />
+                <StepTabs step={step} still={still} />
             </div>
         </>
     );

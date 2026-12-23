@@ -1,10 +1,10 @@
 import {HERO_STEP, STEPS} from "../../constants/strikes/StrikeStepConstants.js";
-import {STRIKE} from "./StrikeTimelineUtility.js";
+import {STRIKE, countdownText} from "./StrikeTimelineUtility.js";
 
 // How fast the clock and the chart catch up with the scroll, as the share of the gap closed per second.
 const CATCH_UP = 9;
 
-// Every moment something on the readouts changes between whole seconds.
+// Every moment a status on the readouts changes.
 const EVENTS = [
     ...STRIKE.rounds.flatMap((round) => [round.launched, round.ended]),
     ...STRIKE.shots.flatMap((shot) => [shot.fired, shot.ended]),
@@ -13,7 +13,17 @@ const EVENTS = [
 ];
 
 export const stepFrom = (step) => step.from ?? STRIKE.start;
+/** The moment a step's tab lands on and its text names. */
+export const stepOpens = (step, still) => (still ? step.still : stepFrom(step));
 export const stepTo = (step) => step.to ?? STRIKE.end + 2;
+
+/** The big clock's words and digits at a moment. */
+export function readingAt(time) {
+    if (time < 0) return ["Time to impact", countdownText(-time)];
+    if (time < STRIKE.reply.launched) return ["Denver is hit", "0:00"];
+    if (time < STRIKE.reply.lands) return ["Your reply lands in", countdownText(STRIKE.reply.lands - time)];
+    return ["Your reply lands", "0:00"];
+}
 
 /**
  * The one clock the chart, the readouts and the timeline share. Above the first step it runs by itself at the game's
@@ -37,18 +47,21 @@ export function createStrikeClock() {
         read: () => clock.snapshot,
         /** Tells the readouts, but only when something they show has changed. */
         publish() {
-            const second = Math.floor(clock.time + 1e-6);
+            const [words, digits] = readingAt(clock.time);
             const events = EVENTS.filter((at) => clock.time >= at).length;
             const old = clock.snapshot;
             if (
                 old &&
-                old.second === second &&
+                old.words === words &&
+                old.digits === digits &&
                 old.events === events &&
                 old.step === clock.step &&
-                old.playing === clock.playing
+                old.playing === clock.playing &&
+                old.still === clock.still
             )
                 return;
-            clock.snapshot = {second, events, time: clock.time, step: clock.step, playing: clock.playing};
+            const {time, step, playing, still} = clock;
+            clock.snapshot = {words, digits, events, time, step, playing, still};
             for (const listener of listeners) listener();
         },
         toggle() {
@@ -68,7 +81,9 @@ export function createStrikeClock() {
                 if (clock.still) clock.target = HERO_STEP.still;
             } else {
                 const at = STEPS.find(({id}) => id === step);
-                clock.target = clock.still ? at.still : stepFrom(at) + (stepTo(at) - stepFrom(at)) * progress;
+                clock.target = clock.still
+                    ? at.still
+                    : stepFrom(at) + (stepTo(at) - stepFrom(at)) * Math.min(1, progress / (at.done ?? 1));
             }
             if (clock.still) clock.time = clock.target;
             clock.publish();

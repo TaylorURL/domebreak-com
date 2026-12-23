@@ -3,8 +3,8 @@ import {UNITS} from "@game/constants/units/UnitConstants.js";
 import GameIcon from "../../../components/icons/GameIcon.jsx";
 import {TARGET} from "../../../constants/strikes/StrikeSiteConstants.js";
 import {useClockReading} from "../../../hooks/strikes/useStrikeClock.js";
-import {stepFrom} from "../../../utils/strikes/StrikeClockUtility.js";
-import {STEPS} from "../../../constants/strikes/StrikeStepConstants.js";
+import {stepOpens} from "../../../utils/strikes/StrikeClockUtility.js";
+import {HERO_STEP, STEPS} from "../../../constants/strikes/StrikeStepConstants.js";
 import {STRIKE, chanceToStop, clockText} from "../../../utils/strikes/StrikeTimelineUtility.js";
 import {cn} from "../../../utils/styles/ClassNameUtility.js";
 import {haversine} from "@game/utils/geo/GeodesicUtility.js";
@@ -14,28 +14,41 @@ const percent = (n) => `${Math.round(n * 100)}%`;
 const shotAt = (unit, round) => STRIKE.shots.find((shot) => shot.unit === unit && shot.round === round);
 const fromTarget = (shot) => haversine(...shot.at, ...TARGET.at);
 const [FIRST, SECOND, THIRD] = STRIKE.rounds;
+// How often a hypersonic missile gets past all four, as one time in this many.
+const ODDS = Math.round(1 / STRIKE.slipPast.hypersonic);
+const ODDS_WORDS = {7: "seven", 8: "eight", 9: "nine"};
 const LAYERS = STRIKE.batteries.map(({unit}) => unit);
 const LAYER_NAMES = {aegis: "Aegis Ashore", thaad: "THAAD", patriot: "Patriot", battery: "SAM Battery"};
 
-function Step({id, title, children, first = false}) {
+function Step({clock, id, title, children, first = false, last = false}) {
     const step = STEPS.find((at) => at.id === id);
-    const from = stepFrom(step);
+    const from = stepOpens(step, useClockReading(clock).still);
     return (
         <section
             data-step={id}
             id={first ? "doctrine" : undefined}
-            className="story-column flex min-h-[78svh] flex-col justify-center border-t border-line py-14 max-lg:first:border-t-0 lg:min-h-[max(calc(100svh-var(--header)),620px)] lg:scroll-mt-[var(--header)] scroll-mt-[calc(46svh+var(--header))]"
+            className={cn(
+                "story-column scroll-mt-[calc(max(46svh,300px)+var(--header))] border-t border-line max-lg:first:border-t-0 lg:scroll-mt-[var(--header)]",
+                last && "lg:min-h-[145svh]",
+            )}
         >
-            <p className="font-mono text-[14px] text-dim">
-                {from < 0 ? `${clockText(from)} to impact` : `${clockText(STRIKE.reply.launched)} after impact`}
-            </p>
-            <h2 className="mt-3 text-section leading-[1.06]">{title}</h2>
-            {children}
+            <div
+                className={cn(
+                    "flex min-h-[78svh] flex-col justify-center py-14 lg:min-h-[max(calc(100svh-var(--header)),620px)] lg:py-10",
+                    last && "lg:sticky lg:top-[var(--header)]",
+                )}
+            >
+                <p className="font-mono text-[14px] text-dim">
+                    {from < 0 ? `${clockText(from)} to impact` : `${clockText(from)} after impact`}
+                </p>
+                <h2 className="mt-3 text-section leading-[1.06]">{title}</h2>
+                {children}
+            </div>
         </section>
     );
 }
 
-const Copy = ({children}) => <p className="mt-4 text-[17px] leading-[1.55] text-dim">{children}</p>;
+const Copy = ({children}) => <p className="mt-4 text-pretty text-[17px] leading-[1.55] text-dim">{children}</p>;
 
 function UnitLink({icon, page, name, children}) {
     return (
@@ -58,12 +71,12 @@ function UnitLink({icon, page, name, children}) {
     );
 }
 
-function Launch() {
+function Launch({clock}) {
     return (
-        <Step id="launch" title="Two silos fire on Denver" first>
+        <Step clock={clock} id="launch" title="Two silos fire on Denver" first>
             <Copy>
-                A reconnaissance satellite is overhead and sees both launches at once. The farther missile has{" "}
-                {km(FIRST.km)} to cover. That is all the time you get.
+                A reconnaissance satellite is overhead and sees both launches. The farther missile is {km(FIRST.km)}{" "}
+                out, {Math.round(FIRST.flight)} seconds away.
             </Copy>
             <table className="mt-7 w-full border-collapse text-left">
                 <thead>
@@ -94,13 +107,13 @@ function Launch() {
     );
 }
 
-function Track() {
+function Track({clock}) {
     const longest = Math.max(...STRIKE.batteries.map(({reach}) => reach));
     return (
-        <Step id="track" title="Radar gives every battery longer arms">
+        <Step clock={clock} id="track" title="Radar gives batteries longer arms">
             <Copy>
-                A battery alone defends its own backyard. Put it inside a radar's {km(STRIKE.radar.km)} and it fires on
-                what the radar sees, {STRIKE.radar.boost} times farther out.
+                Each battery has a short reach of its own. Put it within {km(STRIKE.radar.km)} of a radar and it reaches{" "}
+                {STRIKE.radar.boost} times farther.
             </Copy>
             <dl className="mt-7 border-t border-line">
                 {STRIKE.batteries.map(({unit, reach}) => (
@@ -130,20 +143,20 @@ function Track() {
                 ))}
             </dl>
             <UnitLink icon="radar" page="sensors" name={UNITS.radar.label}>
-                One radar links every battery it can see
+                Links every battery within {km(STRIKE.radar.km)}
             </UnitLink>
         </Step>
     );
 }
 
-// Follows the clock while its own step is on screen; anywhere else it shows the step finished.
-function usePassed(clock, step) {
-    const {time, step: at} = useClockReading(clock);
-    return at === step ? time : Infinity;
+// The clock for text that fills in as things happen. Before the story starts, everything reads as finished.
+function useStoryTime(clock) {
+    const {time, step} = useClockReading(clock);
+    return step === HERO_STEP.id ? Infinity : time;
 }
 
 function Aegis({clock}) {
-    const now = usePassed(clock, "aegis");
+    const now = useStoryTime(clock);
     const hit = shotAt("aegis", FIRST.id);
     const miss = shotAt("aegis", SECOND.id);
     const log = [
@@ -153,10 +166,10 @@ function Aegis({clock}) {
         [miss.ended, "Misses"],
     ];
     return (
-        <Step id="aegis" title="Aegis takes the first shot">
+        <Step clock={clock} id="aegis" title="Aegis takes the first shot">
             <Copy>
-                It reaches farthest, so it fires first: {percent(chanceToStop("aegis"))} to stop an ICBM, then{" "}
-                {UNITS.aegis.reload} seconds to reload. The second missile is already in range.
+                It reaches farthest of the four, so it fires first: {percent(chanceToStop("aegis"))} to stop an ICBM,
+                then {UNITS.aegis.reload} seconds to reload. The second missile is already in range.
             </Copy>
             <ol className="mt-7 border-l border-line-2">
                 {log.map(([time, words, good]) => (
@@ -190,12 +203,12 @@ function Aegis({clock}) {
     );
 }
 
-function Thaad() {
+function Thaad({clock}) {
     return (
-        <Step id="thaad" title="What one layer misses, the next one meets">
+        <Step clock={clock} id="thaad" title="What one layer misses, the next can stop">
             <Copy>
                 THAAD stops the second ICBM {km(fromTarget(shotAt("thaad", SECOND.id)))} out. Each kind of battery gets
-                one shot at each missile, so depth is what saves a city.
+                one shot at each missile, so four kinds means four chances.
             </Copy>
             <table className="mt-7 w-full border-collapse text-left">
                 <caption className="sr-only">Chance that each layer stops a missile</caption>
@@ -244,37 +257,71 @@ function Thaad() {
 }
 
 function Impact({clock}) {
-    const left = usePassed(clock, "impact") < 0 ? STRIKE.cityHp : STRIKE.cityLeft;
+    const now = useStoryTime(clock);
+    const hit = now >= THIRD.lands;
+    const left = hit ? STRIKE.cityLeft : STRIKE.cityHp;
     const minutes = Math.round(STRIKE.rebuildSec / 60);
+    const shots = LAYERS.map((unit) => shotAt(unit, THIRD.id));
+    const seen = (time) => (
+        <td className={cn("py-2 text-right font-mono text-[14px] tabular-nums", now < time && "text-faint")}>
+            {now < time ? "\u2013" : clockText(time)}
+        </td>
+    );
     return (
-        <Step id="impact" title="Then one gets through">
+        <Step clock={clock} id="impact" title="Then one gets through">
             <Copy>
-                The hypersonic missile left {Math.round(THIRD.flight)} seconds ago, flies at {THIRD.speed} km/s and
-                dodges. All four layers fire. All four miss.
+                The hypersonic missile covers {km(THIRD.km)} in {Math.round(THIRD.flight)} seconds and dodges on the
+                way. All four layers fire.
             </Copy>
-            <div className="mt-8">
+            <table className="mt-6 w-full border-collapse text-left">
+                <caption className="sr-only">When each layer fires at the hypersonic missile and misses</caption>
+                <thead>
+                    <tr className="border-b border-line-2 font-display text-[14px] text-faint">
+                        <th className="pb-2 font-semibold">Layer</th>
+                        <th className="pb-2 text-right font-semibold">Fires</th>
+                        <th className="pb-2 text-right font-semibold">Misses</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {shots.map((shot) => (
+                        <tr key={shot.unit} className="border-b border-line">
+                            <th scope="row" className="py-2 font-display text-[16px] font-semibold">
+                                {LAYER_NAMES[shot.unit]}
+                            </th>
+                            {seen(shot.fired)}
+                            {seen(shot.ended)}
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+            <div className="mt-6">
                 <div className="flex items-end justify-between">
                     <span className="font-display text-[17px] font-semibold">{TARGET.name}</span>
-                    <span className="font-mono text-[34px] leading-none tabular-nums">
+                    <span className="font-mono text-[30px] leading-none tabular-nums">
                         {left}
                         <span className="text-[17px] text-dim"> / {STRIKE.cityHp}</span>
                     </span>
                 </div>
-                <div aria-hidden className="mt-3 flex h-4 gap-[2px]">
+                <div aria-hidden className="mt-3 flex h-3.5 gap-[2px]">
                     {Array.from({length: 50}, (_, i) => (
                         <span
                             key={i}
                             className={cn(
-                                "flex-1",
-                                "transition-colors duration-[var(--dur-slow)]",
+                                "flex-1 transition-colors duration-[var(--dur-slow)]",
                                 (i * STRIKE.cityHp) / 50 < left ? "bg-text" : "bg-red/45",
                             )}
                         />
                     ))}
                 </div>
-                <p className="mt-3 text-[15px] leading-relaxed text-dim">
-                    {THIRD.damage} damage. The city needs about {minutes} minutes to rebuild. Either ICBM carried{" "}
-                    {FIRST.damage}, enough to erase it.
+                <p
+                    className={cn(
+                        "mt-3 text-[15px] leading-relaxed text-dim transition-opacity duration-[var(--dur-slow)]",
+                        !hit && "invisible opacity-0",
+                    )}
+                >
+                    All four miss. That happens about one time in {ODDS_WORDS[ODDS] ?? ODDS}. It does {THIRD.damage}{" "}
+                    damage, about {minutes} minutes of rebuilding. Either ICBM would have done {FIRST.damage} and
+                    destroyed the city.
                 </p>
             </div>
             <UnitLink icon="hypersonicbty" page="offense" name={UNITS.hypersonicbty.label}>
@@ -284,13 +331,14 @@ function Impact({clock}) {
     );
 }
 
-function Reply() {
+// The last step on a wide screen is taller than the screen and holds its text still, so its clock has room to run.
+function Reply({clock}) {
     const {reply} = STRIKE;
     return (
-        <Step id="reply" title="Now it is your turn">
+        <Step clock={clock} id="reply" title="Now it is your turn" last>
             <Copy>
                 A silo in North Dakota answers the one that fired first. The rival has {Math.round(reply.flight)}{" "}
-                seconds and a shield of its own.
+                seconds to stop it.
             </Copy>
             <dl className="mt-7 grid grid-cols-2 border-t border-line">
                 {[
@@ -306,10 +354,10 @@ function Reply() {
                 ))}
             </dl>
             <UnitLink icon="silo" page="offense" name={UNITS.silo.label}>
-                Reaches anywhere on Earth, with four warheads to choose from
+                Reaches {km(UNITS.silo.range)}, with {UNITS.silo.ammo.length} warheads to choose from
             </UnitLink>
             <p className="mt-6 text-[13px] leading-relaxed text-faint">
-                Times are game time at 1× speed. Every range, speed and chance here is the one the game uses.
+                Times are game time at 1× speed. The game rolls for every shot, so another run can end differently.
             </p>
         </Step>
     );
@@ -318,12 +366,12 @@ function Reply() {
 export default function AttackSteps({clock}) {
     return (
         <div className="lg:col-start-1 lg:row-start-2">
-            <Launch />
-            <Track />
+            <Launch clock={clock} />
+            <Track clock={clock} />
             <Aegis clock={clock} />
-            <Thaad />
+            <Thaad clock={clock} />
             <Impact clock={clock} />
-            <Reply />
+            <Reply clock={clock} />
         </div>
     );
 }

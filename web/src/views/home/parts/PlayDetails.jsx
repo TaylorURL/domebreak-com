@@ -15,12 +15,12 @@ export default function PlayDetails({onSignIn}) {
         <section id="play" className="scroll-mt-[var(--header)] border-t border-line bg-bg">
             <div className="relative h-[220px] overflow-hidden border-b border-line bg-sea sm:h-[300px] lg:h-[380px]">
                 <img
-                    src="/shots/denver-shield-1440w.webp"
-                    srcSet="/shots/denver-shield-1440w.webp 1440w, /shots/denver-shield-2560w.webp 2560w"
+                    src="/shots/reply-lands-1440w.webp"
+                    srcSet="/shots/reply-lands-1440w.webp 1440w, /shots/reply-lands-2560w.webp 2560w"
                     sizes="(min-width: 60rem) 100vw, 960px"
                     width="1440"
                     height="420"
-                    alt="Chart of Denver with the reach of four batteries drawn around it"
+                    alt="Chart of the reply two seconds from the silo that fired first"
                     loading="lazy"
                     decoding="async"
                     className="absolute inset-0 h-full w-full object-cover"

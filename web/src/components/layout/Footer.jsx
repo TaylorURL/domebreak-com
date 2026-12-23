@@ -35,7 +35,7 @@ export default function Footer({onShowShortcuts}) {
                         <a href="#/terms" className={LINK}>
                             Terms
                         </a>
-                        <button type="button" onClick={onShowShortcuts} className={LINK}>
+                        <button type="button" onClick={onShowShortcuts} className={cn(LINK, "pointer-coarse:hidden")}>
                             Keyboard Shortcuts
                         </button>
                     </div>

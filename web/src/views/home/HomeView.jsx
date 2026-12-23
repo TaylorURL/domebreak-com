@@ -2,6 +2,7 @@ import {useCallback, useRef, useState} from "react";
 import Nav from "../../components/layout/Nav.jsx";
 import Footer from "../../components/layout/Footer.jsx";
 import StrikeChart from "../../components/charts/StrikeChart.jsx";
+import {useAnchorLanding} from "../../hooks/navigation/useAnchorLanding.js";
 import {useStrikeClock} from "../../hooks/strikes/useStrikeClock.js";
 import AttackSteps from "./parts/AttackSteps.jsx";
 import ChartReadout from "./parts/ChartReadout.jsx";
@@ -16,6 +17,7 @@ export default function HomeView({onSignIn, onShowShortcuts}) {
     const frames = useRef(new Set());
     const [ready, setReady] = useState(false);
     const clock = useStrikeClock(story);
+    useAnchorLanding();
     const onFrame = useCallback((now) => frames.current.forEach((listener) => listener(now)), []);
     const onReady = useCallback(() => setReady(true), []);
     const eachFrame = useCallback((listener) => {

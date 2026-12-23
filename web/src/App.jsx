@@ -32,6 +32,14 @@ const TermsView = lazyRoute(() => import("./views/legal/TermsView.jsx"));
 const ContactView = lazyRoute(() => import("./views/contact/ContactView.jsx"));
 const NotFoundView = lazyRoute(() => import("./views/errors/NotFoundView.jsx"));
 
+// A button, since the address after # belongs to the pages.
+function skipToContent() {
+    const main = document.querySelector("main");
+    if (!main) return;
+    main.tabIndex = -1;
+    main.focus();
+}
+
 function Shell() {
     const {signedIn, loading} = useAccount();
     const [authOpen, setAuthOpen] = useState(false);
@@ -71,6 +79,13 @@ function Shell() {
 
     return (
         <>
+            <button
+                type="button"
+                onClick={skipToContent}
+                className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-2 focus:z-[60] focus:bg-text focus:px-4 focus:py-2.5 focus:text-[15px] focus:font-semibold focus:text-bg"
+            >
+                Skip To Content
+            </button>
             {/* The placeholder keeps the background so there's no white flash. The error
                 boundary stops a page that fails to load from breaking the site. */}
             <RouteErrorBoundary resetKey={route}>

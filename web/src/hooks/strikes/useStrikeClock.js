@@ -5,9 +5,13 @@ import {createStrikeClock} from "../../utils/strikes/StrikeClockUtility.js";
 const REDUCED = "(prefers-reduced-motion: reduce)";
 const WIDE = "(min-width: 64rem)";
 
+// How far down the clear space a step's top must rise to take over the chart.
+const TAKES_OVER = 0.3;
+
 /**
- * The attack's clock, set by how far down the page the reader is. Steps are found by `data-step`; the reading line sits
- * a little below the middle of the text, which on a phone is the space under the chart.
+ * The attack's clock, set by how far down the page the reader is. Steps are found by `data-step`. A step takes over the
+ * chart when its top is near the top of the clear space, which on a phone is the space under the chart. Its
+ * clock holds at its first moment until it reaches the place its tab and links land it, then runs until the next step.
  */
 export function useStrikeClock(rootRef) {
     const [clock] = useState(createStrikeClock);
@@ -18,21 +22,24 @@ export function useStrikeClock(rootRef) {
         const reduced = window.matchMedia(REDUCED);
         const wide = window.matchMedia(WIDE);
         const steps = STEPS.map(({id}) => [id, root.querySelector(`[data-step="${id}"]`)]);
-        const chart = root.querySelector("[data-chart]");
         let queued = 0;
 
         const place = () => {
             queued = 0;
-            const tall = window.innerHeight;
-            const covered = wide.matches ? 0 : chart.offsetTop >= 0 ? chart.offsetHeight + 56 : 0;
-            const line = covered + (tall - covered) * 0.55;
+            const lands = parseFloat(getComputedStyle(steps[0][1]).scrollMarginTop);
+            const clear = window.innerHeight - lands;
+            const line = lands + clear * TAKES_OVER;
             let at = HERO_STEP.id;
             let progress = 0;
             for (const [id, element] of steps) {
                 const box = element.getBoundingClientRect();
                 if (box.top > line) break;
                 at = id;
-                progress = Math.min(1, (line - box.top) / box.height);
+                // The last step has no next one, so its clock runs until the chart starts to leave.
+                const last = id === STEPS.at(-1).id;
+                const run = box.height - (!last ? line - lands : wide.matches ? clear : clear * 0.4);
+                // A landing can be a pixel or two out, which must not move the clock.
+                progress = Math.min(1, Math.max(0, lands - box.top - 2) / Math.max(1, run));
             }
             clock.place(at, progress);
         };
