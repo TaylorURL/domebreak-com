@@ -1,7 +1,6 @@
 // Everything the war draws on the planet. The player is blue and white, allies and sensor rings pale blue,
 // enemies red, and nobody else is lit.
 import {Layer, Source} from "react-map-gl/maplibre";
-import {COUNTRY_TINT_OPACITY} from "../../../../constants/maps/MapPaintConstants.js";
 import {vitPaint} from "../../../../utils/vitality/VitalityUtility.js";
 import RadarPulse from "./RadarPulse.jsx";
 
@@ -61,19 +60,6 @@ export default function MapLayers({
 }) {
     return (
         <>
-            {/* Recolors WorldMap.jsx's `country-tint` layer. It hides by opacity, not by
-                unmounting, so the layers placed relative to it stay. */}
-            <Layer
-                id="country-tint"
-                type="fill"
-                source="countries"
-                source-layer="countries"
-                beforeId="country-line"
-                paint={{
-                    "fill-color": ownership.tint,
-                    "fill-opacity": layers.countries ? COUNTRY_TINT_OPACITY : 0,
-                }}
-            />
             {/* The nations in the war, their borders lit in the color of where they stand. */}
             {layers.countries && (
                 <Layer

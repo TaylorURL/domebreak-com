@@ -402,6 +402,7 @@ export default function GameView({
         activeGids,
         wipedGids,
         conquered: ownership.conquered,
+        tint: ownership.tint,
     });
 
     // Strike lines for the open plan, from the same math as the real orders so they match.
