@@ -1,6 +1,6 @@
 # DomeBreak
 
-DomeBreak is a real-time missile strategy game on the real world map, for macOS and Windows. Players build missile defenses, strike rival nations and run an economy, alone or in online matches; this is the game, its match server and its website.
+DomeBreak is a real-time missile strategy game on the real world map, for macOS and Windows. Players build missile defenses, strike rival nations and run an economy, alone or in online matches that one of the players hosts. This is the game and its website.
 
 [![DomeBreak](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FTaylorURL%2Fdomebreak-com%2Fmain%2Fpackage.json&query=%24.version&label=DomeBreak&logo=electron&logoColor=white&color=555555)](https://domebreak.com)
 [![Electron](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FTaylorURL%2Fdomebreak-com%2Fmain%2Fpackage-lock.json&query=%24.packages%5B%27node_modules%2Felectron%27%5D.version&label=Electron&logo=electron&logoColor=white&color=2B5B72)](https://www.electronjs.org)
