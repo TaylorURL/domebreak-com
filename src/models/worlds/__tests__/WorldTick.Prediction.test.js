@@ -24,7 +24,7 @@ function worldWithBuild() {
     return w;
 }
 
-describe("step predict mode — economy is server-authoritative", () => {
+describe("step predict mode — economy is host-authoritative", () => {
     it("test_predict_tick_does_not_advance_production", () => {
         const w = worldWithBuild();
         const before = w.nations[0].prod.current.progress;

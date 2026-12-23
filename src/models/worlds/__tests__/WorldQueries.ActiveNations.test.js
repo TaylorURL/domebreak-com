@@ -70,7 +70,7 @@ describe("victory resolves against the active set", () => {
 });
 
 describe("online victory has no single 'me' — one player's death never ends the war", () => {
-    // The server world is authoritative for every slot; mySlot points at the
+    // The hosted world is authoritative for every slot; mySlot points at the
     // first player (buildSetup uses isos[0]) but must NOT decide the outcome.
     const online = (nations, cities) => ({
         mySlot: 0,

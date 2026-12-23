@@ -1,9 +1,9 @@
 {
-  "src": ["src", "server", "electron", "web/src", "web/api", "supabase/functions"],
+  "src": ["src", "electron", "web/src", "web/api", "supabase/functions"],
   "entry": [
     "src/main.jsx",
     "src/App.jsx",
-    "server/index.js",
+    "src/services/matches/MatchWorkerService.js",
     "electron/main.cjs",
     "electron/Preload.cjs",
     "web/src/main.jsx",

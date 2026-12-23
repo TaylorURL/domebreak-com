@@ -1,5 +1,4 @@
-// The server imports this file directly, so it must have no dependencies. Client and server
-// run the same game code, so multiplayer needs the exact same version.
+// Every player in a match runs the same game code, so multiplayer needs the exact same version.
 
 // Normalize a version string for comparison: trim, drop a leading "v".
 function norm(v) {
@@ -35,11 +34,11 @@ export function isUpdateAvailable(local, remote) {
     return compareVersions(remote, local) > 0;
 }
 
-// The multiplayer gate: may a client at clientVersion join a server at
-// serverVersion? Exact match only (see policy note above).
-export function clientAllowed(clientVersion, serverVersion) {
+// The multiplayer gate: may a player at clientVersion join a match hosted at
+// hostVersion? Exact match only (see policy note above).
+export function clientAllowed(clientVersion, hostVersion) {
     const c = parseVersion(clientVersion),
-        s = parseVersion(serverVersion);
-    if (!c || !s) return false;
-    return compareVersions(clientVersion, serverVersion) === 0;
+        h = parseVersion(hostVersion);
+    if (!c || !h) return false;
+    return compareVersions(clientVersion, hostVersion) === 0;
 }

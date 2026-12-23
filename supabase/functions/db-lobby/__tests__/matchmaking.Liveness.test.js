@@ -1,12 +1,7 @@
 // A player who queued and then went offline stops updating last_seen. liveWaiters must drop their row,
 // so they are never matched with a real player.
 import {describe, expect, it} from "vitest";
-
-// server/constants/servers/ServerConfig.js validates SUPABASE_* at import time; stub them so the pure
-// liveWaiters helper imports in a headless unit test.
-process.env.SUPABASE_URL ||= "http://localhost";
-process.env.SUPABASE_SERVICE_ROLE_KEY ||= "test-key";
-const {liveWaiters} = await import("../MatchmakerService.js");
+import {liveWaiters} from "../matchmaking.ts";
 
 const now = 1_000_000_000_000;
 const STALE = 20_000;

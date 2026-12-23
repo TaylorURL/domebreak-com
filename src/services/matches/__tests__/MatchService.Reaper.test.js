@@ -1,13 +1,11 @@
-// A match with nobody connected must close after the grace period, so an AI-only game can't hold a slot
-// forever; a match with a player connected must not.
+// A match with nobody connected must close after the grace period, so an AI-only game can't run
+// on unwatched; a match with a player connected must not.
+import {readFileSync} from "node:fs";
 import {describe, expect, it} from "vitest";
+import {Match} from "../MatchService.js";
 
-// MatchService.js pulls in ServerConfig.js, which reads these at import time. A 1s grace keeps
-// the timing waits short.
-process.env.SUPABASE_URL ||= "http://localhost";
-process.env.SUPABASE_SERVICE_ROLE_KEY ||= "test-key";
-process.env.GD_ABANDON_GRACE_S = "1";
-const {Match} = await import("../MatchService.js");
+const readJSON = (path) => JSON.parse(readFileSync(new URL(`../../../../public/${path}`, import.meta.url), "utf8"));
+const data = {cities: readJSON("data/cities.json"), countries: readJSON("data/countries.json"), cityRegion: null};
 
 const roster = [
     {userId: "u-human", username: "Trent", iso: "US", isBot: false, ready: true},
@@ -16,10 +14,10 @@ const roster = [
 ];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-describe("Match reaper — frees the capacity slot when no human is connected", () => {
+describe("Match reaper — closes the match when no human is connected", () => {
     it("test_reaps_a_match_nobody_connects_to", async () => {
         let finished = null;
-        const m = new Match({lobbyId: "L1", roster, onFinished: (x) => (finished = x)});
+        const m = new Match({lobbyId: "L1", roster, data, abandonGraceS: 1, onFinished: (x) => (finished = x)});
         expect(m.reported).toBe(false);
         await sleep(1400);
         expect(m.reported).toBe(true);
@@ -30,9 +28,9 @@ describe("Match reaper — frees the capacity slot when no human is connected", 
 
     it("test_holds_while_a_human_is_connected_then_reaps_after_they_leave", async () => {
         let finished = null;
-        const m = new Match({lobbyId: "L2", roster, onFinished: (x) => (finished = x)});
-        const fakeWs = {readyState: 1, OPEN: 1, send() {}, close() {}};
-        const attached = m.attach("u-human", fakeWs);
+        const m = new Match({lobbyId: "L2", roster, data, abandonGraceS: 1, onFinished: (x) => (finished = x)});
+        const fakeLink = {readyState: 1, OPEN: 1, send() {}, close() {}};
+        const attached = m.attach("u-human", fakeLink);
         expect(attached).toBeTruthy();
         await sleep(1400);
         expect(m.reported).toBe(false);

@@ -1,7 +1,7 @@
 // Checks that absorb copies a snapshot into the same world object, removes missing keys,
-// sets mySlot, and replays commands the server hasn't applied yet.
+// sets mySlot, and replays commands the host hasn't applied yet.
 import {describe, expect, it} from "vitest";
-import {absorb, reconcile, PREDICT_TTL_MS} from "../GameClientService.js";
+import {absorb, reconcile, PREDICT_TTL_MS} from "../PredictionUtility.js";
 
 // send() stamps every pending command with exp: Date.now() + PREDICT_TTL_MS;
 // mirror that here against a fixed clock so the tests stay deterministic.
@@ -25,7 +25,7 @@ describe("absorb — in-place snapshot overwrite", () => {
     });
 
     it("test_drops_keys_absent_from_the_snapshot", () => {
-        // A locally-predicted key the server doesn't send must be removed, else stale
+        // A locally-predicted key the host doesn't send must be removed, else stale
         // client-only state would linger forever.
         const world = {time: 0, phantomUnit: {id: "ghost"}, nations: []};
         absorb(world, {time: 1, nations: []}, 0);
@@ -39,7 +39,7 @@ describe("absorb — in-place snapshot overwrite", () => {
     });
 
     it("test_replaces_nested_collections_wholesale", () => {
-        // Object.assign is shallow: the nations array is replaced by the server's,
+        // Object.assign is shallow: the nations array is replaced by the host's,
         // not merged — the authoritative snapshot wins.
         const world = {nations: [{slot: 0, points: 999}]};
         absorb(
@@ -75,13 +75,13 @@ describe("reconcile — client-side prediction replay", () => {
 
     it("test_keeps_everything_when_ack_predates_all_pending", () => {
         // An older snapshot must not drop pending commands, or a sold unit
-        // flickers back before the server catches up.
+        // flickers back before the host catches up.
         const client = {_pending: [pending(5, "scrap", ["a"])], _reapply: () => {}};
         reconcile(client, 4, NOW);
         expect(client._pending.map((c) => c.seq)).toEqual([5]);
     });
 
-    it("test_ages_out_predictions_the_server_never_confirms", () => {
+    it("test_ages_out_predictions_the_host_never_confirms", () => {
         // An unconfirmed command expires after PREDICT_TTL_MS, so replayed buys
         // can't drain points to zero.
         const client = {_pending: [pending(1, "buyPlace", ["bunker"])], _reapply: () => {}};

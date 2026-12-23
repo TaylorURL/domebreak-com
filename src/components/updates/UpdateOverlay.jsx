@@ -2,7 +2,7 @@ import {useCallback, useEffect, useState} from "react";
 import {menuButton} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 
-// Shown when a new version is out or the server turned this client away. Normally it can be closed; when
+// Shown when a new version is out or a match host turned this client away. Normally it can be closed; when
 // `forced`, it starts the update itself and can only be closed if that update fails.
 
 // The website uses hash routes, so the download page is /#/download.

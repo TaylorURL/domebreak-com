@@ -19,9 +19,9 @@ export default function PrivacyView(props) {
                         "An account holds the email address you sign up with and the display name you " +
                             "choose. Signing in is handled by Supabase Auth, which stores a password hash. The " +
                             "password itself is never held in a readable form and is never visible here.",
-                        "Playing online stores what a match needs to run and to be rejoined: the lobby you " +
-                            "are seated in, the nation you took, and the state of the match while it lasts. " +
-                            "Finished matches keep a result row so standings survive a restart.",
+                        "Playing online stores what a match needs to start and to be rejoined: the lobby you " +
+                            "are seated in and the nation you took. Finished matches keep a result row for " +
+                            "your standings.",
                         "Applying for the closed beta stores the address you gave, the platform you named, " +
                             "anything you wrote in the reason field, and the browser string the request " +
                             "arrived with. The waitlist stores an address and nothing else.",
@@ -46,8 +46,11 @@ export default function PrivacyView(props) {
                     heading: "Who else sees it",
                     body: [
                         "Supabase hosts the database and the authentication service. Vercel serves this " +
-                            "site. A match server on a rented VPS holds live match state while a match is in " +
-                            "progress. Each of those sees only what it needs to do that job.",
+                            "site. Each of those sees only what it needs to do that job.",
+                        "Online matches run on one player's computer, and the other players connect to it " +
+                            "directly. The players in a match can therefore see each other's IP address. To " +
+                            "find a route, the game asks public STUN servers run by Cloudflare and Google for " +
+                            "your address, so they see it too.",
                         "Browser errors on this site are reported to a private collector so faults get " +
                             "fixed. A report carries the error, the page it happened on, and the browser " +
                             "string. It never carries the contents of a form or anything identifying you.",
@@ -58,7 +61,8 @@ export default function PrivacyView(props) {
                     heading: "How long it is kept",
                     body: [
                         "Account and profile rows are kept until you ask for the account to be deleted. " +
-                            "Live match state is discarded when the match ends. Beta applications are kept " +
+                            "Live match state stays on the players' computers and is discarded when the match " +
+                            "ends. Beta applications are kept " +
                             "until the beta closes.",
                     ],
                 },

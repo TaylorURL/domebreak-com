@@ -9,6 +9,6 @@ export default defineConfig({
     plugins: [react(), tailwindcss()],
     server: {port: 5173},
     build: {target: "es2022", chunkSizeWarningLimit: 1500},
-    // The version shown in the menu and sent to the match server for its version check.
+    // The version shown in the menu and compared between players when they join a match.
     define: {__APP_VERSION__: JSON.stringify(version)},
 });

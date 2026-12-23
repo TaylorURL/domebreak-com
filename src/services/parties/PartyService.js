@@ -13,8 +13,8 @@ export const setPartyIso = (iso) => invoke({action: "set_iso", iso});
 export const setPartyReady = (ready) => invoke({action: "ready", ready});
 export const setPartyJoinMode = (join_mode) => invoke({action: "set_join_mode", join_mode});
 export const kickFromParty = (user_id) => invoke({action: "kick", user_id});
-export const launchPartyPrivate = () => invoke({action: "launch_private"});
-export const queuePartyPublic = () => invoke({action: "queue_public"});
+export const launchPartyPrivate = () => invoke({action: "launch_private", v: __APP_VERSION__});
+export const queuePartyPublic = () => invoke({action: "queue_public", v: __APP_VERSION__});
 
 // The user's current party id, or null.
 export async function fetchMyPartyId() {

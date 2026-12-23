@@ -37,7 +37,7 @@ native application, not in the browser.
 - Nations: 222, placed on real geography.
 - Powers per match: up to twelve, of which up to eleven are rivals.
 - Clock: real time, pausable, running from 0.5x to 10x.
-- Multiplayer: server-authoritative online matches with a lobby, parties and
-  friends. Cross-play between macOS and Windows.
+- Multiplayer: peer-to-peer online matches hosted by one of the players, with a
+  lobby, parties and friends. Cross-play between macOS and Windows.
 - Installers are served from https://download.domebreak.com.
 - Made by Trenton Taylor, published under TaylorURL.

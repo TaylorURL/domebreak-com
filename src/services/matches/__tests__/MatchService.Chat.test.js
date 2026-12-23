@@ -1,20 +1,17 @@
 // Chat reaches every player with the sender's slot and name, text is trimmed and capped, and the burst limit
 // drops one player's flood without affecting the others.
+import {readFileSync} from "node:fs";
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
+import {Match} from "../MatchService.js";
 
-// ServerConfig.js reads these at import; set before importing MatchService.js.
-process.env.SUPABASE_URL ||= "http://localhost";
-process.env.SUPABASE_SERVICE_ROLE_KEY ||= "test-key";
-process.env.GD_MATCH_START_PAUSE_S ||= "30";
-process.env.GD_ABANDON_GRACE_S ||= "2";
-process.env.GD_RECONNECT_GRACE_S ||= "1";
-const {Match} = await import("../MatchService.js");
+const readJSON = (path) => JSON.parse(readFileSync(new URL(`../../../../public/${path}`, import.meta.url), "utf8"));
+const data = {cities: readJSON("data/cities.json"), countries: readJSON("data/countries.json"), cityRegion: null};
 
 const roster = () => [
     {userId: "u0", username: "P0", iso: "US", ready: true},
     {userId: "u1", username: "P1", iso: "RU", ready: true},
 ];
-const fakeWs = () => ({
+const fakeLink = () => ({
     readyState: 1,
     OPEN: 1,
     sent: [],
@@ -23,11 +20,11 @@ const fakeWs = () => ({
     },
     close() {},
 });
-const chats = (ws) => ws.sent.map((p) => JSON.parse(p)).filter((m) => m.t === "chat");
+const chats = (link) => link.sent.map((p) => JSON.parse(p)).filter((m) => m.t === "chat");
 
 let live = [];
 const mk = () => {
-    const m = new Match({lobbyId: "L", roster: roster(), rules: {playerGraceSec: 0}});
+    const m = new Match({lobbyId: "L", roster: roster(), rules: {playerGraceSec: 0}, data});
     live.push(m);
     return m;
 };
@@ -48,13 +45,13 @@ afterEach(() => {
 describe("Match.chat", () => {
     it("test_a_message_broadcasts_to_every_connected_player_with_the_roster_username", () => {
         const m = mk();
-        const a = fakeWs(),
-            b = fakeWs();
+        const a = fakeLink(),
+            b = fakeLink();
         m.attach("u0", a);
         m.attach("u1", b);
         m.chat(m.players[0].slot, "  hello there  ");
-        for (const ws of [a, b]) {
-            const got = chats(ws);
+        for (const link of [a, b]) {
+            const got = chats(link);
             expect(got).toHaveLength(1);
             expect(got[0]).toMatchObject({slot: m.players[0].slot, username: "P0", text: "hello there"});
             expect(typeof got[0].ts).toBe("number");
@@ -63,7 +60,7 @@ describe("Match.chat", () => {
 
     it("test_empty_non_string_and_non_player_input_is_dropped", () => {
         const m = mk();
-        const a = fakeWs();
+        const a = fakeLink();
         m.attach("u0", a);
         m.chat(m.players[0].slot, "   ");
         m.chat(m.players[0].slot, {evil: true});
@@ -74,7 +71,7 @@ describe("Match.chat", () => {
 
     it("test_overlong_text_is_capped", () => {
         const m = mk();
-        const a = fakeWs();
+        const a = fakeLink();
         m.attach("u0", a);
         m.chat(m.players[0].slot, "x".repeat(1000));
         expect(chats(a)[0].text).toHaveLength(240);
@@ -82,7 +79,7 @@ describe("Match.chat", () => {
 
     it("test_a_flood_is_limited_per_slot_and_recovers_after_the_window", () => {
         const m = mk();
-        const a = fakeWs();
+        const a = fakeLink();
         m.attach("u0", a);
         for (let i = 0; i < 10; i++) m.chat(m.players[0].slot, `msg ${i}`);
         expect(chats(a)).toHaveLength(5); // burst cap
@@ -95,7 +92,7 @@ describe("Match.chat", () => {
 
     it("test_chat_still_relays_after_the_war_is_over", () => {
         const m = mk();
-        const a = fakeWs();
+        const a = fakeLink();
         m.attach("u0", a);
         m.world.over = true;
         m.chat(m.players[0].slot, "gg");

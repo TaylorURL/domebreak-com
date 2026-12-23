@@ -1,4 +1,4 @@
-// Checks VersionUtility.js: clients must match the server version exactly, and an update
+// Checks VersionUtility.js: clients must match the host's version exactly, and an update
 // shows only when the published version is newer.
 import {describe, expect, it} from "vitest";
 import {clientAllowed, compareVersions, isUpdateAvailable, parseVersion} from "../VersionUtility.js";

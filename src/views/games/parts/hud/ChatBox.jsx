@@ -4,11 +4,8 @@ import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 import {colorForSlot} from "../../../../constants/games/GameConstants.js";
 import {isTyping} from "../../../../utils/keybindings/KeybindingUtility.js";
 import {useWindowEvent} from "../../../../hooks/lifecycle/useWindowEvent.js";
+import {CHAT_MAX_LEN} from "../../../../constants/matches/MatchConstants.js";
 import {fmtClock} from "../../../../utils/formatting/FormatUtility";
-
-// Matches the server's authoritative cap (Match.chat) so the input can never
-// compose more than the relay will accept.
-const MAX_LEN = 240;
 
 const hhmm = (ts) => fmtClock(ts);
 
@@ -119,7 +116,7 @@ export default function ChatBox({net, mySlot, overlayOpen}) {
                         <input
                             ref={inputRef}
                             value={draft}
-                            maxLength={MAX_LEN}
+                            maxLength={CHAT_MAX_LEN}
                             onChange={(e) => setDraft(e.target.value)}
                             onKeyDown={(e) => {
                                 if (e.key === "Enter" && !e.shiftKey) {

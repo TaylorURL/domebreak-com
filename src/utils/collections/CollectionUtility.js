@@ -1,5 +1,5 @@
-// Small array and object primitives shared by the sim, the React hooks, and
-// the match server.
+// Small array and object primitives shared by the sim, the React hooks and
+// the online match.
 
 export function byId(arr, id) {
     return arr.find((x) => x.id === id);

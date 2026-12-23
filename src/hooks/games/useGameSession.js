@@ -1,9 +1,9 @@
-// Solo runs the local engine. Online runs the same engine as prediction under server snapshots and sends
+// Solo runs the local engine. Online runs the same engine as prediction under the match host's snapshots and sends
 // every api call too, so GameView never needs to know which mode it is in.
 import {useEffect, useMemo} from "react";
 import {useEngine} from "./useEngine.js";
 
-// Api calls that only change this screen, so they are never sent to the server.
+// Api calls that only change this screen, so they are never sent to the host.
 const LOCAL_ONLY = new Set(["setSpeed", "pause", "play", "dismissWarPopup"]);
 
 export function useGameSession(world, client) {
@@ -19,7 +19,7 @@ export function useGameSession(world, client) {
     }, [client, force]);
 
     // Re-apply unconfirmed commands to each snapshot through the raw engine (no re-send), so an action
-    // doesn't flicker back until the server confirms it.
+    // doesn't flicker back until the host confirms it.
     useEffect(() => {
         if (!client) return;
         client._reapply = () => {
@@ -29,7 +29,7 @@ export function useGameSession(world, client) {
                     try {
                         fn(...c.args);
                     } catch {
-                        /* prediction only — server is authoritative */
+                        /* prediction only — the host is authoritative */
                     }
             }
         };

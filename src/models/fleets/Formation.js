@@ -57,7 +57,7 @@ function seaStation(u, km, brng) {
 const byId = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
 // Escorts fan out ahead and carriers or amphibs line up straight ahead. Sorting by role
-// then id lets the server and client get the same stations.
+// then id lets the host and every player get the same stations.
 function computeStations(guide, followers) {
     const H = headingOf(guide);
     const stations = new Map();

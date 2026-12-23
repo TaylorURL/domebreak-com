@@ -1,16 +1,18 @@
-// Play joins `matchmaking_queue` and the server builds and starts the lobby. A client can
-// change only its own seat and the shared rules. server_url lists game servers, best first.
+// Play joins `matchmaking_queue` and db-lobby forms the lobby and names one player its host. A client can change
+// only its own seat and the shared rules; the host also starts the match and keeps it marked alive.
 import {supabase} from "../supabase/SupabaseService.js";
 import {createEdgeInvoker, currentUserId, readRow, watchRows} from "../supabase/DatabaseService.js";
 
 const invoke = createEdgeInvoker("db-lobby");
+// The host's calls retry, since one lost call would cost the match its record or its handover.
+const invokeRetry = createEdgeInvoker("db-lobby", {retries: 1});
 
 // Enroll the caller as a 'waiting' matchmaking_queue row. Idempotent server-side.
-export const quickMatch = (iso) => invoke({action: "quick_match", ...(iso ? {iso} : {})});
+export const quickMatch = (iso) => invoke({action: "quick_match", v: __APP_VERSION__, ...(iso ? {iso} : {})});
 // Delete the caller's 'waiting' row. Safe no-op if already matched / not queued.
 export const cancelMatch = () => invoke({action: "cancel"});
 // Liveness ping while searching — refreshes the caller's 'waiting' row so the
-// server doesn't sweep it as an offline ghost. FIFO place (enqueued_at) is kept.
+// row isn't swept as an offline ghost, and lets db-lobby group the waiting players. FIFO place is kept.
 export const heartbeatQueue = () => invoke({action: "heartbeat_queue"});
 
 export const leaveLobby = () => invoke({action: "leave"});
@@ -19,6 +21,23 @@ export const setReady = (ready) => invoke({action: "ready", ready});
 // Shared match rules for this lobby. Any seated member may propose a change;
 // the last write wins so the panel behaves like a live shared config.
 export const setLobbyRules = (rules) => invoke({action: "set_rules", rules});
+
+// While in the war room: launches the match when everyone is ready or time is up, and moves on to another host
+// when the first one does not start it.
+export const lobbyBeat = () => invoke({action: "lobby_beat"});
+
+// Match hosting. host_beat and take_over answer {host, status}, the lobby as it now stands.
+export const claimMatch = (lobbyId, matchId) =>
+    invokeRetry({action: "claim_match", lobby_id: lobbyId, match_id: matchId});
+export const hostBeat = (lobbyId) => invoke({action: "host_beat", lobby_id: lobbyId});
+// Makes the caller host if the current one has left or gone quiet; otherwise only reports who hosts.
+export const takeOverMatch = (lobbyId) => invoke({action: "take_over", lobby_id: lobbyId});
+export const releaseMatch = (lobbyId) => invokeRetry({action: "release_match", lobby_id: lobbyId});
+export const finishMatch = (lobbyId, rows) => invokeRetry({action: "finish_match", lobby_id: lobbyId, rows});
+
+// The caller's private channel name for connection messages, and a message to another player's.
+export const fetchInbox = (lobbyId) => invoke({action: "inbox", lobby_id: lobbyId});
+export const sendSignal = (lobbyId, to, data) => invoke({action: "signal", lobby_id: lobbyId, to, data});
 
 // The caller's own matchmaking_queue row (RLS scopes this to own row only).
 export function fetchMyQueue() {
@@ -46,7 +65,7 @@ export function watchQueue(cb) {
 }
 
 // The lobby row and its members in slot order. `rules` is null until someone sets it,
-// and the server treats null as the defaults.
+// and the match treats null as the defaults.
 export async function fetchLobby(lobbyId) {
     const [lobby, {data: members}] = await Promise.all([
         readRow("lobbies", {eq: ["id", lobbyId]}),

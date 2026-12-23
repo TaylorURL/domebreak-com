@@ -20,13 +20,13 @@ import {
 
 export {growCities, healCities, populationTrendOf};
 
-// With `predict`, an online client only moves things smoothly between server snapshots.
+// With `predict`, an online client only moves things smoothly between the match host's snapshots.
 // Running the rest locally would fight the next snapshot and make production stutter.
 export function step(w, dt, predict = false) {
     if (w.over || dt <= 0) return w;
     w.time += dt;
 
-    // Online, the economy comes from server snapshots.
+    // Online, the economy comes from the host's snapshots.
     if (!predict) stepEconomy(w, dt);
     stepMovement(w, dt);
     stepCombat(w, dt);
@@ -35,7 +35,7 @@ export function step(w, dt, predict = false) {
     stepInterceptors(w, dt);
     stepEventPrune(w);
 
-    // Everything below comes from server snapshots when online.
+    // Everything below comes from the host's snapshots when online.
     if (predict) return w;
 
     aiTick(w, dt);
