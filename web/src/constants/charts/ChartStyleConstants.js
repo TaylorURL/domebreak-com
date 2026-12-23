@@ -11,12 +11,12 @@ export const CHART = {
     border: "#33445a",
     state: "rgba(126, 166, 255, 0.2)",
     home: "#203563",
-    homeLine: "#7ea6ff",
+    homeLine: "rgba(126, 166, 255, 0.62)",
     ally: "#22384d",
     allyHatch: "rgba(95, 168, 255, 0.22)",
-    allyLine: "#5fa8ff",
+    allyLine: "rgba(95, 168, 255, 0.55)",
     rival: "#4c2c2f",
-    rivalLine: "#d9675f",
+    rivalLine: "rgba(217, 103, 95, 0.62)",
     cityHome: "rgba(219, 231, 255, 0.7)",
     cityAlly: "rgba(185, 216, 255, 0.5)",
     cityRival: "rgba(255, 201, 195, 0.6)",
@@ -29,17 +29,17 @@ export const CHART = {
 };
 
 // Missile and interceptor tracks, as the game draws them (src/components/maps/SkyLayer.jsx): `mark` is the missile, the
-// path ahead and the clock's edge, and each list runs from the nose to the tail.
+// path ahead and the clock's edge, and each list runs from the nose to the tail. An interceptor leaves no smoke.
 export const TRACK = {
     own: {core: "#dbe7ff", smoke: "#3d76ff", mark: "#3d76ff"},
     hostile: {core: "#ffc9c3", smoke: "#e0574f", mark: "#e0574f"},
-    int: {core: "#9ecbff", smoke: "#9ecbff", mark: "#9ecbff"},
+    int: {core: "#e2f0ff", smoke: "#9ecbff", mark: "#9ecbff"},
 };
 export const TRACK_BANDS = {
     smokeWidth: [0.62, 2.4, 4.17],
     coreWidth: [0.92, 0.58, 0.25],
     missile: {smoke: [0.62, 0.42, 0.2], core: [0.9, 0.55, 0.22]},
-    interceptor: {smoke: [0.3, 0.2, 0.1], core: [0.95, 0.6, 0.3]},
+    interceptor: {smoke: null, core: [1, 0.8, 0.4]},
 };
 
 export const CHART_FONT = '"Plex Mono", ui-monospace, Menlo, monospace';

@@ -475,10 +475,12 @@ export function paintStrike(ctx, chart, camera, frame, time, rings) {
             const end = Math.ceil((last * (3 - band)) / 3);
             ctx.beginPath();
             for (let i = start; i <= end; i += 1) ctx[i === start ? "moveTo" : "lineTo"](...points[i]);
-            ctx.globalAlpha = bands.smoke[band] * alpha;
-            ctx.strokeStyle = smoke;
-            ctx.lineWidth = wide * TRACK_BANDS.smokeWidth[band];
-            ctx.stroke();
+            if (bands.smoke) {
+                ctx.globalAlpha = bands.smoke[band] * alpha;
+                ctx.strokeStyle = smoke;
+                ctx.lineWidth = wide * TRACK_BANDS.smokeWidth[band];
+                ctx.stroke();
+            }
             ctx.globalAlpha = bands.core[band] * alpha;
             ctx.strokeStyle = core;
             ctx.lineWidth = Math.max(0.5, wide * TRACK_BANDS.coreWidth[band]);
@@ -538,7 +540,7 @@ export function paintStrike(ctx, chart, camera, frame, time, rings) {
         if (age > 9) continue;
         const count = Math.min(shot.km.length, Math.max(2, Math.round((time - shot.fired) * 30)));
         const flown = shot.km.slice(0, count).map(at);
-        trail(flown, "int", 1.6, TRACK_BANDS.interceptor, age > 0 ? Math.max(0, 1 - age / 9) * 0.8 : 1);
+        trail(flown, "int", 1.8, TRACK_BANDS.interceptor, age > 0 ? Math.max(0, 1 - age / 9) * 0.8 : 1);
         if (age < 0) {
             const [x, y] = flown.at(-1);
             const [bx, by] = flown.at(-2);

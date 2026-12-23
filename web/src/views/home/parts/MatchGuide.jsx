@@ -75,8 +75,8 @@ function Goal({goal, number}) {
                 </span>
                 <span
                     className={cn(
-                        "absolute top-1/2 -translate-y-1/2 whitespace-nowrap font-mono text-[14px] tabular-nums",
-                        ends > TOTAL * 0.75 ? "-translate-x-full pr-3" : "pl-3",
+                        "absolute top-1/2 -translate-y-1/2 whitespace-nowrap bg-bg px-2 font-mono text-[14px] tabular-nums",
+                        ends > TOTAL * 0.75 ? "-ml-1 -translate-x-full" : "ml-1",
                     )}
                     style={{left: share(ends > TOTAL * 0.75 ? starts : ends)}}
                 >

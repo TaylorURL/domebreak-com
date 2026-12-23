@@ -17,15 +17,16 @@ import {
     isTermsRoute,
     isContactRoute,
 } from "./hooks/routing/useHashRoute.js";
+import DownloadLockedView from "./views/downloads/DownloadLockedView.jsx";
 import HomeView from "./views/home/HomeView.jsx";
 import useDocumentMeta from "./hooks/seo/useDocumentMeta.js";
 import {SHORTCUTS, scrollToId} from "./utils/navigation/NavigationUtility.js";
 
 // Each page loads as its own file, so a visit to the home page doesn't download the
-// pages most visitors never open.
+// pages most visitors never open. The signed-out download page is small and often the first one opened, so it comes
+// with the site.
 const WikiView = lazyRoute(() => import("./views/wiki/WikiView.jsx"));
 const DownloadView = lazyRoute(() => import("./views/downloads/DownloadView.jsx"));
-const DownloadLockedView = lazyRoute(() => import("./views/downloads/DownloadLockedView.jsx"));
 const AdminView = lazyRoute(() => import("./views/admin/AdminView.jsx"));
 const PrivacyView = lazyRoute(() => import("./views/legal/PrivacyView.jsx"));
 const TermsView = lazyRoute(() => import("./views/legal/TermsView.jsx"));
