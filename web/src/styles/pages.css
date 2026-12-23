@@ -33,3 +33,14 @@
     color: var(--accent);
     border-bottom-color: var(--accent);
 }
+
+/* The shared bar dims its links past the point where small text can be read. */
+[data-taylorurl-bar] :is(a, [data-tu-right]) {
+    color: var(--dim);
+    opacity: 1;
+}
+
+/* The strip clips anything outside it, so the focus ring sits inside the tab. */
+.db-tab:focus-visible {
+    outline-offset: -3px;
+}
