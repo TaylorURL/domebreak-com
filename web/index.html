@@ -12,7 +12,7 @@
         />
         <link rel="canonical" href="https://domebreak.com/" />
         <meta name="robots" content="index, follow, max-image-preview:large" />
-        <link rel="icon" type="image/png" href="/favicon.png" />
+        <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
         <link rel="manifest" href="/site.webmanifest" />
 
@@ -315,7 +315,7 @@
             })();
         </script>
         <!-- Four globals the chunks use bare, set only if missing, in ES5 so it parses anywhere. The build adds none:
-             motion's frame loop's bare queueMicrotask killed the bundle before React mounted on old Android. -->
+             a bare queueMicrotask in one of them killed the page before React mounted on old Android. -->
         <script>
             (function () {
                 var root = window;
@@ -346,7 +346,7 @@
                               };
                 }
 
-                // motion's gestures and the release-version fetch construct AbortController. Old fetch ignores the
+                // The release-version and city-list fetches construct AbortController. Old fetch ignores the
                 // signal and runs on; this gives the site's code the right aborted state for a cancel.
                 if (typeof root.AbortController !== "function") {
                     var Signal = function () {
@@ -427,6 +427,14 @@
             (function () {
                 var hash = location.hash;
                 if (hash.slice(0, 2) !== "#/" || /^#\/(home\/?)?$/.test(hash)) return;
+                // The download page's largest picture, asked for now instead of after the scripts.
+                if (hash.indexOf("#/download") === 0 && matchMedia("(max-aspect-ratio: 1/1)").matches) {
+                    var picture = document.createElement("link");
+                    picture.rel = "preload";
+                    picture.as = "image";
+                    picture.href = "/shots/globe-dusk-tall-860w.webp";
+                    document.head.appendChild(picture);
+                }
                 var painted = document.querySelector("[data-prerendered]");
                 if (painted) painted.remove();
             })();

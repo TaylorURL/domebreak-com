@@ -9,7 +9,14 @@ import {UNIT_ICON} from "@game/constants/units/UnitConstants.js";
 import {radarRangeOf, UNITS} from "@game/models/worlds/World.js";
 import {geoCircle} from "@game/utils/geo/GeodesicUtility.js";
 import {GLOBE_LOOK, globePaint} from "../../constants/landing/GlobeLookConstants.js";
-import {burstLight, burstsOf, cityLights, skyAt, zoomForRadius} from "../../utils/landing/GlobeSceneUtility.js";
+import {
+    burstLight,
+    burstsOf,
+    cityLights,
+    sinceOn,
+    skyAt,
+    zoomForRadius,
+} from "../../utils/landing/GlobeSceneUtility.js";
 
 const STATE_HZ = 30;
 const EXPLOSION_SEC = 0.82;
@@ -60,8 +67,8 @@ export default function GlobeScene({shot, onReady}) {
     const lights = useMemo(() => cityLights(cities), [cities]);
     const rings = useMemo(() => ringsOf(shot.sites), [shot]);
     const bursts = useMemo(() => burstsOf(shot.missiles), [shot]);
-    const sky = useMemo(() => skyAt(shot.missiles, clock), [shot, clock]);
-    const light = useMemo(() => burstLight(bursts, clock), [bursts, clock]);
+    const sky = useMemo(() => skyAt(shot.missiles, clock, shot.loop), [shot, clock]);
+    const light = useMemo(() => burstLight(bursts, clock, shot.loop), [shot, bursts, clock]);
 
     // Kept stable, because the map calls it from its own load event.
     const onMap = useCallback(
@@ -228,7 +235,7 @@ export default function GlobeScene({shot, onReady}) {
                     </Marker>
                 ))}
                 {bursts
-                    .filter((b) => clock >= b.time && clock - b.time < EXPLOSION_SEC)
+                    .filter((b) => sinceOn(shot.loop, clock, b.time) < EXPLOSION_SEC)
                     .map((b) => (
                         <Marker key={b.id} longitude={b.lng} latitude={b.lat} opacityWhenCovered="0">
                             <div style={{transform: `scale(${shot.burstScale ?? 1.6})`}}>

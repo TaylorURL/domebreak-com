@@ -181,7 +181,7 @@ export default function DownloadView({onSignIn, onShowShortcuts}) {
                         <div className={cn(panel(), "mt-12 bg-bg-2 p-6")}>
                             <h3 className="text-[15px] font-semibold text-text">First launch</h3>
                             <p className="mt-3 text-[13px] leading-relaxed text-dim">
-                                DomeBreak is not code-signed, so your OS asks you to confirm the first time you open it.
+                                DomeBreak is not code-signed, so your computer may block it the first time you open it.
                                 It is a one-time step per install.
                             </p>
                             <dl className="mt-4 grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2">

@@ -1,5 +1,5 @@
 import {lazy, Suspense, useEffect, useState} from "react";
-import {useReducedMotion} from "motion/react";
+import {useReducedMotion} from "../../hooks/motion/useReducedMotion.js";
 import {canAffordScene} from "../../utils/landing/SceneBudgetUtility.js";
 import {whenSceneCanStart} from "../../utils/landing/SceneStartUtility.js";
 import {HERO_SHOT} from "../../constants/landing/GlobeShotConstants.js";

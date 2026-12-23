@@ -36,7 +36,7 @@ native application, not in the browser.
 - Price: free. There is no purchase and no paywall.
 - Nations: 222, placed on real geography.
 - Powers per match: up to twelve, of which up to eleven are rivals.
-- Clock: real time, pausable, running from 0.5x to 10x.
+- Clock: real time. Solo matches can be paused and run from 0.5x to 10x.
 - Multiplayer: peer-to-peer online matches hosted by one of the players, with a
   lobby, parties and friends. Cross-play between macOS and Windows.
 - Installers are served from https://download.domebreak.com.

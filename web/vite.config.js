@@ -51,13 +51,11 @@ export default defineConfig({
         target: "es2017",
         rollupOptions: {
             output: {
-                // React and motion get their own file, so returning visitors keep them
-                // cached when only the site's code changes.
+                // React gets its own file, so returning visitors keep it cached when only the
+                // site's code changes.
                 manualChunks(id) {
                     if (!id.includes("node_modules")) return;
                     if (/[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) return "react";
-                    if (/[\\/]node_modules[\\/](motion|framer-motion|motion-dom|motion-utils)[\\/]/.test(id))
-                        return "motion";
                 },
             },
         },

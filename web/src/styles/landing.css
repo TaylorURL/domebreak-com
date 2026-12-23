@@ -27,7 +27,7 @@
     padding-block: 180px 56px;
     background:
         linear-gradient(0deg, rgba(3, 6, 13, 0.72), transparent 62%),
-        radial-gradient(ellipse 58% 100% at 12% 100%, rgba(3, 6, 13, 0.9) 35%, transparent);
+        radial-gradient(ellipse 60% 100% at 12% 100%, rgba(3, 6, 13, 0.97) 48%, transparent);
 }
 
 @media (max-aspect-ratio: 1/1) {

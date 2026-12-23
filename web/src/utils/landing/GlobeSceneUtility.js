@@ -31,14 +31,17 @@ export function zoomForRadius(radius, height, lat) {
 const along = (m, f) => interpGC(m.from[0], m.from[1], m.to[0], m.to[1], f);
 const easeOut = (t) => 1 - (1 - t) * (1 - t);
 
+// Seconds since `time` on a clock that starts over every `loop` seconds.
+export const sinceOn = (loop, t, time) => (((t - time) % loop) + loop) % loop;
+
 // Everything in the air at scene second `t`, in the shape the game's SkyLayer draws.
-export function skyAt(missiles, t) {
+export function skyAt(missiles, t, loop) {
     const projectiles = [];
     const interceptors = [];
     for (const m of missiles) {
-        const age = t - m.t0;
+        const age = sinceOn(loop, t, m.t0);
         const end = m.kill ? m.kill.at : 1;
-        if (age <= 0 || age > m.dur * end) continue;
+        if (age === 0 || age > m.dur * end) continue;
         projectiles.push({
             id: m.id,
             slot: m.slot,
@@ -85,11 +88,11 @@ export function burstsOf(missiles) {
 }
 
 // The ground light under each burst at second `t`: `glow` jumps to 1 and dies away.
-export function burstLight(bursts, t) {
+export function burstLight(bursts, t, loop) {
     const features = [];
     for (const b of bursts) {
-        const age = t - b.time;
-        if (age < 0 || age > BURST_SEC) continue;
+        const age = sinceOn(loop, t, b.time);
+        if (age > BURST_SEC) continue;
         features.push({
             type: "Feature",
             properties: {hit: b.kind === "hit" ? 1 : 0, glow: (1 - age / BURST_SEC) ** 2},

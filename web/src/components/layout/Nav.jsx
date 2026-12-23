@@ -2,7 +2,7 @@ import {useEffect, useState} from "react";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {button, container} from "../../constants/styles/VariantConstants.js";
 import {scrollToId, toTopIfHere} from "../../utils/navigation/NavigationUtility.js";
-import {NAV_LINKS} from "../../constants/navigation/NavConstants.js";
+import {HERO_PLAY_ID, NAV_LINKS} from "../../constants/navigation/NavConstants.js";
 import {useAccount} from "../../hooks/accounts/useAccount.js";
 import {isContactRoute, isDownloadRoute, isWikiRoute} from "../../hooks/routing/useHashRoute.js";
 import {DomeMark} from "../brand/DomeMark.jsx";
@@ -14,12 +14,19 @@ import PlayCTA from "../landing/PlayCTA.jsx";
 // Only the pages with a link of their own light up; the rest leave every link quiet.
 const ON_ROUTE = {wiki: isWikiRoute, download: isDownloadRoute, contact: isContactRoute};
 
+const BAR_PX = 64;
+
 export default function Nav({onSignIn}) {
     const {loading, signedIn} = useAccount();
     const [scrolled, setScrolled] = useState(false);
+    const [offersPlay, setOffersPlay] = useState(false);
 
     useEffect(() => {
-        const onScroll = () => setScrolled(window.scrollY > 24);
+        const onScroll = () => {
+            setScrolled(window.scrollY > 24);
+            const heroPlay = document.getElementById(HERO_PLAY_ID);
+            setOffersPlay(!heroPlay || heroPlay.getBoundingClientRect().bottom < BAR_PX);
+        };
         onScroll();
         window.addEventListener("scroll", onScroll, {passive: true});
         return () => window.removeEventListener("scroll", onScroll);
@@ -80,7 +87,12 @@ export default function Nav({onSignIn}) {
                             Sign In
                         </button>
                     )}
-                    <PlayCTA size="md" className="h-11 md:h-10" />
+                    {/* On phones it waits until the first screen's own Play Free has scrolled away. */}
+                    <PlayCTA
+                        size="md"
+                        onSignIn={onSignIn}
+                        className={cn("h-11 md:h-10", !offersPlay && "max-md:invisible")}
+                    />
                     <MobileNav onSignIn={onSignIn} />
                 </div>
             </nav>

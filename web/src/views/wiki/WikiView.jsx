@@ -176,7 +176,7 @@ export default function WikiView({onSignIn, onShowShortcuts}) {
                     </div>
                 </section>
 
-                <div className="sticky top-16 z-40 border-t border-line bg-chrome-strong backdrop-blur-[10px]">
+                <div className="sticky top-16 z-40 border-t border-line bg-chrome-strong">
                     <div className="db-tabs mx-auto max-w-[1400px] gap-9 px-5 sm:px-8">
                         <FilterTab active={activeCategory === "all"} onClick={() => selectCategory("all")}>
                             All

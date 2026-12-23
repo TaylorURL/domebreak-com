@@ -11,3 +11,6 @@ export const LEGAL_LINKS = [
     {label: "Privacy", href: "#/privacy"},
     {label: "Terms", href: "#/terms"},
 ];
+
+// The first screen's Play Free, which the header watches so a phone never shows two.
+export const HERO_PLAY_ID = "hero-play";

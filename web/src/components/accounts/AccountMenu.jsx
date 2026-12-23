@@ -1,5 +1,4 @@
 import {useEffect, useRef, useState} from "react";
-import {AnimatePresence, motion, useReducedMotion} from "motion/react";
 import {ChevronDown, LogOut, ShieldCheck} from "lucide-react";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {useAccount} from "../../hooks/accounts/useAccount.js";
@@ -39,7 +38,6 @@ function Stat({value, label}) {
 
 export default function AccountMenu() {
     const {profile, stats, signOut, isAdmin} = useAccount();
-    const reduce = useReducedMotion();
     const [open, setOpen] = useState(false);
     const ref = useRef(null);
 
@@ -79,62 +77,55 @@ export default function AccountMenu() {
                 />
             </button>
 
-            <AnimatePresence>
-                {open && (
-                    <motion.div
-                        role="menu"
-                        initial={reduce ? {opacity: 0} : {opacity: 0, transform: "translateY(-6px) scale(0.98)"}}
-                        animate={reduce ? {opacity: 1} : {opacity: 1, transform: "translateY(0px) scale(1)"}}
-                        exit={reduce ? {opacity: 0} : {opacity: 0, transform: "translateY(-6px) scale(0.98)"}}
-                        transition={{duration: 0.16, ease: [0.23, 1, 0.32, 1]}}
-                        style={{transformOrigin: "top right"}}
-                        className={cn(panel({frame: "glass"}), "absolute right-0 top-[calc(100%+8px)] w-[280px]")}
-                    >
-                        <div className="flex items-center gap-3 border-b border-hair p-4">
-                            <Avatar avatar={profile?.avatar} name={name} size={38} />
-                            <div className="min-w-0">
-                                <div className="truncate text-[14px] font-semibold text-text">{name}</div>
-                                <div className="text-[12px] text-faint">
-                                    {profile?.created_at ? `Member since ${monthYear(profile.created_at)}` : "Player"}
-                                </div>
+            {open && (
+                <div
+                    role="menu"
+                    className={cn(panel({frame: "glass"}), "db-pop-in absolute right-0 top-[calc(100%+8px)] w-[280px]")}
+                >
+                    <div className="flex items-center gap-3 border-b border-hair p-4">
+                        <Avatar avatar={profile?.avatar} name={name} size={38} />
+                        <div className="min-w-0">
+                            <div className="truncate text-[14px] font-semibold text-text">{name}</div>
+                            <div className="text-[12px] text-faint">
+                                {profile?.created_at ? `Member since ${monthYear(profile.created_at)}` : "Player"}
                             </div>
                         </div>
+                    </div>
 
-                        <div className="grid grid-cols-3 gap-2 border-b border-hair p-4">
-                            <Stat value={`${wins}W`} label="Wins" />
-                            <Stat value={`${losses}L`} label="Losses" />
-                            <Stat value={`${winRate}%`} label="Win Rate" />
-                            <Stat value={total} label="Matches" />
-                            <Stat value={`${hours}h`} label="Playtime" />
-                        </div>
+                    <div className="grid grid-cols-3 gap-2 border-b border-hair p-4">
+                        <Stat value={`${wins}W`} label="Wins" />
+                        <Stat value={`${losses}L`} label="Losses" />
+                        <Stat value={`${winRate}%`} label="Win Rate" />
+                        <Stat value={total} label="Matches" />
+                        <Stat value={`${hours}h`} label="Playtime" />
+                    </div>
 
-                        <div className="p-2">
-                            {isAdmin && (
-                                <a
-                                    href="#/admin"
-                                    role="menuitem"
-                                    onClick={() => setOpen(false)}
-                                    className="flex w-full items-center gap-3 border border-transparent px-3 py-2 text-[13px] text-dim transition-colors duration-[var(--dur-fast)] hover:border-line-2 hover:bg-accent-soft hover:text-text"
-                                >
-                                    <ShieldCheck size={15} />
-                                    <span>Admin Panel</span>
-                                </a>
-                            )}
-                            <button
+                    <div className="p-2">
+                        {isAdmin && (
+                            <a
+                                href="#/admin"
                                 role="menuitem"
-                                onClick={() => {
-                                    setOpen(false);
-                                    signOut();
-                                }}
-                                className="flex w-full items-center gap-3 border border-transparent px-3 py-2 text-[13px] text-dim transition-colors duration-[var(--dur-fast)] hover:border-[rgba(224,87,79,0.45)] hover:bg-[rgba(224,87,79,0.12)] hover:text-danger"
+                                onClick={() => setOpen(false)}
+                                className="flex w-full items-center gap-3 border border-transparent px-3 py-2 text-[13px] text-dim transition-colors duration-[var(--dur-fast)] hover:border-line-2 hover:bg-accent-soft hover:text-text"
                             >
-                                <LogOut size={15} />
-                                <span>Sign Out</span>
-                            </button>
-                        </div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
+                                <ShieldCheck size={15} />
+                                <span>Admin Panel</span>
+                            </a>
+                        )}
+                        <button
+                            role="menuitem"
+                            onClick={() => {
+                                setOpen(false);
+                                signOut();
+                            }}
+                            className="flex w-full items-center gap-3 border border-transparent px-3 py-2 text-[13px] text-dim transition-colors duration-[var(--dur-fast)] hover:border-[rgba(224,87,79,0.45)] hover:bg-[rgba(224,87,79,0.12)] hover:text-danger"
+                        >
+                            <LogOut size={15} />
+                            <span>Sign Out</span>
+                        </button>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

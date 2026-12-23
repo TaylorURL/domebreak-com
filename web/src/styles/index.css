@@ -55,7 +55,7 @@
     /* See-through backgrounds for the nav bar, menus and modal backdrops, all mixed from
        the page's black. */
     --chrome: rgba(0, 0, 0, 0.72);
-    --chrome-strong: rgba(10, 14, 22, 0.98);
+    --chrome-strong: #0a0e16;
     --chrome-soft: rgba(0, 0, 0, 0.55);
     --chrome-veil: rgba(0, 0, 0, 0.7);
     --chrome-deep: rgba(0, 0, 0, 0.94);
@@ -198,7 +198,7 @@
     --danger: #e0574f;
 
     --chrome: rgba(20, 20, 20, 0.72);
-    --chrome-strong: rgba(20, 20, 20, 0.86);
+    --chrome-strong: #141414;
     --chrome-soft: rgba(20, 20, 20, 0.55);
     --chrome-veil: rgba(20, 20, 20, 0.7);
     --chrome-deep: rgba(20, 20, 20, 0.94);
@@ -480,6 +480,19 @@ body {
 
 /* The keyframes more than one surface animates with. Unlayered so they reliably
    apply over Tailwind's utilities. */
+@keyframes dbFadeIn {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes dbPopIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+}
+
 @keyframes dbRowIn {
     from {
         opacity: 0;
@@ -494,5 +507,20 @@ body {
     }
     50% {
         opacity: 0.28;
+    }
+}
+
+/* Popups, menus and the phone sheet as they open. */
+.db-fade-in {
+    animation: dbFadeIn 0.18s ease-out;
+}
+
+.db-pop-in {
+    animation: dbPopIn 0.22s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .db-pop-in {
+        animation-name: dbFadeIn;
     }
 }

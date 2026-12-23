@@ -1,6 +1,7 @@
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {container} from "../../constants/styles/VariantConstants.js";
 import {REQUIREMENTS} from "../../constants/downloads/RequirementConstants.js";
+import {HERO_PLAY_ID} from "../../constants/navigation/NavConstants.js";
 import HeroGlobe from "./HeroGlobe.jsx";
 import PlayCTA from "./PlayCTA.jsx";
 
@@ -19,7 +20,7 @@ export default function Hero() {
                         and strike back.
                     </p>
                     <div className="mt-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
-                        <PlayCTA />
+                        <PlayCTA id={HERO_PLAY_ID} />
                         <p className="text-[14px] leading-[1.45] text-dim">
                             Free with an account.
                             <br />

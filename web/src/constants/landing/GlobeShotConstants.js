@@ -101,7 +101,9 @@ export const HERO_SHOT = {
     camera: {lng: -68, lat: 51},
     // Its center as a share of the width and height, and its radius in px.
     frame: coverFrame,
-    loop: 41,
+    // Shorter than the script, so each wave launches while the last one is still in the air. It must stay longer
+    // than any one flight.
+    loop: 26,
     // The still under the scene was taken at this second, so the scene starts there.
     startAt: 18.7,
     missiles: MISSILES,

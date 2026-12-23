@@ -2,7 +2,7 @@ import {container} from "../../constants/styles/VariantConstants.js";
 import {MOMENTS} from "../../constants/landing/MomentConstants.js";
 import GlobePicture from "./GlobePicture.jsx";
 
-// One war told in five full-width pictures. The words sit on the picture where there is room, and under
+// One war told in four full-width pictures. The words sit on the picture where there is room, and under
 // it on upright screens.
 export default function Moments() {
     return (

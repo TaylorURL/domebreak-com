@@ -4,20 +4,28 @@ import {container} from "../../constants/styles/VariantConstants.js";
 import {MATCH_FACTS, MATCH_SCREENS} from "../../constants/landing/MatchConstants.js";
 
 function Screen({screen, sizes, className}) {
-    const {name, width, height, caption, alt} = screen;
+    const {name, widths, width, height, phone, caption, alt} = screen;
     return (
         <figure className={className}>
-            <img
-                src={`/shots/${name}-1600w.webp`}
-                srcSet={`/shots/${name}-900w.webp 900w, /shots/${name}-1600w.webp 1600w, /shots/${name}.webp ${width}w`}
-                sizes={sizes}
-                width={width}
-                height={height}
-                alt={alt}
-                loading="lazy"
-                decoding="async"
-                className="h-auto w-full rounded-lg border border-line"
-            />
+            <picture>
+                <source
+                    media="(max-width: 639px)"
+                    srcSet={`/shots/${name}-phone.webp`}
+                    width={phone.width}
+                    height={phone.height}
+                />
+                <img
+                    src={`/shots/${name}-${widths[0]}w.webp`}
+                    srcSet={widths.map((w) => `/shots/${name}-${w}w.webp ${w}w`).join(", ")}
+                    sizes={sizes}
+                    width={width}
+                    height={height}
+                    alt={alt}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-auto w-full rounded-lg border border-line"
+                />
+            </picture>
             <figcaption className="mt-3 text-[15px] leading-[1.5] text-dim">{caption}</figcaption>
         </figure>
     );
