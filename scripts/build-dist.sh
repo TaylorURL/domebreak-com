@@ -30,12 +30,12 @@ log "Syncing current source to Windows ($WIN_HOST)"
 TAR="$(mktemp -t gddist).tgz"
 # scripts/ holds npm's postinstall, and build/ the icons and the afterPack hook that electron-builder
 # loads on every platform.
-tar czf "$TAR" src electron scripts build public/icons public/brand public/data \
+tar czf "$TAR" src electron scripts build public \
     index.html package.json package-lock.json vite.config.js eslint.config.js
 "${SCP[@]}" "$TAR" "$WIN_HOST:_dist_src.tgz"
 rm -f "$TAR"
-# Replace code dirs (honors deletions); keep node_modules, public/assets, .env*.
-"${SSH[@]}" "$WIN_HOST" 'powershell -NoProfile -Command "cd '"$WIN_REPO"'; Remove-Item -Recurse -Force src,electron,scripts,build,public\icons,public\brand,public\data -ErrorAction SilentlyContinue; tar -xzf $env:USERPROFILE\_dist_src.tgz; Remove-Item $env:USERPROFILE\_dist_src.tgz"'
+# Replace code dirs (honors deletions); keep node_modules, .env*.
+"${SSH[@]}" "$WIN_HOST" 'powershell -NoProfile -Command "cd '"$WIN_REPO"'; Remove-Item -Recurse -Force src,electron,scripts,build,public -ErrorAction SilentlyContinue; tar -xzf $env:USERPROFILE\_dist_src.tgz; Remove-Item $env:USERPROFILE\_dist_src.tgz"'
 
 # One NSIS run per arch: a multi-arch run makes one combined installer, and each arch needs its own
 # download.
