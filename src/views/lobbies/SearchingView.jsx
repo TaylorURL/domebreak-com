@@ -6,7 +6,7 @@ import {
     quickMatch,
     watchQueue,
 } from "../../services/lobbies/LobbyService.js";
-import {button, row, menuScreen, menuBg, menuInner, menuTitle} from "../../constants/styles/VariantConstants.js";
+import {button, row, menuScreen, menuInner, menuTitle} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 
 const SEARCH_TIMEOUT_S = 120;
@@ -90,8 +90,7 @@ export default function SearchingView({onMatched, onCancel, reduceMotion, preQue
     const ss = String(elapsedS % 60).padStart(2, "0");
 
     return (
-        <div className={menuScreen()}>
-            <div className={menuBg()} />
+        <div className={cn(menuScreen(), "justify-items-start pl-10")}>
             <div className={cn(menuInner(), "w-[min(420px,94vw)] text-center")}>
                 <h1 className={menuTitle({sm: true})}>War Room</h1>
                 {!timedOut ? (

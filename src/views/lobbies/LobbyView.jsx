@@ -337,24 +337,24 @@ export default function LobbyView({lobbyId, me, connecting, onLaunch, onLeft, da
                 />
             </div>
             <div
-                className="absolute inset-0 z-[1] pointer-events-none bg-[radial-gradient(ellipse_120%_100%_at_66%_46%,transparent_46%,rgba(0,0,0,0.5)_82%,rgba(0,0,0,0.8)_100%)]"
+                className="absolute inset-0 z-[1] pointer-events-none bg-[radial-gradient(ellipse_120%_100%_at_66%_46%,transparent_46%,rgba(4,7,12,0.35)_84%,rgba(4,7,12,0.6)_100%)]"
                 aria-hidden="true"
             />
 
             <aside
-                className="absolute top-0 left-0 bottom-0 z-[2] w-96 max-w-[84vw] flex flex-col pt-[46px] pr-[46px] pb-[22px] pl-10 text-left pointer-events-none animate-[dbRailIn_520ms_var(--ease-out-db)_both] motion-reduce:animate-none
+                className="absolute top-0 left-0 bottom-0 z-[2] w-[404px] max-w-[84vw] flex flex-col pt-[46px] pr-[46px] pb-[22px] pl-10 text-left pointer-events-none animate-[dbRailIn_520ms_var(--ease-out-db)_both] motion-reduce:animate-none
                 before:content-[''] before:absolute before:inset-0 before:-z-1 before:bg-[linear-gradient(90deg,rgba(0,0,0,0.88)_0%,rgba(0,0,0,0.64)_52%,rgba(0,0,0,0)_100%)] before:[mask-image:linear-gradient(90deg,#000_58%,transparent_100%)]"
             >
-                <div className="mb-[34px]">
+                <div className="mb-6">
                     <div className="flex items-center gap-2 mb-4 text-[12px] font-medium text-faint">
                         <span className="db-led db-led-warn" />
                         Matchmaking
                     </div>
-                    <h1 className="font-semibold text-[46px] tracking-[0.08em] leading-[44px] text-dim">
+                    <h1 className="font-display font-bold text-[60px] tracking-[0.02em] leading-[52px] text-text">
                         WAR
-                        <span className="block text-text">ROOM</span>
+                        <span className="block text-accent-hi">ROOM</span>
                     </h1>
-                    <p className="text-dim text-[13px] mt-3 mb-0">
+                    <p className="text-text text-[16px] mt-3 mb-0">
                         <span className="font-mono tabular-nums">{humans}</span> commander
                         {humans !== 1 ? "s" : ""} in the war room
                     </p>

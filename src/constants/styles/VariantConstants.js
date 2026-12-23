@@ -57,7 +57,7 @@ export const popoverCard = cva(
  * Buttons at menu size. `section` is a plain heading, kept here because it always sits with menu buttons.
  */
 export const menuButton = cva(
-    "block text-center rounded border px-[18px] py-[12px] text-[15px] font-semibold leading-[1.4] transition-[border-color,background-color,color] duration-[var(--dur-fast)] ease-out-db disabled:opacity-50 disabled:cursor-not-allowed",
+    "block text-center db-cut border px-5 py-[13px] font-display text-[18px] font-semibold leading-[24px] transition-[border-color,background-color,color] duration-[var(--dur-fast)] ease-out-db disabled:opacity-50 disabled:cursor-not-allowed",
     {
         variants: {
             variant: {
@@ -65,10 +65,10 @@ export const menuButton = cva(
                     "bg-raise border-line-2 text-text not-disabled:hover:bg-raise-2 not-disabled:hover:border-text",
                 primary:
                     "bg-accent-fill border-accent-fill text-accent-ink not-disabled:hover:bg-accent-fill-hi not-disabled:hover:border-accent-fill-hi disabled:bg-btn-bg disabled:border-line-2 disabled:text-dim [--db-ring:var(--accent-ink)]",
-                back: "bg-transparent border-transparent text-dim mt-1 not-disabled:hover:text-text",
+                back: "bg-transparent border-transparent text-dim text-[16px] not-disabled:hover:text-text",
                 danger: "bg-transparent border-danger text-danger not-disabled:hover:bg-[rgba(224,87,79,0.12)]",
                 section:
-                    "border-0 border-b border-line rounded-none text-[13px] font-medium text-faint text-left px-0.5 pt-0 pb-1.5 mb-0.5",
+                    "border-0 border-b border-line rounded-none text-[18px] text-text text-left px-0 pt-0 pb-2 mb-1",
             },
         },
         defaultVariants: {variant: "default"},

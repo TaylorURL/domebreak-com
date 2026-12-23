@@ -33,21 +33,21 @@ export default function StartMenuView({
         // Command rail: all menu chrome lives in a slim left-anchored console so the
         // live attract war owns the center of the globe, uncovered.
         <div className="absolute inset-0 z-10 block overflow-hidden p-0">
-            <div className="absolute inset-0 -z-1 bg-[radial-gradient(ellipse_120%_100%_at_66%_46%,transparent_46%,rgba(0,0,0,0.5)_82%,rgba(0,0,0,0.8)_100%)]" />
+            <div className="absolute inset-0 -z-1 bg-[radial-gradient(ellipse_120%_100%_at_66%_46%,transparent_46%,rgba(4,7,12,0.35)_84%,rgba(4,7,12,0.6)_100%)]" />
             <aside
-                className="absolute top-0 left-0 bottom-0 w-96 max-w-[84vw] flex flex-col pt-[46px] pr-[46px] pb-[26px] pl-10 text-left pointer-events-none animate-[dbRailIn_520ms_var(--ease-out-db)_both] motion-reduce:animate-none
+                className="absolute top-0 left-0 bottom-0 w-[404px] max-w-[84vw] flex flex-col pt-[44px] pr-[46px] pb-[26px] pl-10 text-left pointer-events-none animate-[dbRailIn_520ms_var(--ease-out-db)_both] motion-reduce:animate-none
                 before:content-[''] before:absolute before:inset-0 before:-z-1 before:bg-[linear-gradient(90deg,rgba(0,0,0,0.88)_0%,rgba(0,0,0,0.64)_52%,rgba(0,0,0,0)_100%)] before:[mask-image:linear-gradient(90deg,#000_58%,transparent_100%)]"
             >
-                <div className="mb-[34px]">
-                    <div className="flex items-center gap-2 mb-4 text-[12px] font-medium text-faint">
+                <div className="mb-8">
+                    <div className="flex items-center gap-2 mb-4 text-[13px] font-medium text-dim">
                         <span className="db-led db-led-ok" />
                         System Online
                     </div>
-                    <h1 className="font-semibold text-[46px] tracking-[0.08em] leading-[44px] text-dim">
+                    <h1 className="font-display font-bold text-[72px] tracking-[0.02em] leading-[62px] text-text">
                         DOME
-                        <span className="block text-text">BREAK</span>
+                        <span className="block text-accent-hi">BREAK</span>
                     </h1>
-                    <p className="text-dim text-[13px] mt-3 mb-0">Global missile command</p>
+                    <p className="text-text text-[18px] mt-4 mb-0">Global missile command</p>
                 </div>
                 <nav className="flex flex-col gap-[9px] w-full mx-0 mb-[22px] pointer-events-auto">
                     {updateAvailable && (
@@ -137,9 +137,11 @@ export default function StartMenuView({
                         </>
                     )}
                 </nav>
-                <div className="relative w-full m-0 pointer-events-auto px-4 py-3 border border-line bg-panel-2 text-left">
+                <div className="relative w-full m-0 pointer-events-auto px-5 pt-4 pb-[14px] db-cut border border-line bg-panel-2 text-left">
                     <div className="flex items-center justify-between gap-2">
-                        <span className="font-semibold text-[13px] text-text">{profile?.username || "—"}</span>
+                        <span className="font-display font-semibold text-[18px] text-text">
+                            {profile?.username || "—"}
+                        </span>
                         <button
                             className="text-[12px] font-medium text-faint bg-transparent border border-line rounded px-2 py-[3px] transition-colors hover:text-danger hover:border-danger"
                             onClick={onSignOut}
@@ -148,37 +150,35 @@ export default function StartMenuView({
                             Sign Out
                         </button>
                     </div>
-                    <div className="text-faint text-[12px] mt-1">
-                        {profile ? `Commander since ${since || "—"}` : "—"}
-                    </div>
+                    <div className="text-dim text-[13px]">{profile ? `Commander since ${since || "—"}` : "—"}</div>
                     <div
-                        className="flex flex-wrap gap-x-2.5 gap-y-1 mt-2 text-[12px] text-dim [&_b]:font-mono [&_b]:tabular-nums [&_b]:font-medium [&_b]:text-text"
+                        className="grid grid-cols-5 mt-3 pt-3 border-t border-line text-[12px] leading-[14px] text-dim [&_b]:block [&_b]:font-mono [&_b]:text-[17px] [&_b]:leading-[20px] [&_b]:font-semibold [&_b]:text-text"
                         role="group"
                         aria-label="Career record"
                     >
                         <span title="Wins" aria-label={stats ? `${stats.wins} wins` : "Wins unavailable"}>
-                            {stats ? <b>{stats.wins}W</b> : "—"}
+                            <b>{stats ? stats.wins : "—"}</b> Wins
                         </span>
                         <span title="Losses" aria-label={stats ? `${stats.losses} losses` : "Losses unavailable"}>
-                            {stats ? <b>{stats.losses}L</b> : "—"}
+                            <b>{stats ? stats.losses : "—"}</b> Losses
                         </span>
                         <span
                             title="Total matches played"
                             aria-label={stats ? `${total} matches played` : "Matches unavailable"}
                         >
-                            {stats ? <b>{total}</b> : "—"} Matches
+                            <b>{stats ? total : "—"}</b> Matches
                         </span>
                         <span
                             title="Win rate"
                             aria-label={stats ? `${winRate} percent win rate` : "Win rate unavailable"}
                         >
-                            {stats ? <b>{winRate}%</b> : "—"} Win Rate
+                            <b>{stats ? `${winRate}%` : "—"}</b> Win Rate
                         </span>
                         <span
                             title="Total time in command"
                             aria-label={hours != null ? `${hours} hours playtime` : "Playtime unavailable"}
                         >
-                            {hours != null ? <b>{hours}h</b> : "—"} Playtime
+                            <b>{hours != null ? `${hours}h` : "—"}</b> Playtime
                         </span>
                     </div>
                 </div>

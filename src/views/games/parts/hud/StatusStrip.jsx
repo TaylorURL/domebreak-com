@@ -192,6 +192,8 @@ export default function StatusStrip({
     const leadExposed = !!lead && lead.exposed && lead.atWar;
 
     const windowed = SHELL && !fullScreen;
+    // Read at render, which the running match does many times a second.
+    const wide = typeof window !== "undefined" && window.innerWidth >= 1600;
 
     return (
         <div className="relative w-full h-[104px] pointer-events-none" aria-label="National status">
@@ -401,7 +403,7 @@ export default function StatusStrip({
                 <NationFlags
                     world={world}
                     myNation={myNation}
-                    max={windowed && SHELL === "win32" ? 3 : 6}
+                    max={windowed && SHELL === "win32" ? 3 : wide ? 8 : online ? 4 : 5}
                     onOpenCountry={onOpenCountry}
                     onOpenAll={onOpenPlayers}
                 />

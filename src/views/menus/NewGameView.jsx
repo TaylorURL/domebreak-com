@@ -49,9 +49,8 @@ export default function NewGameView({data, onStart, onBack, settings}) {
                 : "border-transparent bg-transparent hover:border-line hover:bg-[rgba(255,255,255,0.04)]",
         );
     return (
-        <div className="absolute inset-0 z-10 grid place-items-center overflow-auto p-6">
-            <div className="absolute inset-0 -z-1 bg-[radial-gradient(ellipse_130%_95%_at_50%_42%,transparent_45%,rgba(0,0,0,0.85)_100%)]" />
-            <div className={cn(card(), "db-newgame w-[min(460px,94vw)] text-left max-h-[90vh] overflow-auto")}>
+        <div className="absolute inset-0 z-10 grid items-center justify-items-start overflow-auto p-6 pl-10">
+            <div className={cn(card(), "db-newgame w-[min(440px,94vw)] text-left max-h-[90vh] overflow-auto")}>
                 <div className="db-card-head">
                     <div className={menuTitle({sm: true})}>New Game</div>
                 </div>
