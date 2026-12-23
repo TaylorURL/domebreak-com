@@ -1,14 +1,35 @@
 import {useEffect} from "react";
-import {UserPlus, Loader2, LogIn} from "lucide-react";
+import {Loader2} from "lucide-react";
 import Nav from "../../components/layout/Nav.jsx";
 import Footer from "../../components/layout/Footer.jsx";
-import Reveal from "../../components/landing/Reveal.jsx";
-import {Eyebrow} from "../../components/brand/Eyebrow.jsx";
+import {button, container} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
-import {button, panel} from "../../constants/styles/VariantConstants.js";
 
-// Shown instead of downloads to signed-out visitors. `checking` shows a quiet wait, so a
-// signed-in visitor never sees "locked" flash.
+const SYSTEMS = [
+    {
+        name: "Mac",
+        needs: "macOS 13 or later",
+        builds: "Apple Silicon and Intel",
+        steps: [
+            "Drag DomeBreak to Applications and open it.",
+            "If macOS says it can't verify the developer, open System Settings, then Privacy & Security.",
+            "Scroll down and click Open Anyway.",
+        ],
+    },
+    {
+        name: "Windows",
+        needs: "Windows 10 or later",
+        builds: "x64 and ARM64",
+        steps: [
+            "Run the installer.",
+            "If Windows SmartScreen warns about an unknown publisher, click More info.",
+            "Click Run anyway.",
+        ],
+    },
+];
+
+// Shown instead of downloads to signed-out visitors. `checking` only holds the buttons back, so a signed-in visitor
+// never sees a wrong offer flash by.
 export default function DownloadLockedView({onSignIn, onShowShortcuts, checking = false}) {
     useEffect(() => {
         window.scrollTo({top: 0, behavior: "auto"});
@@ -17,61 +38,78 @@ export default function DownloadLockedView({onSignIn, onShowShortcuts, checking 
     return (
         <div className="relative min-h-dvh bg-bg text-text">
             <Nav onSignIn={onSignIn} />
-
-            <main>
-                <section className="relative overflow-hidden pt-28 pb-24 sm:pt-32 sm:pb-28">
-                    <div aria-hidden className="pointer-events-none absolute inset-0 db-grid" />
-                    <div aria-hidden className="pointer-events-none absolute inset-0 db-vignette" />
-
-                    <div className="relative mx-auto max-w-[1100px] px-5 sm:px-8">
-                        <Reveal>
-                            <div
-                                className={cn(
-                                    panel({frame: "glass"}),
-                                    "mx-auto w-full max-w-[560px] p-[26px] text-center sm:p-10",
-                                )}
-                            >
-                                <span className="mx-auto flex h-14 w-14 items-center justify-center border border-line text-text">
-                                    {checking ? <Loader2 size={26} className="animate-spin" /> : <UserPlus size={26} />}
-                                </span>
-
-                                <div className="mt-6 flex justify-center">
-                                    <Eyebrow>{checking ? "Checking access" : "Free · Account required"}</Eyebrow>
-                                </div>
-
-                                <h1 className="mt-4 text-[clamp(1.6rem,4vw,2.3rem)] font-semibold leading-[1.06] tracking-[-0.02em] text-text">
-                                    {checking ? "One moment" : "Download DomeBreak with a free account"}
-                                </h1>
-                                <p className="mx-auto mt-4 max-w-md text-[14px] leading-relaxed text-dim">
-                                    {checking
-                                        ? "Confirming your session before the download links load."
-                                        : "DomeBreak is free to play. Create an account to download the installers for macOS and Windows. It's the same login you'll use in the game."}
-                                </p>
-
-                                {!checking && (
-                                    <div className="mt-8 flex flex-col items-center gap-3 border-t border-hair pt-6">
+            <main className="pt-[var(--header)]">
+                <div className={cn(container(), "pt-14 pb-[var(--section)] lg:pt-20")}>
+                    <div className="grid gap-8 lg:grid-cols-2 lg:gap-16">
+                        <h1 className="text-page leading-[1.02] tracking-[-0.01em]">Download DomeBreak</h1>
+                        <div>
+                            <p className="max-w-[32rem] text-[18px] leading-[1.5] text-dim">
+                                The game is free. Create an account to get the installer, then sign in to the game with
+                                the same one.
+                            </p>
+                            <div className="mt-7 flex min-h-12 flex-col gap-3 sm:flex-row">
+                                {checking ? (
+                                    <p role="status" className="flex items-center gap-3 text-[15px] text-dim">
+                                        <Loader2
+                                            size={18}
+                                            className="animate-spin motion-reduce:animate-none"
+                                            aria-hidden
+                                        />
+                                        Checking your account
+                                    </p>
+                                ) : (
+                                    <>
                                         <button
+                                            type="button"
                                             onClick={() => onSignIn("signup")}
-                                            className={cn(button({variant: "primary", size: "lg"}), "w-full max-w-xs")}
+                                            className={button({variant: "primary", size: "lg"})}
                                         >
-                                            <UserPlus size={15} />
-                                            <span>Create Free Account</span>
+                                            Create A Free Account
                                         </button>
                                         <button
+                                            type="button"
                                             onClick={() => onSignIn("signin")}
-                                            className={cn(button({variant: "default", size: "lg"}), "w-full max-w-xs")}
+                                            className={button({size: "lg"})}
                                         >
-                                            <LogIn size={15} />
-                                            <span>Sign In</span>
+                                            Sign In
                                         </button>
-                                    </div>
+                                    </>
                                 )}
                             </div>
-                        </Reveal>
+                        </div>
                     </div>
-                </section>
-            </main>
 
+                    <div className="mt-16 grid border-t border-line-2 lg:mt-24 lg:grid-cols-2">
+                        {SYSTEMS.map((system) => (
+                            <section
+                                key={system.name}
+                                className="border-b border-line py-8 lg:odd:border-r lg:odd:pr-8 lg:even:pl-8"
+                            >
+                                <h2 className="text-section leading-none">{system.name}</h2>
+                                <p className="mt-4 text-[17px] font-semibold">{system.needs}</p>
+                                <p className="mt-1 text-[16px] text-dim">{system.builds}</p>
+                                <h3 className="mt-8 text-[17px]">The first time you open it</h3>
+                                <ol className="mt-3">
+                                    {system.steps.map((step, i) => (
+                                        <li
+                                            key={step}
+                                            className="flex gap-4 border-t border-line py-3 text-[16px] leading-snug text-dim"
+                                        >
+                                            <span className="font-mono text-[14px] leading-[22px] text-text">
+                                                {i + 1}
+                                            </span>
+                                            {step}
+                                        </li>
+                                    ))}
+                                </ol>
+                            </section>
+                        ))}
+                    </div>
+                    <p className="mt-6 max-w-[44rem] text-[15px] leading-relaxed text-dim">
+                        DomeBreak is not code-signed, which is why your computer asks. You confirm it once per install.
+                    </p>
+                </div>
+            </main>
             <Footer onShowShortcuts={onShowShortcuts} />
         </div>
     );
