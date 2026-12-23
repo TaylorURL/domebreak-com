@@ -2,7 +2,7 @@
 import {markScaleAt} from "./MarkScaleUtility.js";
 
 const BADGE_HALF = 15; // px at full size
-const STEPS = [0, 1, -1, 2, -2, 3, -3]; // in heights of the name, nearest first
+const STEPS = [0, 1, -1, 2, -2, 3, -3, 4, -4]; // in heights of the name, nearest first
 
 // `units` must be only those the player can see, or a name stepping aside would give a hidden one away.
 // Returns place(x, y, w, h) for a name centered there: how far to move it down, or null when it can't be read.

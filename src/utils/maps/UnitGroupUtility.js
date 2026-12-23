@@ -9,24 +9,27 @@ const CLEAR_AT = 1.15;
 const CLEAR_COUNT_AT = 1.6;
 const PUSH_ROUNDS = 5;
 
-// `pxPerDeg(lat)` is how many screen pixels one degree covers there. `badge` is a badge's width in pixels.
-// Returns [{unit, members, dx, dy}], the selected unit always on top of its own group.
-export function groupUnits(units, {pxPerDeg, badge, sideOf, selectedId}) {
+// `placeOf(unit)` is where it stands on screen as [x, y], or null out of sight. `badge` is a badge's width in
+// pixels. Returns [{unit, members, dx, dy}], the selected unit always on top of its own group.
+export function groupUnits(units, {placeOf, badge, sideOf, selectedId}) {
     const leads = [];
     const ordered = [...units].sort((a, b) => (b.id === selectedId) - (a.id === selectedId));
     for (const unit of ordered) {
-        const side = sideOf(unit);
-        const lead = leads.find((g) => g.side === side && apart(g.unit, unit, pxPerDeg)[2] < badge * MERGE_AT);
+        const side = sideOf(unit),
+            at = placeOf(unit);
+        const lead = at && leads.find((g) => g.side === side && g.at && gapOf(g.at, at) < badge * MERGE_AT);
         if (lead) lead.members.push(unit);
-        else leads.push({unit, side, members: [unit], dx: 0, dy: 0});
+        else leads.push({unit, side, at, members: [unit], dx: 0, dy: 0});
     }
     const pairs = [];
     for (let i = 0; i < leads.length; i++)
         for (let j = i + 1; j < leads.length; j++) {
-            const gap = apart(leads[i].unit, leads[j].unit, pxPerDeg);
-            if (gap[2] >= badge * 2) continue;
-            const shared = leads[i].members.length > 1 || leads[j].members.length > 1;
-            pairs.push([leads[i], leads[j], gap, i + j, badge * (shared ? CLEAR_COUNT_AT : CLEAR_AT)]);
+            const a = leads[i],
+                b = leads[j];
+            if (!a.at || !b.at || gapOf(a.at, b.at) >= badge * 2) continue;
+            const shared = a.members.length > 1 || b.members.length > 1;
+            const gap = [b.at[0] - a.at[0], b.at[1] - a.at[1]];
+            pairs.push([a, b, gap, i + j, badge * (shared ? CLEAR_COUNT_AT : CLEAR_AT)]);
         }
     for (let round = 0; round < PUSH_ROUNDS && pairs.length; round++)
         for (const [a, b, [x, y], n, clear] of pairs) {
@@ -56,13 +59,4 @@ export function groupUnits(units, {pxPerDeg, badge, sideOf, selectedId}) {
 // Even pixels, and never far from where the unit really is.
 const settled = (v, badge) => Math.round(Math.max(-badge, Math.min(badge, v)) / 2) * 2 || 0;
 
-function apart(a, b, pxPerDeg) {
-    const mid = (a.lat + b.lat) / 2;
-    const k = pxPerDeg(mid);
-    const y = (a.lat - b.lat) * k;
-    if (Math.abs(y) > 80) return [0, y, Infinity];
-    let turn = b.lng - a.lng;
-    turn -= Math.round(turn / 360) * 360;
-    const x = turn * Math.cos((mid * Math.PI) / 180) * k;
-    return [x, y, Math.hypot(x, y)];
-}
+const gapOf = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);

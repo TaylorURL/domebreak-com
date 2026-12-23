@@ -9,6 +9,7 @@ import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 import {groupUnits} from "../../../../utils/maps/UnitGroupUtility.js";
 import {hudBoxes} from "../../../../services/hud/HUDBoxService.js";
 import {markScaleAt} from "../../../../utils/maps/MarkScaleUtility.js";
+import {screenPlacer} from "../../../../utils/maps/ScreenPlaceUtility.js";
 import {useMapStep} from "../../../../hooks/maps/useMapStep.js";
 import {PLATE_PX} from "../../../../services/maps/EffectSpriteService.js";
 import {falloutIntensity, UNIT_ICON, UNITS} from "../../../../models/worlds/World.js";
@@ -23,8 +24,6 @@ const HEADING_STEP_DEG = 2;
 
 // Below this zoom a badge is too small to carry a readable count.
 const COUNT_ZOOM = 2.8;
-// Screen pixels one degree covers at zoom 0.
-const DEG_PX = 512 / 360;
 
 const SIDE_OF = {war: "hostile", ally: "ally"};
 
@@ -207,16 +206,13 @@ export default function MapMarkers({
             )
         );
     };
-    const {zoom, lat} = useMapStep();
+    const {zoom, lat, lng} = useMapStep();
     const {badges, groups} = useMemo(() => {
-        // On the globe a degree covers the same distance everywhere; on the flat map it grows toward the poles.
-        const span = DEG_PX * 2 ** zoom;
-        const pxPerDeg = (at) => span / Math.max(0.2, Math.cos(((globe ? lat : at) * Math.PI) / 180));
         const free = [],
             standing = [];
         for (const u of visUnits) (UNITS[u.type].airSpeed || UNITS[u.type].orbital ? free : standing).push(u);
         const badges = groupUnits(standing, {
-            pxPerDeg,
+            placeOf: screenPlacer({zoom, lat, lng, globe}),
             badge: PLATE_PX * markScaleAt(zoom).unit,
             sideOf: (u) => u.slot,
             selectedId: selUnit,
@@ -225,7 +221,7 @@ export default function MapMarkers({
             badges: [...badges, ...free.map((unit) => ({unit, members: [unit], dx: 0, dy: 0}))],
             groups: new Map(badges.map((b) => [b.unit.id, b.members])),
         };
-    }, [visUnits, zoom, lat, globe, selUnit]);
+    }, [visUnits, zoom, lat, lng, globe, selUnit]);
     ctxRef.current = {w, onUnitClick, openUnitMenu, setHover, hoverPos, placing, moving, selUnit, groups};
     const unitEvents = useMemo(() => {
         const unitById = (id) => ctxRef.current.w.units.find((u) => u.id === id);
