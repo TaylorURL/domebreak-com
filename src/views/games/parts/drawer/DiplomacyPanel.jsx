@@ -119,13 +119,13 @@ export default function DiplomacyPanel({world, api, mySlot, online, players, onC
             }
             onClose={onClose}
             foot={
-                <p className="m-0 px-4 py-[10px] text-[12px] leading-[1.4] text-faint">
+                <p className="m-0 px-4 py-[10px] text-[12px] leading-[1.4] text-faint [@media(max-height:940px)]:hidden">
                     The active powers contesting this match: human players and AI great powers.
                 </p>
             }
         >
             <div className="grid grid-cols-3 border-b border-line">
-                <Readout label="Powers Standing" value={aliveCount} />
+                <Readout label="Powers Left" value={aliveCount} />
                 <Readout label="At War With" value={atWar} tone={atWar ? "text-red" : undefined} />
                 <Readout label="Alliances" value={allied} tone={allied ? "text-ally" : undefined} />
             </div>

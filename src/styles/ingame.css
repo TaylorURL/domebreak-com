@@ -49,6 +49,21 @@
             border-color var(--dur-fast) var(--ease-out);
     }
 
+    .db-tab.with-icon {
+        display: flex;
+        flex: 1 1 0;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        height: 36px;
+        padding: 0 4px;
+    }
+
+    .db-tab.with-icon[aria-selected="true"] {
+        flex: 0 0 auto;
+        padding: 0 9px;
+    }
+
     .db-tab:hover {
         color: var(--text);
     }
@@ -81,39 +96,62 @@
         color: var(--dim);
     }
 
-    /* A build tile. Selected takes the blue border and the accent wash; locked goes flat and
-       grey and reads its requirement where the cost sits. */
+    /* A row in the build list. Selected takes the blue edge and the accent wash; locked goes grey and reads its
+       requirement where the description sits. */
     .db-tile {
-        position: relative;
         display: flex;
-        flex-direction: column;
-        gap: 6px;
-        min-height: 104px;
-        padding: 10px 10px 9px;
+        flex: none;
+        align-items: center;
+        gap: 12px;
+        min-height: 60px;
+        padding: 6px 12px 6px 10px;
         text-align: left;
         color: var(--text);
-        background: var(--bg-2);
-        border: 1px solid var(--line);
-        border-radius: var(--radius);
+        border-left: 2px solid transparent;
+        border-bottom: 1px solid var(--line);
         transition:
             border-color var(--dur-fast) var(--ease-out),
             background-color var(--dur-fast) var(--ease-out);
     }
 
     .db-tile:hover:not(:disabled) {
-        border-color: var(--line-2);
+        background: var(--bg-2);
+    }
+
+    .db-gist {
+        display: -webkit-box;
+        margin-top: 2px;
+        overflow: hidden;
+        font-size: 12px;
+        line-height: 15px;
+        color: var(--dim);
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+
+    @media (max-height: 800px) {
+        .db-tile {
+            min-height: 46px;
+            padding-block: 4px;
+        }
+
+        .db-gist {
+            -webkit-line-clamp: 1;
+        }
     }
 
     .db-tile.sel {
-        border-color: var(--accent);
+        border-left-color: var(--accent);
         background: var(--accent-soft);
     }
 
     .db-tile.locked {
         color: var(--faint);
-        background: transparent;
-        border-style: dashed;
         cursor: not-allowed;
+    }
+
+    .db-tile.locked .db-gist {
+        color: var(--faint);
     }
 
     /* The log's 6px square marker: faint for a routine report, red for a war

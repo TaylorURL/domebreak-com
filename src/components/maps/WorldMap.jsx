@@ -10,7 +10,12 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import {addGlobeShade} from "../../services/maps/GlobeShadeService.js";
 import {addMapPatterns} from "../../services/maps/MapPatternService.js";
 import {graticule} from "../../utils/maps/GraticuleUtility.js";
-import {COUNTRY_FILL_OPACITY, COUNTRY_TINT_OPACITY} from "../../constants/maps/MapPaintConstants.js";
+import {
+    COUNTRY_FILL_OPACITY,
+    COUNTRY_LINE_OPACITY,
+    COUNTRY_LINE_WIDTH,
+    COUNTRY_TINT_OPACITY,
+} from "../../constants/maps/MapPaintConstants.js";
 import {NEUTRAL_LINE, NEUTRAL_TINT} from "../../utils/maps/PoliticalTintUtility.js";
 import {WORLD_ZOOM} from "../../constants/games/GameConstants.js";
 
@@ -123,10 +128,9 @@ const OCEAN_DEPTH_COLOR = [
 // Level-of-detail: far out keep the current flat command-map look; zooming in
 // fades the real relief in and thins the political wash so terrain shows through.
 const RELIEF_OPACITY = ["interpolate", ["linear"], ["zoom"], 2.4, 0.35, 3.6, 0.85, 5.5, 1];
-const REGIONS_FILL_OPACITY = ["interpolate", ["linear"], ["zoom"], 3, 0.85, 4, 0.82, 5.5, 0.42];
+const REGIONS_FILL_OPACITY = ["interpolate", ["linear"], ["zoom"], 3, 0.85, 4, 0.82, 5.5, 0.36, 6.5, 0.12];
 // Land is darker than the sea, as on a night chart, so the tint that says whose it is stands out.
 const COUNTRY_FILL_COLOR = "#0e151d";
-const COUNTRY_LINE_WIDTH = ["interpolate", ["linear"], ["zoom"], 2, 0.6, 4, 0.9, 6, 1.3];
 
 function buildStyle(globe) {
     return {
@@ -161,8 +165,8 @@ function buildStyle(globe) {
                 paint: {
                     "raster-opacity": RELIEF_OPACITY,
                     "raster-saturation": -1,
-                    "raster-brightness-max": ["interpolate", ["linear"], ["zoom"], 4, 0.62, 5.2, 0.44],
-                    "raster-contrast": 0.34,
+                    "raster-brightness-max": ["interpolate", ["linear"], ["zoom"], 4, 0.62, 5.2, 0.48, 6.6, 0.4],
+                    "raster-contrast": ["interpolate", ["linear"], ["zoom"], 5, 0.34, 6.6, 0.22],
                     "raster-resampling": "linear",
                     "raster-fade-duration": 250,
                 },
@@ -239,7 +243,7 @@ function buildStyle(globe) {
                 paint: {
                     "line-color": NEUTRAL_LINE,
                     "line-width": COUNTRY_LINE_WIDTH,
-                    "line-opacity": 0.85,
+                    "line-opacity": COUNTRY_LINE_OPACITY,
                 },
             },
         ],

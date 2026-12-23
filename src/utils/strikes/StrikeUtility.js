@@ -1,4 +1,4 @@
-import {alliedSlots, defenseRange, UNITS} from "../../models/worlds/World.js";
+import {alliedSlots, defenseMinRange, defenseRange, UNITS} from "../../models/worlds/World.js";
 
 // Seconds of game time until a missile lands, or null when it carries no flight figures. The flight runs at a
 // steady speed, so what is left of the distance says it all.
@@ -23,14 +23,16 @@ export function timelinePosition(sec) {
 }
 
 // The missiles the player can see, gathered by what they are aimed at: `inbound` at the player's own cities and
-// units, `outbound` the player's own. Soonest first. Strikes between other nations are left out.
-export function strikesByTarget({projectiles, targets, mySlot, ownsPoint}) {
+// units, `outbound` the player's own. Soonest first. Strikes between other nations are left out. An outbound
+// strike at something the player can no longer see keeps to the spot it was aimed at.
+export function strikesByTarget({projectiles, targets, mySlot, ownsPoint, sees}) {
     const groups = new Map();
     for (const p of projectiles) {
         const eta = secondsToImpact(p);
         if (eta == null) continue;
-        const target = targets.get(p.targetId) || null;
         const mine = p.slot === mySlot;
+        const aimedAt = targets.get(p.targetId) || null;
+        const target = aimedAt && mine && !sees(aimedAt) ? null : aimedAt;
         if (!mine && !(target ? target.slot === mySlot : ownsPoint(p.toLng, p.toLat))) continue;
         const lane = mine ? "outbound" : "inbound";
         const key = `${lane}:${p.targetId}`;
@@ -43,6 +45,7 @@ export function strikesByTarget({projectiles, targets, mySlot, ownsPoint}) {
                 key,
                 lane,
                 target,
+                unseen: !!aimedAt && !target,
                 targetId: p.targetId,
                 lng: target?.lng ?? p.toLng,
                 lat: target?.lat ?? p.toLat,
@@ -55,10 +58,11 @@ export function strikesByTarget({projectiles, targets, mySlot, ownsPoint}) {
     return {inbound: all.filter((g) => g.lane === "inbound"), outbound: all.filter((g) => g.lane === "outbound")};
 }
 
-// The working air defense batteries of the player and their allies, each with the distance it reaches.
+// The working air defense batteries of the player and their allies, each with the
+// nearest and farthest it reaches.
 export function friendlyBatteries(w, mySlot) {
     const friends = new Set([mySlot, ...alliedSlots(w, mySlot)]);
     return w.units
         .filter((u) => friends.has(u.slot) && u.hp > 0 && UNITS[u.type].kind === "defense")
-        .map((u) => ({lng: u.lng, lat: u.lat, km: defenseRange(w, u)}));
+        .map((u) => ({lng: u.lng, lat: u.lat, km: defenseRange(w, u), minKm: defenseMinRange(w, u)}));
 }

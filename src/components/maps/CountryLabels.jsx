@@ -1,4 +1,5 @@
 import {useEffect, useReducer} from "react";
+import {createPortal} from "react-dom";
 import {occludedByGlobe} from "../../utils/geo/GeodesicUtility.js";
 import {clamp} from "../../utils/math/MathUtility.js";
 import {safeMap} from "../../utils/maps/SafeMapUtility.js";
@@ -57,5 +58,6 @@ export default function CountryLabels({map, labels}) {
             </div>,
         );
     }
-    return <div className="absolute inset-0 pointer-events-none z-2">{out}</div>;
+    // In the map's own marker layer, so units and explosions are drawn over the names.
+    return createPortal(<div className="absolute inset-0 pointer-events-none">{out}</div>, map.getCanvasContainer());
 }

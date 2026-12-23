@@ -39,8 +39,10 @@ const CORE_BAND_A = [0.9, 0.55, 0.22];
 // The smoke also fades in three steps, so the change in width and brightness happen at the same spot and
 // no edge shows.
 const VAPOR_BAND_A = [0.62, 0.42, 0.2];
-const INT_VAPOR_BAND_A = [0.3, 0.2, 0.1];
-const INT_CORE_BAND_A = [0.95, 0.6, 0.3];
+const AIR_VAPOR_BAND_A = [0.3, 0.2, 0.1];
+const AIR_CORE_BAND_A = [0.95, 0.6, 0.3];
+// An interceptor leaves one plain bright line and no smoke, so it is never taken for a missile.
+const INT_CORE_BAND_A = [1, 0.8, 0.4];
 // Missiles are colored by owner: the player's blue, an ally's paler blue, anyone else's red, and all
 // interceptors icy blue. Plain hex because these are canvas colors written every frame.
 const INK = {
@@ -49,7 +51,8 @@ const INK = {
     hostile: {core: "#ffc9c3", smoke: "#e0574f", mark: "#e0574f"},
 };
 const INT_TRAIL = "#9ecbff";
-const INT_TRAIL_W = 1.6;
+const INT_CORE = "#e2f0ff";
+const INT_TRAIL_W = 1.8;
 // Batteries with their own look: THAAD's bigger dart, the C-RAM's gun tracer, and the laser's beam
 // (no sprite). All others use the default dart.
 const INT_VARIANT = {thaad: "thaad", cram: "cram", laser: "laser"};
@@ -121,7 +124,7 @@ function drawTrail(ctx, pts, core, smoke, width, cw, ch, vapor, taper, coreAlpha
             ctx.beginPath();
             ctx.moveTo(run[0][0], run[0][1]);
             for (let i = 1; i < run.length; i++) ctx.lineTo(run[i][0], run[i][1]);
-            if (vapor) {
+            if (vapor && vaporAlpha) {
                 ctx.globalAlpha = vaporAlpha[band];
                 ctx.strokeStyle = smoke;
                 ctx.lineWidth = width * VAPOR_BAND_W[band];
@@ -469,8 +472,8 @@ function update(map, data, canvas, tracks) {
                 core: INK[sideOf(a.slot, mySlot, relation)].core,
                 smoke: INK[sideOf(a.slot, mySlot, relation)].smoke,
                 width: 0.9,
-                coreAlpha: INT_CORE_BAND_A,
-                vaporAlpha: INT_VAPOR_BAND_A,
+                coreAlpha: AIR_CORE_BAND_A,
+                vaporAlpha: AIR_VAPOR_BAND_A,
             });
     }
     const beams = [],
@@ -488,11 +491,9 @@ function update(map, data, canvas, tracks) {
             // All pale blue, so it stands apart from the missile trails it flies into.
             trails.push({
                 pts,
-                core: INT_TRAIL,
-                smoke: INT_TRAIL,
+                core: INT_CORE,
                 width: INT_TRAIL_W,
                 coreAlpha: INT_CORE_BAND_A,
-                vaporAlpha: INT_VAPOR_BAND_A,
             });
         }
         if (head && variant !== "cram")

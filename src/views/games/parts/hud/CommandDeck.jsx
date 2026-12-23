@@ -7,7 +7,17 @@ import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 import {HOTBAR} from "../../../../constants/hotbar/HotbarConstants.js";
 import {unitPhrase} from "../../../../utils/news/NewsHeadlineUtility.js";
 
-// One warhead's stock. The cell shows a short code, so the tooltip has the full name.
+// The cell's word for each warhead, short enough to sit under its count.
+const STOCK_WORD = {
+    standard: "Conv.",
+    cluster: "Cluster",
+    hgv: "Hyper",
+    thermo: "Thermo",
+    thermomirv: "MIRV",
+    sicbm: "SICBM",
+};
+
+// One warhead's stock. The tooltip has the full name.
 function Round({type, count}) {
     const wh = WARHEADS[type];
     return (
@@ -21,7 +31,9 @@ function Round({type, count}) {
                     <UnitIcon name={WARHEAD_ICON[type]} size={15} />
                     <b className="font-mono text-[14px] font-semibold tabular-nums leading-none">{count}</b>
                 </span>
-                <small className="font-cond text-[12px] font-medium leading-none text-faint">{wh.short}</small>
+                <small className="font-cond text-[12px] font-medium leading-none text-faint">
+                    {STOCK_WORD[type] || wh.short}
+                </small>
             </div>
         </HUDTooltip>
     );
@@ -85,7 +97,7 @@ export default function CommandDeck({world, mySlot, myNation, placing, onPlace})
                                     {i + 1}
                                 </span>
                                 <UnitIcon name={UNIT_ICON[s.type]} size={20} className={lock ? "opacity-45" : ""} />
-                                <span className="truncate leading-[20px]">{s.short}</span>
+                                <span className="truncate leading-[20px] max-[1250px]:hidden">{s.short}</span>
                                 {building && (
                                     <i className="absolute inset-x-0 bottom-0 h-[2px] bg-line" aria-hidden="true">
                                         <i
@@ -108,8 +120,8 @@ export default function CommandDeck({world, mySlot, myNation, placing, onPlace})
                     {cur ? prodLabel(cur.item, myNation?.iso) : "Line Idle"}
                 </b>
                 <span className="truncate text-dim">
-                    {cur && `Ready in ${eta}s · `}
-                    {queue.length ? `${queue.length} in queue` : "Nothing queued"}
+                    {cur && `${eta}s · `}
+                    {queue.length ? `${queue.length} queued` : "Nothing queued"}
                 </span>
             </div>
         </div>

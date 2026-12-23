@@ -3,7 +3,7 @@ import HUDTooltip from "./HUDTooltip.jsx";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 
 // Every overlay the map can wear, in the order the row reads. `short` is the word under the glyph; the
-// tooltip has the full name.
+// tooltip has the full name, and in a narrow window it is the only name.
 const LAYERS = [
     {id: "countries", label: "Country Fill", short: "Nations", icon: "map"},
     {id: "diplomacy", label: "Standings", short: "Standing", icon: "diplomacy-scale"},
@@ -15,7 +15,7 @@ const LAYERS = [
 ];
 
 const BTN =
-    "flex flex-col items-center justify-center gap-[4px] w-[58px] max-[1360px]:w-[52px] h-full border-l border-line font-cond text-[12px] font-medium leading-none transition-[color,background-color] duration-[var(--dur-fast)] ease-out-db hover:text-text focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--accent)]";
+    "flex flex-col items-center justify-center gap-[4px] w-[58px] max-[1360px]:w-[52px] max-[1250px]:w-[30px] h-full border-l border-line font-cond text-[12px] font-medium leading-none transition-[color,background-color] duration-[var(--dur-fast)] ease-out-db hover:text-text focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--accent)]";
 const look = (on) =>
     cn(BTN, on ? "bg-accent-soft text-text shadow-[inset_0_-2px_0_var(--accent)] [&>svg]:text-accent-hi" : "text-dim");
 
@@ -37,7 +37,7 @@ export default function LayerToggles({layers, onToggle, globe, onGlobe}) {
                         onClick={() => onToggle(l.id)}
                     >
                         <Icon name={l.icon} size={17} />
-                        {l.short}
+                        <span className="max-[1250px]:hidden">{l.short}</span>
                     </button>
                 </HUDTooltip>
             ))}
@@ -51,7 +51,7 @@ export default function LayerToggles({layers, onToggle, globe, onGlobe}) {
                         onClick={onGlobe}
                     >
                         <Icon name="globe" size={17} />
-                        Globe
+                        <span className="max-[1250px]:hidden">Globe</span>
                     </button>
                 </HUDTooltip>
             )}

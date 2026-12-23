@@ -88,16 +88,34 @@ const BODY = {
         [2.8, 5],
         [0, 3],
     ],
+    // Three warheads side by side on one bus.
+    thermomirv: [
+        [0, -12],
+        [3, -6.5],
+        [6.4, -8.5],
+        [7.4, 4],
+        [8.6, 10.5],
+        [0, 7],
+    ],
+    // Short and blunt, for a truck-launched missile.
+    sicbm: [
+        [0, -8.5],
+        [3.6, -3.5],
+        [3.6, 5],
+        [5.2, 8],
+        [0, 6.4],
+    ],
+    // An interceptor is a small plain sliver, half the length of anything it chases.
     dart: [
-        [0, -7],
-        [1.7, -1],
-        [3.6, 6],
-        [0, 3.8],
+        [0, -4.5],
+        [1.7, 0],
+        [1.5, 4],
+        [0, 4],
     ],
     heavydart: [
-        [0, -9],
-        [2.2, -2],
-        [4.8, 8],
+        [0, -6],
+        [2.2, 0],
+        [2, 5],
         [0, 5],
     ],
 };
@@ -113,18 +131,24 @@ export function missileSprite(kind, side, color) {
     return bake(`m|${kind}|${side}`, BOX, BOX, (ctx) => {
         const c = BOX / 2;
         const body = mirrored(BODY[kind] || BODY.standard);
-        const small = kind === "sub" || kind === "a2a" || kind === "bomb" || kind === "dart";
-        glow(ctx, c, c, small ? 13 : 26, color, 0.55);
-        glow(ctx, c, c + (small ? 6 : 10), small ? 7 : 12, "#ffffff", 0.75);
+        const interceptor = kind === "dart" || kind === "heavydart";
+        const small = interceptor || kind === "sub" || kind === "a2a" || kind === "bomb";
+        glow(ctx, c, c, interceptor ? 9 : small ? 13 : 26, color, 0.55);
+        if (!interceptor) glow(ctx, c, c + (small ? 6 : 10), small ? 7 : 12, "#ffffff", 0.75);
         ctx.translate(c, c);
         shape(ctx, body, "#ffffff", color);
         if (kind === "cluster") {
             ctx.fillStyle = color;
             for (const y of [-3.4, -0.4, 2.6]) ctx.fillRect(-3.6, y, 7.2, 1.1);
         }
-        if (kind === "thermo" || kind === "thermomirv") {
+        if (kind === "thermo") {
             ctx.fillStyle = color;
             ctx.fillRect(-3.8, -2.6, 7.6, 2.6);
+        }
+        if (kind === "thermomirv") {
+            ctx.fillStyle = color;
+            ctx.fillRect(-3, -4, 1.1, 10);
+            ctx.fillRect(1.9, -4, 1.1, 10);
         }
     });
 }

@@ -14,11 +14,11 @@ export const TINT = {
 };
 
 // The national border under the same standing: a hairline, one step brighter
-// than the fill it encloses.
+// than the fill it encloses. The strong colors are thinned, so a coast of close inlets doesn't outshine the units.
 export const LINE = {
-    mine: "#7ea6ff",
-    ally: "#5fa8ff",
-    war: "#d9675f",
+    mine: "rgba(126,166,255,0.55)",
+    ally: "rgba(95,168,255,0.6)",
+    war: "rgba(217,103,95,0.55)",
     peace: "#5a7088",
     neutral: "#3d5064",
     wiped: "#2a3644",

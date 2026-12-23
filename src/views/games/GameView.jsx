@@ -460,7 +460,14 @@ export default function GameView({
     // The map and the timeline show the same missiles: the player's own and the ones their sensors have seen.
     const seenMissiles = w.projectiles.filter((p) => p.slot === mySlot || p.seenBy?.includes(mySlot));
     const strikes = useStrikes({w, mySlot, projectiles: seenMissiles});
-    const strikeName = (g) => (!g.target ? "Open Ground" : g.target.name || labelOf(g.target.type, g.target.slot));
+    const strikeName = (g) =>
+        !g.target
+            ? g.unseen
+                ? "Last Known Position"
+                : "Open Ground"
+            : g.target.name || labelOf(g.target.type, g.target.slot);
+    // The timeline's row: one line while the sky is empty, none while the panel is hidden.
+    const timeRow = hudHidden || hud.timeline.hidden ? "0px" : strikes.active ? null : "28px";
     const history = useEventHistory(w);
     const inset = useWindowInsets();
     const sideOpen = !hudHidden && !!(selUnit || selCity);
@@ -809,7 +816,7 @@ export default function GameView({
                 hidden or moved. */}
             {DESKTOP && (hud.strip.hidden || hud.strip.dy >= 34) && <TitleBarDrag />}
 
-            <div className="db-war">
+            <div className="db-war" style={timeRow ? {"--time": timeRow} : undefined}>
                 {/* The command column: who the player is, the tabs, and the open tab or the overview. */}
                 <aside className="db-war-col" aria-label="Command column">
                     <NationSummary world={w} myNation={myNation} mySlot={mySlot} compact={!hudHidden && !!panel} />
@@ -1084,6 +1091,7 @@ export default function GameView({
                         <ThreatTimeline
                             inbound={strikes.inbound}
                             outbound={strikes.outbound}
+                            quiet={!strikes.active}
                             nameOf={strikeName}
                             onFocus={goPin}
                         />

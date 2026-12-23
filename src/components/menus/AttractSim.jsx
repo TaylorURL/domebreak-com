@@ -23,7 +23,8 @@ import {
 import {buildSetup} from "../../models/games/NewGame.js";
 import {circle, geoCircle, GEODESIC_MAX_KM} from "../../utils/geo/GeodesicUtility.js";
 import {norm01} from "../../utils/math/MathUtility.js";
-import {BLASTS, KILL_MARK_MS} from "../../constants/maps/BlastConstants.js";
+import {blastSpec, KILL_MARK_MS} from "../../constants/maps/BlastConstants.js";
+import {blastInView, createImpactTracker} from "../../services/maps/ImpactService.js";
 import {MAX_SLOTS} from "../../constants/games/GameConstants.js";
 import {useStrikes} from "../../hooks/games/useStrikes.js";
 import {useEngine} from "../../hooks/games/useEngine.js";
@@ -136,6 +137,8 @@ function AttractWorld({data, onOver, framed, onReady}) {
     const [mapReady, setMapReady] = useState(0);
     const [explosions, setExplosions] = useState([]);
     const seen = useRef(new Set());
+    const impacts = useRef(null);
+    impacts.current ??= createImpactTracker();
     const ended = useRef(false);
     const lead = w.nations.find((n) => n.slot === w.mySlot);
     const strikes = useStrikes({w, mySlot: w.mySlot, projectiles: w.projectiles});
@@ -185,7 +188,14 @@ function AttractWorld({data, onOver, framed, onReady}) {
             if (seen.current.has(e.id)) continue;
             seen.current.add(e.id);
             if (e.type === "intercept") {
-                fresh.push({id: e.id, lng: e.lng, lat: e.lat, kind: "intercept", alt: e.alt || 0});
+                fresh.push({
+                    id: e.id,
+                    lng: e.lng,
+                    lat: e.lat,
+                    kind: "intercept",
+                    alt: e.alt || 0,
+                    ...impacts.current.cause(w, e, mapRef.current),
+                });
             } else if (e.type === "hit" || e.type === "destroy" || e.type === "mirv" || e.type === "miss") {
                 // Blasts in the air (a MIRV split, a missed interception) are drawn at their height;
                 // the rest sit on the ground.
@@ -197,6 +207,7 @@ function AttractWorld({data, onOver, framed, onReady}) {
                     kind: e.type,
                     side: e.slot === w.mySlot ? "own" : "hostile",
                     alt,
+                    ...(e.type === "hit" || e.type === "destroy" ? impacts.current.cause(w, e, mapRef.current) : {}),
                 });
                 // Confirmed unit kill: the "target eliminated" reticle over the fireball.
                 if (e.type === "destroy" && e.kind === "unit")
@@ -208,10 +219,12 @@ function AttractWorld({data, onOver, framed, onReady}) {
             ended.current = true;
             onOver?.();
         }
-        if (!fresh.length) return;
-        setExplosions((list) => [...list, ...fresh]);
-        for (const e of fresh) {
-            const life = e.kind === "kill" ? KILL_MARK_MS : BLASTS[e.kind].life;
+        impacts.current.remember(w);
+        const shown = fresh.filter((e) => blastInView(mapRef.current, e));
+        if (!shown.length) return;
+        setExplosions((list) => [...list, ...shown]);
+        for (const e of shown) {
+            const life = e.kind === "kill" ? KILL_MARK_MS : blastSpec(e.kind, e.warhead).life;
             setTimeout(() => setExplosions((list) => list.filter((x) => x.id !== e.id)), life + 50);
         }
     }, [w.time]);
@@ -516,7 +529,11 @@ function AttractWorld({data, onOver, framed, onReady}) {
                         opacityWhenCovered="0"
                         offset={[0, -(e.alt || 0) * 70]}
                     >
-                        {e.kind === "kill" ? <KillMark /> : <Explosion kind={e.kind} side={e.side} />}
+                        {e.kind === "kill" ? (
+                            <KillMark />
+                        ) : (
+                            <Explosion kind={e.kind} side={e.side} warhead={e.warhead} angle={e.angle} />
+                        )}
                     </Marker>
                 ))}
             </WorldMap>

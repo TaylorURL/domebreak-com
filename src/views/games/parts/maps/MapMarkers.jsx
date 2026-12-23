@@ -42,6 +42,10 @@ const SELECTED_CITY = (
 );
 const CAPTURE_OFFSET = [0, -13];
 
+// Explosions cover the place names but stay under the units, so a burst never hides who is standing beside it.
+const BURST_LAYER = {zIndex: 1};
+const UNIT_LAYER = {zIndex: 2};
+
 // Capture badge. Progress is a whole percent, so it re-renders only when the number changes.
 const CaptureMarker = memo(function CaptureMarker({lng, lat, pct, col, label}) {
     const children = useMemo(
@@ -62,7 +66,14 @@ const CaptureMarker = memo(function CaptureMarker({lng, lat, pct, col, label}) {
         [pct, col, label],
     );
     return (
-        <Marker longitude={lng} latitude={lat} anchor="bottom" opacityWhenCovered="0" offset={CAPTURE_OFFSET}>
+        <Marker
+            longitude={lng}
+            latitude={lat}
+            anchor="bottom"
+            opacityWhenCovered="0"
+            offset={CAPTURE_OFFSET}
+            style={UNIT_LAYER}
+        >
             {children}
         </Marker>
     );
@@ -127,7 +138,14 @@ const UnitMarker = memo(function UnitMarker({
     // the globe alike.
     const offset = useMemo(() => (orbital ? [0, -lift] : air ? [0, -alt * 30] : undefined), [orbital, lift, air, alt]);
     return (
-        <Marker longitude={lng} latitude={lat} anchor="center" opacityWhenCovered="0" offset={offset}>
+        <Marker
+            longitude={lng}
+            latitude={lat}
+            anchor="center"
+            opacityWhenCovered="0"
+            offset={offset}
+            style={UNIT_LAYER}
+        >
             {children}
         </Marker>
     );
@@ -144,14 +162,21 @@ const FalloutMarker = memo(function FalloutMarker({lng, lat, intensity}) {
 });
 
 // One explosion. Its props never change, so it renders once.
-const ExplosionMarker = memo(function ExplosionMarker({lng, lat, alt, kind, side}) {
+const ExplosionMarker = memo(function ExplosionMarker({lng, lat, alt, kind, side, warhead, angle}) {
     const children = useMemo(
-        () => (kind === "kill" ? <KillMark /> : <Explosion kind={kind} side={side} />),
-        [kind, side],
+        () => (kind === "kill" ? <KillMark /> : <Explosion kind={kind} side={side} warhead={warhead} angle={angle} />),
+        [kind, side, warhead, angle],
     );
     const offset = useMemo(() => [0, -alt * 70], [alt]);
     return (
-        <Marker longitude={lng} latitude={lat} anchor="center" opacityWhenCovered="0" offset={offset}>
+        <Marker
+            longitude={lng}
+            latitude={lat}
+            anchor="center"
+            opacityWhenCovered="0"
+            offset={offset}
+            style={kind === "kill" ? UNIT_LAYER : BURST_LAYER}
+        >
             {children}
         </Marker>
     );
@@ -276,7 +301,16 @@ export default function MapMarkers({
                     />
                 ))}
             {explosions.map((x) => (
-                <ExplosionMarker key={x.id} lng={x.lng} lat={x.lat} alt={x.alt || 0} kind={x.kind} side={x.side} />
+                <ExplosionMarker
+                    key={x.id}
+                    lng={x.lng}
+                    lat={x.lat}
+                    alt={x.alt || 0}
+                    kind={x.kind}
+                    side={x.side}
+                    warhead={x.warhead}
+                    angle={x.angle}
+                />
             ))}
         </>
     );
