@@ -28,8 +28,8 @@ log "macOS installers copied to $OUT"
 
 log "Syncing current source to Windows ($WIN_HOST)"
 TAR="$(mktemp -t gddist).tgz"
-# scripts/ holds npm's postinstall, and build/ the icons and the afterPack hook that electron-builder
-# loads on every platform.
+# scripts/ holds npm's postinstall and the afterPack hook that electron-builder loads on every
+# platform, and build/ the icons.
 tar czf "$TAR" src electron scripts build public \
     index.html package.json package-lock.json vite.config.js eslint.config.js
 "${SCP[@]}" "$TAR" "$WIN_HOST:_dist_src.tgz"

@@ -68,7 +68,7 @@
       "electron/**",
       "!electron/__tests__/**"
     ],
-    "afterPack": "build/afterPack.cjs",
+    "afterPack": "scripts/after-pack.cjs",
     "mac": {
       "target": [
         {
