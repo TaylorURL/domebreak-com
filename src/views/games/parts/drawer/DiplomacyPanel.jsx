@@ -17,7 +17,7 @@ function Readout({label, value, tone}) {
     return (
         <div className="flex flex-col gap-[3px] min-w-0 px-3 py-2 border-r border-line last:border-r-0">
             <b className={cn("font-mono tabular-nums text-[13px] font-semibold leading-none", tone)}>{value}</b>
-            <span className="text-[10px] leading-none text-faint truncate">{label}</span>
+            <span className="text-[12px] leading-none text-faint truncate">{label}</span>
         </div>
     );
 }
@@ -119,7 +119,7 @@ export default function DiplomacyPanel({world, api, mySlot, online, players, onC
             }
             onClose={onClose}
             foot={
-                <p className="m-0 px-4 py-[10px] text-[11px] leading-[1.4] text-faint">
+                <p className="m-0 px-4 py-[10px] text-[12px] leading-[1.4] text-faint">
                     The active powers contesting this match: human players and AI great powers.
                 </p>
             }
@@ -158,7 +158,7 @@ export default function DiplomacyPanel({world, api, mySlot, online, players, onC
 
             <div className="px-4 pt-3 pb-1">
                 <input
-                    className={cn(input(), "px-3 py-2 text-[12.5px]")}
+                    className={cn(input(), "px-3 py-2 text-[13px]")}
                     placeholder="Search powers by name"
                     value={q}
                     onChange={(e) => setQ(e.target.value)}
@@ -192,17 +192,17 @@ export default function DiplomacyPanel({world, api, mySlot, online, players, onC
                                 </span>
                                 <b className="flex-1 min-w-0 font-semibold text-[13px] truncate">{n.name}</b>
                                 <span
-                                    className={cn("flex-none px-[8px] py-[2px] text-[10px] font-medium border", s.cls)}
+                                    className={cn("flex-none px-[8px] py-[2px] text-[12px] font-medium border", s.cls)}
                                 >
                                     {s.label}
                                 </span>
-                                <span className="flex-none font-mono text-[10px] tabular-nums text-faint">
+                                <span className="flex-none font-mono text-[12px] tabular-nums text-faint">
                                     {rankOf.get(n.slot)}
                                 </span>
                             </div>
                             <div className="flex items-center gap-2 min-w-0">
                                 <Standing rel={!isMe && !n.alive ? "eliminated" : standing} />
-                                <span className="ml-auto text-[11px] text-faint whitespace-nowrap">
+                                <span className="ml-auto text-[12px] text-faint whitespace-nowrap">
                                     {n.alive ? (
                                         <>
                                             <Holding n={cities} one="city" many="cities" /> ·{" "}
@@ -221,7 +221,7 @@ export default function DiplomacyPanel({world, api, mySlot, online, players, onC
                                     {war ? (
                                         online ? (
                                             <span
-                                                className="text-[11px] text-faint"
+                                                className="text-[12px] text-faint"
                                                 title="Peace terms are single player only for now"
                                             >
                                                 Peace terms are single player only

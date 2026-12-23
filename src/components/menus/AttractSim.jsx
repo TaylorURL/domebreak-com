@@ -8,7 +8,7 @@ import SkyLayer from "../maps/SkyLayer.jsx";
 import Explosion from "../maps/Explosion.jsx";
 import KillMark from "../maps/KillMark.jsx";
 import FalloutCloud from "../maps/FalloutCloud.jsx";
-import UnitIcon from "../icons/UnitIcon.jsx";
+import UnitToken from "../icons/UnitToken.jsx";
 import {
     atWar,
     createWorld,
@@ -20,20 +20,22 @@ import {
 } from "../../models/worlds/World.js";
 import {buildSetup} from "../../models/games/NewGame.js";
 import {circle, geoCircle, GEODESIC_MAX_KM} from "../../utils/geo/GeodesicUtility.js";
-import {norm01} from "../../utils/math/MathUtility.js";
 import {MAX_SLOTS} from "../../constants/games/GameConstants.js";
 import {useEngine} from "../../hooks/games/useEngine.js";
-import {vitPaint} from "../../utils/vitality/VitalityUtility.js";
-import {buildPoliticalTint, SOLID, standingInk} from "../../utils/maps/PoliticalTintUtility.js";
+import {CITY_DOT, CITY_HEALTH, CITY_RUIN} from "../../constants/maps/CityPaintConstants.js";
+import {TEAM_COLOR} from "../../constants/maps/TeamColorConstants.js";
+import {applyMapScale} from "../../utils/maps/MapScaleUtility.js";
+import {buildPoliticalTint, standingKey} from "../../utils/maps/PoliticalTintUtility.js";
 
 const CAST_SIZE = MAX_SLOTS; // fill every belligerent slot the engine supports (16)
 const SIM_SPEED = 4; // wall-clock drama without the 10× blur
 const OPENING_FRONTS = 6; // wars lit immediately so the whole globe is alight
+const HOME_FRONTS = 4; // how many of those are against the nation the camera opens on
 const ESCALATE_MS = 7000; // a new front roughly every 7s of wall time
 const RAIL_PAD = 340; // left projection padding (px) that recenters the globe beside the menu rail
 
 // Camera: the globe spins steadily while the view slowly zooms in and out and drifts north and south.
-const SPIN_DEG_PER_S = 360 / 90; // one revolution every ~90s — clearly turning, still calm
+const SPIN_DEG_PER_S = 360 / 240; // slow enough that the opening nation stays in view for the first minute
 const ZOOM_MIN = 1.9; // pulled all the way out: the whole planet as a war-room globe
 const ZOOM_MAX = 3.2; // pushed in: continents, borders and missile arcs read clearly
 const ZOOM_MID = (ZOOM_MIN + ZOOM_MAX) / 2;
@@ -42,10 +44,6 @@ const ZOOM_PERIOD_S = 42; // one full out→in→out breath
 const LAT_BASE = 20; // centre latitude the wander oscillates around
 const LAT_AMP = 16; // north/south sweep
 const LAT_PERIOD_S = 74;
-// Unit sprites fade in as the camera pushes past the whole-earth view and fade
-// out as it pulls back, so the wide end of the breath stays clean.
-const UNIT_FADE = [2.05, 2.75];
-
 const ROT_STATIC = {airstrip: 42}; // static sprites read at a fixed cant
 const ORBIT_LIFT_PX = 34; // screen lift per unit of orbitLift, matching the live map
 
@@ -96,16 +94,24 @@ function demoWorld(data) {
     return w;
 }
 
-function igniteFront(w) {
+// With `home`, one side is always the menu's own nation, so its enemies show in red.
+function igniteFront(w, home = false) {
     const live = w.nations.filter((n) => n.alive);
     const pairs = [];
     for (const a of live)
         for (const b of live) {
+            if (home && a.slot !== w.mySlot) continue;
             if (a.slot < b.slot && !atWar(w, a.slot, b.slot)) pairs.push([a.slot, b.slot]);
         }
     if (!pairs.length) return;
     const [a, b] = pairs[(Math.random() * pairs.length) | 0];
     declareWar(w, a, b);
+}
+
+// Where the camera opens: over the capital of the nation shown in blue.
+function homeLng(w) {
+    const own = w.cities.filter((c) => c.slot === w.mySlot);
+    return (own.find((c) => c.cap) || own[0])?.lng ?? 24;
 }
 
 function AttractWorld({data, onOver, framed, onReady}) {
@@ -116,8 +122,7 @@ function AttractWorld({data, onOver, framed, onReady}) {
     const [explosions, setExplosions] = useState([]);
     const seen = useRef(new Set());
 
-    // One color per nation, as in a real match, used for its land, cities and units: the player's nation
-    // white, enemies red, allies pale blue, others grey.
+    // One color per nation, as in a real match, used for its cities and units.
     const relSig = w.nations.reduce((acc, n) => {
         const me = w.nations.find((x) => x.slot === w.mySlot);
         return `${acc}${me?.relations?.[n.slot] ?? ""}${n.active === false ? 0 : 1}${n.wipedOut ? 1 : 0}`;
@@ -125,14 +130,14 @@ function AttractWorld({data, onOver, framed, onReady}) {
     const slotColors = useMemo(() => {
         const me = w.nations.find((n) => n.slot === w.mySlot);
         const out = [];
-        for (const n of w.nations) out[n.slot] = standingInk(n, w.mySlot, me);
+        for (const n of w.nations) out[n.slot] = TEAM_COLOR[standingKey(n, w.mySlot, me)];
         return out;
     }, [relSig, w.nations]);
-    const slotColor = (slot) => slotColors[slot] || SOLID.neutral;
+    const slotColor = (slot) => slotColors[slot] || TEAM_COLOR.neutral;
 
     // War director: open with several fronts, then keep escalating.
     useEffect(() => {
-        for (let i = 0; i < OPENING_FRONTS; i++) igniteFront(w);
+        for (let i = 0; i < OPENING_FRONTS; i++) igniteFront(w, i < HOME_FRONTS);
         const t = setInterval(() => igniteFront(w), ESCALATE_MS);
         return () => clearInterval(t);
     }, [w]);
@@ -173,17 +178,6 @@ function AttractWorld({data, onOver, framed, onReady}) {
         const {tint, line} = buildPoliticalTint({nations: w.nations, mySlot: w.mySlot});
         try {
             m.setPaintProperty("country-tint", "fill-color", tint);
-            m.setPaintProperty("country-tint", "fill-opacity", [
-                "interpolate",
-                ["linear"],
-                ["zoom"],
-                1.6,
-                1,
-                3.2,
-                0.8,
-                5,
-                0.3,
-            ]);
             m.setPaintProperty("country-line", "line-color", line);
         } catch {
             /* style not ready yet — retry keyed on mapReady below */
@@ -202,9 +196,9 @@ function AttractWorld({data, onOver, framed, onReady}) {
         }
     }, [framed]);
 
-    // The camera loop, based on time so it moves at the same speed at any frame rate. It also fades units
-    // by zoom, and leaves the menu padding alone.
-    const cam = useRef({lng: 24, started: null, last: 0, paintAcc: 0});
+    // The camera loop, based on time so it moves at the same speed at any frame rate. It also sizes
+    // tokens by zoom, and leaves the menu padding alone.
+    const cam = useRef({lng: homeLng(w) - 14, started: null, last: 0, paintAcc: 0});
     useEffect(() => {
         let raf;
         const RENDER_HZ = 30; // MapLibre repaint cap — cheaper than repainting every rAF frame
@@ -241,10 +235,7 @@ function AttractWorld({data, onOver, framed, onReady}) {
                     const lat = LAT_BASE + LAT_AMP * Math.sin(elapsed * ((2 * Math.PI) / LAT_PERIOD_S));
                     try {
                         m.jumpTo({center: [st.lng, lat], zoom});
-                        const [lo, hi] = UNIT_FADE;
-                        const o = norm01(zoom, lo, hi);
-                        c.style.setProperty("--db-unit-opacity", o.toFixed(3));
-                        c.classList.toggle("db-units-faded", o < 0.04);
+                        applyMapScale(c, zoom);
                     } catch {
                         /* map tearing down */
                     }
@@ -284,7 +275,7 @@ function AttractWorld({data, onOver, framed, onReady}) {
                     cap: c.cap ? 1 : 0,
                     dead: c.alive ? 0 : 1,
                     vit: c.alive ? vitalityOf(c) : 1,
-                    color: c.alive ? slotColor(c.slot) : "#3a3a3a",
+                    color: c.alive ? slotColor(c.slot) : "#3a4454",
                 },
                 geometry: {type: "Point", coordinates: [c.lng, c.lat]},
             })),
@@ -292,7 +283,7 @@ function AttractWorld({data, onOver, framed, onReady}) {
         [w.cities, w.time, slotColors],
     );
 
-    // The grey fallout haze over nuclear strikes: one shape per cloud, as strong as the cloud is.
+    // The pale fallout haze over nuclear strikes: one shape per cloud, as strong as the cloud is.
     const falloutFC = useMemo(() => {
         const clouds = (w.effects || []).filter((fx) => fx.type === "fallout");
         if (!clouds.length) return EMPTY_FC;
@@ -353,70 +344,31 @@ function AttractWorld({data, onOver, framed, onReady}) {
                         id="attract-fallout-haze"
                         type="fill"
                         paint={{
-                            "fill-color": "#8a8a8a",
-                            "fill-opacity": ["*", ["get", "intensity"], 0.16],
+                            "fill-color": "#dfe6f0",
+                            "fill-opacity": ["*", ["get", "intensity"], 0.26],
                         }}
                     />
                     <Layer
                         id="attract-fallout-edge"
                         type="line"
                         paint={{
-                            "line-color": "#a3a3a3",
-                            "line-width": 1,
-                            "line-dasharray": [2, 2],
-                            "line-opacity": ["*", ["get", "intensity"], 0.5],
+                            "line-color": "#dfe6f0",
+                            "line-width": 2,
+                            "line-dasharray": [1.5, 1],
+                            "line-opacity": ["*", ["get", "intensity"], 0.9],
                         }}
                     />
                 </Source>
 
                 <Source id="attract-src" type="geojson" data={cityFC}>
-                    {/* Destroyed city: a black crater inside a red scar ring. */}
-                    <Layer
-                        id="attract-city-ruin"
-                        type="circle"
-                        filter={["==", ["get", "dead"], 1]}
-                        paint={{
-                            "circle-radius": ["case", ["==", ["get", "cap"], 1], 9, 7],
-                            "circle-color": "#0a0a0a",
-                            "circle-opacity": 0.88,
-                            "circle-stroke-color": "#e0574f",
-                            "circle-stroke-width": 1.6,
-                            "circle-stroke-opacity": 0.85,
-                        }}
-                    />
-                    {/* Damage halo: green→white→red ring that thickens as a city is hit. */}
+                    <Layer id="attract-city-ruin" type="circle" filter={["==", ["get", "dead"], 1]} paint={CITY_RUIN} />
                     <Layer
                         id="attract-city-health"
                         type="circle"
                         filter={["<", ["get", "vit"], 0.999]}
-                        paint={{
-                            "circle-radius": ["case", ["==", ["get", "cap"], 1], 8, 6],
-                            "circle-color": "rgba(0,0,0,0)",
-                            "circle-stroke-width": ["interpolate", ["linear"], ["get", "vit"], 0, 3, 1, 0.6],
-                            "circle-stroke-color": vitPaint(),
-                            "circle-stroke-opacity": [
-                                "interpolate",
-                                ["linear"],
-                                ["get", "vit"],
-                                0,
-                                0.95,
-                                0.9,
-                                0.85,
-                                1,
-                                0,
-                            ],
-                        }}
+                        paint={CITY_HEALTH}
                     />
-                    <Layer
-                        id="attract-cities"
-                        type="circle"
-                        paint={{
-                            "circle-radius": ["case", ["==", ["get", "cap"], 1], 5, 3],
-                            "circle-color": ["get", "color"],
-                            "circle-stroke-color": "#000000",
-                            "circle-stroke-width": 0.6,
-                        }}
-                    />
+                    <Layer id="attract-cities" type="circle" paint={CITY_DOT} />
                 </Source>
 
                 {w.units
@@ -429,13 +381,10 @@ function AttractWorld({data, onOver, framed, onReady}) {
                         const orbital = !!def.orbital;
                         const alt = air ? u.alt || 0 : 0;
                         const heading = unitHeading(u);
-                        const iconStyle = {};
-                        if (heading != null) iconStyle.transform = `rotate(${heading}deg)`;
-                        if (air) {
-                            iconStyle.opacity = u.vis ?? 1; // engine drives fade-in on takeoff / out on landing
-                            iconStyle.transform =
-                                `${iconStyle.transform || ""} scale(${(0.7 + alt * 0.3).toFixed(3)})`.trim();
-                        }
+                        // The engine drives an aircraft's fade on takeoff and landing.
+                        const style = air
+                            ? {opacity: u.vis ?? 1, transform: `scale(${(0.7 + alt * 0.3).toFixed(3)})`}
+                            : undefined;
                         // Orbital assets float above the surface (like the live map) so a
                         // satellite reads as being in orbit rather than sitting on land.
                         const offset = orbital
@@ -452,15 +401,14 @@ function AttractWorld({data, onOver, framed, onReady}) {
                                 opacityWhenCovered="0"
                                 offset={offset}
                             >
-                                <div className="grid place-items-center [filter:drop-shadow(0_0_3px_rgba(0,0,0,0.9))_drop-shadow(0_1px_2px_#000)] opacity-(--db-unit-opacity,1)">
-                                    <span
-                                        className={`inline-flex transition-transform duration-[170ms] ease-linear${orbital ? " db-orbital" : ""}`}
-                                        style={Object.keys(iconStyle).length ? iconStyle : undefined}
-                                    >
-                                        <UnitIcon
+                                <div className="grid place-items-center [scale:var(--db-unit-scale,1)]">
+                                    <span className={orbital ? "db-orbital" : undefined} style={style}>
+                                        <UnitToken
                                             name={UNIT_ICON[u.type]}
                                             color={slotColor(u.slot)}
-                                            size={air ? 16 : orbital ? 18 : 22}
+                                            size={air ? 28 : 36}
+                                            health={Math.round((u.hp / (def.hp || 1)) * 16) / 16}
+                                            rotate={heading}
                                         />
                                     </span>
                                 </div>
@@ -516,7 +464,7 @@ export default function AttractSim({data, framed, onReady}) {
                 onReady={gen === 0 ? onReady : undefined}
                 onOver={() => setTimeout(() => setGen((g) => g + 1), 4000)}
             />
-            <div className="absolute inset-0 bg-[rgba(0,0,0,0.26)]" />
+            <div className="absolute inset-0 bg-[rgba(4,7,12,0.12)]" />
         </div>
     );
 }

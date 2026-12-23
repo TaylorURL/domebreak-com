@@ -95,14 +95,6 @@ export function useEventEffects({w, mySlot, mapRef, setErr, setExplosions, onGam
                 const c = byId(w.cities, e.cityId);
                 if (c) cityDeaths.push({name: c.name, mine: c.slot === mySlot, fallout: !!e.fallout});
             }
-            // Attack warning: a seen launch at the player, or a track radar picked up mid-flight.
-            if (
-                (e.type === "launch" && e.tgtSlot === mySlot && e.seen?.includes(mySlot)) ||
-                (e.type === "detected" && e.slot === mySlot)
-            ) {
-                setErr({msg: "Launch detected. Missile inbound.", kind: "err"});
-                setTimeout(() => setErr(null), 2600);
-            }
             // A new fallout cloud over one of the player's cities warns once, even from the player's own strike.
             if (
                 e.type === "fallout" &&

@@ -30,18 +30,18 @@ const inSkipWindow = () => Date.now() - lastClosed < SKIP_MS;
 
 // Places a float on the first side in SIDES where it fits, kept inside the window. An
 // unchanged position isn't rewritten, since the HUD re-renders every tick.
-function place(el, r, side, align) {
+function place(el, r, side, align, gap) {
     const w = el.offsetWidth;
     const h = el.offsetHeight;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const at = (s) => {
         if (s === "top" || s === "bottom") {
-            const y = s === "top" ? r.top - GAP - h : r.bottom + GAP;
+            const y = s === "top" ? r.top - gap - h : r.bottom + gap;
             const x = align === "start" ? r.left : align === "end" ? r.right - w : r.left + (r.width - w) / 2;
             return {x, y, fits: s === "top" ? y >= EDGE : y + h <= vh - EDGE};
         }
-        const x = s === "left" ? r.left - GAP - w : r.right + GAP;
+        const x = s === "left" ? r.left - gap - w : r.right + gap;
         const y = align === "start" ? r.top : align === "end" ? r.bottom - h : r.top + (r.height - h) / 2;
         return {x, y, fits: s === "left" ? x >= EDGE : x + w <= vw - EDGE};
     };
@@ -64,11 +64,11 @@ function keyboardFocus(el) {
 
 // Rendered in a portal on <body> so nothing in the HUD can clip or cover it. It is placed
 // again after every render, so it stays inside the window when its size changes.
-export function HudFloat({anchor, side = "top", align = "center", className, children, ...rest}) {
+export function HudFloat({anchor, side = "top", align = "center", gap = GAP, className, children, ...rest}) {
     const ref = useRef(null);
     useLayoutEffect(() => {
         const a = anchor.current;
-        if (a && ref.current) place(ref.current, a.getBoundingClientRect(), side, align);
+        if (a && ref.current) place(ref.current, a.getBoundingClientRect(), side, align, gap);
     });
     return createPortal(
         <div ref={ref} className={cn(className, "fixed left-0 top-0 z-50")} {...rest}>
@@ -85,6 +85,7 @@ export default function HUDTooltip({
     hint,
     detail,
     side = "top",
+    gap,
     truncatedOnly = false,
     disabled = false,
     children,
@@ -175,6 +176,7 @@ export default function HUDTooltip({
                 <HudFloat
                     anchor={ref}
                     side={side}
+                    gap={gap}
                     id={id}
                     role="tooltip"
                     className="db-hud-panel db-tip w-max max-w-[260px] px-[9px] py-[6px] pointer-events-none"
@@ -183,7 +185,7 @@ export default function HUDTooltip({
                         {label}
                         {hint && <kbd className="db-kbd ml-auto">{hint}</kbd>}
                     </span>
-                    {detail && <span className="block mt-[2px] text-[11px] leading-[1.35] text-faint">{detail}</span>}
+                    {detail && <span className="block mt-[2px] text-[12px] leading-[1.35] text-faint">{detail}</span>}
                 </HudFloat>
             )}
         </>

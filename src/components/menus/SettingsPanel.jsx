@@ -151,7 +151,7 @@ export default function SettingsPanel({settings, onChange, onClose}) {
                         </button>
                     </div>
 
-                    <div className="db-set-head flex items-center justify-between gap-3 mt-[22px] mb-1.5 pt-4 border-t border-hair text-[11px] font-medium text-dim">
+                    <div className="db-set-head flex items-center justify-between gap-3 mt-[22px] mb-1.5 pt-4 border-t border-hair text-[12px] font-medium text-dim">
                         <span>Controls</span>
                         <button
                             className={miniButton()}
@@ -166,7 +166,7 @@ export default function SettingsPanel({settings, onChange, onClose}) {
                     <div className="db-keybinds flex flex-col gap-2.5">
                         {groups.map((g) => (
                             <div key={g} className="db-keygroup">
-                                <div className="db-keygroup-h text-[11px] font-medium text-faint mt-2.5 mb-1">{g}</div>
+                                <div className="db-keygroup-h text-[12px] font-medium text-faint mt-2.5 mb-1">{g}</div>
                                 {KEY_ACTIONS.filter((a) => a.group === g).map((a) => (
                                     <div key={a.id} className={cn("db-set-row db-keyrow", ROW, "my-1.5")}>
                                         <span>{a.label}</span>
@@ -186,7 +186,7 @@ export default function SettingsPanel({settings, onChange, onClose}) {
                             </div>
                         ))}
                     </div>
-                    <div className="db-menu-hint mt-3.5 text-[11px] text-dim">
+                    <div className="db-menu-hint mt-3.5 text-[12px] text-dim">
                         <span className="font-mono">Esc</span> cancels, or opens the menu.{" "}
                         <span className="font-mono">1</span> to <span className="font-mono">8</span> place the unit in
                         that hotbar slot.

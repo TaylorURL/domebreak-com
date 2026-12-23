@@ -64,7 +64,7 @@ export default function ChatBox({net, mySlot, overlayOpen}) {
     return (
         <div className="pointer-events-auto">
             {open ? (
-                <div className="db-hud-panel relative w-[300px] flex flex-col overflow-hidden motion-safe:animate-[dbPop_120ms_var(--ease-out)]">
+                <div className="db-hud-panel relative w-full flex flex-col overflow-hidden motion-safe:animate-[dbPop_120ms_var(--ease-out)]">
                     <button
                         type="button"
                         className="flex items-center gap-[7px] w-full px-[10px] h-[30px] text-[12px] font-semibold text-dim border-b border-hair transition-colors duration-[var(--dur-fast)] hover:text-text"
@@ -84,16 +84,16 @@ export default function ChatBox({net, mySlot, overlayOpen}) {
                             const el = listRef.current;
                             if (el) stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
                         }}
-                        className="db-scroll h-[150px] overflow-y-auto px-[10px] py-[6px] text-[12px] leading-[1.45]"
+                        className="db-scroll h-[132px] max-[1439px]:h-[76px] overflow-y-auto px-[10px] py-[6px] text-[12px] leading-[1.45]"
                         aria-live="polite"
                         aria-label="Match chat"
                     >
                         {messages.length === 0 && (
-                            <div className="text-faint text-[11px] pt-1">No transmissions yet.</div>
+                            <div className="text-faint text-[12px] pt-1">No transmissions yet.</div>
                         )}
                         {messages.map((m) => (
                             <div key={m.id} className="break-words py-px">
-                                <span className="font-mono text-[9.5px] text-faint mr-[6px] tabular-nums">
+                                <span className="font-mono text-[12px] text-faint mr-[6px] tabular-nums">
                                     {hhmm(m.ts)}
                                 </span>
                                 <span
@@ -141,7 +141,7 @@ export default function ChatBox({net, mySlot, overlayOpen}) {
                 <button
                     type="button"
                     className={cn(
-                        "relative flex items-center gap-2 h-9 px-3 border border-line bg-panel text-dim backdrop-blur-[8px] transition-[color,border-color] duration-[var(--dur-fast)] ease-out-db hover:text-text hover:border-line-2 focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--accent)]",
+                        "relative flex items-center gap-2 h-9 px-3 border border-line bg-panel text-dim transition-[color,border-color] duration-[var(--dur-fast)] ease-out-db hover:text-text hover:border-line-2 focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--accent)]",
                         unread > 0 && "text-text border-line-2",
                     )}
                     onClick={() => setOpen(true)}
@@ -153,7 +153,7 @@ export default function ChatBox({net, mySlot, overlayOpen}) {
                     <span className="text-[12px] font-semibold">Comms</span>
                     {unread > 0 && (
                         <span
-                            className="min-w-[15px] h-[15px] px-1 grid place-items-center bg-accent-fill text-accent-ink font-mono text-[9px] font-semibold leading-none tabular-nums"
+                            className="min-w-[15px] h-[15px] px-1 grid place-items-center bg-accent-fill text-accent-ink font-mono text-[12px] font-semibold leading-none tabular-nums"
                             aria-label={`${unread} unread`}
                         >
                             {unread}

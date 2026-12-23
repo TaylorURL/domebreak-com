@@ -1,28 +1,24 @@
-// The map is grey; color appears only when it means something. Allies and sensor rings
-// are pale blue, and enemies are red.
-import {Layer, Source} from "react-map-gl/maplibre";
-import {vitPaint} from "../../../../utils/vitality/VitalityUtility.js";
+// Everything the match draws on the map over the base style. Color always means whose it is: blue the
+// player's, cyan allies and sensors, red enemies.
+import {TEAM_COLOR} from "../../../../constants/maps/TeamColorConstants.js";
+import {useEffect} from "react";
+import {Layer, Source, useMap} from "react-map-gl/maplibre";
+import {CITY_DOT, CITY_HEALTH, CITY_RUIN} from "../../../../constants/maps/CityPaintConstants.js";
+import DomeLayer from "./DomeLayer.jsx";
 import RadarPulse from "./RadarPulse.jsx";
+import {safeMap} from "../../../../utils/maps/SafeMapUtility.js";
+import {COUNTRY_TINT_OPACITY} from "../../../../constants/maps/MapPaintConstants.js";
 
 const REGIONS_URL = `pmtiles://${typeof window !== "undefined" ? window.location.origin : ""}/assets/regions.pmtiles`;
-// The colors have their own alpha, so this curve only fades the tint as the camera zooms in.
-const COUNTRY_TINT_OPACITY = ["interpolate", ["linear"], ["zoom"], 2, 1, 3.4, 0.82, 5, 0];
-// Controlled-territory tint: strong enough to read the controller at the whole-earth
-// view, easing off as you zoom in and the real relief takes over.
-const REGION_OWNER_OPACITY = ["interpolate", ["linear"], ["zoom"], 2, 0.62, 4, 0.46, 5.5, 0.28];
+// Captured land reads as solid as the holder's own.
+const REGION_OWNER_OPACITY = COUNTRY_TINT_OPACITY;
 const REGION_OWNER_LINE_WIDTH = ["interpolate", ["linear"], ["zoom"], 2, 0.6, 6, 1.4];
-// Diplomacy filter tint: strong when zoomed out, fading as the camera zooms in.
-const REGION_DIPLO_OPACITY = ["interpolate", ["linear"], ["zoom"], 2, 0.78, 4, 0.6, 6, 0.38];
-// Literal colors, since MapLibre can't read CSS variables. The map avoids the UI's blue
-// accent because blue means an ally there.
+// Literal colors, since MapLibre can't read CSS variables.
 const WHITE = "#ffffff";
-// The dim grey, same source: a bordering neutral city rings in it, so a city you
-// could march on reads apart from one of your own without taking a colour.
-const DIM = "#a3a3a3";
-// Hostile and danger.
-const RED = "#e0574f";
+// Neutral cities the player could take ring in this, apart from the player's own.
+const DIM = "#8f9bb0";
 // The ground everything is drawn over.
-const INK = "#000000";
+const INK = "#04070c";
 
 export default function MapLayers({
     layers,
@@ -34,8 +30,10 @@ export default function MapLayers({
     radarFC,
     radarEmitters,
     defenseFC,
+    domes,
     ranges,
     cmdLines,
+    inboundFC,
     sailLines,
     falloutFC,
     captureFC,
@@ -48,6 +46,12 @@ export default function MapLayers({
     planColor,
     globe,
 }) {
+    const {current: map} = useMap();
+    // Set by hand, not with a <Layer>: the fills above are placed under this one, so it can never be removed.
+    useEffect(() => {
+        safeMap(map?.getMap?.(), (m) => m.setPaintProperty("country-line", "line-color", ownership.line));
+    }, [map, ownership.line]);
+
     return (
         <>
             {/* Recolors WorldMap.jsx's `country-tint` layer. It hides by opacity, not by
@@ -61,6 +65,7 @@ export default function MapLayers({
                 paint={{
                     "fill-color": ownership.tint,
                     "fill-opacity": layers.countries ? COUNTRY_TINT_OPACITY : 0,
+                    "fill-antialias": false,
                 }}
             />
             <Source id="db-regions" type="vector" url={REGIONS_URL}>
@@ -81,7 +86,7 @@ export default function MapLayers({
                         source-layer="regions"
                         beforeId="country-line"
                         filter={["in", ["get", "GID_1"], ["literal", ownership.ids]]}
-                        paint={{"line-color": INK, "line-width": REGION_OWNER_LINE_WIDTH, "line-opacity": 0.55}}
+                        paint={{"line-color": INK, "line-width": REGION_OWNER_LINE_WIDTH}}
                     />
                 )}
                 {/* Diplomacy filter: whole countries in the base colors but stronger, drawn
@@ -92,7 +97,7 @@ export default function MapLayers({
                         type="fill"
                         source-layer="regions"
                         beforeId="country-line"
-                        paint={{"fill-color": diplomacy.fill, "fill-opacity": REGION_DIPLO_OPACITY}}
+                        paint={{"fill-color": diplomacy.fill, "fill-opacity": 1}}
                     />
                 )}
                 {layers.states && (
@@ -102,7 +107,7 @@ export default function MapLayers({
                         source-layer="regions"
                         paint={{
                             "line-color": WHITE,
-                            "line-opacity": 0.12,
+                            "line-opacity": 0.16,
                             "line-width": 0.5,
                         }}
                     />
@@ -112,7 +117,7 @@ export default function MapLayers({
                     type="line"
                     source-layer="regions"
                     filter={["==", ["get", "GID_0"], hoveredGid || "__none__"]}
-                    paint={{"line-color": WHITE, "line-opacity": 0.6, "line-width": 1}}
+                    paint={{"line-color": WHITE, "line-opacity": 0.38, "line-width": 1}}
                 />
             </Source>
             {layers.pop && (
@@ -124,7 +129,7 @@ export default function MapLayers({
                             "heatmap-weight": ["get", "wt"],
                             "heatmap-intensity": 1.1,
                             "heatmap-radius": ["interpolate", ["linear"], ["zoom"], 1, 8, 6, 42],
-                            "heatmap-opacity": 0.75,
+                            "heatmap-opacity": 0.85,
                             "heatmap-color": [
                                 "interpolate",
                                 ["linear"],
@@ -132,13 +137,13 @@ export default function MapLayers({
                                 0,
                                 "rgba(0,0,0,0)",
                                 0.2,
-                                "#3a3a3a",
+                                "#1d3a86",
                                 0.45,
-                                "#6e6e6e",
+                                "#2b64f0",
                                 0.7,
-                                "#adadad",
+                                "#9ecbff",
                                 1,
-                                "#f4f4f4",
+                                "#ffffff",
                             ],
                         }}
                     />
@@ -151,8 +156,8 @@ export default function MapLayers({
                         type="circle"
                         paint={{
                             "circle-radius": ["case", ["==", ["get", "cap"], 1], 2.3, 1.3],
-                            "circle-color": "#5e5e5e",
-                            "circle-opacity": 0.5,
+                            "circle-color": "#8f9bb0",
+                            "circle-opacity": 0.55,
                         }}
                     />
                 </Source>
@@ -160,15 +165,15 @@ export default function MapLayers({
             {layers.radar && (
                 <Source id="radar-src" type="geojson" data={radarFC}>
                     {/* Subtle covered-area tint under the ring. */}
-                    <Layer id="radar-fill" type="fill" paint={{"fill-color": ["get", "color"], "fill-opacity": 0.05}} />
+                    <Layer id="radar-fill" type="fill" paint={{"fill-color": ["get", "color"], "fill-opacity": 0.07}} />
                     <Layer
                         id="radar-cov"
                         type="line"
                         paint={{
                             "line-color": ["get", "color"],
-                            "line-opacity": 0.4,
-                            "line-width": 0.9,
-                            "line-dasharray": [3, 3],
+                            "line-opacity": 0.75,
+                            "line-width": 1.6,
+                            "line-dasharray": [4, 3],
                         }}
                     />
                 </Source>
@@ -178,17 +183,13 @@ export default function MapLayers({
             {layers.defense && (
                 <Source id="defall-src" type="geojson" data={defenseFC}>
                     <Layer
-                        id="defall-fill"
-                        type="fill"
-                        paint={{"fill-color": ["get", "color"], "fill-opacity": 0.05}}
-                    />
-                    <Layer
                         id="defall-line"
                         type="line"
-                        paint={{"line-color": ["get", "color"], "line-opacity": 0.4, "line-width": 0.8}}
+                        paint={{"line-color": ["get", "color"], "line-opacity": 0.8, "line-width": 1.4}}
                     />
                 </Source>
             )}
+            {layers.defense && <DomeLayer domes={domes} />}
             <Source id="ranges" type="geojson" data={ranges}>
                 <Layer
                     id="range-fill"
@@ -196,7 +197,7 @@ export default function MapLayers({
                     filter={["!=", ["get", "radar"], 1]}
                     paint={{
                         "fill-color": ["get", "color"],
-                        "fill-opacity": ["case", ["==", ["get", "sel"], 1], 0.1, 0.05],
+                        "fill-opacity": ["case", ["==", ["get", "sel"], 1], 0.12, 0.05],
                     }}
                 />
                 <Layer
@@ -205,8 +206,8 @@ export default function MapLayers({
                     filter={["!=", ["get", "radar"], 1]}
                     paint={{
                         "line-color": ["get", "color"],
-                        "line-width": ["case", ["==", ["get", "sel"], 1], 1.4, 0.7],
-                        "line-opacity": 0.6,
+                        "line-width": ["case", ["==", ["get", "sel"], 1], 2.4, 1],
+                        "line-opacity": 0.9,
                     }}
                 />
                 {/* Subtle covered-area tint for a selected or being-placed radar
@@ -226,9 +227,9 @@ export default function MapLayers({
                     filter={["==", ["get", "radar"], 1]}
                     paint={{
                         "line-color": ["get", "color"],
-                        "line-width": 0.9,
-                        "line-opacity": 0.5,
-                        "line-dasharray": [3, 3],
+                        "line-width": 2,
+                        "line-opacity": 0.9,
+                        "line-dasharray": [4, 3],
                     }}
                 />
             </Source>
@@ -238,9 +239,35 @@ export default function MapLayers({
                     type="line"
                     paint={{
                         "line-color": teamColor(mySlot),
-                        "line-width": 1.2,
-                        "line-opacity": 0.45,
-                        "line-dasharray": [2, 3],
+                        "line-width": 2,
+                        "line-opacity": 0.8,
+                        "line-dasharray": [2, 2],
+                    }}
+                />
+            </Source>
+            {/* Where each hostile missile is going, and a ring on what it will hit. */}
+            <Source id="inbound" type="geojson" data={inboundFC}>
+                <Layer
+                    id="inbound-line"
+                    type="line"
+                    filter={["==", ["geometry-type"], "LineString"]}
+                    paint={{
+                        "line-color": TEAM_COLOR.war,
+                        "line-width": 2,
+                        "line-opacity": 0.8,
+                        "line-dasharray": [2, 2],
+                    }}
+                />
+                <Layer
+                    id="inbound-target"
+                    type="circle"
+                    filter={["==", ["geometry-type"], "Point"]}
+                    paint={{
+                        "circle-radius": 13,
+                        "circle-color": TEAM_COLOR.war,
+                        "circle-opacity": 0.22,
+                        "circle-stroke-color": TEAM_COLOR.war,
+                        "circle-stroke-width": 2.5,
                     }}
                 />
             </Source>
@@ -253,9 +280,9 @@ export default function MapLayers({
                         type="line"
                         paint={{
                             "line-color": planColor || WHITE,
-                            "line-width": 1.6,
-                            "line-opacity": 0.85,
-                            "line-dasharray": [2, 1.6],
+                            "line-width": 3,
+                            "line-opacity": 0.95,
+                            "line-dasharray": [2, 1.2],
                         }}
                     />
                 </Source>
@@ -266,11 +293,11 @@ export default function MapLayers({
                         id="plan-atk-dot"
                         type="circle"
                         paint={{
-                            "circle-radius": ["case", ["==", ["get", "on"], 1], 3.4, 2.4],
+                            "circle-radius": ["case", ["==", ["get", "on"], 1], 5.5, 3.5],
                             "circle-color": planColor || WHITE,
                             "circle-opacity": ["case", ["==", ["get", "on"], 1], 0.95, 0.4],
                             "circle-stroke-color": INK,
-                            "circle-stroke-width": 0.8,
+                            "circle-stroke-width": 1.5,
                         }}
                     />
                 </Source>
@@ -282,10 +309,10 @@ export default function MapLayers({
                         type="circle"
                         filter={["==", ["get", "hit"], 1]}
                         paint={{
-                            "circle-radius": 7,
+                            "circle-radius": 10,
                             "circle-color": "rgba(0,0,0,0)",
                             "circle-stroke-color": planColor || WHITE,
-                            "circle-stroke-width": 1.6,
+                            "circle-stroke-width": 3,
                             "circle-stroke-opacity": 0.9,
                         }}
                     />
@@ -296,11 +323,11 @@ export default function MapLayers({
                         type="circle"
                         filter={["!=", ["get", "hit"], 1]}
                         paint={{
-                            "circle-radius": 5.5,
+                            "circle-radius": 7,
                             "circle-color": "rgba(0,0,0,0)",
                             "circle-stroke-color": planColor || WHITE,
-                            "circle-stroke-width": 1.1,
-                            "circle-stroke-opacity": 0.4,
+                            "circle-stroke-width": 1.8,
+                            "circle-stroke-opacity": 0.6,
                         }}
                     />
                 </Source>
@@ -312,9 +339,9 @@ export default function MapLayers({
                     filter={["==", ["get", "k"], "line"]}
                     paint={{
                         "line-color": teamColor(mySlot),
-                        "line-width": 1,
-                        "line-opacity": 0.45,
-                        "line-dasharray": [1, 2],
+                        "line-width": 2,
+                        "line-opacity": 0.8,
+                        "line-dasharray": [1, 1.4],
                     }}
                 />
                 <Layer
@@ -322,11 +349,10 @@ export default function MapLayers({
                     type="circle"
                     filter={["==", ["get", "k"], "dot"]}
                     paint={{
-                        "circle-radius": 3,
-                        "circle-color": "transparent",
+                        "circle-radius": 4,
+                        "circle-color": WHITE,
                         "circle-stroke-color": teamColor(mySlot),
-                        "circle-stroke-width": 1.2,
-                        "circle-opacity": 0.6,
+                        "circle-stroke-width": 2,
                     }}
                 />
             </Source>
@@ -337,18 +363,18 @@ export default function MapLayers({
                     id="fallout-haze"
                     type="fill"
                     paint={{
-                        "fill-color": "#8a8a8a",
-                        "fill-opacity": ["*", ["get", "intensity"], 0.16],
+                        "fill-color": "#dfe6f0",
+                        "fill-opacity": ["*", ["get", "intensity"], 0.26],
                     }}
                 />
                 <Layer
                     id="fallout-edge"
                     type="line"
                     paint={{
-                        "line-color": DIM,
-                        "line-width": 1,
-                        "line-dasharray": [2, 2],
-                        "line-opacity": ["*", ["get", "intensity"], 0.5],
+                        "line-color": "#dfe6f0",
+                        "line-width": 3,
+                        "line-dasharray": [1.5, 1],
+                        "line-opacity": ["*", ["get", "intensity"], 0.9],
                     }}
                 />
             </Source>
@@ -359,7 +385,7 @@ export default function MapLayers({
                     type="fill"
                     paint={{
                         "fill-color": ["get", "color"],
-                        "fill-opacity": ["*", ["get", "progress"], 0.26],
+                        "fill-opacity": ["*", ["get", "progress"], 0.45],
                     }}
                 />
                 <Layer
@@ -367,66 +393,23 @@ export default function MapLayers({
                     type="line"
                     paint={{
                         "line-color": ["get", "color"],
-                        "line-width": 1.4,
-                        "line-dasharray": [3, 2],
+                        "line-width": 3,
+                        "line-dasharray": [2, 1],
                         "line-opacity": ["+", 0.35, ["*", ["get", "progress"], 0.55]],
                     }}
                 />
             </Source>
             <Source id="live-src" type="geojson" data={liveFC}>
-                {/* Destroyed city: a black crater inside a red scar ring, drawn
-                    larger than a live city so a ruin reads unmistakably at map scale. */}
-                <Layer
-                    id="live-city-ruin"
-                    type="circle"
-                    filter={["==", ["get", "dead"], 1]}
-                    paint={{
-                        "circle-radius": ["case", ["==", ["get", "cap"], 1], 9, 7],
-                        "circle-color": "#0a0a0a",
-                        "circle-opacity": 0.88,
-                        "circle-stroke-color": RED,
-                        "circle-stroke-width": 1.6,
-                        "circle-stroke-opacity": 0.85,
-                    }}
-                />
-                {/* A damaged city gets a ring that grows thicker and redder as its health
-                    falls. */}
-                <Layer
-                    id="live-city-health"
-                    type="circle"
-                    filter={["<", ["get", "vit"], 0.999]}
-                    paint={{
-                        "circle-radius": ["case", ["==", ["get", "cap"], 1], 8, 6],
-                        "circle-color": "rgba(0,0,0,0)",
-                        "circle-stroke-width": ["interpolate", ["linear"], ["get", "vit"], 0, 3, 1, 0.6],
-                        "circle-stroke-color": vitPaint(),
-                        "circle-stroke-opacity": ["interpolate", ["linear"], ["get", "vit"], 0, 0.95, 0.9, 0.85, 1, 0],
-                    }}
-                />
+                {/* Destroyed city: a black crater inside a heavy red ring, larger than a live
+                    city so a ruin reads unmistakably at map scale. */}
+                <Layer id="live-city-ruin" type="circle" filter={["==", ["get", "dead"], 1]} paint={CITY_RUIN} />
+                <Layer id="live-city-health" type="circle" filter={["<", ["get", "vit"], 0.999]} paint={CITY_HEALTH} />
                 <Layer
                     id="live-cities"
                     type="circle"
                     paint={{
-                        "circle-radius": ["case", ["==", ["get", "cap"], 1], 5, 3],
-                        "circle-color": ["get", "color"],
-                        // Own cities ring white, neutral cities the player can take ring dim
-                        // grey, and the rest match the ground.
-                        "circle-stroke-color": [
-                            "case",
-                            ["==", ["get", "mine"], 1],
-                            WHITE,
-                            ["==", ["get", "neutral"], 1],
-                            DIM,
-                            INK,
-                        ],
-                        "circle-stroke-width": [
-                            "case",
-                            ["==", ["get", "mine"], 1],
-                            1.4,
-                            ["==", ["get", "neutral"], 1],
-                            1.1,
-                            0.6,
-                        ],
+                        ...CITY_DOT,
+                        "circle-stroke-color": ["case", ["==", ["get", "neutral"], 1], DIM, ["get", "color"]],
                     }}
                 />
             </Source>

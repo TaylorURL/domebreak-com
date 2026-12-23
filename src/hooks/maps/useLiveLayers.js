@@ -18,6 +18,8 @@ import {
     vitalityOf,
 } from "../../models/worlds/World.js";
 import {CAPTURE, NEUTRAL} from "../../constants/games/GameConstants.js";
+import {inboundMissiles} from "../../utils/alerts/InboundMissileUtility.js";
+import {clamp} from "../../utils/math/MathUtility.js";
 import {circle, gcTrail, geoCircle, GEODESIC_MAX_KM, withinKm} from "../../utils/geo/GeodesicUtility.js";
 
 // Rings are true circles on the globe and Mercator discs on the flat map. Past GEODESIC_MAX_KM a globe
@@ -42,6 +44,9 @@ const foldStr = (sig, s) => {
 // idle overlays hand the map the same object every tick. Never mutated.
 const EMPTY_FC = {type: "FeatureCollection", features: []};
 const EMPTY_RADAR = {radarFC: EMPTY_FC, radarEmitters: []};
+// Up to this reach a dome is drawn at full strength.
+const DOME_FULL_KM = 600;
+const NO_DEFENSE = {defenseFC: EMPTY_FC, domes: []};
 
 export function useLiveLayers({w, mySlot, backdrop, layers, selUnit, teamColor, globe, battlePreview}) {
     const backdropFC = useMemo(
@@ -109,7 +114,7 @@ export function useLiveLayers({w, mySlot, backdrop, layers, selUnit, teamColor, 
                         neutral: active ? 0 : 1, // a bordering neutral the player can annex
                         dead: c.alive ? 0 : 1,
                         vit: c.alive ? vitalityOf(c) : 1,
-                        color: c.alive ? teamColor(c.slot) : "#3a3a3a",
+                        color: c.alive ? teamColor(c.slot) : "#3a4454",
                     },
                     geometry: {type: "Point", coordinates: [c.lng, c.lat]},
                 });
@@ -200,9 +205,9 @@ export function useLiveLayers({w, mySlot, backdrop, layers, selUnit, teamColor, 
     }, [layers.radar, w.units, w.time, mySlot, radarSlots, globe]);
     // Same check for defense bubbles, using the live range because a radar link stretches it.
     const defenseSigRef = useRef(null);
-    const defenseFCRef = useRef(null);
-    const defenseFC = useMemo(() => {
-        if (!layers.defense) return EMPTY_FC;
+    const defenseRef = useRef(NO_DEFENSE);
+    const {defenseFC, domes} = useMemo(() => {
+        if (!layers.defense) return NO_DEFENSE;
         const batteries = visUnits.filter((u) => UNITS[u.type].kind === "defense" && u.hp > 0);
         let sig = foldNum(0, globe ? 1 : 2);
         for (const u of batteries) {
@@ -212,17 +217,29 @@ export function useLiveLayers({w, mySlot, backdrop, layers, selUnit, teamColor, 
             sig = foldNum(sig, Math.round(defenseRange(w, u)));
             sig = foldStr(sig, teamColor(u.slot));
         }
-        if (defenseFCRef.current && sig === defenseSigRef.current) return defenseFCRef.current;
+        if (sig === defenseSigRef.current) return defenseRef.current;
         defenseSigRef.current = sig;
-        defenseFCRef.current = {
-            type: "FeatureCollection",
-            features: batteries.map((u) => {
-                const c = coverageRing(globe, u.lng, u.lat, defenseRange(w, u), 40, defenseMinRange(w, u));
-                c.properties = {color: teamColor(u.slot)};
-                return c;
+        defenseRef.current = {
+            // Only the hole a minimum range leaves is drawn flat; the dome shows the reach.
+            defenseFC: {
+                type: "FeatureCollection",
+                features: batteries
+                    .filter((u) => defenseMinRange(w, u) > 0)
+                    .map((u) => {
+                        const c = coverageRing(globe, u.lng, u.lat, defenseMinRange(w, u), 40);
+                        c.properties = {color: teamColor(u.slot)};
+                        return c;
+                    }),
+            },
+            // Wide cover is drawn fainter, and other powers' fainter still, so a dome near the player's own
+            // cities is never lost under one that spans an ocean.
+            domes: batteries.map((u) => {
+                const km = defenseRange(w, u);
+                const strength = clamp((DOME_FULL_KM / km) ** 2, 0.04, 1) * (u.slot === mySlot ? 1 : 0.3);
+                return {lng: u.lng, lat: u.lat, km, color: teamColor(u.slot), strength};
             }),
         };
-        return defenseFCRef.current;
+        return defenseRef.current;
     }, [layers.defense, w.units, w.time, globe]);
     const popFC = useMemo(
         () =>
@@ -305,6 +322,38 @@ export function useLiveLayers({w, mySlot, backdrop, layers, selUnit, teamColor, 
                 .filter(Boolean),
         }),
         [w.units, w.time, mySlot],
+    );
+    // The whole path of each missile coming at the player, to a mark on what it is aimed at. A path never
+    // changes, so this rebuilds only when a missile joins or leaves.
+    const inbound = inboundMissiles(w, mySlot);
+    const inboundSig = inbound
+        .map((m) => m.id)
+        .sort()
+        .join();
+    const inboundFC = useMemo(
+        () =>
+            inbound.length
+                ? {
+                      type: "FeatureCollection",
+                      features: [
+                          ...inbound.map(({p}) => ({
+                              type: "Feature",
+                              properties: {},
+                              geometry: {
+                                  type: "LineString",
+                                  coordinates: gcTrail(p.fromLng, p.fromLat, p.toLng, p.toLat, 1, 32),
+                              },
+                          })),
+                          // One mark to a target, however many warheads are on it.
+                          ...[...new Set(inbound.map((m) => m.target))].map((t) => ({
+                              type: "Feature",
+                              properties: {},
+                              geometry: {type: "Point", coordinates: [t.lng, t.lat]},
+                          })),
+                      ],
+                  }
+                : EMPTY_FC,
+        [inboundSig],
     );
     // Course lines for the player's moving ships. Longitudes unwrap leg by leg so a dateline
     // crossing doesn't streak across the map.
@@ -398,9 +447,11 @@ export function useLiveLayers({w, mySlot, backdrop, layers, selUnit, teamColor, 
         radarFC,
         radarEmitters,
         defenseFC,
+        domes,
         popFC,
         ranges,
         cmdLines,
+        inboundFC,
         sailLines,
         planArcsFC,
         planTargetsFC,

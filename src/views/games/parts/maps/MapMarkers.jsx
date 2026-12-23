@@ -2,10 +2,11 @@
 // stable props, so a marker that hasn't changed costs almost nothing.
 import {memo, useMemo, useRef} from "react";
 import {Marker} from "react-map-gl/maplibre";
-import UnitIcon from "../../../../components/icons/UnitIcon.jsx";
+import UnitToken from "../../../../components/icons/UnitToken.jsx";
 import Explosion from "../../../../components/maps/Explosion.jsx";
 import KillMark from "../../../../components/maps/KillMark.jsx";
 import FalloutCloud from "../../../../components/maps/FalloutCloud.jsx";
+import {clamp01} from "../../../../utils/math/MathUtility.js";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 import {falloutIntensity, UNIT_ICON, UNITS} from "../../../../models/worlds/World.js";
 import {fmtPct} from "../../../../utils/formatting/FormatUtility.js";
@@ -43,13 +44,13 @@ const CaptureMarker = memo(function CaptureMarker({lng, lat, pct, col, label}) {
         () => (
             <div className="pointer-events-none flex flex-col items-center gap-[3px]" aria-hidden="true">
                 <div
-                    className="flex items-center gap-1.5 px-1.5 py-[2px] bg-[rgba(0,0,0,0.82)] border backdrop-blur-[3px] text-[10px] leading-[1.5] whitespace-nowrap"
-                    style={{borderColor: col, color: col}}
+                    className="flex items-center gap-1.5 px-2 py-[2px] bg-panel border-2 rounded text-[13px] text-text leading-[1.4] whitespace-nowrap"
+                    style={{borderColor: col}}
                 >
                     <b className="font-mono tabular-nums font-semibold">{pct}%</b>
-                    <span className="font-medium opacity-90">{label}</span>
+                    <span className="font-medium text-dim">{label}</span>
                 </div>
-                <div className="w-[46px] h-[3px] bg-[rgba(255,255,255,0.16)] overflow-hidden">
+                <div className="w-[60px] h-[6px] bg-sunk border border-panel overflow-hidden">
                     <i className="block h-full" style={{width: `${pct}%`, background: col}} />
                 </div>
             </div>
@@ -79,26 +80,22 @@ const UnitMarker = memo(function UnitMarker({
     lift,
     selected,
     color,
+    health,
     labelOf,
     nationName,
     events,
 }) {
     const children = useMemo(() => {
-        const iconStyle = {};
-        // Ground units are drawn from above, so they turn to the exact heading.
-        if (heading != null) iconStyle.transform = `rotate(${heading}deg)`;
-        if (air) {
-            iconStyle.opacity = vis; // engine drives fade-in on takeoff / out on landing
-            iconStyle.transform = `${iconStyle.transform || ""} scale(${(0.7 + alt * 0.3).toFixed(3)})`.trim(); // rises off the deck
-        }
+        // The engine drives an aircraft's fade on takeoff and landing; it also grows as it climbs.
+        const style = air ? {opacity: vis, transform: `scale(${(0.7 + alt * 0.3).toFixed(3)})`} : undefined;
         const label = labelOf(type, slot);
         return (
             <div
                 className={cn(
                     // GameView's right-click handler skips db-unit, so a unit always gets the
                     // unit menu, not the menu for a city under it.
-                    "db-unit relative grid place-items-center cursor-pointer [filter:drop-shadow(0_0_3px_rgba(0,0,0,0.9))_drop-shadow(0_1px_2px_#000)] opacity-(--db-unit-opacity,1)",
-                    selected && "scale-[1.35] transition-transform duration-[140ms] ease-out-db",
+                    "db-unit relative grid place-items-center cursor-pointer",
+                    selected ? "[scale:max(var(--db-unit-scale,1),0.8)]" : "[scale:var(--db-unit-scale,1)]",
                 )}
                 title={label}
                 aria-label={`${label}, ${nationName(slot)}`}
@@ -108,21 +105,19 @@ const UnitMarker = memo(function UnitMarker({
                 onMouseMove={(e) => events.move(id, e)}
                 onMouseLeave={() => events.leave(id)}
             >
-                <span
-                    className={cn(
-                        "inline-flex transition-transform duration-[170ms] ease-linear",
-                        orbital && "db-orbital",
-                    )}
-                    style={Object.keys(iconStyle).length ? iconStyle : undefined}
-                >
-                    <UnitIcon name={UNIT_ICON[type]} color={color} size={air ? 16 : orbital ? 18 : 22} />
+                <span className={cn("inline-flex", orbital && "db-orbital")} style={style}>
+                    <UnitToken
+                        name={UNIT_ICON[type]}
+                        color={color}
+                        size={air ? 28 : 36}
+                        health={health}
+                        rotate={heading}
+                    />
                 </span>
-                {/* Outside the rotating icon, so the box stays square to the screen whatever
-                    way the unit faces. */}
                 {selected && SELECTION_MARK}
             </div>
         );
-    }, [id, type, slot, air, alt, vis, heading, orbital, selected, color, labelOf, nationName, events]);
+    }, [id, type, slot, air, alt, vis, heading, orbital, selected, color, health, labelOf, nationName, events]);
     // Satellites float above their ground spot by orbitLift pixels, on the flat map and
     // the globe alike.
     const offset = useMemo(() => (orbital ? [0, -lift] : air ? [0, -alt * 30] : undefined), [orbital, lift, air, alt]);
@@ -256,6 +251,7 @@ export default function MapMarkers({
                         lift={orbital ? Math.round((def.orbitLift || 1) * ORBIT_LIFT_PX) : 0}
                         selected={u.id === selUnit}
                         color={unitColor(u)}
+                        health={quantize(clamp01(u.hp / (def.hp || 1)), 16)}
                         labelOf={labelOf}
                         nationName={nationName}
                         events={unitEvents}

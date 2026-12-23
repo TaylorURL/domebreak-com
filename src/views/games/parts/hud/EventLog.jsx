@@ -17,7 +17,7 @@ export default function EventLog({world, mySlot}) {
 
     return (
         <div
-            className="db-hud-panel relative w-[376px] flex flex-col gap-[6px] px-[14px] py-[10px] pointer-events-auto"
+            className="db-hud-panel relative w-full flex flex-col gap-[7px] px-3 py-[10px] pr-4 pointer-events-auto"
             aria-label="Event log"
             aria-live="polite"
         >
@@ -26,15 +26,13 @@ export default function EventLog({world, mySlot}) {
                 <div
                     key={r.id}
                     className={cn(
-                        "flex items-center gap-[10px] text-[12px]",
+                        "flex items-baseline gap-2 text-[13px] leading-[16px]",
                         r.tone === "danger" ? "text-text" : "text-dim",
                     )}
                 >
-                    <span className="min-w-[40px] font-mono text-[11px] font-medium tabular-nums text-faint">
-                        {gameTime(r.t)}
-                    </span>
-                    <i className={cn("db-mark", r.tone === "danger" && "war")} aria-hidden="true" />
-                    <span className="min-w-0 truncate">{r.text}</span>
+                    <span className="min-w-[34px] font-mono text-[12px] font-medium text-faint">{gameTime(r.t)}</span>
+                    <i className={cn("db-mark self-start mt-[6px]", r.tone === "danger" && "war")} aria-hidden="true" />
+                    <span className="min-w-0 line-clamp-2">{r.text}</span>
                 </div>
             ))}
         </div>

@@ -14,48 +14,55 @@ const DOCK_ITEMS = [
 ];
 
 const ITEM =
-    "relative w-[60px] h-[64px] flex flex-col items-center justify-center gap-[5px] text-[10px] font-medium text-dim transition-[color,background-color] duration-[var(--dur-fast)] ease-out-db hover:text-text focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--accent)]";
-const BADGE =
-    "absolute right-1 top-1 inline-grid place-items-center min-w-[14px] h-[14px] px-[3px] border border-line-2 font-mono text-[9px] leading-none text-faint";
+    "relative w-full h-[52px] flex flex-col items-center justify-center gap-[3px] text-[13px] font-semibold leading-none text-dim border-b border-line transition-[color,background-color] duration-[var(--dur-fast)] ease-out-db hover:text-text hover:bg-raise focus-visible:outline-offset-[-3px]";
 
-// Items show their name and key, so they need no tooltip. The background is solid so the
-// map never shows through.
-export default function Dock({panel, keys, onPanel, onPause}) {
+// The rail down the right edge that opens the drawers. Items show their name and key, so they need no
+// tooltip. `children` is the layout menu, which stays when the drawers go away at the end of a match.
+export default function Dock({panel, keys, onPanel, onPause, bare, children}) {
     const K = resolveKeys(keys);
     return (
         <nav
-            className="absolute left-0 top-[52px] bottom-0 z-7 w-[72px] flex flex-col items-center gap-1 py-[10px] bg-panel-solid border-r border-line pointer-events-auto"
+            className="db-hud-panel absolute right-4 top-[72px] z-7 w-[64px] flex flex-col items-center pointer-events-auto"
             aria-label="Command"
         >
-            {DOCK_ITEMS.map((it) => {
-                const on = panel === it.id;
-                return (
-                    <button
-                        type="button"
-                        key={it.id}
-                        className={cn(ITEM, on && "bg-accent-soft text-accent shadow-[inset_2px_0_0_var(--accent)]")}
-                        onClick={() => onPanel?.(it.id)}
-                        aria-pressed={on}
-                    >
-                        {K[it.id] && (
-                            <span className={BADGE} aria-hidden="true">
-                                {keyLabel(K[it.id])}
-                            </span>
-                        )}
-                        <Icon name={it.icon} size={22} />
-                        {it.label}
-                    </button>
-                );
-            })}
-            <button
-                type="button"
-                className={cn(ITEM, "mt-auto")}
-                onClick={() => onPause?.()}
-                aria-label="Open the pause menu"
-            >
-                <Icon name="gear" size={22} />
-                Menu
-            </button>
+            {!bare &&
+                DOCK_ITEMS.map((it) => {
+                    const on = panel === it.id;
+                    return (
+                        <button
+                            type="button"
+                            key={it.id}
+                            className={cn(
+                                ITEM,
+                                "first:rounded-tr-[var(--cut)]",
+                                on && "bg-accent-fill text-accent-ink hover:bg-accent-fill",
+                            )}
+                            onClick={() => onPanel?.(it.id)}
+                            aria-pressed={on}
+                        >
+                            {K[it.id] && (
+                                <span
+                                    className={cn(
+                                        "absolute left-[5px] top-[4px] font-mono text-[12px] leading-none",
+                                        on ? "text-accent-ink" : "text-faint",
+                                    )}
+                                    aria-hidden="true"
+                                >
+                                    {keyLabel(K[it.id])}
+                                </span>
+                            )}
+                            <Icon name={it.icon} size={21} />
+                            {it.label}
+                        </button>
+                    );
+                })}
+            {!bare && (
+                <button type="button" className={ITEM} onClick={() => onPause?.()} aria-label="Open the pause menu">
+                    <Icon name="gear" size={21} />
+                    Menu
+                </button>
+            )}
+            {children}
         </nav>
     );
 }

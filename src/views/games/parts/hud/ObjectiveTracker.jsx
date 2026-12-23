@@ -22,11 +22,11 @@ export default function ObjectiveTracker({world, mySlot, onOpenGoals}) {
 
     return (
         <div
-            className="db-hud-panel relative w-[340px] px-[14px] py-3 pointer-events-auto"
+            className="db-hud-panel relative w-full px-3 py-[10px] pointer-events-auto"
             role="region"
             aria-label="Objective tracker"
         >
-            <div className="flex items-center gap-2 text-[11.5px] leading-none text-faint">
+            <div className="flex items-center gap-2 text-[12px] leading-none text-faint">
                 <Icon name="target" size={15} className="text-text" />
                 <b className="font-medium text-dim">
                     {current ? `Objective ${objectives.indexOf(current) + 1} of ${objectives.length}` : "Objectives"}
@@ -38,7 +38,9 @@ export default function ObjectiveTracker({world, mySlot, onOpenGoals}) {
 
             {current ? (
                 <>
-                    <h3 className="mt-1 mb-2 text-[15px] font-semibold leading-tight">{current.title}</h3>
+                    <h3 className="mt-[6px] mb-2 font-display text-[17px] font-semibold leading-tight">
+                        {current.title}
+                    </h3>
                     {current.tasks.map((t, i) => (
                         <div key={t.id} className={cn("flex items-center gap-[10px] text-[13px]", i > 0 && "mt-[6px]")}>
                             <span
@@ -57,7 +59,7 @@ export default function ObjectiveTracker({world, mySlot, onOpenGoals}) {
                         </div>
                     ))}
                     <div
-                        className="h-[4px] mt-[10px] bg-line"
+                        className="h-[6px] mt-[9px] bg-line rounded-[1px] overflow-hidden"
                         role="progressbar"
                         aria-label={`${current.title} progress`}
                         aria-valuemin={0}
@@ -89,7 +91,7 @@ export default function ObjectiveTracker({world, mySlot, onOpenGoals}) {
 
             <button
                 type="button"
-                className="flex items-center justify-between gap-2 w-full mt-[10px] text-left text-[12px] text-faint transition-colors duration-[var(--dur-fast)] hover:text-text"
+                className="flex items-center justify-between gap-2 w-full mt-[9px] text-left text-[12px] text-faint transition-colors duration-[var(--dur-fast)] hover:text-text"
                 onClick={() => onOpenGoals?.()}
                 title="Open the Goals drawer"
             >

@@ -32,11 +32,11 @@ import {
 } from "../../models/worlds/World.js";
 
 // Runs the world in place and re-renders on a throttled tick. Online, step() only predicts motion
-// between the match host's snapshots and leaves the rest to the host.
+// between the match host's snapshots and leaves the rest to the host. `tick` counts the re-renders.
 export function useEngine(world, online = false) {
     const ref = useRef(world);
     const onlineRef = useLatestRef(online);
-    const [, force] = useReducer((x) => x + 1, 0);
+    const [tick, force] = useReducer((x) => x + 1, 0);
     useEffect(() => {
         let raf,
             last = performance.now(),
@@ -210,5 +210,5 @@ export function useEngine(world, online = false) {
         }),
         [],
     );
-    return [ref.current, api, force];
+    return [ref.current, api, force, tick];
 }

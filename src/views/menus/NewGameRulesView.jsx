@@ -18,9 +18,8 @@ export default function NewGameRulesView({data, iso, initialRules, onStart, onBa
     const aiPicks = (rules.aiPicks || []).filter((p) => p !== iso);
     const setAiPicks = (next) => setRules((r) => normalizeRules({...r, aiPicks: next}));
     return (
-        <div className="absolute inset-0 z-10 grid place-items-center overflow-auto p-6">
-            <div className="absolute inset-0 -z-1 bg-[radial-gradient(ellipse_130%_95%_at_50%_42%,transparent_45%,rgba(0,0,0,0.85)_100%)]" />
-            <div className={cn(card(), "w-[min(520px,94vw)] text-left max-h-[92vh] overflow-auto")}>
+        <div className="absolute inset-0 z-10 grid items-center justify-items-start overflow-auto p-6 pl-10">
+            <div className={cn(card(), "w-[min(480px,94vw)] text-left max-h-[92vh] overflow-auto")}>
                 <div className="db-card-head">
                     <div>
                         <div className={menuTitle({sm: true})}>Game Rules</div>
@@ -65,7 +64,7 @@ export default function NewGameRulesView({data, iso, initialRules, onStart, onBa
                     </button>
                     {aiOpen && (
                         <div id="db-newgame-ai-nations" className="border border-line bg-sunk p-3">
-                            <p className="mt-0 mb-2.5 text-[11.5px] leading-snug text-faint">
+                            <p className="mt-0 mb-2.5 text-[12px] leading-snug text-faint">
                                 Pin the nations you want to fight. Pinned nations always join the war; any remaining
                                 Active Nations slots are filled at random. Leave empty for a fully random cast.
                             </p>

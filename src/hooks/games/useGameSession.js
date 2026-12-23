@@ -7,7 +7,7 @@ import {useEngine} from "./useEngine.js";
 const LOCAL_ONLY = new Set(["setSpeed", "pause", "play", "dismissWarPopup"]);
 
 export function useGameSession(world, client) {
-    const [w, localApi, force] = useEngine(world, !!client);
+    const [w, localApi, force, tick] = useEngine(world, !!client);
 
     // Snapshot arrivals re-render immediately instead of waiting for the 30fps tick.
     useEffect(() => {
@@ -55,5 +55,5 @@ export function useGameSession(world, client) {
         return net;
     }, [client, localApi]);
 
-    return [w, api];
+    return [w, api, tick];
 }

@@ -336,7 +336,7 @@ export default function AdjustablePanel({
                         title={`Adjust ${label}: move, resize, fade, or hide`}
                     >
                         <Icon name="sliders" size={12} />
-                        <span className="text-[10px] font-medium leading-none">Adjust</span>
+                        <span className="text-[12px] font-medium leading-none">Adjust</span>
                     </button>
                 )}
             </div>

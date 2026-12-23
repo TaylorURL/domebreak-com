@@ -45,6 +45,9 @@ import useUpdateCheck from "./hooks/updates/useUpdateCheck.js";
 const DEV_NOAUTH =
     import.meta.env.DEV && typeof localStorage !== "undefined" && localStorage.getItem("db-dev-noauth") === "1";
 
+// Screens that share the live globe behind them, so moving between them never cuts the war off.
+const MENU_SCREENS = ["menu", "newgame", "newgame-rules", "searching"];
+
 export default function App() {
     const [screen, setScreen] = useState("menu");
     const [overlay, setOverlay] = useState(null);
@@ -516,14 +519,12 @@ export default function App() {
 
     const closeOverlay = () => setOverlay(screen === "playing" ? "pause" : null);
 
-    // The live attract war plays behind login and menu — never during a real
+    // The live attract war plays behind login and every menu — never during a real
     // game, never under reduced motion (the static backdrop stands in).
-    const attractOn = data && !reduceMotion && (authStatus !== "signedIn" || screen === "menu");
-    // On the main menu the chrome sits in a left rail, so nudge the globe's
+    const attractOn = data && !reduceMotion && (authStatus !== "signedIn" || MENU_SCREENS.includes(screen));
+    // Signed in, the chrome sits in a left rail, so nudge the globe's
     // projection center rightward to keep it clear of the console.
-    const attract = attractOn ? (
-        <AttractSim data={data} framed={authStatus === "signedIn" && screen === "menu"} />
-    ) : null;
+    const attract = attractOn ? <AttractSim data={data} framed={authStatus === "signedIn"} /> : null;
     const splash = !splashDone && <SplashView reduceMotion={reduceMotion} onDone={() => setSplashDone(true)} />;
 
     // Auth gates every screen below. Loading shows a minimal splash; signed-out
@@ -690,7 +691,7 @@ export default function App() {
             )}
             {netStatus === "rejoining" && screen === "playing" && (
                 <div
-                    className="fixed top-16 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2.5 px-4 py-2 border border-line bg-panel-2 text-[13px] text-text"
+                    className="fixed bottom-[212px] left-1/2 -translate-x-1/2 z-40 flex items-center gap-2.5 pl-4 pr-6 py-[10px] db-cut border border-accent bg-panel-2 text-[14px] font-medium text-text"
                     role="status"
                 >
                     <span className="db-led db-led-warn" />

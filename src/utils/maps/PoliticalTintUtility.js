@@ -1,38 +1,37 @@
-// Shared by the game map and the menu background so they color nations the same.
-// Countries are greys by relation; only allies (pale blue) and enemies (red) get color.
+// Shared by the game map and the menu background so they color nations the same: the player's land blue,
+// allies cyan, enemies red, rivals at peace pale grey, everyone else the dark land tones.
 import {toGid3} from "../../constants/countries/ISO3Constants.js";
 import {indexBy} from "../collections/CollectionUtility.js";
 
-// Each relation has its own alpha, so one zoom curve can set the whole layer's opacity.
+// Part see-through, so the land tones under them still step from one country to the next.
 export const TINT = {
-    mine: "rgba(255,255,255,0.34)",
-    ally: "rgba(95,168,255,0.26)",
-    war: "rgba(224,87,79,0.28)",
-    peace: "rgba(255,255,255,0.12)",
-    neutral: "rgba(0,0,0,0.34)",
-    wiped: "rgba(0,0,0,0.58)",
+    mine: "rgba(20,46,112,0.84)",
+    ally: "rgba(74,124,178,0.6)",
+    war: "rgba(108,34,36,0.8)",
+    peace: "rgba(112,128,154,0.42)",
+    neutral: "rgba(0,0,0,0)",
+    wiped: "rgba(4,7,12,0.66)",
 };
 
-// The national border under the same standing: a hairline, one step brighter
-// than the fill it encloses.
+// The bright edge inside each border, one clear step above the fill it encloses.
 export const LINE = {
-    mine: "#d0d0d0",
-    ally: "#5f7ea8",
-    war: "#96524c",
-    peace: "#6e6e6e",
-    neutral: "#3a3a3a",
-    wiped: "#2a2a2a",
+    mine: "#5b8bff",
+    ally: "#c3deff",
+    war: "#e0574f",
+    peace: "#94a2b8",
+    neutral: "#4c5a70",
+    wiped: "#2a3340",
 };
 
-// The same standings as opaque colours, for the overlays that carry their own
+// The same standings as opaque colors, for the overlays that carry their own
 // opacity curve: the captured-province recolor and the diplomacy filter.
 export const SOLID = {
-    mine: "#cfcfcf",
-    ally: "#5fa8ff",
-    war: "#e0574f",
-    peace: "#8a8a8a",
-    neutral: "#4a4a4a",
-    wiped: "#262626",
+    mine: "#173677",
+    ally: "#42709f",
+    war: "#64282a",
+    peace: "#5c697d",
+    neutral: "#293343",
+    wiped: "#10151d",
 };
 
 // Neutral and knocked-out land, named on their own because they are also the fallbacks.

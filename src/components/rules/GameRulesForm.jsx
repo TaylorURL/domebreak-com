@@ -6,7 +6,7 @@ import {rangeFill} from "../../utils/formatting/FormatUtility.js";
 // One slider or toggle for each rule in the given mode ("sp" or "mp"). It keeps no state of its own, so the
 // New Game screen and the lobby can both use it with their own rules and onChange.
 const RULE_LABEL = "text-[13px] font-medium text-text";
-const RULE_HELP = "text-[11.5px] leading-snug text-faint";
+const RULE_HELP = "text-[12px] leading-snug text-faint";
 
 export default function GameRulesForm({mode, rules, onChange, readOnly = false, className}) {
     const active = normalizeRules(rules);
@@ -44,7 +44,7 @@ export default function GameRulesForm({mode, rules, onChange, readOnly = false, 
                 <button
                     type="button"
                     onClick={reset}
-                    className="self-start text-[11px] font-medium text-dim border border-line-2 rounded-none px-2 py-1 transition-colors duration-[var(--dur-fast)] hover:text-text hover:border-text"
+                    className="self-start text-[12px] font-medium text-dim border border-line-2 rounded px-2 py-1 transition-colors duration-[var(--dur-fast)] hover:text-text hover:border-text"
                 >
                     Reset to Defaults
                 </button>

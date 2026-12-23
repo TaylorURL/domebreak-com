@@ -1,9 +1,8 @@
-// The bottom stops above the event log so they never overlap. The background is solid so
-// map labels don't show through the rows.
+// Slides out beside the dock and stops above the command deck, so neither is ever covered.
 export default function Drawer({label, children}) {
     return (
         <aside
-            className="absolute left-[72px] top-[52px] bottom-[128px] z-6 w-[392px] flex flex-col bg-panel-solid border-r border-b border-line pointer-events-auto motion-safe:animate-[dbRailIn_220ms_var(--ease-drawer)]"
+            className="db-hud-panel absolute right-[88px] top-[72px] bottom-[196px] z-6 w-[392px] max-[1359px]:w-[356px] flex flex-col overflow-hidden pointer-events-auto motion-safe:animate-[dbSlideIn_220ms_var(--ease-drawer)]"
             aria-label={label}
         >
             {children}

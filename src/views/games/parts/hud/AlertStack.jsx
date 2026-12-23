@@ -1,16 +1,19 @@
 import {useEffect, useRef, useState} from "react";
-import {atWar, leadershipStatus} from "../../../../models/worlds/World.js";
+import {atWar, leadershipStatus, unitLabel} from "../../../../models/worlds/World.js";
 import {DIPLOMACY} from "../../../../constants/games/GameConstants.js";
 import Flag from "../../../../components/icons/Flag.jsx";
 import Icon from "../../../../components/icons/Icon.jsx";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 import {button} from "../../../../constants/styles/VariantConstants.js";
+import {inboundMissiles} from "../../../../utils/alerts/InboundMissileUtility.js";
 import {plural} from "../../../../utils/formatting/FormatUtility.js";
 
 // How long the end-of-grace card stays up before it retires itself.
 const GRACE_END_MS = 6000;
 // The stack never grows past three cards; anything further down waits.
 const MAX_CARDS = 3;
+// With missiles on the way in, the map under the stack matters more.
+const MAX_UNDER_FIRE = 2;
 
 // hh:mm:ss countdown, fixed width so the seconds tick without the label moving.
 function formatHms(sec) {
@@ -18,6 +21,9 @@ function formatHms(sec) {
     const pad = (n) => String(n).padStart(2, "0");
     return `${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
 }
+
+// Seconds to impact as m:ss.
+const formatEta = (sec) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
 
 // "Brazil, Mexico and Spain" — the enemy roll, capped so a twelve-power war
 // still reads in one line.
@@ -31,24 +37,27 @@ function nameList(names) {
 
 // The button is blue only when it's the suggested move on a non-danger alert and can be
 // done now. Otherwise it's an outline button.
-function Alert({tone, icon, title, body, action, onDismiss, dismissLabel}) {
+function Alert({tone, icon, title, body, action, onDismiss, dismissLabel, live}) {
     return (
         <div
-            className="relative flex items-center gap-[14px] pl-[18px] pr-[14px] py-3 bg-panel border border-line backdrop-blur-[10px] pointer-events-auto motion-safe:animate-[dbPop_200ms_var(--ease-out)]"
+            className={cn(
+                "relative flex items-center gap-3 pl-4 pr-3 py-[10px] db-cut border pointer-events-auto motion-safe:animate-[dbPop_200ms_var(--ease-out)]",
+                live ? "bg-[#2a1316] border-red" : "bg-panel border-line",
+            )}
             role={tone === "danger" ? "alert" : "status"}
-            aria-live={tone === "danger" ? "assertive" : "polite"}
+            aria-live={live ? "off" : tone === "danger" ? "assertive" : "polite"}
         >
             <i
                 className={cn(
-                    "absolute -left-px -top-px -bottom-px w-[3px]",
+                    "absolute -left-px -top-px -bottom-px w-[5px] rounded-l",
                     tone === "danger" ? "bg-red" : "bg-accent",
                 )}
                 aria-hidden="true"
             />
             <Icon name={icon} size={24} className={cn("flex-none", tone === "danger" ? "text-red" : "text-text")} />
             <div className="flex-1 min-w-0">
-                <b className="block text-[13.5px] font-semibold leading-tight">{title}</b>
-                <span className="block mt-px text-[12.5px] leading-snug text-dim">{body}</span>
+                <b className="block font-display text-[16px] font-semibold leading-tight">{title}</b>
+                <span className="block mt-px text-[13px] leading-snug text-dim">{body}</span>
             </div>
             {action}
             <button
@@ -64,8 +73,10 @@ function Alert({tone, icon, title, body, action, onDismiss, dismissLabel}) {
     );
 }
 
+const targetName = (t) => t.name || unitLabel(t.type);
+
 // A card leaves when its problem ends or the player dismisses it.
-export default function AlertStack({world, api, mySlot, onOpenPanel, onOpenCountry, flash}) {
+export default function AlertStack({world, api, mySlot, onOpenPanel, onOpenCountry, onShow, flash, max = MAX_CARDS}) {
     const [dismissed, setDismissed] = useState({});
     const drop = (key) => setDismissed((d) => ({...d, [key]: true}));
 
@@ -99,6 +110,44 @@ export default function AlertStack({world, api, mySlot, onOpenPanel, onOpenCount
     };
 
     const cards = [];
+
+    // Missiles on their way in, with what they will hit and when. Dismissed until the sky is clear again.
+    const inbound = inboundMissiles(world, mySlot);
+    const clear = !inbound.length;
+    useEffect(() => {
+        if (clear) setDismissed((d) => (d.inbound ? {...d, inbound: false} : d));
+    }, [clear]);
+    if (!clear && !dismissed.inbound) {
+        const first = inbound[0].target;
+        const named = [...new Map(inbound.map((m) => [m.target.id, m])).values()].slice(0, 3);
+        cards.push(
+            <Alert
+                key="inbound"
+                tone="danger"
+                live
+                icon="alert"
+                title={`${inbound.length} ${plural(inbound.length, "missile")} inbound`}
+                body={named.map((m, i) => (
+                    <span key={m.target.id} className="whitespace-nowrap">
+                        {i > 0 && " · "}
+                        {targetName(m.target)}{" "}
+                        <span className="font-mono font-semibold text-text">{formatEta(m.eta)}</span>
+                    </span>
+                ))}
+                action={
+                    <button
+                        type="button"
+                        className={cn(button(), "flex-none h-7 px-[10px] text-[12px]")}
+                        onClick={() => onShow?.(first)}
+                    >
+                        Show Target
+                    </button>
+                }
+                dismissLabel="Dismiss the inbound alert"
+                onDismiss={() => drop("inbound")}
+            />,
+        );
+    }
 
     // War. Keyed on the enemy roll, so a fresh declaration raises the card again
     // after the last one was dismissed.
@@ -247,11 +296,10 @@ export default function AlertStack({world, api, mySlot, onOpenPanel, onOpenCount
     }
 
     if (!cards.length || !me) return null;
-    // GameView owns the lane this sits in — a column over the map, clear of the
-    // dock, the drawer and the objective tracker — so the stack only sizes itself.
+    // GameView owns the lane this sits in, so the stack only sizes itself.
     return (
-        <div className="flex flex-col gap-2 w-[560px] max-w-full" aria-label="Alerts">
-            {cards.slice(0, MAX_CARDS)}
+        <div className="flex flex-col gap-2 w-full max-w-[540px]" aria-label="Alerts">
+            {cards.slice(0, clear ? max : Math.min(max, MAX_UNDER_FIRE))}
         </div>
     );
 }

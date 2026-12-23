@@ -1,17 +1,16 @@
-/* Black and white with one blue accent; other colors only where they mean something.
+/* Solid blue-black panels over a black sea, one blue accent; other colors only where they mean something.
    Reduced motion is turned off twice: by media query and by the in-game data-reduce-motion. */
 
 @import "tailwindcss";
 
 /* Fonts are bundled because the desktop build runs offline. Only Latin and only
    the weights in use. */
-@import "@fontsource/inter/latin-400.css";
-@import "@fontsource/inter/latin-500.css";
-@import "@fontsource/inter/latin-600.css";
-@import "@fontsource/inter/latin-700.css";
-@import "@fontsource/jetbrains-mono/latin-500.css";
-@import "@fontsource/jetbrains-mono/latin-600.css";
-@import "@fontsource/jetbrains-mono/latin-700.css";
+@import "@fontsource/saira/latin-600.css";
+@import "@fontsource/saira/latin-700.css";
+@import "@fontsource/saira-semi-condensed/latin-400.css";
+@import "@fontsource/saira-semi-condensed/latin-500.css";
+@import "@fontsource/saira-semi-condensed/latin-600.css";
+@import "@fontsource/saira-semi-condensed/latin-700.css";
 
 /* One file per region of the UI. Each carries its own @layer vfx wrapper and
    reads the tokens, utilities and keyframes below. */
@@ -37,6 +36,7 @@
         background: var(--bg);
         color: var(--text);
         font-family: var(--sans);
+        font-size: 14px;
         -webkit-font-smoothing: antialiased;
         overflow: hidden;
         /* Native-app feel: no text selection, no image drag-ghosts, no scroll
@@ -85,45 +85,50 @@
 /* Design tokens. Every var(--x) in the styles and in inline styles set from JS reads
    from here. */
 :root {
-    --bg: #000000;
-    --bg-2: #0a0a0a;
-    --panel: rgba(6, 6, 6, 0.9);
-    --panel-2: rgba(8, 8, 8, 0.96);
-    --panel-solid: #080808;
-    --sunk: #000000;
-    --line: rgba(255, 255, 255, 0.12);
-    --line-2: rgba(255, 255, 255, 0.24);
-    --line-soft: rgba(255, 255, 255, 0.08);
-    --hair: rgba(255, 255, 255, 0.07);
-    --text: #f4f4f4;
-    --dim: #a3a3a3;
-    --faint: #5e5e5e;
+    --bg: #04070c;
+    --bg-2: #0c0f14;
+    --panel: #0c0f14;
+    --panel-2: #0c0f14;
+    --panel-solid: #0c0f14;
+    --raise: #151b25;
+    --raise-2: #1d2532;
+    --sunk: #06080c;
+    --line: #232c3a;
+    --line-2: #3a475b;
+    --line-soft: #1a212c;
+    --hair: #1a212c;
+    --text: #f3f6fb;
+    --dim: #b0bac9;
+    --faint: #8691a3;
     /* Two blues: --accent for lines and text on black, and the darker --accent-fill for
        filled buttons, since white text only meets AA contrast on that one. */
     --accent: #3d76ff;
-    --accent-hi: #4f86ff;
+    --accent-hi: #7ba2ff;
     --accent-fill: #2b64f0;
     --accent-fill-hi: #2054d8;
     --accent-ink: #ffffff;
-    --accent-soft: rgba(61, 118, 255, 0.14);
-    --accent-line: rgba(61, 118, 255, 0.5);
+    --accent-soft: #13234a;
+    --accent-line: #2f55b0;
     /* --cyan is only for interceptors and radar rings; --ally is only for allies
        on the map. */
-    --blue: #9a9a9a;
+    --blue: #8691a3;
     --cyan: #9ecbff;
     --red: #e0574f;
     --ally: #5fa8ff;
     --good: #5fe39a;
     --danger: #e0574f;
-    --radius: 0px;
-    --radius-sm: 0px;
-    --radius-lg: 0px;
-    --shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.66);
-    --shadow-sm: 0 10px 26px -12px rgba(0, 0, 0, 0.6);
-    --btn-bg: #0f0f0f;
-    --btn-bg-2: #0a0a0a;
-    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
-    --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --radius: 4px;
+    --radius-sm: 2px;
+    --radius-lg: 4px;
+    /* The one cut corner a card or a panel has. */
+    --cut: 14px;
+    --shadow: 0 6px 0 rgba(0, 0, 0, 0.35);
+    --shadow-sm: 0 3px 0 rgba(0, 0, 0, 0.35);
+    --btn-bg: #151b25;
+    --btn-bg-2: #0c0f14;
+    --display: "Saira", "Saira Semi Condensed", system-ui, sans-serif;
+    --mono: "Saira Semi Condensed", system-ui, sans-serif;
+    --sans: "Saira Semi Condensed", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     /* Three speeds, so a hover, a state change and an entrance are not timed by
        hand at each call site. --dur-fast is the one a pointer feels. */
     --dur-fast: 120ms;
@@ -142,6 +147,8 @@
     --color-panel: var(--panel);
     --color-panel-2: var(--panel-2);
     --color-panel-solid: var(--panel-solid);
+    --color-raise: var(--raise);
+    --color-raise-2: var(--raise-2);
     --color-sunk: var(--sunk);
     --color-line: var(--line);
     --color-line-2: var(--line-2);
@@ -166,6 +173,7 @@
     --color-btn-bg: var(--btn-bg);
     --color-btn-bg-2: var(--btn-bg-2);
 
+    --font-display: var(--display);
     --font-mono: var(--mono);
     --font-sans: var(--sans);
 
@@ -186,9 +194,10 @@
     /* Status light. Tone classes only set the color. Only "live" blinks, so a
        blinking light always means something is happening. */
     .db-led {
-        width: 6px;
-        height: 6px;
+        width: 8px;
+        height: 8px;
         flex-shrink: 0;
+        border-radius: 1px;
         background: currentColor;
     }
 
@@ -233,19 +242,32 @@
         background: repeating-linear-gradient(90deg, transparent 0 6px, var(--db-seg-gap, var(--sunk)) 6px 8px);
     }
 
-    /* Every panel and menu: dark glass over the map. Use .db-hud-solid in hud.css
-       for a solid one. */
+    /* Figures share one width, so a number that ticks never shifts its row. */
+    .font-mono {
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* A solid card with 4px corners and the top right one cut off. */
+    .db-cut {
+        border-radius: var(--radius);
+        border-top-right-radius: var(--cut);
+        corner-top-right-shape: bevel;
+    }
+
+    /* Every panel and menu: a solid plate over the map. */
     .db-hud-panel {
         background: var(--panel);
         border: 1px solid var(--line);
-        backdrop-filter: blur(10px);
+        border-radius: var(--radius);
+        border-top-right-radius: var(--cut);
+        corner-top-right-shape: bevel;
     }
 
-    /* The panel's header strip: the title in Inter over a hairline that
-       separates it from the readout below. */
+    /* The panel's header strip: the title over a hairline that separates it from
+       the readout below. */
     .db-hud-panel > header {
-        font-family: var(--sans);
-        font-size: 13px;
+        font-family: var(--display);
+        font-size: 14px;
         font-weight: 600;
         color: var(--text);
         border-bottom: 1px solid var(--hair);
@@ -291,4 +313,9 @@
             opacity: 0.28;
         }
     }
+}
+
+/* MapLibre sets its own font on everything inside the map. Doubled so it wins over that stylesheet. */
+.maplibregl-map.maplibregl-map {
+    font-family: inherit;
 }

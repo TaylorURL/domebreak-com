@@ -8,7 +8,7 @@ import {plural} from "../../utils/formatting/FormatUtility.js";
 // The "You" seat on the nation you will command: the accent's fill step, the
 // one blue that carries white ink.
 const YOU_TAG =
-    "flex-none min-w-[34px] text-center text-[10.5px] font-semibold px-2 py-[3px] rounded-none border border-accent-fill bg-accent-fill text-accent-ink";
+    "flex-none min-w-[34px] text-center text-[12px] font-semibold px-2 py-[3px] rounded border border-accent-fill bg-accent-fill text-accent-ink";
 
 // How many cities a nation holds, said in words: the figure in mono and the
 // noun it counts in faint beside it, so a bare number never stands alone.
@@ -43,15 +43,14 @@ export default function NewGameView({data, onStart, onBack, settings}) {
     const sel = data?.countries.find((c) => c.iso === iso);
     const countryRow = (active) =>
         cn(
-            "flex items-center gap-2.5 px-2.5 py-2 rounded-none border text-left text-text transition-colors duration-[var(--dur-fast)]",
+            "flex items-center gap-2.5 px-2.5 py-2 rounded border text-left text-text transition-colors duration-[var(--dur-fast)]",
             active
                 ? "border-accent bg-accent-soft"
                 : "border-transparent bg-transparent hover:border-line hover:bg-[rgba(255,255,255,0.04)]",
         );
     return (
-        <div className="absolute inset-0 z-10 grid place-items-center overflow-auto p-6">
-            <div className="absolute inset-0 -z-1 bg-[radial-gradient(ellipse_130%_95%_at_50%_42%,transparent_45%,rgba(0,0,0,0.85)_100%)]" />
-            <div className={cn(card(), "db-newgame w-[min(460px,94vw)] text-left max-h-[90vh] overflow-auto")}>
+        <div className="absolute inset-0 z-10 grid items-center justify-items-start overflow-auto p-6 pl-10">
+            <div className={cn(card(), "db-newgame w-[min(440px,94vw)] text-left max-h-[90vh] overflow-auto")}>
                 <div className="db-card-head">
                     <div className={menuTitle({sm: true})}>New Game</div>
                 </div>
@@ -147,7 +146,7 @@ export default function NewGameView({data, onStart, onBack, settings}) {
                     </div>
                 )}
                 {sel && (
-                    <p className="mt-3.5 text-[11px] text-dim">
+                    <p className="mt-3.5 text-[12px] text-dim">
                         Every rival power is a live AI, at{" "}
                         <span className="font-mono tabular-nums">{settings?.speed ?? 1}&times;</span> speed on the{" "}
                         {(settings?.globe ?? true) ? "globe" : "flat"} view.

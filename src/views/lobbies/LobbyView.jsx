@@ -337,31 +337,31 @@ export default function LobbyView({lobbyId, me, connecting, onLaunch, onLeft, da
                 />
             </div>
             <div
-                className="absolute inset-0 z-[1] pointer-events-none bg-[radial-gradient(ellipse_120%_100%_at_66%_46%,transparent_46%,rgba(0,0,0,0.5)_82%,rgba(0,0,0,0.8)_100%)]"
+                className="absolute inset-0 z-[1] pointer-events-none bg-[radial-gradient(ellipse_120%_100%_at_66%_46%,transparent_46%,rgba(4,7,12,0.35)_84%,rgba(4,7,12,0.6)_100%)]"
                 aria-hidden="true"
             />
 
             <aside
-                className="absolute top-0 left-0 bottom-0 z-[2] w-96 max-w-[84vw] flex flex-col pt-[46px] pr-[46px] pb-[22px] pl-10 text-left pointer-events-none animate-[dbRailIn_520ms_var(--ease-out-db)_both] motion-reduce:animate-none
-                before:content-[''] before:absolute before:inset-0 before:-z-1 before:bg-[linear-gradient(90deg,rgba(0,0,0,0.88)_0%,rgba(0,0,0,0.64)_52%,rgba(0,0,0,0)_100%)] before:backdrop-blur-[9px] before:[mask-image:linear-gradient(90deg,#000_58%,transparent_100%)]"
+                className="absolute top-0 left-0 bottom-0 z-[2] w-[404px] max-w-[84vw] flex flex-col pt-[46px] pr-[46px] pb-[22px] pl-10 text-left pointer-events-none animate-[dbRailIn_520ms_var(--ease-out-db)_both] motion-reduce:animate-none
+                before:content-[''] before:absolute before:inset-0 before:-z-1 before:bg-[linear-gradient(90deg,rgba(0,0,0,0.88)_0%,rgba(0,0,0,0.64)_52%,rgba(0,0,0,0)_100%)] before:[mask-image:linear-gradient(90deg,#000_58%,transparent_100%)]"
             >
-                <div className="mb-[34px]">
-                    <div className="flex items-center gap-2 mb-4 text-[11px] font-medium text-faint">
+                <div className="mb-6">
+                    <div className="flex items-center gap-2 mb-4 text-[12px] font-medium text-faint">
                         <span className="db-led db-led-warn" />
                         Matchmaking
                     </div>
-                    <h1 className="font-semibold text-[46px] tracking-[0.08em] leading-[44px] text-dim">
+                    <h1 className="font-display font-bold text-[60px] tracking-[0.02em] leading-[52px] text-text">
                         WAR
-                        <span className="block text-text">ROOM</span>
+                        <span className="block text-accent-hi">ROOM</span>
                     </h1>
-                    <p className="text-dim text-[13px] mt-3 mb-0">
+                    <p className="text-text text-[16px] mt-3 mb-0">
                         <span className="font-mono tabular-nums">{humans}</span> commander
                         {humans !== 1 ? "s" : ""} in the war room
                     </p>
                 </div>
 
                 <div className="pointer-events-none flex flex-col gap-[5px] mb-4">
-                    <span className="text-[11px] font-medium text-faint">Your Nation</span>
+                    <span className="text-[12px] font-medium text-faint">Your Nation</span>
                     <span
                         className={cn(
                             "flex items-center gap-[9px] text-[19px] font-semibold text-text [&_.db-flag]:w-[26px] [&_img]:w-[26px]",
@@ -408,7 +408,7 @@ export default function LobbyView({lobbyId, me, connecting, onLaunch, onLeft, da
                                 </span>
                                 <span
                                     className={cn(
-                                        "inline-flex items-center gap-1 text-[11px] font-medium shrink-0",
+                                        "inline-flex items-center gap-1 text-[12px] font-medium shrink-0",
                                         r ? "text-text" : "text-faint",
                                     )}
                                 >
@@ -423,7 +423,7 @@ export default function LobbyView({lobbyId, me, connecting, onLaunch, onLeft, da
                 {/* Ready tally + your-ready state + live activity feed. */}
                 <div className="pointer-events-none mb-3 flex flex-col gap-2">
                     <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-medium text-faint">Ready</span>
+                        <span className="text-[12px] font-medium text-faint">Ready</span>
                         <span className={cn("font-mono tabular-nums text-[12px]", allReady ? "text-text" : "text-dim")}>
                             {readyCount} / {members.length}
                         </span>
@@ -444,7 +444,7 @@ export default function LobbyView({lobbyId, me, connecting, onLaunch, onLeft, da
                     </div>
                     <span
                         className={cn(
-                            "self-start inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-1 border transition-colors duration-[var(--dur-fast)]",
+                            "self-start inline-flex items-center gap-1.5 text-[12px] font-medium px-2 py-1 border transition-colors duration-[var(--dur-fast)]",
                             ready ? "text-text border-accent bg-accent-soft" : "text-faint border-line",
                         )}
                     >
@@ -460,7 +460,7 @@ export default function LobbyView({lobbyId, me, connecting, onLaunch, onLeft, da
                     </span>
                     {feed.length > 0 && (
                         <div
-                            className="db-scroll max-h-[84px] overflow-y-auto flex flex-col gap-[2px] font-mono text-[11px] text-faint pr-1"
+                            className="db-scroll max-h-[84px] overflow-y-auto flex flex-col gap-[2px] font-mono text-[12px] text-faint pr-1"
                             aria-live="polite"
                             aria-label="Lobby activity"
                         >
@@ -485,7 +485,7 @@ export default function LobbyView({lobbyId, me, connecting, onLaunch, onLeft, da
                         aria-controls="db-lobby-rules"
                     >
                         <span className="flex flex-col">
-                            <span className="text-[11px] font-medium text-faint">Game Rules</span>
+                            <span className="text-[12px] font-medium text-faint">Game Rules</span>
                             <span className="text-[12px] text-dim">
                                 {rules.activeCount} nations · {rules.startPoints} pts ·{" "}
                                 {Math.round(rules.dominationPopFrac * 100)}% dom · {rules.playerGraceSec}s grace
@@ -503,7 +503,7 @@ export default function LobbyView({lobbyId, me, connecting, onLaunch, onLeft, da
                             className="db-card-scroll max-h-[46vh] overflow-y-auto border border-line bg-bg-2 p-3"
                         >
                             <GameRulesForm mode="mp" rules={rules} onChange={onRulesChange} />
-                            <p className="mt-2 text-[11px] text-faint">Shared with the whole war room.</p>
+                            <p className="mt-2 text-[12px] text-faint">Shared with the whole war room.</p>
                         </div>
                     )}
                     <button

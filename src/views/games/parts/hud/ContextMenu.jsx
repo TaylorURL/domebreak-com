@@ -43,9 +43,8 @@ export default function ContextMenu({x, y, title, items, onClose}) {
                     onClose();
                 }}
             />
-            {/* The shadow is on this wrapper so drop-shadow follows the panel's outline. */}
             <div
-                className="db-hud-lift fixed z-41"
+                className="fixed z-41"
                 style={{
                     left: Math.min(x, window.innerWidth - 210),
                     top: Math.min(y, window.innerHeight - 40 - items.length * 34),
@@ -59,7 +58,7 @@ export default function ContextMenu({x, y, title, items, onClose}) {
                     onKeyDown={onKeyDown}
                 >
                     {title && (
-                        <div className="px-[9px] pt-[6px] pb-[7px] mb-1 border-b border-hair text-[11px] font-medium text-faint whitespace-nowrap overflow-hidden text-ellipsis">
+                        <div className="px-[9px] pt-[6px] pb-[7px] mb-1 border-b border-hair text-[12px] font-medium text-faint whitespace-nowrap overflow-hidden text-ellipsis">
                             {title}
                         </div>
                     )}
@@ -84,7 +83,7 @@ export default function ContextMenu({x, y, title, items, onClose}) {
                             >
                                 {it.label}
                                 {it.sub && (
-                                    <span className="font-mono tabular-nums text-[11px] text-dim">{it.sub}</span>
+                                    <span className="font-mono tabular-nums text-[12px] text-dim">{it.sub}</span>
                                 )}
                             </button>
                         ),

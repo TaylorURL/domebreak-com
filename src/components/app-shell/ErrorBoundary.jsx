@@ -29,7 +29,7 @@ export default class ErrorBoundary extends Component {
                     <p className="text-dim text-[13px] mb-4">
                         The match view hit a render error. Full details are in the console.
                     </p>
-                    <pre className="text-left text-[11px] text-faint bg-sunk border border-line p-3 overflow-auto max-h-[220px] whitespace-pre-wrap font-mono">
+                    <pre className="text-left text-[12px] text-faint bg-sunk border border-line p-3 overflow-auto max-h-[220px] whitespace-pre-wrap font-mono">
                         {String(this.state.error?.stack || this.state.error?.message || this.state.error)}
                     </pre>
                     {this.props.onReset && (

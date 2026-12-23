@@ -10,7 +10,7 @@ export const HUD_PANELS = [
     {id: "tracker", label: "Objective Tracker"},
     {id: "deck", label: "Command Deck"},
     {id: "log", label: "Event Log"},
-    {id: "layers", label: "Layer Toggles"},
+    {id: "layers", label: "Globe and Layers"},
     // Match chat is saved for everyone, but the layout menu lists it only in
     // multiplayer (see HUDLayoutMenu's `panels` prop).
     {id: "comms", label: "Comms", online: true},
@@ -41,9 +41,10 @@ export function normalizePanel(p) {
     };
 }
 
-// Every known panel is always present and in-bounds after load. Corrupt or
+// The key carries a version: offsets are measured from where a panel docks, so a layout saved against other
+// docking spots must not be read back. Every known panel is always present and in-bounds after load. Corrupt or
 // missing blobs fall back to defaults automatically.
-const store = createPersistedStore("domebreak.hudLayout", DEFAULT_HUD_LAYOUT, {
+const store = createPersistedStore("domebreak.hudLayout.v2", DEFAULT_HUD_LAYOUT, {
     normalize: (saved) => {
         const out = {};
         for (const p of HUD_PANELS) out[p.id] = normalizePanel(saved?.[p.id]);

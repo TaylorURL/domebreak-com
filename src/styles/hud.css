@@ -42,16 +42,10 @@
         background-clip: padding-box;
     }
 
-    /* These menus sit right on the map, so they get a solid background instead of glass.
-       A Tailwind bg-* class can't do it, because .db-hud-panel's rule wins. */
+    /* These menus sit right on the map. A Tailwind bg-* class can't color them, because
+       .db-hud-panel's rule wins. */
     .db-hud-panel.db-hud-solid {
         background: var(--panel-solid);
-    }
-
-    /* A floating popover's lift goes on a wrapper rather than on the panel, so a
-       panel that clips its own content keeps its shadow. */
-    .db-hud-lift {
-        filter: drop-shadow(0 16px 32px rgba(0, 0, 0, 0.6));
     }
 
     /* HUDTooltip.jsx fades in rather than blinking on. It is placed with top and left
@@ -68,6 +62,19 @@
 
     [data-reduce-motion="true"] .db-tip {
         animation: none;
+    }
+
+    /* Country names share the map's container; unit marks and blasts sit over them. */
+    .maplibregl-canvas-container > .maplibregl-marker {
+        z-index: 1;
+    }
+
+    /* A drawer or a selection card comes in from the right edge. */
+    @keyframes dbSlideIn {
+        from {
+            opacity: 0;
+            transform: translateX(24px);
+        }
     }
 
     @keyframes dbDropInY {
