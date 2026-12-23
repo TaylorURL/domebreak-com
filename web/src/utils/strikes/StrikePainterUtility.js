@@ -1,7 +1,9 @@
-import {CHART, CHART_FONT, CHART_LABEL_FONT} from "../../constants/charts/ChartStyleConstants.js";
+import {CHART, CHART_FONT, CHART_LABEL_FONT, TRACK, TRACK_BANDS} from "../../constants/charts/ChartStyleConstants.js";
 import {STEP_RINGS} from "../../constants/strikes/StrikeStepConstants.js";
 import {TARGET} from "../../constants/strikes/StrikeSiteConstants.js";
 import {UNITS} from "@game/constants/units/UnitConstants.js";
+import {WARHEADS} from "@game/constants/warheads/WarheadConstants.js";
+import {missileSprite} from "@game/services/maps/MissileSpriteService.js";
 import {geoDest} from "@game/utils/geo/GeodesicUtility.js";
 import {azimuthal} from "../charts/AzimuthalUtility.js";
 import {STRIKE, countdownText} from "./StrikeTimelineUtility.js";
@@ -17,6 +19,8 @@ const RING_LABEL_AT = 0.98;
 const BALLISTIC_KPS = UNITS.silo.speed;
 
 const NAME_FONT = `600 13px ${CHART_LABEL_FONT}`;
+// How wide a unit mark is drawn, its outline included.
+const MARK_SIZE = 34;
 // How plainly a reach must show before the points are named, from 0 to 1.
 const NAMED_REACH = 0.35;
 
@@ -32,8 +36,8 @@ const NAMES = {
 };
 const LABEL_SIDE = {"ICBM 1": -1, "ICBM 2": 1, "HYP 3": -1};
 
-/** Turns the chart file into paths a canvas can draw at any zoom. */
-export function compileChart(data) {
+/** Turns the chart file into paths a canvas can draw at any zoom, with the unit marks to stamp on them. */
+export function compileChart(data, marks) {
     const path = (d) => new Path2D(d);
     return {
         home: path(data.fills.home),
@@ -45,7 +49,7 @@ export function compileChart(data) {
         states: path(data.states),
         contours: data.contours.map(path),
         dots: data.dots,
-        icons: Object.fromEntries(Object.entries(data.icons).map(([name, d]) => [name, path(d)])),
+        marks,
         graticule: graticule(),
     };
 }
@@ -269,8 +273,8 @@ export function paintStrike(ctx, chart, camera, frame, time, rings) {
     // choose first, and one with no free place is left out.
     const names = [];
     const taken = frame.blocks.map(([x, y, w, h]) => [x - 4, y - 4, x + w + 4, y + h + 4]);
-    const name = (words, places, {color = CHART.text, font = NAME_FONT, plate = true, rank = 1, onPlace} = {}) =>
-        names.push({words, places, color, font, plate, rank, onPlace});
+    const name = (words, places, {color = CHART.text, font = NAME_FONT, plate = true, edge, rank = 1, onPlace} = {}) =>
+        names.push({words, places, color, font, plate, edge, rank, onPlace});
     const beside = (x, y, side, gap) => [
         [x + side * gap, y, side],
         [x - side * gap, y, -side],
@@ -284,7 +288,7 @@ export function paintStrike(ctx, chart, camera, frame, time, rings) {
         ctx.textBaseline = "middle";
         ctx.textAlign = "left";
         const top = frame.edgeLabels ? 22 : 2;
-        for (const {words, places, color, font, plate, onPlace} of names.sort((a, b) => b.rank - a.rank)) {
+        for (const {words, places, color, font, plate, edge, onPlace} of names.sort((a, b) => b.rank - a.rank)) {
             ctx.font = font;
             const wide = ctx.measureText(words).width;
             for (const [x, y, side] of places) {
@@ -298,6 +302,15 @@ export function paintStrike(ctx, chart, camera, frame, time, rings) {
                 if (plate) {
                     ctx.fillStyle = CHART.plate;
                     ctx.fillRect(box[0], box[1], wide + 10, 18);
+                } else {
+                    ctx.strokeStyle = CHART.sea;
+                    ctx.lineWidth = 4;
+                    ctx.lineJoin = "round";
+                    ctx.strokeText(words, left, y + 0.5);
+                }
+                if (edge) {
+                    ctx.fillStyle = edge;
+                    ctx.fillRect(box[0], box[1], 2, 18);
                 }
                 ctx.fillStyle = color;
                 ctx.fillText(words, left, y + 0.5);
@@ -374,9 +387,8 @@ export function paintStrike(ctx, chart, camera, frame, time, rings) {
         ctx.globalAlpha = 1;
     }
 
-    const marker = (icon, [x, y], shape, color, label, side = 1) => {
-        const half = shape === "space" ? 15 : 13;
-        const reach = shape === "space" ? half + 3 : half;
+    const marker = (type, side, [x, y], label, facing = 1) => {
+        const reach = type === "reconsat" ? 16 : 14;
         // It fades out before the edge of the chart, or anything lying over the chart, can cut it in half.
         const clear = Math.min(
             x - reach,
@@ -387,33 +399,10 @@ export function paintStrike(ctx, chart, camera, frame, time, rings) {
         );
         if (clear <= 0) return;
         ctx.globalAlpha = Math.min(1, clear / 6);
-        ctx.fillStyle = CHART.plate;
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        if (shape === "space") {
-            ctx.moveTo(x, y - half - 3);
-            ctx.lineTo(x + half + 3, y);
-            ctx.lineTo(x, y + half + 3);
-            ctx.lineTo(x - half - 3, y);
-            ctx.closePath();
-        } else ctx.rect(x - half, y - half, half * 2, half * 2);
-        ctx.fill();
-        ctx.stroke();
-        if (shape === "structure") {
-            ctx.fillStyle = color;
-            ctx.fillRect(x - half, y + half - 1, half * 2, 3);
-        }
-        const size = shape === "space" ? 16 : 18;
-        ctx.save();
-        ctx.translate(x - size / 2, y - size / 2);
-        ctx.scale(size / 512, size / 512);
-        ctx.fillStyle = color;
-        ctx.fill(chart.icons[icon], "evenodd");
-        ctx.restore();
+        ctx.drawImage(chart.marks[`${type}|${side}`], x - MARK_SIZE / 2, y - MARK_SIZE / 2, MARK_SIZE, MARK_SIZE);
         ctx.globalAlpha = 1;
-        taken.push([x - reach, y - reach, x + reach, y + reach + 2]);
-        if (label) name(label, beside(x, y, side, reach + 9));
+        taken.push([x - reach, y - reach, x + reach, y + reach]);
+        if (label) name(label, beside(x, y, facing, reach + 9));
     };
     // From afar the batteries are only points, so their names stand in a list beside the circles, each on a line to its
     // own point.
@@ -467,20 +456,64 @@ export function paintStrike(ctx, chart, camera, frame, time, rings) {
         }
         ctx.globalAlpha = 1;
     };
-    const head = (x, y, angle, color) => {
+    const missile = (kind, side, x, y, angle) => {
         taken.push([x - 7, y - 7, x + 7, y + 7]);
+        const sprite = missileSprite(kind, side, TRACK[side].mark);
         ctx.save();
         ctx.translate(x, y);
-        ctx.rotate(angle);
-        ctx.fillStyle = color;
-        ctx.beginPath();
-        ctx.moveTo(9, 0);
-        ctx.lineTo(-5, 5);
-        ctx.lineTo(-2, 0);
-        ctx.lineTo(-5, -5);
-        ctx.closePath();
-        ctx.fill();
+        ctx.rotate(angle + Math.PI / 2);
+        ctx.drawImage(sprite.image, -sprite.width / 2, -sprite.height / 2, sprite.width, sprite.height);
         ctx.restore();
+    };
+    // A flown path, `points` from launch to nose: the smoke widens toward the tail while the bright core thins.
+    const trail = (points, side, wide, bands, alpha = 1) => {
+        const {core, smoke} = TRACK[side];
+        const last = points.length - 1;
+        ctx.lineCap = "round";
+        for (let band = 2; band >= 0; band -= 1) {
+            const start = Math.floor((last * (2 - band)) / 3);
+            const end = Math.ceil((last * (3 - band)) / 3);
+            ctx.beginPath();
+            for (let i = start; i <= end; i += 1) ctx[i === start ? "moveTo" : "lineTo"](...points[i]);
+            ctx.globalAlpha = bands.smoke[band] * alpha;
+            ctx.strokeStyle = smoke;
+            ctx.lineWidth = wide * TRACK_BANDS.smokeWidth[band];
+            ctx.stroke();
+            ctx.globalAlpha = bands.core[band] * alpha;
+            ctx.strokeStyle = core;
+            ctx.lineWidth = Math.max(0.5, wide * TRACK_BANDS.coreWidth[band]);
+            ctx.stroke();
+        }
+        ctx.lineCap = "butt";
+        ctx.globalAlpha = 1;
+    };
+    const ahead = (points, side) => {
+        ctx.globalAlpha = 0.72;
+        ctx.strokeStyle = TRACK[side].mark;
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        points.forEach((point, i) => ctx[i ? "lineTo" : "moveTo"](...point));
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.globalAlpha = 1;
+    };
+    // Where a missile will land: a ring with four ticks.
+    const aim = (x, y, side) => {
+        ctx.strokeStyle = TRACK[side].mark;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(x, y, 8, 0, TAU);
+        for (const [dx, dy] of [
+            [1, 0],
+            [-1, 0],
+            [0, 1],
+            [0, -1],
+        ]) {
+            ctx.moveTo(x + dx * 6, y + dy * 6);
+            ctx.lineTo(x + dx * 13, y + dy * 13);
+        }
+        ctx.stroke();
     };
 
     // Rounds. The chart is centered on the target, so every inbound track is a straight line to the middle.
@@ -491,25 +524,11 @@ export function paintStrike(ctx, chart, camera, frame, time, rings) {
         const from = at(round.km);
         const now = at([round.km[0] * (1 - f), round.km[1] * (1 - f)]);
         const over = time >= round.ended;
-        ctx.strokeStyle = CHART.red;
-        ctx.lineWidth = 2;
-        ctx.globalAlpha = over ? Math.max(0.22, 1 - (time - round.ended) / 6) : 1;
-        ctx.beginPath();
-        ctx.moveTo(...from);
-        ctx.lineTo(...now);
-        ctx.stroke();
-        if (!over) {
-            ctx.globalAlpha = 0.75;
-            ctx.lineWidth = 1.25;
-            ctx.setLineDash([5, 6]);
-            ctx.beginPath();
-            ctx.moveTo(...now);
-            ctx.lineTo(tx, ty);
-            ctx.stroke();
-            ctx.setLineDash([]);
-            inbound.push({round, now, angle: Math.atan2(ty - now[1], tx - now[0])});
-        }
-        ctx.globalAlpha = 1;
+        const flown = [0, 1, 2, 3].map((i) => [0, 1].map((axis) => mix(from[axis], now[axis], i / 3)));
+        const left = over ? Math.max(0.22, 1 - (time - round.ended) / 6) : 1;
+        if (!over) ahead([now, [tx, ty]], "hostile");
+        trail(flown, "hostile", WARHEADS[round.warhead].trailW, TRACK_BANDS.missile, left);
+        if (!over) inbound.push({round, now, angle: Math.atan2(ty - now[1], tx - now[0])});
     }
 
     // Interceptors.
@@ -518,19 +537,13 @@ export function paintStrike(ctx, chart, camera, frame, time, rings) {
         const age = time - shot.ended;
         if (age > 9) continue;
         const count = Math.min(shot.km.length, Math.max(2, Math.round((time - shot.fired) * 30)));
-        ctx.globalAlpha = age > 0 ? Math.max(0, 1 - age / 9) * 0.8 : 1;
-        ctx.strokeStyle = CHART.cyan;
-        ctx.lineWidth = 1.5;
-        trace(shot.km, count);
-        ctx.stroke();
+        const flown = shot.km.slice(0, count).map(at);
+        trail(flown, "int", 1.6, TRACK_BANDS.interceptor, age > 0 ? Math.max(0, 1 - age / 9) * 0.8 : 1);
         if (age < 0) {
-            const [x, y] = at(shot.km[count - 1]);
-            ctx.fillStyle = CHART.text;
-            ctx.beginPath();
-            ctx.arc(x, y, 2.75, 0, TAU);
-            ctx.fill();
+            const [x, y] = flown.at(-1);
+            const [bx, by] = flown.at(-2);
+            missile(shot.unit === "thaad" ? "heavydart" : "dart", "int", x, y, Math.atan2(y - by, x - bx));
         }
-        ctx.globalAlpha = 1;
     }
     for (const shot of SITES.shots) {
         const age = time - shot.ended;
@@ -561,30 +574,24 @@ export function paintStrike(ctx, chart, camera, frame, time, rings) {
         const now = [0, 1].map((axis) => mix(reply.points[whole][axis], reply.points[whole + 1][axis], spot - whole));
         const done = [...reply.points.slice(0, whole + 1), now];
         const rest = [now, ...reply.points.slice(whole + 1)];
-        ctx.strokeStyle = CHART.own;
-        ctx.lineWidth = 2;
-        trace(done);
-        ctx.stroke();
         if (f < 1) {
-            ctx.setLineDash([5, 6]);
-            ctx.lineWidth = 1.25;
-            trace(rest);
-            ctx.stroke();
-            ctx.setLineDash([]);
-        } else burst(...at(reply.points.at(-1)), time - reply.lands, CHART.own, 26);
+            ahead(rest.map(at), "own");
+            aim(...at(reply.points.at(-1)), "own");
+        }
+        trail(done.map(at), "own", WARHEADS[reply.warhead].trailW, TRACK_BANDS.missile);
+        if (f >= 1) burst(...at(reply.points.at(-1)), time - reply.lands, TRACK.own.mark, 26);
     }
 
     // The satellite, under the launch sites it passes over.
     if (rings.reconsat > 0.1)
-        marker("reconsat", at(project(...satellite)), "space", CHART.cyan, frame.siteLabels ? NAMES.reconsat : null);
+        marker("reconsat", "own", at(project(...satellite)), frame.siteLabels ? NAMES.reconsat : null);
 
     // Launch sites.
     for (const round of SITES.rounds)
         marker(
             round.unit,
+            "hostile",
             at(round.km),
-            "structure",
-            CHART.red,
             frame.siteLabels && (time < round.launched + 12 || detail) ? NAMES[round.unit] : null,
             LABEL_SIDE[round.id],
         );
@@ -593,16 +600,9 @@ export function paintStrike(ctx, chart, camera, frame, time, rings) {
     const active = (unit) =>
         STRIKE.shots.some((shot) => shot.unit === unit && time >= shot.fired && time < shot.ended + 1.5);
     if (detail) {
-        marker("radar", at(SITES.radar.at), "structure", CHART.cyan, NAMES.radar);
+        marker("radar", "own", at(SITES.radar.at), NAMES.radar);
         for (const battery of SITES.batteries)
-            marker(
-                battery.unit,
-                at(battery.km),
-                "ground",
-                active(battery.unit) ? CHART.text : CHART.cyan,
-                NAMES[battery.unit],
-                battery.km[0] < 0 ? -1 : 1,
-            );
+            marker(battery.unit, "own", at(battery.km), NAMES[battery.unit], battery.km[0] < 0 ? -1 : 1);
     } else {
         const points = SITES.batteries.map(({unit, km}) => [unit, km]);
         if (rings.radar > NAMED_REACH) points.push(["radar", SITES.radar.at]);
@@ -614,8 +614,7 @@ export function paintStrike(ctx, chart, camera, frame, time, rings) {
         namePoints();
     }
     // Up close it would sit on top of the radar.
-    if (time > reply.launched - 3 && !detail)
-        marker("silo", at(reply.points[0]), "structure", CHART.own, "Your Silo", 1);
+    if (time > reply.launched - 3 && !detail) marker("silo", "own", at(reply.points[0]), "Your Silo", 1);
 
     // The target.
     const hit = time >= 0;
@@ -629,21 +628,7 @@ export function paintStrike(ctx, chart, camera, frame, time, rings) {
     }
     ctx.fillStyle = hit ? CHART.red : CHART.text;
     ctx.fillRect(tx - 3.5, ty - 3.5, 7, 7);
-    if (!hit) {
-        ctx.strokeStyle = CHART.text;
-        ctx.lineWidth = 1.25;
-        ctx.beginPath();
-        for (const [dx, dy] of [
-            [1, 0],
-            [-1, 0],
-            [0, 1],
-            [0, -1],
-        ]) {
-            ctx.moveTo(tx + dx * 8, ty + dy * 8);
-            ctx.lineTo(tx + dx * 14, ty + dy * 14);
-        }
-        ctx.stroke();
-    }
+    if (inbound.length) aim(tx, ty, "hostile");
     name(
         hit ? `${TARGET.name} ${STRIKE.cityLeft}/${STRIKE.cityHp}` : TARGET.name,
         [
@@ -657,10 +642,10 @@ export function paintStrike(ctx, chart, camera, frame, time, rings) {
     const covered = ([x, y]) =>
         x < 0 || y < 0 || frame.blocks.some(([bx, by, w, h]) => x > bx && x < bx + w && y > by && y < by + h);
     for (const {round, now, angle} of inbound) {
-        head(...now, angle, CHART.red);
+        missile(round.warhead, "hostile", ...now, angle);
         if (covered(now)) continue;
         name(`${round.id}  ${countdownText(round.lands - time)}`, trailing(...now, LABEL_SIDE[round.id]), {
-            color: CHART.redText,
+            edge: TRACK.hostile.mark,
             font: `12px ${CHART_FONT}`,
             rank: 5,
         });
@@ -673,9 +658,9 @@ export function paintStrike(ctx, chart, camera, frame, time, rings) {
         const g = f * (reply.points.length - 1) - i;
         const x = mix(ax, bx, g);
         const y = mix(ay, by, g);
-        head(x, y, Math.atan2(by - ay, bx - ax), CHART.own);
+        missile(reply.warhead, "own", x, y, Math.atan2(by - ay, bx - ax));
         name(`REPLY  ${countdownText(reply.lands - time)}`, trailing(x, y, 1), {
-            color: "#b9ceff",
+            edge: TRACK.own.mark,
             font: `12px ${CHART_FONT}`,
             rank: 5,
         });

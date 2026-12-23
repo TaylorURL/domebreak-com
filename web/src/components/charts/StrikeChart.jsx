@@ -1,4 +1,6 @@
+import {shotUrl} from "../../utils/shots/ShotUtility.js";
 import {useEffect, useRef, useState} from "react";
+import {loadChartMarks} from "../../services/charts/ChartMarkService.js";
 import {HERO_STEP, STEPS} from "../../constants/strikes/StrikeStepConstants.js";
 import {
     compileChart,
@@ -160,7 +162,7 @@ export default function StrikeChart({clock, onFrame, onReady, className}) {
             try {
                 const response = await fetch(CHART_URL, {signal: controller.signal});
                 if (!response.ok) throw new Error(`The chart file answered ${response.status}.`);
-                const chart = compileChart(await response.json());
+                const chart = compileChart(...(await Promise.all([response.json(), loadChartMarks()])));
                 await Promise.race([
                     Promise.all([
                         document.fonts?.load('12px "Plex Mono"'),
@@ -186,9 +188,9 @@ export default function StrikeChart({clock, onFrame, onReady, className}) {
     return (
         <div className={cn("overflow-hidden bg-sea", className)}>
             <picture>
-                <source media={BESIDE} srcSet="/shots/strike-chart-wide.webp" />
+                <source media={BESIDE} srcSet={shotUrl("strike-chart-wide")} />
                 <img
-                    src="/shots/strike-chart-phone.webp"
+                    src={shotUrl("strike-chart-phone")}
                     width="780"
                     height="776"
                     alt="Chart of three missiles crossing the Arctic from Russia toward Denver, with interceptors rising to meet them"

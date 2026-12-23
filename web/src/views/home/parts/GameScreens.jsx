@@ -1,3 +1,4 @@
+import {shotUrl} from "../../../utils/shots/ShotUtility.js";
 import {useId, useRef, useState} from "react";
 import {container} from "../../../constants/styles/VariantConstants.js";
 import {cn} from "../../../utils/styles/ClassNameUtility.js";
@@ -7,25 +8,25 @@ const SCREENS = [
         id: "command-map",
         name: "Command Map",
         words: "Real countries, borders and cities, on a globe you can turn and zoom.",
-        alt: "The game's command map centered on North America",
+        alt: "The game's command map, with the United States in blue and a mark for every base, battery and ship",
     },
     {
         id: "radar-coverage",
         name: "Radar View",
         words: "Shade the map by radar coverage, defense range, standings or population.",
-        alt: "The game's map shaded by radar coverage over North America",
+        alt: "The game's radar view, with the reach of each radar shaded over the United States",
     },
     {
         id: "battle-plan",
         name: "Battle Plan",
         words: "Pick launchers and target nations, and see each flight path drawn on the map.",
-        alt: "The game's battle planning panel",
+        alt: "The game's planning panel, with dashed flight paths from launchers in the United States to targets in Canada",
     },
     {
         id: "wartime-command",
         name: "War And Budget",
         words: "Your economy pays for every silo and battery. Fighting more than one war at once lowers stability at home.",
-        alt: "The game at war, with a missile inbound and the nation's budget along the top",
+        alt: "The game at war, with missiles crossing the map, the nation's budget on the left and a timeline of what lands next",
     },
 ];
 
@@ -91,16 +92,16 @@ export default function GameScreens() {
                         <picture key={shown.id}>
                             <source
                                 media="(max-width: 47.99rem)"
-                                srcSet={`/shots/${shown.id}-phone.webp`}
+                                srcSet={shotUrl(`${shown.id}-phone`)}
                                 width="780"
                                 height="842"
                             />
                             <img
-                                src={`/shots/${shown.id}-1600w.webp`}
-                                srcSet={`/shots/${shown.id}-900w.webp 900w, /shots/${shown.id}-1600w.webp 1600w, /shots/${shown.id}.webp 2600w`}
+                                src={shotUrl(`${shown.id}-1600w`)}
+                                srcSet={`${shotUrl(`${shown.id}-900w`)} 900w, ${shotUrl(`${shown.id}-1600w`)} 1600w, ${shotUrl(shown.id)} 2600w`}
                                 sizes="(min-width: 80rem) 888px, 100vw"
                                 width="1600"
-                                height="1001"
+                                height="1000"
                                 alt={shown.alt}
                                 loading="lazy"
                                 decoding="async"

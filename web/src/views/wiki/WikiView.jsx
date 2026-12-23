@@ -1,7 +1,7 @@
 import {useEffect, useMemo, useState} from "react";
 import Nav from "../../components/layout/Nav.jsx";
 import Footer from "../../components/layout/Footer.jsx";
-import GameIcon from "../../components/icons/GameIcon.jsx";
+import UnitMark from "@game/components/icons/UnitMark.jsx";
 import Reveal from "../../components/landing/Reveal.jsx";
 import {Eyebrow} from "../../components/brand/Eyebrow.jsx";
 import {CATEGORIES_WITH_UNITS, UNIT_MAX} from "../../constants/wiki/WikiConstants.js";
@@ -63,8 +63,8 @@ function UnitCard({unit, categoryLabel}) {
             )}
         >
             <header className="flex items-start gap-4">
-                <span className="flex h-14 w-14 shrink-0 items-center justify-center border border-line text-dim">
-                    <GameIcon name={unit.icon} size={30} />
+                <span className="shrink-0">
+                    <UnitMark type={unit.id} size={56} />
                 </span>
                 <div className="min-w-0 flex-1">
                     <h3 className="text-[16px] font-semibold text-text">{unit.label}</h3>

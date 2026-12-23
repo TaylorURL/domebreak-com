@@ -1,6 +1,6 @@
 import {ArrowRight} from "lucide-react";
 import {UNITS} from "@game/constants/units/UnitConstants.js";
-import GameIcon from "../../../components/icons/GameIcon.jsx";
+import UnitMark from "@game/components/icons/UnitMark.jsx";
 import {TARGET} from "../../../constants/strikes/StrikeSiteConstants.js";
 import {useClockReading} from "../../../hooks/strikes/useStrikeClock.js";
 import {stepOpens} from "../../../utils/strikes/StrikeClockUtility.js";
@@ -50,14 +50,14 @@ function Step({clock, id, title, children, first = false, last = false}) {
 
 const Copy = ({children}) => <p className="mt-4 text-pretty text-[17px] leading-[1.55] text-dim">{children}</p>;
 
-function UnitLink({icon, page, name, children}) {
+function UnitLink({type, page, name, children}) {
     return (
         <a
             href={`#/wiki/${page}`}
             className="group mt-7 flex items-center gap-4 border-y border-line py-3.5 transition-colors duration-[var(--dur-fast)] hover:border-line-2"
         >
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-sm border border-cyan/60 text-cyan">
-                <GameIcon name={icon} size={24} />
+            <span className="shrink-0">
+                <UnitMark type={type} size={52} />
             </span>
             <span className="min-w-0 flex-1">
                 <span className="block font-display text-[17px] font-semibold leading-tight">{name}</span>
@@ -100,7 +100,7 @@ function Launch({clock}) {
                     ))}
                 </tbody>
             </table>
-            <UnitLink icon="reconsat" page="sensors" name={UNITS.reconsat.label}>
+            <UnitLink type="reconsat" page="sensors" name={UNITS.reconsat.label}>
                 Sees {km(STRIKE.satellite.km)} around itself as it orbits
             </UnitLink>
         </Step>
@@ -142,7 +142,7 @@ function Track({clock}) {
                     </div>
                 ))}
             </dl>
-            <UnitLink icon="radar" page="sensors" name={UNITS.radar.label}>
+            <UnitLink type="radar" page="sensors" name={UNITS.radar.label}>
                 Links every battery within {km(STRIKE.radar.km)}
             </UnitLink>
         </Step>
@@ -196,7 +196,7 @@ function Aegis({clock}) {
                     </li>
                 ))}
             </ol>
-            <UnitLink icon="aegis" page="defense" name={UNITS.aegis.label}>
+            <UnitLink type="aegis" page="defense" name={UNITS.aegis.label}>
                 Reaches {km(STRIKE.batteries[0].reach)} on a radar link
             </UnitLink>
         </Step>
@@ -224,7 +224,7 @@ function Thaad({clock}) {
                         <tr key={unit} className={cn("border-b border-line", unit === "thaad" && "bg-panel-solid")}>
                             <th scope="row" className="py-2.5 font-display text-[16px] font-semibold">
                                 <span className="flex items-center gap-3">
-                                    <GameIcon name={unit} size={18} className="text-cyan" />
+                                    <UnitMark type={unit} size={30} />
                                     {LAYER_NAMES[unit]}
                                 </span>
                             </th>
@@ -249,7 +249,7 @@ function Thaad({clock}) {
                     </tr>
                 </tbody>
             </table>
-            <UnitLink icon="thaad" page="defense" name={UNITS.thaad.label}>
+            <UnitLink type="thaad" page="defense" name={UNITS.thaad.label}>
                 Cannot fire on anything closer than {km(UNITS.thaad.minRange)}
             </UnitLink>
         </Step>
@@ -324,7 +324,7 @@ function Impact({clock}) {
                     destroyed the city.
                 </p>
             </div>
-            <UnitLink icon="hypersonicbty" page="offense" name={UNITS.hypersonicbty.label}>
+            <UnitLink type="hypersonicbty" page="offense" name={UNITS.hypersonicbty.label}>
                 Yours to build as well, with a {km(UNITS.hypersonicbty.range)} reach
             </UnitLink>
         </Step>
@@ -353,7 +353,7 @@ function Reply({clock}) {
                     </div>
                 ))}
             </dl>
-            <UnitLink icon="silo" page="offense" name={UNITS.silo.label}>
+            <UnitLink type="silo" page="offense" name={UNITS.silo.label}>
                 Reaches {km(UNITS.silo.range)}, with {UNITS.silo.ammo.length} warheads to choose from
             </UnitLink>
             <p className="mt-6 text-[13px] leading-relaxed text-faint">

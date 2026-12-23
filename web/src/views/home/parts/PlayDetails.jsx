@@ -1,3 +1,4 @@
+import {shotUrl} from "../../../utils/shots/ShotUtility.js";
 import PlayCTA from "../../../components/landing/PlayCTA.jsx";
 import {button, container, textLink} from "../../../constants/styles/VariantConstants.js";
 import {cn} from "../../../utils/styles/ClassNameUtility.js";
@@ -15,8 +16,8 @@ export default function PlayDetails({onSignIn}) {
         <section id="play" className="scroll-mt-[var(--header)] border-t border-line bg-bg">
             <div className="relative h-[220px] overflow-hidden border-b border-line bg-sea sm:h-[300px] lg:h-[380px]">
                 <img
-                    src="/shots/reply-lands-1440w.webp"
-                    srcSet="/shots/reply-lands-1440w.webp 1440w, /shots/reply-lands-2560w.webp 2560w"
+                    src={shotUrl("reply-lands-1440w")}
+                    srcSet={`${shotUrl("reply-lands-1440w")} 1440w, ${shotUrl("reply-lands-2560w")} 2560w`}
                     sizes="(min-width: 60rem) 100vw, 960px"
                     width="1440"
                     height="420"

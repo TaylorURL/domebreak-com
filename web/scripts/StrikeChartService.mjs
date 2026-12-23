@@ -383,14 +383,6 @@ const dots = Object.fromEntries(
     ]),
 );
 
-// The chart draws its unit symbols from the same files as the rest of the site.
-const symbols = ["reconsat", "radar", "aegis", "thaad", "patriot", "battery", "silo", "hypersonicbty"];
-const icons = {};
-for (const name of symbols) {
-    const svg = await readFile(resolve(here, `../public/icons/${name}.svg`), "utf8");
-    icons[name] = / d="([^"]+)"/.exec(svg.replace(/\s+/g, " "))[1].trim();
-}
-
 // The map file leaves a sliver open where Chukotka crosses the date line. The page paints this strip over it.
 const seam = pathOf(
     [
@@ -409,7 +401,6 @@ const chart = {
     states: lines(drawn.states, 10),
     contours,
     dots,
-    icons,
 };
 const out = resolve(here, "../public/assets/strike-chart.json");
 await writeFile(out, JSON.stringify(chart));

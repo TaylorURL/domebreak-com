@@ -1,5 +1,5 @@
 // Wiki data, built from the game's UnitConstants.js so the wiki always matches the game.
-import {UNITS, UNIT_ICON} from "@game/constants/units/UnitConstants.js";
+import {UNITS} from "@game/constants/units/UnitConstants.js";
 import {WARHEADS} from "@game/constants/warheads/WarheadConstants.js";
 
 // `include` lists the units each section shows, in order. Units listed nowhere are
@@ -164,7 +164,6 @@ function buildEntry(id) {
     const requiresUnit = u.requiresUnit ? UNITS[u.requiresUnit]?.label : null;
     return {
         id,
-        icon: UNIT_ICON[id] || id,
         label: u.label,
         summary: u.desc || null,
         cost: u.cost,
