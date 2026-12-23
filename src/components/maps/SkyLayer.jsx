@@ -1,5 +1,7 @@
 import {useEffect, useLayoutEffect, useRef} from "react";
 import {trackPoint, WARHEADS} from "../../models/worlds/World.js";
+import {EXPLOSION_LIFE_MS} from "../../constants/maps/EffectConstants.js";
+import {burstLayers, calmMotion, drawBurst} from "../../services/maps/BurstService.js";
 import {glowSprite} from "../../services/maps/EffectSpriteService.js";
 import {screenHeadingDeg, unwrapLng} from "../../utils/geo/GeoUtility.js";
 import {clamp, clamp01} from "../../utils/math/MathUtility.js";
@@ -19,6 +21,8 @@ const INT_SAMPLES = 10; // interceptor trails are short — fewer points
 const TRACK_N = 32;
 // Skip the React-side update if the map painted within this many ms, so a moving camera doesn't draw twice.
 const PAINT_FRESH_MS = 40;
+// The same while a burst plays, which has to look smooth with the map still.
+const BURST_FRESH_MS = 12;
 // Above this many trails the wide glow is skipped, which halves the drawing work in big attacks.
 const GLOW_LOD_TRAILS = 160;
 // The canvas is drawn at most this sharp. Trails are soft, so a denser one costs fill and shows nothing.
@@ -334,10 +338,33 @@ function drawTracer(ctx, pts, now) {
     ctx.restore();
 }
 
+// Every burst still playing. They are painted here instead of being elements, because a volley landing at once
+// is hundreds of moving layers, which the browser can't blend fast enough.
+const bursts = new WeakMap(); // explosion -> its layers
+function drawBursts(ctx, map, explosions, project, occluded, w, h) {
+    if (!explosions?.length) return;
+    const now = performance.now();
+    const zoom = parseFloat(map.getContainer().style.getPropertyValue("--db-fx-scale")) || 1;
+    const still = calmMotion();
+    for (const x of explosions) {
+        const age = now - (x.until - EXPLOSION_LIFE_MS);
+        if (x.kind === "kill" || age >= EXPLOSION_LIFE_MS || occluded(x.lng, x.lat)) continue;
+        const [px, py] = project(x.lng, x.lat);
+        if (px < -260 || py < -260 || px > w + 260 || py > h + 260) continue;
+        // Turned by its place, so bursts side by side never look alike.
+        if (!bursts.has(x))
+            bursts.set(
+                x,
+                burstLayers(x.kind, Math.abs(Math.round((x.lng * 53 + x.lat * 97) * 10)) % 360, EXPLOSION_LIFE_MS),
+            );
+        drawBurst(ctx, px, py - (x.alt || 0) * 70, bursts.get(x), age, zoom, still);
+    }
+}
+
 // One frame: redraws every trail and missile, without React, at the map's frame rate.
 function update(map, data, canvas, tracks) {
     if (!map || !data || !canvas) return;
-    const {projectiles, interceptors, aircraft, mySlot, relation} = data;
+    const {projectiles, interceptors, aircraft, mySlot, relation, explosions} = data;
     // The size comes from the camera, because asking the page makes it lay out again on every frame.
     const box = map.transform || map.getCanvas();
     const w = box.width,
@@ -438,6 +465,7 @@ function update(map, data, canvas, tracks) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, pw, ph);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); // draw in CSS px; widths in CSS px
+    drawBursts(ctx, map, explosions, project, occluded, w, hgt);
     const glow = trails.length <= GLOW_LOD_TRAILS;
     for (const tr of trails) drawTrail(ctx, tr.pts, tr.tint, tr.width, w, hgt, glow, tr.strength);
     // Light adds up where missiles cross.
@@ -458,7 +486,15 @@ function sideOf(slot, mySlot, relation) {
     return relation?.(slot) === "ally" ? "ally" : "hostile";
 }
 
-export default function SkyLayer({map, projectiles, interceptors, aircraft, mySlot = null, relation = null}) {
+export default function SkyLayer({
+    map,
+    projectiles,
+    interceptors,
+    aircraft,
+    mySlot = null,
+    relation = null,
+    explosions = null,
+}) {
     const canvasRef = useRef(null);
     const dataRef = useRef(null); // latest committed projectiles/interceptors/aircraft
     const tracksRef = useRef(new Map()); // projectile id -> cached ground-track polyline
@@ -484,11 +520,27 @@ export default function SkyLayer({map, projectiles, interceptors, aircraft, mySl
     // Also update after each render, for when the sim moves missiles while the map is still. Skipped if the
     // map just painted, so the work isn't done twice while the camera moves.
     useLayoutEffect(() => {
-        dataRef.current = {projectiles, interceptors, aircraft, mySlot, relation};
+        dataRef.current = {projectiles, interceptors, aircraft, mySlot, relation, explosions};
         if (performance.now() - lastPaintRef.current > PAINT_FRESH_MS) {
             update(map, dataRef.current, canvasRef.current, tracksRef.current);
         }
     });
+
+    // A burst has to keep moving between ticks even when the camera and the map are still.
+    const live = !!explosions?.some((x) => x.kind !== "kill");
+    useEffect(() => {
+        if (!map || !live) return;
+        let frame;
+        const tick = () => {
+            frame = requestAnimationFrame(tick);
+            if (performance.now() - lastPaintRef.current > BURST_FRESH_MS) {
+                lastPaintRef.current = performance.now();
+                update(map, dataRef.current, canvasRef.current, tracksRef.current);
+            }
+        };
+        frame = requestAnimationFrame(tick);
+        return () => cancelAnimationFrame(frame);
+    }, [map, live]);
 
     if (!map) return null;
     return <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none z-2" />;

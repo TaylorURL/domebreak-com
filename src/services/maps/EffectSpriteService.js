@@ -178,6 +178,44 @@ export function sparkSprite(hex) {
     });
 }
 
+const PLATES = {
+    own: {fill: "#2b64f0", line: "#e3ecff"},
+    hostile: {fill: "#a9342e", line: "#ff9d96"},
+    ally: {fill: "#0e2744", line: "#5fa8ff"},
+    neutral: {fill: "#1a2230", line: "#8492a8"},
+};
+export const PLATE_PX = 32; // across on screen, edge included
+
+// The badge behind a unit: a square for the player, a diamond for an enemy, a circle for the rest. A picture
+// because the browser would otherwise redraw every rounded border on each frame the map moves.
+export function plateSprite(side) {
+    const key = PLATES[side] ? side : "neutral";
+    return painted(`plate${key}`, PLATE_PX * 4, (ctx) => {
+        const {fill, line} = PLATES[key];
+        ctx.scale(4, 4);
+        ctx.translate(PLATE_PX / 2, PLATE_PX / 2);
+        const shape = (half, round) => {
+            ctx.beginPath();
+            if (key === "own") ctx.roundRect(-half, -half, half * 2, half * 2, round);
+            else if (key === "hostile") {
+                ctx.save();
+                ctx.rotate(Math.PI / 4);
+                ctx.roundRect(-half + 2, -half + 2, half * 2 - 4, half * 2 - 4, round / 2);
+                ctx.restore();
+            } else ctx.arc(0, 0, half, 0, Math.PI * 2);
+            ctx.fill();
+        };
+        for (const [color, half, round] of [
+            ["rgba(4,6,11,0.75)", 14.5, 7.5],
+            [line, 13, 6],
+            [fill, 11.5, 4.5],
+        ]) {
+            ctx.fillStyle = color;
+            shape(half, round);
+        }
+    });
+}
+
 // The same sprite as an address an <img> or CSS background can use.
 export function spriteURL(sprite) {
     if (!sprite._url) sprite._url = sprite.toDataURL("image/png");
@@ -187,6 +225,7 @@ export function spriteURL(sprite) {
 // Paints every sprite ahead of the first shot, one per idle moment, so no burst stalls the frame it starts in.
 export function prepareSprites() {
     const jobs = [
+        ...Object.keys(PLATES).map((side) => () => plateSprite(side)),
         ...["#ffffff", "#5fa8ff", "#ff5a50", "#9ecbff", "#ffd9b8"].map((c) => () => glowSprite(c)),
         ...["#ffd9b8", "#9ecbff", "#ffffff"].map((c) => () => lightSprite(c)),
         ...["#ffd9b8", "#9ecbff"].map((c) => () => ringSprite(c)),

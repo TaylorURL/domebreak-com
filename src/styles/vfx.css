@@ -14,41 +14,12 @@
         color: #ffffff;
     }
 
-    .db-mark-plate {
-        position: absolute;
-        inset: 1px;
-        border-radius: 6px;
-        background: #2b64f0;
-        border: 1.5px solid #e3ecff;
-        outline: 1.5px solid rgba(4, 6, 11, 0.75);
-    }
-
-    .db-mark-unit.hostile .db-mark-plate {
-        inset: 3px;
-        border-radius: 3px;
-        background: #a9342e;
-        border-color: #ff9d96;
-        transform: rotate(45deg);
-    }
-
     .db-mark-unit.ally {
         color: #cfe5ff;
     }
 
-    .db-mark-unit.ally .db-mark-plate {
-        border-radius: 50%;
-        background: #0e2744;
-        border-color: #5fa8ff;
-    }
-
     .db-mark-unit.neutral {
         color: #d5deeb;
-    }
-
-    .db-mark-unit.neutral .db-mark-plate {
-        border-radius: 50%;
-        background: #1a2230;
-        border-color: #8492a8;
     }
 
     /* A dark disc keeps a bare glyph readable over lit cities. */

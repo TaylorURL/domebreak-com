@@ -5,7 +5,6 @@ import {useEffect, useMemo, useRef, useState} from "react";
 import {Layer, Marker, Source} from "react-map-gl/maplibre";
 import WorldMap from "../maps/WorldMap.jsx";
 import SkyLayer from "../maps/SkyLayer.jsx";
-import Explosion from "../maps/Explosion.jsx";
 import KillMark from "../maps/KillMark.jsx";
 import FalloutCloud from "../maps/FalloutCloud.jsx";
 import UnitMark from "../maps/UnitMark.jsx";
@@ -155,6 +154,8 @@ function AttractWorld({data, onOver, framed, onReady}) {
         if (seen.current.size > 500) seen.current = new Set(w.events.map((e) => e.id));
         if (w.over) onOver?.();
         if (!fresh.length) return;
+        const until = performance.now() + EXPLOSION_LIFE_MS;
+        for (const e of fresh) e.until = until;
         setExplosions((list) => [...list, ...fresh]);
         for (const e of fresh) {
             setTimeout(() => setExplosions((list) => list.filter((x) => x.id !== e.id)), EXPLOSION_LIFE_MS);
@@ -441,18 +442,20 @@ function AttractWorld({data, onOver, framed, onReady}) {
                         </Marker>
                     ))}
 
-                {explosions.map((e) => (
-                    <Marker
-                        key={e.id}
-                        longitude={e.lng}
-                        latitude={e.lat}
-                        anchor="center"
-                        opacityWhenCovered="0"
-                        offset={[0, -(e.alt || 0) * 70]}
-                    >
-                        {e.kind === "kill" ? <KillMark /> : <Explosion kind={e.kind} life={EXPLOSION_LIFE_MS} />}
-                    </Marker>
-                ))}
+                {explosions
+                    .filter((e) => e.kind === "kill")
+                    .map((e) => (
+                        <Marker
+                            key={e.id}
+                            longitude={e.lng}
+                            latitude={e.lat}
+                            anchor="center"
+                            opacityWhenCovered="0"
+                            offset={[0, -(e.alt || 0) * 70]}
+                        >
+                            <KillMark />
+                        </Marker>
+                    ))}
             </WorldMap>
             <SkyLayer
                 map={mapRef.current}
@@ -460,6 +463,7 @@ function AttractWorld({data, onOver, framed, onReady}) {
                 projectiles={w.projectiles}
                 interceptors={w.interceptors}
                 aircraft={w.units.filter((u) => u.baseId && u.hp > 0 && (u.alt || 0) > 0.02)}
+                explosions={explosions}
                 tick={w.time}
             />
         </>

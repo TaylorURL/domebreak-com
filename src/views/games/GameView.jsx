@@ -767,6 +767,7 @@ export default function GameView({
                     (it) => it.slot === mySlot || sensorsCover(mySensors, it.lng, it.lat),
                 )}
                 aircraft={visUnits.filter((u) => u.baseId && u.hp > 0 && (u.alt || 0) > 0.02)}
+                explosions={explosions}
                 tick={w.time}
             />
             <CountryLabels map={mapRef.current} labels={labels} />

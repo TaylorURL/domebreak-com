@@ -3,12 +3,10 @@
 import {memo, useMemo, useRef} from "react";
 import {Marker} from "react-map-gl/maplibre";
 import UnitMark from "../../../../components/maps/UnitMark.jsx";
-import Explosion from "../../../../components/maps/Explosion.jsx";
 import KillMark from "../../../../components/maps/KillMark.jsx";
 import FalloutCloud from "../../../../components/maps/FalloutCloud.jsx";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 import {falloutIntensity, UNIT_ICON, UNITS} from "../../../../models/worlds/World.js";
-import {EXPLOSION_LIFE_MS} from "../../../../constants/maps/EffectConstants.js";
 import {fmtPct} from "../../../../utils/formatting/FormatUtility.js";
 
 // Pixels a satellite rises per unit of def.orbitLift, so it looks in orbit, not on the map.
@@ -145,12 +143,9 @@ const FalloutMarker = memo(function FalloutMarker({lng, lat, intensity}) {
     );
 });
 
-// One explosion. Its props never change, so it renders once.
-const ExplosionMarker = memo(function ExplosionMarker({lng, lat, alt, kind}) {
-    const children = useMemo(
-        () => (kind === "kill" ? <KillMark /> : <Explosion kind={kind} life={EXPLOSION_LIFE_MS} />),
-        [kind],
-    );
+// The mark over a destroyed target. Its props never change, so it renders once. SkyLayer paints the burst itself.
+const KillMarker = memo(function KillMarker({lng, lat, alt}) {
+    const children = useMemo(() => <KillMark />, []);
     const offset = useMemo(() => [0, -alt * 70], [alt]);
     return (
         <Marker longitude={lng} latitude={lat} anchor="center" opacityWhenCovered="0" offset={offset}>
@@ -279,9 +274,11 @@ export default function MapMarkers({
                         intensity={quantize(falloutIntensity(fx.age), 100)}
                     />
                 ))}
-            {explosions.map((x) => (
-                <ExplosionMarker key={x.id} lng={x.lng} lat={x.lat} alt={x.alt || 0} kind={x.kind} />
-            ))}
+            {explosions
+                .filter((x) => x.kind === "kill")
+                .map((x) => (
+                    <KillMarker key={x.id} lng={x.lng} lat={x.lat} alt={x.alt || 0} />
+                ))}
         </>
     );
 }
