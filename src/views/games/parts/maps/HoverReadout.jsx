@@ -51,7 +51,7 @@ export default function HoverReadout({x, y, header, rows, footer}) {
 // The card stays between the top strip and the bottom HUD band. GAP is its distance from
 // the cursor.
 const TOP = 60;
-const BOTTOM = 120;
+const BOTTOM = 150;
 const SIDE = 12;
 const GAP = 18;
 

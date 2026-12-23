@@ -75,16 +75,18 @@
 
     /* A number over its label. `ok` is the only colored one, for a unit ready to fire. */
     .db-statbox {
-        border: 1px solid var(--line);
-        border-radius: var(--radius-sm);
-        padding: 7px 9px;
+        padding: 10px 0 10px 12px;
         min-width: 0;
+    }
+
+    .db-statbox:first-child {
+        padding-left: 0;
     }
 
     .db-statbox b {
         display: block;
         font-family: var(--mono);
-        font-size: 14px;
+        font-size: 16px;
         font-weight: 600;
         font-variant-numeric: tabular-nums;
         line-height: 1.25;
@@ -95,7 +97,7 @@
 
     .db-statbox span {
         font-size: 12px;
-        color: var(--faint);
+        color: var(--dim);
     }
 
     .db-statbox.ok b {

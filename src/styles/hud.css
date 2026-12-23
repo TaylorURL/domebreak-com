@@ -1,6 +1,26 @@
 /* The in-match HUD. Imported by index.css, which holds the shared tokens and keyframes.
    New rules go inside the @layer vfx block so they win over Tailwind's utilities. */
 
+@layer base {
+    /* The command area's width, and what that leaves for a column on either side of it. */
+    :root {
+        --db-bar: 720px;
+        --db-side: min(360px, calc((100vw - var(--db-bar)) / 2 - 32px));
+    }
+
+    @media (min-width: 1440px) {
+        :root {
+            --db-bar: 800px;
+        }
+    }
+
+    @media (min-width: 1600px) {
+        :root {
+            --db-bar: 920px;
+        }
+    }
+}
+
 @layer vfx {
     /* Put db-scroll on any dark scrolling area so it never shows the white browser
        scrollbar. .db-savelist is the same thing for the save list. */
@@ -68,6 +88,13 @@
 
     [data-reduce-motion="true"] .db-tip {
         animation: none;
+    }
+
+    @keyframes dbSheetIn {
+        from {
+            opacity: 0;
+            transform: translateY(16px);
+        }
     }
 
     @keyframes dbDropInY {

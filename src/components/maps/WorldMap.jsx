@@ -8,6 +8,7 @@ import {Protocol} from "pmtiles";
 import MapGL from "react-map-gl/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
 import {nightShade, startAtmosphere} from "../../services/maps/AtmosphereService.js";
+import {prepareSprites} from "../../services/maps/EffectSpriteService.js";
 import {COUNTRY_FILL_OPACITY, COUNTRY_TINT_OPACITY} from "../../constants/maps/MapPaintConstants.js";
 import {NEUTRAL_LINE, NEUTRAL_TINT} from "../../utils/maps/PoliticalTintUtility.js";
 import {WORLD_ZOOM} from "../../constants/games/GameConstants.js";
@@ -244,6 +245,7 @@ export default function WorldMap({
                 }
                 applyProjection(e.target);
                 stopAtmosphere.current = startAtmosphere(e.target);
+                prepareSprites();
                 scaleWithZoom(e.target);
                 e.target.on("zoom", () => scaleWithZoom(e.target));
                 if (onMap) onMap(e.target);

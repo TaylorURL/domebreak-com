@@ -172,7 +172,7 @@ export default function BattlePlanPanel({world: w, mySlot, bp, onClose}) {
             onClose={onClose}
             tabs={
                 plans.length > 0 ? (
-                    <div className="db-tabs flex-none" role="tablist" aria-label="Attack plans">
+                    <div className="db-tabs" role="tablist" aria-label="Attack plans">
                         {plans.map((p) => (
                             <button
                                 key={p.id}
@@ -187,7 +187,7 @@ export default function BattlePlanPanel({world: w, mySlot, bp, onClose}) {
                             </button>
                         ))}
                         <button
-                            className={cn(miniButton(), "self-center ml-2 mb-[6px] flex-none")}
+                            className={cn(miniButton(), "self-center ml-2 flex-none")}
                             onClick={bp.addPlan}
                             disabled={plans.length >= BATTLE_PLAN.maxPlans}
                             title="New plan"

@@ -5,7 +5,7 @@ import {safeMap} from "../../utils/maps/SafeMapUtility.js";
 
 // Country names as HTML, because the map style has no fonts (this also works offline). Only nations at war
 // get a name; small ones appear as the map zooms in, and all hide when zoomed in close.
-const HIDE_ZOOM = 4.4;
+const HIDE_ZOOM = 4.3;
 
 export default function CountryLabels({map, labels}) {
     const [, force] = useReducer((x) => x + 1, 0);
@@ -46,11 +46,11 @@ export default function CountryLabels({map, labels}) {
         if (occludedByGlobe(map, L.lng, L.lat)) continue;
         const p = map.project([L.lng, L.lat]);
         if (p.x < -80 || p.y < -24 || p.x > W + 80 || p.y > H + 24) continue;
-        const size = clamp((10 + L.w * 6) * (0.72 + (z - 1) * 0.13), 9, 30);
+        const size = clamp((10 + L.w * 6) * (0.72 + (z - 1) * 0.13), 12, 23);
         out.push(
             <div
                 key={L.iso}
-                className={`absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap tracking-[-0.01em] [text-shadow:0_1px_2px_rgba(0,0,0,0.9)] ${L.mine ? "font-semibold text-text" : "font-medium text-dim"}`}
+                className={`absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap tracking-[-0.01em] [text-shadow:0_1px_3px_rgba(4,6,11,0.95)] ${L.mine ? "font-semibold text-text" : "font-medium text-dim"}`}
                 style={{left: p.x, top: p.y, fontSize: size, opacity: fade * (L.mine ? 1 : 0.85)}}
             >
                 {L.name}

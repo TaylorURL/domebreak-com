@@ -24,18 +24,19 @@
     }
 
     /* The line under a tab is always there and only changes color, so labels never shift.
-       The row wraps so every tab stays visible. */
+       Tabs sit in the header row, their line on its bottom edge. */
     .db-tabs {
         display: flex;
-        flex-wrap: wrap;
+        align-self: stretch;
+        align-items: stretch;
+        min-width: 0;
         gap: 0 2px;
-        padding: 8px 12px 0;
-        border-bottom: 1px solid var(--line);
+        margin-left: 8px;
     }
 
     .db-tab {
         flex: none;
-        padding: 8px 10px 10px;
+        padding: 2px 10px 0;
         font-family: var(--sans);
         font-size: 12px;
         font-weight: 500;
@@ -88,8 +89,8 @@
         display: flex;
         flex-direction: column;
         gap: 6px;
-        min-height: 112px;
-        padding: 10px 10px 9px;
+        min-height: 96px;
+        padding: 11px 11px 10px;
         text-align: left;
         color: var(--text);
         background: rgba(196, 214, 245, 0.035);
@@ -110,7 +111,7 @@
     }
 
     .db-tile.locked {
-        opacity: 0.4;
+        opacity: 0.55;
         cursor: not-allowed;
     }
 

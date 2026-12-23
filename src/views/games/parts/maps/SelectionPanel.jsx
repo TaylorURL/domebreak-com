@@ -2,6 +2,7 @@
 // stays short and the map under it stays readable.
 import {useMemo, useState} from "react";
 import UnitIcon from "../../../../components/icons/UnitIcon.jsx";
+import UnitMark from "../../../../components/maps/UnitMark.jsx";
 import Icon from "../../../../components/icons/Icon.jsx";
 import Meter from "../../../../components/stats/Meter.jsx";
 import {
@@ -31,8 +32,7 @@ import {fmtKm, fmtPct, shareOfPct} from "../../../../utils/formatting/FormatUtil
 // Past this distance the nearest city says nothing useful, so only the owner is shown.
 const PLACE_KM = 600;
 
-// Two-column label/value sheet: Inter labels over mono figures, the readout
-// every instrument in the HUD shares.
+// Two-column label and value sheet, the readout every instrument in the HUD shares.
 function StatRows({rows, className}) {
     return (
         <div className={cn("grid grid-cols-2 gap-x-[14px] gap-y-[7px]", className)}>
@@ -116,6 +116,8 @@ export default function SelectionPanel({
 }) {
     const def = UNITS[selectedUnit.type];
     const mine = selectedUnit.slot === mySlot;
+    const rel = myNation?.relations?.[selectedUnit.slot];
+    const side = mine ? "own" : rel === "war" ? "hostile" : rel === "ally" ? "ally" : "neutral";
     const hpFrac = clamp01(selectedUnit.hp / def.hp);
     const owner = w.nations.find((n) => n.slot === selectedUnit.slot);
     // Rounded to 1/20 of a degree, so a moving ship doesn't search the cities every tick.
@@ -194,20 +196,27 @@ export default function SelectionPanel({
         <div
             role="region"
             aria-label="Selected unit"
-            className="absolute left-[480px] bottom-[128px] z-5 w-[360px] pointer-events-auto motion-safe:animate-[dbPop_180ms_var(--ease-out)]"
+            className="absolute right-[72px] top-[60px] z-6 w-[336px] pointer-events-auto motion-safe:animate-[dbPop_180ms_var(--ease-out)]"
         >
-            <div className="db-hud-panel db-scroll max-h-[min(640px,calc(100vh-260px))] overflow-y-auto px-[14px] pt-3 pb-[14px]">
-                <div className="flex items-center gap-[10px]">
-                    <UnitIcon name={UNIT_ICON[selectedUnit.type]} color={teamColor(selectedUnit.slot)} size={26} />
-                    <div className="min-w-0">
-                        <b className="block text-[15px] font-semibold leading-[1.25] truncate">
+            <div className="db-hud-panel db-scroll max-h-[calc(100vh-216px)] overflow-y-auto px-4 pt-[14px] pb-4">
+                <div className="flex items-center gap-3">
+                    <span className="flex-none grid place-items-center w-9 h-9 [--db-unit-scale:1.28]">
+                        <UnitMark
+                            name={UNIT_ICON[selectedUnit.type]}
+                            side={side}
+                            air={!!def.airSpeed}
+                            color={teamColor(selectedUnit.slot)}
+                        />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                        <b className="block text-[16px] font-semibold leading-[1.25] truncate">
                             {labelOf(selectedUnit.type, selectedUnit.slot)}
                         </b>
-                        <small className="block text-[12px] text-faint leading-[1.3] truncate">{sub}</small>
+                        <small className="block text-[12px] text-dim leading-[1.35] truncate">{sub}</small>
                     </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 my-3">
+                <div className="grid grid-cols-3 my-[14px] border-y border-line divide-x divide-line">
                     {boxes.map((b) => (
                         <div key={b.label} className={cn("db-statbox", b.tone)}>
                             <b>{b.value}</b>
@@ -253,7 +262,7 @@ export default function SelectionPanel({
                         </div>
                         <Meter
                             frac={hpFrac}
-                            fillClass={hpFrac <= 0.35 ? "bg-danger" : "bg-accent"}
+                            fillClass={hpFrac <= 0.35 ? "bg-danger" : "bg-text"}
                             ariaLabel="Integrity"
                             className="mt-1.5 h-[4px]"
                         />
@@ -364,8 +373,8 @@ function PayloadPicker({unit, def, myNation, api}) {
                             className={cn(
                                 "relative flex-1 min-w-0 flex flex-col items-center gap-[3px] py-2 px-1 border bg-transparent transition-[border-color,background,color] duration-[var(--dur-fast)] ease-out-db",
                                 cur
-                                    ? "border-accent bg-accent-soft text-text"
-                                    : "border-line text-dim enabled:hover:border-line-2",
+                                    ? "border-accent bg-accent-soft text-text rounded-sm"
+                                    : "border-line text-dim rounded-sm enabled:hover:border-line-2",
                                 empty && !cur && "opacity-45",
                             )}
                             aria-pressed={cur}

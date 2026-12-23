@@ -32,7 +32,7 @@ function statusOf(c) {
 // One figure in the strip under the header.
 function Stat({label, value}) {
     return (
-        <div className="flex flex-col gap-[3px] min-w-0 px-3 py-[9px] border-r border-b border-line [&:nth-child(2n)]:border-r-0">
+        <div className="flex flex-col gap-[3px] min-w-0 px-3 py-[9px] border-r border-b border-line last:border-r-0">
             <span className="font-mono tabular-nums text-[14px] font-semibold leading-none text-text inline-flex items-center gap-1">
                 {value}
             </span>
@@ -112,7 +112,7 @@ export default function NationPanel({world, mySlot, myNation, onFocus, onClose})
             }
             onClose={onClose}
         >
-            <div className="grid grid-cols-2">
+            <div className="grid grid-cols-4">
                 <Stat
                     label="Population"
                     value={

@@ -14,7 +14,6 @@ import {
 import {prefersReducedMotion} from "../../services/animation/AnimationFrameService.js";
 
 const WARM = "#ffd9b8";
-const RED = "#e0574f";
 const CYAN = "#9ecbff";
 const WHITE = "#ffffff";
 
@@ -103,7 +102,7 @@ function layersFor(kind, turn) {
             ),
         },
         {
-            src: sparkSprite(RED),
+            src: sparkSprite(WARM),
             size: 2,
             to: frames(
                 [0, 1, `rotate(${turn}deg) scale(.12)`],

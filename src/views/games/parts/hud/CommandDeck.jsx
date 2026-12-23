@@ -15,22 +15,17 @@ function Round({type, count}) {
         <HUDTooltip label={wh.name} detail={`${count} in the stockpile`}>
             <div
                 className={cn(
-                    "flex flex-col items-center justify-center gap-[3px] w-[54px] max-[1439px]:w-[44px] h-[72px]",
-                    count > 0 ? "text-accent" : "text-faint",
+                    "flex flex-col items-center justify-center gap-[5px] w-[48px] max-[1439px]:w-[42px] h-[62px]",
+                    count > 0 ? "text-text" : "text-faint",
                 )}
                 role="img"
                 aria-label={`${wh.name}: ${count} held`}
             >
-                <UnitIcon name={WARHEAD_ICON[type]} size={24} />
-                <b
-                    className={cn(
-                        "font-mono text-[17px] font-semibold tabular-nums leading-none",
-                        count === 0 && "text-faint",
-                    )}
-                >
+                <UnitIcon name={WARHEAD_ICON[type]} size={19} />
+                <b className={cn("text-[14px] font-semibold tabular-nums leading-none", count === 0 && "text-faint")}>
                     {count}
                 </b>
-                <small className="text-[12px] leading-none text-faint max-[1439px]:hidden">{wh.short}</small>
+                <small className="text-[12px] leading-none text-dim max-[1439px]:hidden">{wh.short}</small>
             </div>
         </HUDTooltip>
     );
@@ -46,12 +41,12 @@ export default function CommandDeck({world, mySlot, myNation, placing, onPlace})
 
     return (
         <div
-            className="db-hud-panel relative flex items-stretch w-full h-[96px] pointer-events-auto"
+            className="db-hud-panel relative flex items-stretch w-full h-[78px] pointer-events-auto"
             role="group"
             aria-label="Command deck"
         >
             <div
-                className="flex items-center gap-[6px] max-[1439px]:gap-[4px] px-[14px] max-[1439px]:px-[12px] border-r border-line"
+                className="flex items-center gap-[2px] px-2 border-r border-line"
                 role="group"
                 aria-label="Warhead stockpile"
             >
@@ -60,11 +55,7 @@ export default function CommandDeck({world, mySlot, myNation, placing, onPlace})
                 ))}
             </div>
 
-            <div
-                className="flex-1 min-w-0 flex items-center gap-[6px] px-[14px]"
-                role="group"
-                aria-label="Build hotbar"
-            >
+            <div className="flex-1 min-w-0 flex items-center gap-[2px] px-2" role="group" aria-label="Build hotbar">
                 {HOTBAR.map((s, i) => {
                     const lock = unitLockReason(world, mySlot, s.type);
                     const on = placing === s.type;
@@ -75,10 +66,10 @@ export default function CommandDeck({world, mySlot, myNation, placing, onPlace})
                             <button
                                 type="button"
                                 className={cn(
-                                    "relative flex-1 min-w-[48px] max-w-[70px] h-[72px] flex flex-col items-center justify-center gap-[5px] border text-dim transition-[border-color,color,background-color] duration-[var(--dur-fast)] ease-out-db focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--accent)]",
+                                    "relative flex-1 min-w-0 h-[62px] flex flex-col items-center justify-end pb-[7px] gap-[5px] border rounded-sm text-dim transition-[border-color,color,background-color] duration-[var(--dur-fast)] ease-out-db focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--accent)]",
                                     on
-                                        ? "border-accent bg-accent-soft text-accent"
-                                        : "border-line hover:border-line-2 hover:text-text",
+                                        ? "border-accent bg-accent-soft text-text"
+                                        : "border-transparent hover:border-line-2 hover:bg-hair hover:text-text",
                                     lock && "opacity-40",
                                 )}
                                 onClick={() => onPlace?.(s.type)}
@@ -88,13 +79,13 @@ export default function CommandDeck({world, mySlot, myNation, placing, onPlace})
                                 }
                             >
                                 <span
-                                    className="absolute left-[5px] top-[5px] inline-grid place-items-center min-w-[14px] h-[14px] px-[3px] border border-line-2 font-mono text-[12px] leading-none text-faint rounded-sm"
+                                    className="absolute left-[6px] top-[5px] text-[12px] leading-none text-faint"
                                     aria-hidden="true"
                                 >
                                     {i + 1}
                                 </span>
-                                <UnitIcon name={UNIT_ICON[s.type]} size={24} />
-                                <small className={cn("text-[12px] font-medium leading-none truncate max-w-full px-1")}>
+                                <UnitIcon name={UNIT_ICON[s.type]} size={23} />
+                                <small className={cn("text-[12px] font-medium leading-none whitespace-nowrap")}>
                                     {s.short}
                                 </small>
                                 {building && (
@@ -114,17 +105,11 @@ export default function CommandDeck({world, mySlot, myNation, placing, onPlace})
                 })}
             </div>
 
-            <div
-                className="flex flex-col justify-center gap-1 px-4 w-[132px] border-l border-line text-[12px] text-faint max-[1599px]:hidden"
-                aria-live="polite"
-            >
-                <span>Building</span>
-                <b className="truncate text-[13px] font-semibold text-text">
+            <div className="flex flex-col justify-center gap-[5px] px-4 w-[150px] border-l border-line text-[12px] leading-none text-dim max-[1599px]:hidden">
+                <span>{queue.length ? `Building · ${queue.length} in queue` : "Building"}</span>
+                <b className="truncate text-[13px] font-semibold leading-tight text-text" aria-live="polite">
                     {cur ? `${prodLabel(cur.item, myNation?.iso)} · ${eta}s` : "Idle"}
                 </b>
-                <span className="truncate text-dim">
-                    {queue.length ? `${queue.length} in queue` : "Nothing queued"}
-                </span>
             </div>
         </div>
     );

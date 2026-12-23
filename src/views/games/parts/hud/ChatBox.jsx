@@ -64,7 +64,7 @@ export default function ChatBox({net, mySlot, overlayOpen}) {
     return (
         <div className="pointer-events-auto">
             {open ? (
-                <div className="db-hud-panel relative w-[300px] flex flex-col overflow-hidden motion-safe:animate-[dbPop_120ms_var(--ease-out)]">
+                <div className="db-hud-panel relative w-(--db-side) min-w-[240px] max-w-[300px] flex flex-col overflow-hidden motion-safe:animate-[dbPop_120ms_var(--ease-out)]">
                     <button
                         type="button"
                         className="flex items-center gap-[7px] w-full px-[10px] h-[30px] text-[12px] font-semibold text-dim border-b border-hair transition-colors duration-[var(--dur-fast)] hover:text-text"

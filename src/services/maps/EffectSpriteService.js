@@ -59,9 +59,9 @@ export function ringSprite(hex) {
         radial(ctx, s, [
             [0, css(c, 0)],
             [0.6, css(c, 0)],
-            [0.84, css(c, 0.16)],
-            [0.92, css(c, 0.85)],
-            [0.95, "rgba(255,255,255,0.9)"],
+            [0.86, css(c, 0.1)],
+            [0.95, css(c, 0.55)],
+            [0.97, css(c, 0.7)],
             [1, css(c, 0)],
         ]);
     });
@@ -122,12 +122,12 @@ function ramp(stops, h) {
 }
 
 const FIRE = [
-    [0, 90, 28, 30, 0],
-    [0.12, 140, 48, 44, 0.75],
-    [0.3, 224, 87, 79, 0.95],
-    [0.48, 255, 196, 170, 1],
-    [0.66, 255, 240, 220, 1],
-    [1, 255, 255, 255, 1],
+    [0, 70, 30, 34, 0],
+    [0.16, 120, 48, 46, 0.32],
+    [0.34, 224, 96, 82, 0.72],
+    [0.5, 255, 178, 146, 0.92],
+    [0.68, 255, 234, 210, 1],
+    [0.9, 255, 255, 255, 1],
 ];
 const COLD_FIRE = [
     [0, 30, 70, 130, 0],
@@ -140,7 +140,7 @@ const COLD_FIRE = [
 // `cold` is the pale blue burst of an interception; the other is a ground strike.
 export function fireSprite(seed, cold = false) {
     return painted(`fire${seed}${cold}`, 128, (ctx, s) =>
-        billow(ctx, s, seed, 1.5, (h, v) => ramp(cold ? COLD_FIRE : FIRE, Math.min(1, h * 1.35 * (0.55 + v)))),
+        billow(ctx, s, seed, 1.15, (h, v) => ramp(cold ? COLD_FIRE : FIRE, Math.min(1, h * 1.2 * (0.4 + v * 1.15)))),
     );
 }
 
@@ -158,20 +158,20 @@ export function sparkSprite(hex) {
     return painted(`spark${hex}`, 160, (ctx, s) => {
         const c = rgbOf(hex);
         ctx.translate(s / 2, s / 2);
-        for (let i = 0; i < 22; i++) {
+        for (let i = 0; i < 34; i++) {
             const len = (0.45 + ((i * 7) % 11) / 20) * (s / 2);
             ctx.save();
             ctx.rotate(i * 2.39996);
             const g = ctx.createLinearGradient(len * 0.4, 0, len, 0);
             g.addColorStop(0, css(c, 0));
-            g.addColorStop(0.8, css(c, 0.9));
-            g.addColorStop(1, "rgba(255,255,255,1)");
+            g.addColorStop(0.8, css(c, 0.5));
+            g.addColorStop(1, css(c, 0.8));
             ctx.fillStyle = g;
             ctx.beginPath();
             ctx.moveTo(len * 0.4, 0);
-            ctx.lineTo(len * 0.97, -1.1);
+            ctx.lineTo(len * 0.97, -0.6);
             ctx.lineTo(len, 0);
-            ctx.lineTo(len * 0.97, 1.1);
+            ctx.lineTo(len * 0.97, 0.6);
             ctx.fill();
             ctx.restore();
         }
@@ -182,4 +182,25 @@ export function sparkSprite(hex) {
 export function spriteURL(sprite) {
     if (!sprite._url) sprite._url = sprite.toDataURL("image/png");
     return sprite._url;
+}
+
+// Paints every sprite ahead of the first shot, one per idle moment, so no burst stalls the frame it starts in.
+export function prepareSprites() {
+    const jobs = [
+        ...["#ffffff", "#5fa8ff", "#ff5a50", "#9ecbff", "#ffd9b8"].map((c) => () => glowSprite(c)),
+        ...["#ffd9b8", "#9ecbff", "#ffffff"].map((c) => () => lightSprite(c)),
+        ...["#ffd9b8", "#9ecbff"].map((c) => () => ringSprite(c)),
+        ...["#ffd9b8", "#9ecbff"].map((c) => () => sparkSprite(c)),
+        ...[1, 2, 3].map((n) => () => fireSprite(n)),
+        ...[3, 4].map((n) => () => fireSprite(n, true)),
+        ...[1, 2, 3, 5].map((n) => () => smokeSprite(n)),
+    ];
+    const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 16));
+    const next = () => {
+        const job = jobs.shift();
+        if (!job) return;
+        spriteURL(job());
+        idle(next);
+    };
+    idle(next);
 }

@@ -60,56 +60,39 @@ function leadWord(lead) {
     return "Secure";
 }
 
-// One stat cell: the glyph, the figure, and the label carrying its delta.
-function Stat({icon, value, label, delta, score, className, children, ...rest}) {
+// One figure on the line: its name, the value, and how fast it is changing.
+function Stat({value, label, delta, score, className, children, ...rest}) {
     return (
         <div
-            className={cn(
-                "relative flex items-center gap-[10px] px-[18px] border-l border-line max-[1801px]:px-[12px]",
-                className,
-            )}
+            className={cn("relative flex items-baseline gap-2 self-center whitespace-nowrap leading-none", className)}
             {...rest}
         >
-            <Icon name={icon} size={18} className="text-dim" />
-            <div className="leading-none">
-                <div
-                    className={cn(
-                        "font-mono tabular-nums leading-none",
-                        score ? "text-[22px] font-semibold text-accent" : "text-[16px] font-semibold text-text",
-                    )}
-                >
-                    {value}
-                </div>
-                <div className="mt-[4px] flex items-center gap-[6px] text-[12px] leading-none text-faint">
-                    {label}
-                    {delta && <span className="font-mono tabular-nums text-[12px] text-dim">{delta}</span>}
-                </div>
-            </div>
+            <span className="text-[12px] text-dim">{label}</span>
+            <b className={cn("font-semibold tabular-nums", score ? "text-[18px] text-text" : "text-[15px] text-text")}>
+                {value}
+            </b>
+            {delta && <span className="text-[12px] tabular-nums text-dim">{delta}</span>}
             {children}
         </div>
     );
 }
 
-// One vitals bar: a label, a mono figure, and a 4px track filled in the accent.
-// `warn` turns the figure and the fill red, which is the strip's only alarm.
+// A figure with a thin bar under it. `warn` turns both red, which is the line's only alarm.
 function Gauge({label, read, frac, warn, className, children, ...rest}) {
     return (
         <div
             className={cn(
-                "relative flex flex-col justify-center gap-[5px] px-[18px] border-l border-line min-w-[176px]",
-                "max-[1801px]:min-w-[136px] max-[1801px]:px-[12px] max-[1281px]:min-w-[112px]",
+                "relative flex flex-col justify-center gap-[6px] w-[128px] max-[1359px]:w-[112px]",
                 className,
             )}
             {...rest}
         >
-            <div className="flex items-baseline justify-between gap-3 text-[12px] leading-none text-faint">
-                <span>{label}</span>
-                <b className={cn("font-mono text-[12px] font-semibold tabular-nums", warn ? "text-red" : "text-text")}>
-                    {read}
-                </b>
+            <div className="flex items-baseline justify-between gap-2 leading-none">
+                <span className="text-[12px] text-dim">{label}</span>
+                <b className={cn("text-[13px] font-semibold tabular-nums", warn ? "text-red" : "text-text")}>{read}</b>
             </div>
             <div
-                className="h-[4px] bg-line"
+                className="h-[3px] rounded-full bg-line overflow-hidden"
                 role="progressbar"
                 aria-label={label}
                 aria-valuemin={0}
@@ -118,8 +101,8 @@ function Gauge({label, read, frac, warn, className, children, ...rest}) {
             >
                 <i
                     className={cn(
-                        "block h-full transition-[width] duration-300 ease-out-db",
-                        warn ? "bg-red" : "bg-accent",
+                        "block h-full rounded-full transition-[width] duration-300 ease-out-db",
+                        warn ? "bg-red" : "bg-text",
                     )}
                     style={{width: `${Math.max(0, Math.min(1, frac)) * 100}%`}}
                 />
@@ -131,12 +114,12 @@ function Gauge({label, read, frac, warn, className, children, ...rest}) {
 
 // A hover breakdown under its cell. It renders on <body>, since inside the strip the
 // alert stack below would cover it.
-function Breakdown({anchor, title, read, children}) {
+function Breakdown({anchor, align = "end", title, read, children}) {
     return (
         <HudFloat
             anchor={anchor}
             side="bottom"
-            align="end"
+            align={align}
             className={cn(popoverCard(), "w-[248px] text-left cursor-default")}
         >
             <header className="flex items-center justify-between gap-3 px-[13px] py-[8px]">
@@ -168,8 +151,9 @@ function Line({label, detail, value, tone}) {
 export default function StatusStrip({world, api, myNation, mySlot, keys, online, meBadge}) {
     const K = resolveKeys(keys);
     const fullScreen = useFullScreen();
-    const [info, setInfo] = useState(null); // "gdp" | "lead" | "stab" | null
+    const [info, setInfo] = useState(null); // "home" | "gdp" | "lead" | "stab" | null
     // The cells each breakdown drops from.
+    const homeRef = useRef(null);
     const gdpRef = useRef(null);
     const leadRef = useRef(null);
     const stabRef = useRef(null);
@@ -195,33 +179,36 @@ export default function StatusStrip({world, api, myNation, mySlot, keys, online,
     return (
         <div
             className={cn(
-                "relative w-full h-[52px] flex items-stretch bg-panel-solid border-b border-line pointer-events-auto [-webkit-app-region:drag]",
+                "relative w-full h-[48px] flex items-stretch bg-panel-solid border-b border-line pointer-events-auto [-webkit-app-region:drag]",
                 SHELL === "darwin" && !fullScreen && "pl-[80px]",
                 SHELL === "win32" && !fullScreen && "pr-[140px]",
             )}
             aria-label="National status"
         >
-            <div className="flex items-center gap-3 min-w-0 px-[22px] max-[1441px]:px-[14px] border-r border-line">
-                {myNation?.iso && <Flag iso={myNation.iso} className="w-[30px] h-[20px] flex-none" />}
-                <div className="min-w-0">
-                    <b className="block text-[15px] font-semibold leading-tight truncate">
-                        {myNation?.name || "Command"}
-                    </b>
-                    <small className="block text-[12px] leading-tight text-faint truncate max-[1401px]:hidden">
-                        Your command · {held} of {mine.length} territories
-                    </small>
-                </div>
+            <div
+                ref={homeRef}
+                className="relative self-center flex items-center gap-[10px] min-w-0 h-7 ml-4 mr-5 cursor-help [-webkit-app-region:no-drag]"
+                onMouseEnter={() => setInfo("home")}
+                onMouseLeave={() => setInfo(null)}
+            >
+                {myNation?.iso && <Flag iso={myNation.iso} className="w-[27px] h-[18px] flex-none rounded-[2px]" />}
+                <b className="text-[15px] font-semibold leading-none truncate">{myNation?.name || "Command"}</b>
+                {info === "home" && (
+                    <Breakdown anchor={homeRef} align="start" title="Your Nation" read={`${powers} powers left`}>
+                        <Line label="Territories Held" value={`${held} of ${mine.length}`} />
+                        <Line label="Population" value={fmtPop(pop)} />
+                        <div className="flex items-center justify-between gap-3">
+                            <span className="text-dim">Trend</span>
+                            <PopTrend rate={popRate} base={pop} label className="text-[12px]" />
+                        </div>
+                    </Breakdown>
+                )}
             </div>
 
-            <div className="flex items-center gap-[18px] max-[1441px]:gap-3 px-[22px] max-[1441px]:px-[14px] border-r border-line">
-                {/* Fixed to the widest date in ch, so the speed control beside it never
-                    shifts as the date changes. */}
-                <span className="min-w-[20ch] max-[1441px]:min-w-[14ch] font-mono text-[14px] font-medium tabular-nums text-dim whitespace-nowrap">
-                    <b className="font-semibold text-text">
-                        <span className="max-[1441px]:hidden">{date}</span>
-                        <span className="hidden max-[1441px]:inline">{date.split(",")[0]}</span>
-                    </b>{" "}
-                    · {time}
+            <div className="flex items-center gap-4 pl-5 border-l border-line my-[10px]">
+                {/* As wide as the widest date, so the speed control beside it never shifts. */}
+                <span className="min-w-[13ch] text-[14px] tabular-nums text-dim whitespace-nowrap">
+                    <b className="font-semibold text-text">{date.split(",")[0]}</b> {time}
                 </span>
                 {online ? (
                     <span className="flex items-center gap-[7px] whitespace-nowrap" aria-live="polite">
@@ -265,17 +252,15 @@ export default function StatusStrip({world, api, myNation, mySlot, keys, online,
                 )}
             </div>
 
-            <div className="flex items-stretch ml-auto min-w-0">
+            <div className="flex items-stretch ml-auto min-w-0 gap-7 max-[1359px]:gap-5 pr-5">
                 <Stat
                     score
-                    icon="star"
                     value={Math.floor(myNation?.points ?? 0).toLocaleString()}
                     label="Points"
                     delta={`${fmtNet(net, 1)}/s`}
                 />
                 <Stat
                     ref={gdpRef}
-                    icon="coin"
                     value={fmtGdp(gdp)}
                     label="GDP"
                     className="cursor-help [-webkit-app-region:no-drag]"
@@ -295,37 +280,6 @@ export default function StatusStrip({world, api, myNation, mySlot, keys, online,
                         </Breakdown>
                     )}
                 </Stat>
-                <Stat
-                    icon="factory"
-                    value={
-                        <>
-                            {indUsed} <span className="text-[12px] text-faint">/ {indCap}</span>
-                        </>
-                    }
-                    label="Industry"
-                    delta={indOut > 0 ? `+${indOut.toFixed(1)}/s` : "idle"}
-                    className="max-[1281px]:hidden"
-                />
-                <Stat
-                    icon="people"
-                    value={fmtPop(pop)}
-                    label="Population"
-                    delta={
-                        <PopTrend
-                            rate={popRate}
-                            base={pop}
-                            label
-                            className="text-[12px] [-webkit-app-region:no-drag]"
-                        />
-                    }
-                    className="max-[1681px]:hidden"
-                />
-                <Stat
-                    icon="map"
-                    value={<span aria-live="polite">{powers}</span>}
-                    label="Powers in the War"
-                    className="max-[1681px]:hidden"
-                />
                 {lead && (
                     <Gauge
                         ref={leadRef}
@@ -388,9 +342,7 @@ export default function StatusStrip({world, api, myNation, mySlot, keys, online,
                     </Gauge>
                 )}
                 {online && meBadge && (
-                    <div className="flex items-center pl-3 pr-2 border-l border-line [-webkit-app-region:no-drag]">
-                        {meBadge}
-                    </div>
+                    <div className="flex items-center pl-4 [-webkit-app-region:no-drag]">{meBadge}</div>
                 )}
             </div>
         </div>

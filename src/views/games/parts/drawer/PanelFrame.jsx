@@ -7,12 +7,13 @@ import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 
 // The header every drawer screen carries. `caption` is the dim line at the
 // right; wrap its figures in <b> so they set in mono against the sentence.
-function DrawerHead({title, caption, onClose, id}) {
+function DrawerHead({title, caption, onClose, id, tabs}) {
     return (
-        <div className="flex items-center gap-3 flex-none px-4 pt-[14px] pb-3 border-b border-line">
+        <div className="flex items-center gap-3 flex-none pl-4 pr-2 h-[46px] border-b border-line">
             <h3 className="m-0 font-semibold text-[16px] leading-[1.2] text-text" id={id}>
                 {title}
             </h3>
+            {tabs}
             {caption && <span className="db-cap ml-auto text-[12px] leading-[1.3] text-dim text-right">{caption}</span>}
             {onClose && (
                 <button
@@ -32,7 +33,7 @@ function DrawerHead({title, caption, onClose, id}) {
 // accent's blue rule underneath.
 export function DrawerTabs({items, value, onChange, label}) {
     return (
-        <div className="db-tabs flex-none" role="tablist" aria-label={label}>
+        <div className="db-tabs" role="tablist" aria-label={label}>
             {items.map((t) => (
                 <button
                     key={t.id}
@@ -48,12 +49,17 @@ export function DrawerTabs({items, value, onChange, label}) {
     );
 }
 
-export function DrawerScreen({title, caption, onClose, tabs, children, foot, labelledBy}) {
+// `side` is a column that stays put beside the scrolling body. `tabs` sit in the header row.
+export function DrawerScreen({title, caption, onClose, tabs, children, side, foot, labelledBy}) {
     return (
         <div className="db-drawer-screen flex flex-col h-full min-h-0" role="region" aria-labelledby={labelledBy}>
-            <DrawerHead title={title} caption={caption} onClose={onClose} id={labelledBy} />
-            {tabs}
-            <div className="db-scroll flex-1 min-h-0 overflow-y-auto">{children}</div>
+            <DrawerHead title={title} caption={caption} onClose={onClose} id={labelledBy} tabs={tabs} />
+            <div className="flex-1 min-h-0 flex">
+                <div className="db-scroll flex-1 min-w-0 overflow-y-auto">{children}</div>
+                {side && (
+                    <div className="db-scroll flex-none w-[248px] overflow-y-auto border-l border-line">{side}</div>
+                )}
+            </div>
             {foot && <div className="flex-none border-t border-line">{foot}</div>}
         </div>
     );

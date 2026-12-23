@@ -5,9 +5,9 @@ import {indexBy} from "../collections/CollectionUtility.js";
 
 // Each relation has its own alpha, so one zoom curve can set the whole layer's opacity.
 export const TINT = {
-    mine: "rgba(61,118,255,0.3)",
+    mine: "rgba(61,118,255,0.23)",
     ally: "rgba(158,203,255,0.13)",
-    war: "rgba(224,87,79,0.27)",
+    war: "rgba(224,87,79,0.24)",
     peace: "rgba(158,180,215,0.06)",
     neutral: "rgba(4,8,16,0.3)",
     wiped: "rgba(4,6,11,0.6)",

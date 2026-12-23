@@ -22,8 +22,8 @@ const RED = "#e0574f";
 // The ground everything is drawn over.
 const INK = "#04060b";
 // Hides the plain border under the lit ones' glow at world zoom and keeps it slim close in.
-const EDGE_WIDTH = ["interpolate", ["linear"], ["zoom"], 2, 0.9, 4, 1.5, 6, 2.2];
-const GLOW_WIDTH = ["interpolate", ["linear"], ["zoom"], 2, 4, 4, 9, 6, 16];
+const EDGE_WIDTH = ["interpolate", ["linear"], ["zoom"], 2, 0.6, 4, 1.3, 6, 2.2];
+const GLOW_WIDTH = ["interpolate", ["linear"], ["zoom"], 2, 2.5, 4, 8, 6, 16];
 // The player's own rings are drawn a little bluer than their white badges, so rings and badges don't mix.
 const RING_COLOR = ["match", ["get", "color"], WHITE, "#8fb4ff", ["get", "color"]];
 
@@ -85,7 +85,7 @@ export default function MapLayers({
                         "line-color": ownership.edge.color,
                         "line-width": GLOW_WIDTH,
                         "line-blur": GLOW_WIDTH,
-                        "line-opacity": 0.42,
+                        "line-opacity": ["interpolate", ["linear"], ["zoom"], 2, 0.2, 4.5, 0.4],
                     }}
                 />
             )}
@@ -149,7 +149,7 @@ export default function MapLayers({
                     type="line"
                     source-layer="regions"
                     filter={["==", ["get", "GID_0"], hoveredGid || "__none__"]}
-                    paint={{"line-color": WHITE, "line-opacity": 0.6, "line-width": 1}}
+                    paint={{"line-color": "#cfe0ff", "line-opacity": 0.38, "line-width": 1}}
                 />
             </Source>
             {layers.pop && (
@@ -375,7 +375,7 @@ export default function MapLayers({
                     type="fill"
                     paint={{
                         "fill-color": "#b1bccd",
-                        "fill-opacity": ["*", ["get", "intensity"], 0.2],
+                        "fill-opacity": ["*", ["get", "intensity"], 0.13],
                     }}
                 />
                 <Layer

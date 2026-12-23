@@ -17,7 +17,7 @@ export default function HUDLayoutMenu({layout, onToggle, onResetAll, panels = HU
         <div className="relative pointer-events-auto">
             {open && (
                 <div
-                    className="db-hud-panel db-hud-solid absolute bottom-full right-0 mb-2 w-[224px] motion-safe:animate-[dbPop_120ms_var(--ease-out)]"
+                    className="db-hud-panel db-hud-solid absolute bottom-0 right-full mr-2 w-[224px] motion-safe:animate-[dbPop_120ms_var(--ease-out)]"
                     role="menu"
                     aria-label="HUD layout"
                 >
@@ -58,11 +58,11 @@ export default function HUDLayoutMenu({layout, onToggle, onResetAll, panels = HU
             )}
             {/* The tooltip stays shut while the menu is open, since both come from this
                 button. */}
-            <HUDTooltip label="Customize HUD Layout" disabled={open}>
+            <HUDTooltip label="Customize HUD Layout" side="left" disabled={open}>
                 <button
                     type="button"
                     className={cn(
-                        "relative grid place-items-center w-9 h-9 border border-line bg-panel text-dim transition-[color,border-color] duration-[var(--dur-fast)] ease-out-db hover:text-text hover:border-line-2 focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--accent)] rounded-sm",
+                        "relative grid place-items-center w-[46px] h-9 border border-line bg-panel text-dim transition-[color,border-color] duration-[var(--dur-fast)] ease-out-db hover:text-text hover:border-line-2 focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--accent)] rounded-sm",
                         open && "text-accent border-line-2",
                     )}
                     onClick={toggle}

@@ -192,7 +192,10 @@ export default function DiplomacyPanel({world, api, mySlot, online, players, onC
                                 </span>
                                 <b className="flex-1 min-w-0 font-semibold text-[13px] truncate">{n.name}</b>
                                 <span
-                                    className={cn("flex-none px-[8px] py-[2px] text-[12px] font-medium border", s.cls)}
+                                    className={cn(
+                                        "flex-none px-[8px] py-[2px] text-[12px] font-medium border rounded-sm",
+                                        s.cls,
+                                    )}
                                 >
                                     {s.label}
                                 </span>

@@ -37,7 +37,7 @@ export function nightShade(homeLng) {
             img.data[i] = lit ? 126 : 2;
             img.data[i + 1] = lit ? 168 : 5;
             img.data[i + 2] = lit ? 226 : 13;
-            img.data[i + 3] = 255 * (lit ? day * 0.3 : night * 0.2);
+            img.data[i + 3] = 255 * (lit ? day * 0.17 : night * 0.2);
         }
     }
     ctx.putImageData(img, 0, 0);
@@ -71,7 +71,9 @@ function starField() {
 const BOX = 1000;
 const EDGE = 0.8; // the planet's edge, as a share of the box's half width
 const at = (r) => `${(r * EDGE * 100).toFixed(2)}%`;
-const RIM = `radial-gradient(circle closest-side, transparent ${at(0.8)}, rgba(61,118,255,0.07) ${at(0.9)}, rgba(95,168,255,0.24) ${at(0.975)}, rgba(158,203,255,0.62) ${at(0.997)}, rgba(95,168,255,0.42) ${at(1.006)}, rgba(61,118,255,0.17) ${at(1.035)}, rgba(61,118,255,0.05) ${at(1.1)}, transparent ${at(1.22)})`;
+const RIM = `radial-gradient(circle closest-side, transparent ${at(0.8)}, rgba(61,118,255,0.05) ${at(0.91)}, rgba(95,168,255,0.2) ${at(0.98)}, rgba(158,203,255,0.7) ${at(0.998)}, rgba(95,168,255,0.4) ${at(1.004)}, rgba(61,118,255,0.15) ${at(1.022)}, rgba(61,118,255,0.045) ${at(1.07)}, transparent ${at(1.18)})`;
+// Brighter toward the sunrise in the east, faint on the night side.
+const RIM_SHADE = "linear-gradient(80deg, rgba(0,0,0,0.38) 15%, #000 85%)";
 
 export function startAtmosphere(map) {
     if (!map) return () => {};
@@ -79,7 +81,7 @@ export function startAtmosphere(map) {
     box.style.background = `#04060b url(${starField()})`;
     const rim = document.createElement("div");
     rim.setAttribute("aria-hidden", "true");
-    rim.style.cssText = `position:absolute;left:0;top:0;width:${BOX}px;height:${BOX}px;margin:${-BOX / 2}px 0 0 ${-BOX / 2}px;pointer-events:none;background:${RIM};will-change:transform;display:none`;
+    rim.style.cssText = `position:absolute;left:0;top:0;width:${BOX}px;height:${BOX}px;margin:${-BOX / 2}px 0 0 ${-BOX / 2}px;pointer-events:none;background:${RIM};mask-image:${RIM_SHADE};will-change:transform;display:none`;
     // Right after the map's own canvas, so every marker still sits on top of it.
     map.getCanvas().after(rim);
 
