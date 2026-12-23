@@ -31,7 +31,7 @@ export default function HeroGlobe() {
     return (
         <div className="absolute inset-0 isolate">
             <div className={`h-full transition-opacity delay-700 duration-700 ${moving ? "opacity-0" : ""}`}>
-                <GlobePicture name="hero" alt={ALT} width={1440} height={900} tall={[640, 860]} first />
+                <GlobePicture name="hero" alt={ALT} width={1440} height={900} tall={[540, 750, 860]} first />
             </div>
             {mount && !reduce && (
                 <SceneBoundary>

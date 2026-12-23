@@ -11,15 +11,15 @@ export const MATCH_FACTS = [
 export const MATCH_SCREENS = [
     {
         name: "wartime-command",
-        width: 2880,
-        height: 1800,
+        width: 2600,
+        height: 1626,
         caption: "Your nation, its economy and what is inbound, on one map.",
         alt: "The game's command screen at war: a missile inbound on New England, war alerts, and the status strip with points, GDP and stability",
     },
     {
         name: "battle-plan",
-        width: 2880,
-        height: 1800,
+        width: 2600,
+        height: 1626,
         caption: "Pick launchers and targets, then commit the strike.",
         alt: "The game's Plan panel, with a missile silo chosen as the attacker and three target nations listed",
     },
