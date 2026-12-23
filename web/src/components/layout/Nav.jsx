@@ -1,76 +1,67 @@
-import {useEffect, useState} from "react";
-import {cn} from "../../utils/styles/ClassNameUtility.js";
-import {button} from "../../constants/styles/VariantConstants.js";
-import {scrollToId} from "../../utils/navigation/NavigationUtility.js";
-import {NAV_MENUS} from "../../constants/navigation/NavMenuConstants.js";
+import {button, container} from "../../constants/styles/VariantConstants.js";
+import {NAV_LINKS} from "../../constants/navigation/NavMenuConstants.js";
 import {useAccount} from "../../hooks/accounts/useAccount.js";
+import {useHashRoute} from "../../hooks/routing/useHashRoute.js";
+import {scrollToId} from "../../utils/navigation/NavigationUtility.js";
+import {cn} from "../../utils/styles/ClassNameUtility.js";
+import AccountMenu from "../accounts/AccountMenu.jsx";
 import {Wordmark} from "../brand/Wordmark.jsx";
 import GameIcon from "../icons/GameIcon.jsx";
-import AccountMenu from "../accounts/AccountMenu.jsx";
-import NavDropdown from "./NavDropdown.jsx";
-import MobileNav from "./MobileNav.jsx";
 import {PlayNavLink} from "../landing/PlayCTA.jsx";
+import MobileNav from "./MobileNav.jsx";
+import NavLink from "./NavLink.jsx";
 
 export default function Nav({onSignIn}) {
     const {loading, signedIn} = useAccount();
-    const [scrolled, setScrolled] = useState(false);
-
-    useEffect(() => {
-        const onScroll = () => setScrolled(window.scrollY > 24);
-        onScroll();
-        window.addEventListener("scroll", onScroll, {passive: true});
-        return () => window.removeEventListener("scroll", onScroll);
-    }, []);
+    const [hash] = useHashRoute();
+    const isCurrent = ({href}) => href.startsWith("#/") && hash.startsWith(href);
 
     return (
-        <header
-            className={cn(
-                // Once scrolled, the bar gets dark glass and a bottom line. Lighter glass
-                // would let the page behind show through the links.
-                "fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-300 ease-out-db",
-                scrolled
-                    ? "border-b border-line bg-chrome-strong backdrop-blur-[10px]"
-                    : "border-b border-transparent bg-transparent",
-            )}
-        >
-            <nav className="mx-auto flex h-16 max-w-[1400px] items-center justify-between px-5 sm:px-8">
+        <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-bg">
+            <nav aria-label="Main" className={cn(container(), "flex h-[calc(var(--header)-1px)] items-center")}>
                 <button
+                    type="button"
                     onClick={() => scrollToId("top")}
-                    // Same height as the menu buttons, so the logo lines up with them.
-                    className="flex h-11 items-center gap-3 cursor-pointer"
+                    className="flex h-11 cursor-pointer items-center gap-2.5"
                     aria-label="DomeBreak home"
                 >
                     <GameIcon name="dome" size={22} className="text-text" />
-                    <Wordmark className="text-[16px]" />
-                    <span className="hidden text-[12px] font-medium text-faint lg:inline">Global Missile Command</span>
+                    <Wordmark className="text-[17px]" />
                 </button>
 
-                {/* Desktop menu cluster — the grouped dropdowns. The bar's one
-                    call to action is the Play Free button on the right. */}
-                <div className="hidden items-center md:flex">
-                    {NAV_MENUS.map((group) => (
-                        <NavDropdown key={group.label} label={group.label} items={group.items} />
+                <div className="ml-10 hidden h-full items-center gap-1 md:flex">
+                    {NAV_LINKS.map((link) => (
+                        <NavLink
+                            key={link.label}
+                            link={link}
+                            current={isCurrent(link)}
+                            className={cn(
+                                "flex h-full items-center border-y-2 border-t-transparent px-3 text-[15px] font-semibold transition-colors duration-[var(--dur-fast)]",
+                                isCurrent(link)
+                                    ? "border-b-text text-text"
+                                    : "border-b-transparent text-dim hover:text-text",
+                            )}
+                        />
                     ))}
                 </div>
 
-                <div className="flex items-center gap-2 sm:gap-2">
-                    <PlayNavLink className="hidden sm:inline-flex" />
-
+                <div className="ml-auto flex items-center gap-2">
                     {loading ? (
-                        <div className="hidden h-9 w-9 border border-line bg-panel md:block" />
+                        <div className="hidden h-9 w-9 rounded-sm border border-line md:block" />
                     ) : signedIn ? (
                         <div className="hidden md:block">
                             <AccountMenu />
                         </div>
                     ) : (
                         <button
+                            type="button"
                             onClick={onSignIn}
-                            className={cn(button({variant: "ghost", size: "sm"}), "hidden md:inline-flex")}
+                            className={cn(button({variant: "ghost", size: "sm"}), "hidden text-[15px] md:inline-flex")}
                         >
                             Sign In
                         </button>
                     )}
-
+                    <PlayNavLink className="hidden md:inline-flex" />
                     <MobileNav onSignIn={onSignIn} />
                 </div>
             </nav>
