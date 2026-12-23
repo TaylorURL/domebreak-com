@@ -39,6 +39,7 @@ const SIM_SPEED = 4; // wall-clock drama without the 10× blur
 const OPENING_MAX_SEC = 420;
 const OPENING_STEP_SEC = 0.1;
 const OPENING_BUDGET_MS = 6;
+const LULL_SPEED = 12; // later quiet spells pass at this speed
 const OPENING_FRONTS = 6; // wars lit immediately so the whole globe is alight
 const LEAD_FRONTS = 4; // how many of those the featured nation is in, so its colors and timeline have a war to show
 const ESCALATE_MS = 7000; // a new front roughly every 7s of wall time
@@ -141,6 +142,7 @@ function AttractWorld({data, onOver, framed, onReady}) {
 
     const underway = strikes.inbound.length > 0 || strikes.outbound.length > 0;
     useEffect(() => {
+        w.speed = framed && !underway ? LULL_SPEED : SIM_SPEED;
         if (!framed || underway) return;
         let raf;
         const ahead = () => {
