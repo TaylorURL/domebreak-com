@@ -70,12 +70,11 @@ void main() {
     color = vec4(vec3(tone), 1.0) * u_show;
 }`;
 
-function compile(gl, type, source) {
+function attach(gl, program, type, source) {
     const shader = gl.createShader(type);
     gl.shaderSource(shader, source);
     gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
-    return shader;
+    gl.attachShader(program, shader);
 }
 
 function grid() {
@@ -99,7 +98,7 @@ export function createReliefLayer(id) {
     let map = null;
     let mesh = null;
     let texture = null;
-    let picture = null; // the decoded strips still to send
+    let strip = null; // the next strip to send
     let sent = 0;
     let asked = false;
 
@@ -109,11 +108,16 @@ export function createReliefLayer(id) {
         const blob = await (await fetch(RELIEF_URL)).blob();
         const whole = await createImageBitmap(blob);
         const rows = PIXELS / STRIPS;
-        const strips = [];
-        for (let i = 0; i < STRIPS; i++) strips.push(await createImageBitmap(whole, 0, i * rows, PIXELS, rows));
+        for (let i = 0; i < STRIPS && map; i++) {
+            const next = await createImageBitmap(whole, 0, i * rows, PIXELS, rows);
+            await new Promise((done) => {
+                strip = {image: next, done};
+                if (map) map.triggerRepaint();
+                else done();
+            });
+            next.close();
+        }
         whole.close();
-        picture = strips;
-        map?.triggerRepaint();
     };
 
     const sendStrip = (gl) => {
@@ -129,20 +133,34 @@ export function createReliefLayer(id) {
         gl.bindTexture(gl.TEXTURE_2D, texture);
         gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
         gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, sent * (PIXELS / STRIPS), gl.RED, gl.UNSIGNED_BYTE, picture[sent]);
-        picture[sent].close();
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, sent * (PIXELS / STRIPS), gl.RED, gl.UNSIGNED_BYTE, strip.image);
         sent++;
+        strip.done();
+        strip = null;
         map.triggerRepaint();
     };
 
+    // Null until the driver has built the program, which it does beside the main thread where it can.
     const programFor = (gl, shaderData) => {
-        const known = programs.get(shaderData.variantName);
-        if (known) return known;
-        const program = gl.createProgram();
-        const source = `#version 300 es\n${shaderData.vertexShaderPrelude}\n${shaderData.define}\n${VERTEX}`;
-        gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, source));
-        gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, FRAGMENT));
-        gl.linkProgram(program);
+        let known = programs.get(shaderData.variantName);
+        if (known?.at) return known;
+        if (!known) {
+            const program = gl.createProgram();
+            const source = `#version 300 es\n${shaderData.vertexShaderPrelude}\n${shaderData.define}\n${VERTEX}`;
+            attach(gl, program, gl.VERTEX_SHADER, source);
+            attach(gl, program, gl.FRAGMENT_SHADER, FRAGMENT);
+            gl.linkProgram(program);
+            known = {program, at: null};
+            programs.set(shaderData.variantName, known);
+        }
+        const {program} = known;
+        const beside = gl.getExtension("KHR_parallel_shader_compile");
+        if (beside && !gl.getProgramParameter(program, beside.COMPLETION_STATUS_KHR)) {
+            map.triggerRepaint();
+            return null;
+        }
+        // Without it the plain relief below goes on showing.
+        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
         const names = [
             "u_projection_matrix",
             "u_projection_tile_mercator_coords",
@@ -157,8 +175,8 @@ export function createReliefLayer(id) {
         ];
         const at = Object.fromEntries(names.map((n) => [n, gl.getUniformLocation(program, n)]));
         at.a_at = gl.getAttribLocation(program, "a_at");
-        programs.set(shaderData.variantName, {program, at});
-        return programs.get(shaderData.variantName);
+        known.at = at;
+        return known;
     };
 
     return {
@@ -178,8 +196,8 @@ export function createReliefLayer(id) {
             programs.clear();
             gl.deleteBuffer(mesh);
             gl.deleteTexture(texture);
-            for (const strip of picture?.slice(sent) ?? []) strip.close();
             map = null;
+            strip?.done();
         },
 
         render(gl, args) {
@@ -187,12 +205,10 @@ export function createReliefLayer(id) {
             if (zoom < MIN_ZOOM) return;
             // Until the picture is here the plain relief layer below shows.
             if (!asked) ask().catch(() => {});
-            if (!picture) return;
-            if (sent < STRIPS) {
-                sendStrip(gl);
-                return;
-            }
-            const {program, at} = programFor(gl, args.shaderData);
+            if (strip) sendStrip(gl);
+            const ready = programFor(gl, args.shaderData);
+            if (sent < STRIPS || !ready) return;
+            const {program, at} = ready;
             const p = args.defaultProjectionData;
             const c = map.getCenter();
             const t = map.transform;
