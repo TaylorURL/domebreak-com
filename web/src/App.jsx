@@ -1,14 +1,5 @@
 import {Suspense, useMemo, useState} from "react";
 import SplitRail from "@taylorurl/split-rail";
-import Nav from "./components/layout/Nav.jsx";
-import Hero from "./components/landing/Hero.jsx";
-import Manifesto from "./components/landing/Manifesto.jsx";
-import PlayBand from "./components/landing/PlayBand.jsx";
-import ShowcaseSection from "./components/landing/ShowcaseSection.jsx";
-import StatBand from "./components/landing/StatBand.jsx";
-import FeatureGrid from "./components/landing/FeatureGrid.jsx";
-import CTABand from "./components/landing/CTABand.jsx";
-import Footer from "./components/layout/Footer.jsx";
 import AuthModal from "./components/accounts/AuthModal.jsx";
 import ShortcutsOverlay from "./components/layout/ShortcutsOverlay.jsx";
 import {AccountProvider} from "./context/accounts/AccountContext.jsx";
@@ -26,6 +17,7 @@ import {
     isTermsRoute,
     isContactRoute,
 } from "./hooks/routing/useHashRoute.js";
+import HomeView from "./views/home/HomeView.jsx";
 import useDocumentMeta from "./hooks/seo/useDocumentMeta.js";
 import {SHORTCUTS, scrollToId} from "./utils/navigation/NavigationUtility.js";
 
@@ -39,103 +31,6 @@ const PrivacyView = lazyRoute(() => import("./views/legal/PrivacyView.jsx"));
 const TermsView = lazyRoute(() => import("./views/legal/TermsView.jsx"));
 const ContactView = lazyRoute(() => import("./views/contact/ContactView.jsx"));
 const NotFoundView = lazyRoute(() => import("./views/errors/NotFoundView.jsx"));
-
-function Landing({onSignIn, onShowShortcuts}) {
-    return (
-        <div className="relative min-h-dvh bg-bg text-text">
-            <Nav onSignIn={onSignIn} />
-            <main>
-                {/* Bands alternate the ground down the page: --bg for a section
-                    on the base surface, .db-band for one on the raised one. */}
-                <Hero onSignIn={onSignIn} />
-
-                <div id="doctrine" className="db-band scroll-mt-16 border-t border-line">
-                    <Manifesto />
-                </div>
-
-                {/* Featured "play free" band — create account + download. */}
-                <PlayBand onSignIn={onSignIn} />
-
-                <ShowcaseSection
-                    index="01"
-                    side="left"
-                    icon="reconsat"
-                    kicker="The world map"
-                    title="A map you can actually read"
-                    body="Every capital, border, and city is real geography on a 3D globe. Switch the view between diplomacy, radar coverage, defense range and population to read the whole theater at a glance."
-                    points={[
-                        "222 nations on the real world map",
-                        "Zoom from the whole globe down to a single city",
-                        "Overlays: diplomacy, radar, defense range, population",
-                    ]}
-                    image="/shots/command-map.webp"
-                    imageAlt="DomeBreak command map of North America on the 3D globe"
-                />
-
-                <div className="db-band border-y border-line">
-                    <ShowcaseSection
-                        index="02"
-                        side="right"
-                        icon="dome"
-                        kicker="Build the dome"
-                        title="Early warning to intercept"
-                        body="Blanket your territory in radar and early warning, then layer it in depth: close-in guns, interceptors, THAAD, and a directed-energy grid. Every sensor and launch site is placed by you and paid for."
-                        points={[
-                            "Radar and early-warning coverage across your territory",
-                            "Close-in guns, interceptors, THAAD, and directed energy in depth",
-                            "Objectives guide you from first bunker to full dome",
-                        ]}
-                        image="/shots/radar-coverage.webp"
-                        imageAlt="DomeBreak console showing radar coverage over North America"
-                    />
-                </div>
-
-                <StatBand />
-
-                <div className="db-band border-y border-line">
-                    <ShowcaseSection
-                        index="03"
-                        side="left"
-                        icon="silo"
-                        kicker="Plan the strike"
-                        title="Plan the attack, then let it fly"
-                        body="Offense is deliberate. Open battle planning, pick your launchers, choose targets, route the trajectory across the globe, and commit. It all plays out in real time."
-                        points={[
-                            "Author multi-launcher attack plans on the globe",
-                            "Choose targets and preview trajectories before you commit",
-                            "Standard, cluster, hypersonic, and thermonuclear MIRV warheads",
-                        ]}
-                        image="/shots/battle-plan.webp"
-                        imageAlt="DomeBreak battle planning panel"
-                    />
-                </div>
-
-                <ShowcaseSection
-                    index="04"
-                    side="right"
-                    icon="factory"
-                    kicker="Run the nation"
-                    title="Every silo is paid for"
-                    body="You run the whole country. The army is one part of it. Balance GDP, industry, and stability while rival nations pressure your borders. Overreach and the home front cracks."
-                    points={[
-                        "GDP, industry, leadership, and stability all in play",
-                        "Real-time clock: pause, or run from 0.5× to 10×",
-                        "Diplomacy with every rival nation",
-                    ]}
-                    image="/shots/wartime-command.webp"
-                    imageAlt="DomeBreak console at war, a missile inbound on New England while the status strip tracks GDP"
-                />
-
-                <div className="db-band border-y border-line">
-                    <FeatureGrid />
-                </div>
-
-                <CTABand onSignIn={onSignIn} />
-            </main>
-            <Footer onShowShortcuts={onShowShortcuts} />
-        </div>
-    );
-}
 
 function Shell() {
     const {signedIn, loading} = useAccount();
@@ -195,7 +90,7 @@ function Shell() {
                     {route === "privacy" && <PrivacyView onSignIn={openSignIn} onShowShortcuts={openShortcuts} />}
                     {route === "terms" && <TermsView onSignIn={openSignIn} onShowShortcuts={openShortcuts} />}
                     {route === "contact" && <ContactView onSignIn={openSignIn} onShowShortcuts={openShortcuts} />}
-                    {route === "home" && <Landing onSignIn={openSignIn} onShowShortcuts={openShortcuts} />}
+                    {route === "home" && <HomeView onSignIn={openSignIn} onShowShortcuts={openShortcuts} />}
                     {route === "notFound" && <NotFoundView onSignIn={openSignIn} onShowShortcuts={openShortcuts} />}
                 </Suspense>
             </RouteErrorBoundary>

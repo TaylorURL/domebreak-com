@@ -1,0 +1,30 @@
+// The attack, step by step. `from` and `to` are clock seconds, with the hypersonic round's impact at zero: scrolling
+// through a step runs the clock between them. `still` is the one moment shown to visitors who ask for less motion.
+// `view` is the ground the chart must show, in kilometers from the target: left, top, right, bottom.
+export const HERO_STEP = {
+    id: "hero",
+    still: -14,
+    opens: -27,
+    holds: 7,
+    view: [-4700, -9700, 3100, 700],
+};
+
+export const STEPS = [
+    {id: "launch", tab: "Launch", from: null, to: -45, still: -60, view: [-4200, -11400, 2600, -6000]},
+    {id: "track", tab: "Track", from: -45, to: -22, still: -24, view: [-2500, -3300, 2500, 1000]},
+    {id: "aegis", tab: "Aegis", from: -22, to: -16, still: -17, view: [-2500, -4000, 2500, 500]},
+    {id: "thaad", tab: "THAAD", from: -16, to: -12.5, still: -12.9, view: [-2100, -3000, 2100, 700]},
+    {id: "impact", tab: "Impact", from: -12.5, to: 2.5, still: 1, view: [-3300, -3200, 1700, 700]},
+    {id: "reply", tab: "Reply", from: 2.5, to: null, still: 34, view: [-3200, -9700, 3200, 700]},
+];
+
+// How strongly each step shows the reach of a sensor or battery, from 0 to 1.
+export const STEP_RINGS = {
+    hero: {aegis: 0.3, thaad: 0, patriot: 0, battery: 0, radar: 0, reconsat: 0.12},
+    launch: {aegis: 0, thaad: 0, patriot: 0, battery: 0, radar: 0, reconsat: 0.8},
+    track: {aegis: 0.7, thaad: 0.7, patriot: 0.7, battery: 0.7, radar: 0.9, reconsat: 0},
+    aegis: {aegis: 1, thaad: 0.12, patriot: 0.12, battery: 0.12, radar: 0, reconsat: 0},
+    thaad: {aegis: 0.12, thaad: 1, patriot: 0.12, battery: 0.12, radar: 0, reconsat: 0},
+    impact: {aegis: 0.3, thaad: 0.3, patriot: 0.5, battery: 0.5, radar: 0, reconsat: 0},
+    reply: {aegis: 0, thaad: 0, patriot: 0, battery: 0, radar: 0, reconsat: 0.12},
+};

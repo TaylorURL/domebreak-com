@@ -1,0 +1,24 @@
+/* Home page rules Tailwind has no words for. In a layer, so utilities still win. */
+@layer components {
+    /* The text beside the chart: on a wide screen its left edge lines up with the header's. */
+    .story-column {
+        padding-inline: 1.25rem;
+    }
+
+    @media (min-width: 64rem) {
+        .story-column {
+            padding-left: max(1.25rem, calc((100vw - 1280px) / 2 + 1.25rem));
+            padding-right: 3rem;
+        }
+    }
+
+    /* A power that is out of the match. */
+    .struck {
+        background: linear-gradient(
+            to top right,
+            transparent calc(50% - 0.5px),
+            var(--line-2) calc(50% - 0.5px) calc(50% + 0.5px),
+            transparent calc(50% + 0.5px)
+        );
+    }
+}
