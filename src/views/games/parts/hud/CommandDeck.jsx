@@ -79,7 +79,7 @@ export default function CommandDeck({world, mySlot, myNation, placing, onPlace})
                     ))}
                 </div>
                 <div
-                    className="flex items-center gap-2 pl-3 pr-5 w-[208px] border-l border-line text-[13px] whitespace-nowrap"
+                    className="flex items-center gap-2 pl-3 pr-5 w-[208px] min-w-0 overflow-hidden border-l border-line text-[13px] whitespace-nowrap"
                     aria-live="polite"
                 >
                     <span className={cn("truncate font-semibold", cur ? "text-text" : "text-faint")}>

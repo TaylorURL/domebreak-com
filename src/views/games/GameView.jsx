@@ -850,6 +850,7 @@ export default function GameView({
             {DESKTOP && (hud.strip.hidden || hud.strip.dy >= 34) && <TitleBarDrag />}
             <AdjustablePanel
                 id="strip"
+                loose
                 panel={hud.strip}
                 onChange={(p) => setHud("strip", p)}
                 onReset={() => resetHudPanel("strip")}

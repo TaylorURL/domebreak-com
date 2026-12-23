@@ -135,7 +135,7 @@ export default function AdjustablePanel({
                 } else {
                     // A full-width panel travels vertically only, flush to the top
                     // or the bottom rather than inset by the edge margin.
-                    dx = baseDx + (ev.clientX - startX);
+                    dx = 0;
                     dy = baseDy + (inView(rect.top + (ev.clientY - startY), h, vh) - rect.top);
                 }
                 latest = {dx, dy};
@@ -232,7 +232,7 @@ export default function AdjustablePanel({
                 transform: `translate(${eff.dx}px, ${eff.dy}px) scale(${eff.scale})`,
                 transformOrigin: origin,
                 // Its controls stay over the other panels while it is being adjusted.
-                ...(visible ? {zIndex: 30} : null),
+                ...(visible || hovered ? {zIndex: 30} : null),
                 // A full-width wrapper lets clicks through to the map; its content turns
                 // pointer events back on for itself.
                 ...(clickThrough ? {pointerEvents: "none"} : null),

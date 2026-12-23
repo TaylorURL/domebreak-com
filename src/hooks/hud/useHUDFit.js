@@ -3,34 +3,23 @@
 // reset takes its place back and the others give way to it.
 import {useCallback, useEffect, useLayoutEffect, useRef, useState} from "react";
 import {HUD_SCALE_MIN} from "../../services/hud/HUDLayoutService.js";
-import {nearestFit} from "../../utils/hud/PanelFitUtility.js";
+import {joinBoxes, nearestFit} from "../../utils/hud/PanelFitUtility.js";
 
 // Who keeps their place first when nobody touched anything, as when the window shrinks.
 const ORDER = ["strip", "layers", "deck", "log", "tracker", "comms"];
-const SHRINK = 0.94;
+const SHRINK = 0.97;
+// px a growing panel may shift to make room for itself.
+const NUDGE = 40;
 // Enough rounds to shrink a panel from its largest to its smallest and find it a spot.
-const MAX_ROUNDS = 24;
+const MAX_ROUNDS = 40;
 
 // What the panel really covers. A click-through one is an empty strip with things in it, so those are measured.
-function boxOf(el) {
-    if (!el.hasAttribute("data-hud-loose")) return el.getBoundingClientRect();
-    let box = null;
-    for (const part of el.querySelectorAll(".pointer-events-auto")) {
-        if (part.closest("[data-hud-tools]")) continue;
-        const r = part.getBoundingClientRect();
-        if (!r.width || !r.height) continue;
-        box = box
-            ? {
-                  left: Math.min(box.left, r.left),
-                  top: Math.min(box.top, r.top),
-                  right: Math.max(box.right, r.right),
-                  bottom: Math.max(box.bottom, r.bottom),
-              }
-            : {left: r.left, top: r.top, right: r.right, bottom: r.bottom};
-    }
-    return box
-        ? {left: box.left, top: box.top, width: box.right - box.left, height: box.bottom - box.top}
-        : el.getBoundingClientRect();
+function boxesOf(el) {
+    const parts = el.hasAttribute("data-hud-loose")
+        ? [...el.querySelectorAll(".pointer-events-auto")].filter((part) => !part.closest("[data-hud-tools]"))
+        : [el];
+    const boxes = parts.map((part) => part.getBoundingClientRect()).filter((r) => r.width && r.height);
+    return joinBoxes(boxes.map(({left, top, width, height}) => ({left, top, width, height})));
 }
 
 export function useHUDFit({layout, update, resetPanel, resetAll, watched}) {
@@ -60,7 +49,7 @@ export function useHUDFit({layout, update, resetPanel, resetAll, watched}) {
         const found = new Map(
             [...document.querySelectorAll("[data-hud-panel]")].map((el) => [el.getAttribute("data-hud-panel"), el]),
         );
-        const {id: last, first} = touched.current;
+        const {id: last, first, grown} = touched.current;
         const order = ORDER.filter((id) => id !== last);
         if (last) order.splice(first ? 0 : order.length, 0, last);
         const taken = [...document.querySelectorAll("[data-hud-fixed]")].map((el) => el.getBoundingClientRect());
@@ -68,36 +57,42 @@ export function useHUDFit({layout, update, resetPanel, resetAll, watched}) {
         for (const id of order) {
             const el = found.get(id);
             if (!el) continue;
-            const box = boxOf(el);
-            if (!box.width || !box.height) continue;
-            const spot = nearestFit(box, taken, screen, id === "strip");
+            const parts = boxesOf(el);
+            if (!parts.length) continue;
+            const move = nearestFit(parts, taken, screen, id === "strip");
             const panel = layout[id];
-            if (!spot) {
-                rounds.current++;
-                if (panel.scale > HUD_SCALE_MIN) update(id, {scale: panel.scale * SHRINK});
-                else if (panel.dx || panel.dy) update(id, {dx: 0, dy: 0});
-                else taken.push(box);
-                if (panel.scale > HUD_SCALE_MIN || panel.dx || panel.dy) return;
+            // A panel that was made larger stays where it is and stops growing at the first thing it meets.
+            const pushed = grown && id === last && panel.scale > 1 && Math.abs(move?.[0]) + Math.abs(move?.[1]) > NUDGE;
+            if (!move || pushed) {
+                // Nowhere is big enough: smaller, then back where it docks. One round changes one panel's size, since the
+                // rest depend on it.
+                const smaller = panel.scale > HUD_SCALE_MIN;
+                if (smaller || panel.dx || panel.dy) {
+                    rounds.current++;
+                    update(id, smaller ? {scale: panel.scale * SHRINK} : {dx: 0, dy: 0});
+                    return;
+                }
+                taken.push(...parts);
                 continue;
             }
-            const dx = spot.left - box.left;
-            const dy = spot.top - box.top;
+            // The strip spans the screen, so it never sits to one side.
+            const [dx, dy] = id === "strip" ? [-panel.dx, move[1]] : move;
             if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
                 rounds.current++;
                 update(id, {dx: panel.dx + dx, dy: panel.dy + dy});
             }
-            taken.push({left: spot.left, top: spot.top, width: box.width, height: box.height});
+            taken.push(...parts.map((b) => ({...b, left: b.left + dx, top: b.top + dy})));
         }
     }, [layout, size, update]);
 
-    const touch = (id, first) => {
-        touched.current = {id, first};
+    const touch = (id, first, grown) => {
+        touched.current = {id, first, grown};
         rounds.current = 0;
     };
     return {
         change: useCallback(
             (id, patch) => {
-                touch(id, false);
+                touch(id, false, !!patch.scale);
                 update(id, patch);
             },
             [update],
