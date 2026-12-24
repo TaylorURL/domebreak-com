@@ -57,7 +57,7 @@ Single-player needs no setup. For accounts and multiplayer, copy `.env.example` 
 - The macOS build is ad-hoc signed, so the updater mounts the dmg, checks the bundle's seal and
   version, and swaps it in with `ditto`. Windows runs the NSIS installer silently.
 - Unit icons come from game-icons.net (Lorc, Delapouite) under CC BY 3.0. Keep the credit in
-  `LICENSE.md`.
+  `LICENSE`.
 
 ## Release
 
