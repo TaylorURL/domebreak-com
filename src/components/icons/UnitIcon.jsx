@@ -1,7 +1,7 @@
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 
 // Draws an icon from /public/icons as a CSS mask so it can take any color. The icons are CC BY 3.0
-// (Lorc, Delapouite) from game-icons.net; the credit is in LICENSE.md.
+// (Lorc, Delapouite) from game-icons.net; the credit is in LICENSE.
 export default function UnitIcon({name, color = "currentColor", size = 18, className = ""}) {
     const url = `/icons/${name}.svg`;
     return (
