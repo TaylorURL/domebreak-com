@@ -59,7 +59,7 @@ export function useContextMenus({
         const c = w.cities.find((x) => x.id === id);
         if (!c) return;
         const mine = c.slot === mySlot;
-        // Neutral nations can't be fought or allied, matching GameView's onCityClick, but they can be pinned.
+        // Neutral nations can't be fought or allied, matching onCityClick in useMapClicks, but they can be pinned.
         if (!mine && !isActive(w, c.slot)) {
             setMenu({
                 title: `${c.name}${c.state ? " · " + c.state : ""}`,
