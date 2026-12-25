@@ -10,7 +10,7 @@ import {fmtClock} from "../../../../utils/formatting/FormatUtility";
 const hhmm = (ts) => fmtClock(ts);
 
 // Enter opens chat; Enter again sends and returns to the game. Escape closes it without
-// opening the pause menu. AdjustablePanel in GameView positions it.
+// opening the pause menu. AdjustablePanel in GameOverlays positions it.
 export default function ChatBox({net, mySlot, overlayOpen}) {
     const [open, setOpen] = useState(true);
     const [messages, setMessages] = useState(() => [...net.chat]);
