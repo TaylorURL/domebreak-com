@@ -1,5 +1,4 @@
-import {useCallback, useEffect, useMemo, useRef, useState} from "react";
-import {clamp} from "./utils/math/MathUtility.js";
+import {useEffect, useMemo, useRef, useState} from "react";
 import StartMenuView from "./views/menus/StartMenuView.jsx";
 import NewGameView from "./views/menus/NewGameView.jsx";
 import NewGameRulesView from "./views/menus/NewGameRulesView.jsx";
@@ -11,25 +10,13 @@ import SaveLoadPanel from "./components/menus/SaveLoadPanel.jsx";
 import LoginView from "./views/accounts/LoginView.jsx";
 import SplashView from "./views/menus/SplashView.jsx";
 import AttractSim from "./components/menus/AttractSim.jsx";
-import {createWorld} from "./models/worlds/World.js";
-import {buildSetup, loadGameData} from "./models/games/NewGame.js";
+import {loadGameData} from "./models/games/NewGame.js";
 import {DEFAULT_RULES, normalizeRules} from "./models/games/GameRules.js";
 import {loadSettings, saveSettings} from "./services/settings/SettingsService.js";
 import {resolveKeys} from "./utils/keybindings/KeybindingUtility.js";
 import {applyAudioSettings, initAudio} from "./services/audio/AudioService.js";
-import {AUTOSAVE, hasContinue, listSaves, loadGame, saveGame} from "./services/saves/SaveService.js";
-import {
-    fetchAvatar,
-    fetchProfile,
-    fetchStats,
-    getUser,
-    onAuth,
-    reportMatch,
-    setAvatar,
-    signOut,
-    touch,
-} from "./services/accounts/AccountService.js";
-import {connectMatch} from "./services/matches/GameClientService.js";
+import {AUTOSAVE, hasContinue} from "./services/saves/SaveService.js";
+import {signOut} from "./services/accounts/AccountService.js";
 import MeBadge from "./components/profiles/MeBadge.jsx";
 import TitleBarDrag from "./components/app-shell/TitleBarDrag.jsx";
 import SearchingView from "./views/lobbies/SearchingView.jsx";
@@ -38,12 +25,11 @@ import NetErrorOverlay from "./components/connections/NetErrorOverlay.jsx";
 import UpdateOverlay from "./components/updates/UpdateOverlay.jsx";
 import {usePresence} from "./hooks/presence/usePresence.js";
 import {useParty} from "./hooks/parties/useParty.js";
-import useUpdateCheck from "./hooks/updates/useUpdateCheck.js";
-
-// Dev-only login skip for local single-player testing: set localStorage 'db-dev-noauth' to '1' and reload.
-// Production builds drop it, and online play still needs a real login.
-const DEV_NOAUTH =
-    import.meta.env.DEV && typeof localStorage !== "undefined" && localStorage.getItem("db-dev-noauth") === "1";
+import {useAccountSync} from "./hooks/accounts/useAccountSync.js";
+import {useGameControls} from "./hooks/games/useGameControls.js";
+import {useWorldBackdrop} from "./hooks/maps/useWorldBackdrop.js";
+import {useMatchJoin} from "./hooks/matches/useMatchJoin.js";
+import {useUpdatePrompt} from "./hooks/updates/useUpdatePrompt.js";
 
 export default function App() {
     const [screen, setScreen] = useState("menu");
@@ -78,41 +64,18 @@ export default function App() {
     // The lobby the last join attempt targeted — held so the failure overlay's
     // Retry button can re-invoke joinMatch with the same lobby.
     const retryLobbyRef = useRef(null);
-    // An outdated build is asked to update once, and again on each multiplayer attempt, which the host
-    // refuses. Single player is never blocked.
-    const {updateAvailable, latestVersion, currentVersion} = useUpdateCheck();
-    const [updatePrompt, setUpdatePrompt] = useState(false);
-    // The version the host asked for when it turned this client away; used when version.json
-    // couldn't be fetched.
-    const [requiredVersion, setRequiredVersion] = useState(null);
-    // Only the desktop app can install updates itself, so only there is an update required.
-    const canSelfUpdate = typeof window !== "undefined" && !!window.dbUpdater;
-    // Set when the player closes a required update after it failed, so a broken updater doesn't trap them
-    // at the menu for the rest of the session.
-    const [updateBailed, setUpdateBailed] = useState(false);
-    const updatePromptedRef = useRef(false);
-    // The browser can't update itself, so it is told once about a new version. The desktop app uses the
-    // required update below instead.
-    useEffect(() => {
-        if (!updateAvailable || canSelfUpdate || updatePromptedRef.current) return;
-        updatePromptedRef.current = true;
-        setUpdatePrompt(true);
-    }, [updateAvailable, canSelfUpdate]);
-    // The desktop app must update as soon as the player is at the menu. It waits during a game so no match
-    // is cut off.
-    const forceUpdate = updateAvailable && canSelfUpdate && screen === "menu" && !updateBailed;
-    // Back out of the update overlay. In the forced case this is only wired up
-    // after a failed self-update, and latching updateBailed stops the re-force.
-    const dismissUpdate = () => {
-        setUpdatePrompt(false);
-        setUpdateBailed(true);
-    };
-    // The menu's update button: clears updateBailed so the desktop app tries the install again, and shows the
-    // prompt for the browser.
-    const openUpdate = () => {
-        setUpdateBailed(false);
-        setUpdatePrompt(true);
-    };
+    const {
+        updateAvailable,
+        latestVersion,
+        currentVersion,
+        updatePrompt,
+        setUpdatePrompt,
+        requiredVersion,
+        setRequiredVersion,
+        forceUpdate,
+        dismissUpdate,
+        openUpdate,
+    } = useUpdatePrompt(screen);
     // Honor both the OS motion preference and the in-game toggle.
     const reduceMotion =
         settings.reduceMotion ||
@@ -189,56 +152,7 @@ export default function App() {
         initAudio(loadSettings());
     }, []);
 
-    // getUser() checks a saved login with the server on reload; onAuth handles signing in or out while
-    // the app is open.
-    useEffect(() => {
-        if (DEV_NOAUTH) {
-            setAuthStatus("signedIn");
-            setAccountProfile({username: "DevTester", iso: "US", created_at: new Date().toISOString()});
-            return;
-        }
-        let alive = true;
-        getUser().then((s) => {
-            if (alive) setAuthStatus(s ? "signedIn" : "signedOut");
-        });
-        const unsub = onAuth((s) => {
-            setAuthStatus(s ? "signedIn" : "signedOut");
-            if (!s) {
-                setAccountProfile(null);
-                setAccountStats(null);
-            }
-        });
-        return () => {
-            alive = false;
-            unsub();
-        };
-    }, []);
-
-    // Fresh profile/stats on every sign-in, and a stats refresh whenever the
-    // player lands back on the menu (so post-game numbers are current).
-    useEffect(() => {
-        if (authStatus !== "signedIn" || DEV_NOAUTH) return;
-        touch(); // fire-and-forget last_login stamp
-        // allSettled, so a failed avatar fetch never stops the username from showing.
-        Promise.allSettled([fetchProfile(), fetchAvatar()]).then(([pr, av]) => {
-            const prof = pr.status === "fulfilled" ? pr.value : null;
-            const avatar = av.status === "fulfilled" ? av.value : null;
-            setAccountProfile(prof ? {...prof, avatar} : prof);
-        });
-        fetchStats().then(setAccountStats);
-    }, [authStatus]);
-
-    // Set/clear the profile picture, then reflect it locally (optimistic — the
-    // server write already succeeded before this resolves).
-    const changeAvatar = async (name) => {
-        const {error} = await setAvatar(name);
-        if (!error) setAccountProfile((p) => (p ? {...p, avatar: name} : p));
-    };
-
-    useEffect(() => {
-        if (authStatus !== "signedIn" || screen !== "menu") return;
-        fetchStats().then(setAccountStats);
-    }, [authStatus, screen]);
+    const changeAvatar = useAccountSync({authStatus, setAuthStatus, setAccountProfile, setAccountStats, screen});
     const changeSettings = (s) => {
         setSettings(s);
         saveSettings(s);
@@ -246,265 +160,57 @@ export default function App() {
         applyAudioSettings(s);
     };
 
-    const backdrop = useMemo(() => {
-        if (!data || !belligerents.length) return [];
-        const set = new Set(belligerents),
-            out = [];
-        for (const [iso, arr] of Object.entries(data.cities)) if (!set.has(iso)) for (const c of arr) out.push(c);
-        return out;
-    }, [data, belligerents]);
+    const {backdrop, countryLabels} = useWorldBackdrop({data, belligerents, world});
 
-    const countryLabels = useMemo(() => {
-        if (!data) return [];
-        // Only nations at war count; including the neutrals would label every country on the map.
-        const slotOf = {};
-        (world?.nations || []).forEach((n) => {
-            if (n.active === false) return;
-            slotOf[n.iso] = n.slot;
-        });
-        const out = [];
-        for (const [iso, arr] of Object.entries(data.cities)) {
-            if (!arr?.length) continue;
-            let minLa = 90,
-                maxLa = -90,
-                minLo = 180,
-                maxLo = -180,
-                sLa = 0,
-                sLo = 0;
-            for (const c of arr) {
-                sLa += c.lat;
-                sLo += c.lng;
-                if (c.lat < minLa) minLa = c.lat;
-                if (c.lat > maxLa) maxLa = c.lat;
-                if (c.lng < minLo) minLo = c.lng;
-                if (c.lng > maxLo) maxLo = c.lng;
-            }
-            const lat = sLa / arr.length,
-                lng = sLo / arr.length,
-                spanLo = maxLo - minLo;
-            const ext = Math.max(spanLo * Math.cos((lat * Math.PI) / 180), maxLa - minLa);
-            let w = clamp(Math.log2(1 + ext) * 0.62, 0.45, 2.4);
-            if (spanLo > 200) w = Math.min(w, 0.5); // dateline-crossing centroid is unreliable
-            const cn = data.countries.find((c) => c.iso === iso);
-            out.push({iso, name: cn?.name || iso, lng, lat, w, mine: slotOf[iso] === 0, combat: slotOf[iso] != null});
-        }
-        return out;
-    }, [data, world]);
-
-    const enterGame = (w, isos, prof) => {
-        setWorld(w);
-        setBelligerents(isos);
-        setGlobe(settings.globe);
-        if (prof) setProfile(prof);
-        setSession((s) => s + 1);
-        setScreen("playing");
-        setOverlay(null);
-        wallStartedAtRef.current = new Date().toISOString();
-        reportedRef.current = false;
-    };
-
-    const onStart = (iso, rulesIn) => {
-        if (!data) return;
-        // The player's in-game name is their account username.
-        const name = accountProfile?.username || "Commander";
-        const rules = normalizeRules(rulesIn ?? spRules);
-        // The player and up to rules.activeCount - 1 great powers are at war; every other country is neutral.
-        const setup = buildSetup(data, iso, null, Math.floor(Math.random() * 1e9), {
-            activeCount: rules.activeCount,
-            aiPicks: rules.aiPicks,
-            rules,
-        });
-        const w = createWorld(setup);
-        // Fresh solo matches always open at 1x and paused — the commander presses
-        // play to begin. In-game speed hotkeys still work once running.
-        w.speed = 1;
-        w.paused = true;
-        w.meta = {playerIso: iso, playerName: name, belligerents: setup.belligerents};
-        setSpRules(rules);
-        saveSettings({...settings, rules});
-        enterGame(w, setup.belligerents, {name, iso});
-    };
-    const onLoadSlot = (slot) => {
-        const s = loadGame(slot);
-        if (!s?.world) return;
-        const w = s.world;
-        w.paused = true; // loaded solo games resume paused so nothing advances before the player is ready
-        enterGame(w, s.meta?.belligerents || w.meta?.belligerents || [], {
-            name: s.meta?.playerName || "Commander",
-            iso: s.meta?.playerIso,
-        });
-    };
-    const onContinue = () => {
-        const list = listSaves();
-        if (list.length) onLoadSlot(list[0].slot);
-    };
-    const doSave = useCallback(
-        (slot) => {
-            if (!world) return;
-            saveGame(slot, world, {
-                at: Date.now(),
-                playerName: profile.name,
-                playerIso: profile.iso,
-                gtime: Math.round(world.time),
-                // "Powers" in the save list means active participants, not the 222-country
-                // map roster — passive neutrals don't count.
-                nations: world.nations.filter((n) => n.alive && n.active !== false).length,
-                belligerents,
-            });
-        },
-        [world, profile, belligerents],
-    );
-    const pause = () => {
-        // Online matches never pause — the next snapshot would just overwrite it;
-        // only the menu overlay opens.
-        if (world && !netClient) world.paused = true;
-        setOverlay("pause");
-    };
-    const resume = () => {
-        if (world && !netClient) world.paused = false;
-        setOverlay(null);
-    };
-    // Cheap, null-safe snapshot of the player's standing at report time — not
-    // owned state, just a read of what the engine already tracks.
-    const matchStatsOf = (w) => ({
-        points: w.nations.find((n) => n.slot === w.mySlot)?.points ?? 0,
-        citiesLeft: w.cities.filter((c) => c.slot === w.mySlot && c.alive).length,
-        unitsAlive: w.units.filter((u) => u.slot === w.mySlot && u.hp > 0).length,
+    const {onStart, onLoadSlot, onContinue, doSave, pause, resume, onGameEnd, quitToMenu} = useGameControls({
+        data,
+        accountProfile,
+        settings,
+        spRules,
+        setSpRules,
+        world,
+        setWorld,
+        belligerents,
+        setBelligerents,
+        profile,
+        setProfile,
+        setGlobe,
+        setSession,
+        setScreen,
+        setOverlay,
+        netClient,
+        setNetClient,
+        setNetStatus,
+        setNetError,
+        retryLobbyRef,
+        setLobbyId,
+        wallStartedAtRef,
+        reportedRef,
+        setAccountStats,
     });
-    // Refresh the menu stats once the report actually lands — the menu can
-    // render before the insert resolves, and stale numbers read as a bug.
-    const reportAndRefresh = (match) => reportMatch(match).then(() => fetchStats().then(setAccountStats));
-    const onGameEnd = ({result}) => {
-        if (netClient) return; // online results are recorded by the match host
-        if (!world || reportedRef.current) return;
-        reportedRef.current = true;
-        reportAndRefresh({
-            startedAt: wallStartedAtRef.current,
-            result,
-            nationIso: profile.iso,
-            opponents: world.nations.filter((n) => n.active).length - 1,
-            durationS: Math.round(world.time),
-            stats: matchStatsOf(world),
-        });
-    };
-    const quitToMenu = () => {
-        if (netClient) {
-            // Online there is no save. Closing hands a hosted match to another player.
-            void netClient.close();
-            setNetClient(null);
-            setNetStatus(null);
-        } else {
-            if (world && !world.over) doSave(AUTOSAVE);
-            if (world && !world.over && !reportedRef.current) {
-                reportedRef.current = true;
-                reportAndRefresh({
-                    startedAt: wallStartedAtRef.current,
-                    result: "quit",
-                    nationIso: profile.iso,
-                    opponents: world.nations.filter((n) => n.active).length - 1,
-                    durationS: Math.round(world.time),
-                    stats: matchStatsOf(world),
-                });
-            }
-        }
-        setNetError(null);
-        retryLobbyRef.current = null;
-        setLobbyId(null);
-        setOverlay(null);
-        setScreen("menu");
-        setWorld(null);
-    };
-
-    // Starts the match when this player hosts it, and otherwise connects to the host. A failure stays on screen in NetErrorOverlay with its
-    // details, instead of quietly returning to the menu.
-    const joinMatch = async (lobby) => {
-        if (netClient || netStatus === "connecting") return;
-        retryLobbyRef.current = lobby;
-        setNetStatus("connecting");
-        setNetError(null);
-        try {
-            const client = await connectMatch({
-                lobby,
-                meId: accountProfile?.id,
-                data,
-                onRejoin: (trying) => setNetStatus(trying ? "rejoining" : null),
-                onOver: () => fetchStats().then(setAccountStats),
-                onClose: (why, details) => {
-                    if (why === "lost") {
-                        setNetStatus("lost");
-                        setNetError(details || null);
-                    }
-                },
-            });
-            setNetClient(client);
-            setNetStatus(null);
-            setNetError(null);
-            setWorld(client.world);
-            setBelligerents(client.world.nations.map((n) => n.iso));
-            setProfile({
-                name: accountProfile?.username || "Commander",
-                iso: client.world.nations.find((n) => n.slot === client.slot)?.iso,
-            });
-            setGlobe(settings.globe);
-            setSession((s) => s + 1);
-            setScreen("playing");
-            setOverlay(null);
-        } catch (e) {
-            if (e?.code === "version") {
-                // Outdated build: show the update prompt over a clean menu, not the error overlay.
-                setRequiredVersion(e.required || null);
-                setNetStatus(null);
-                setNetError(null);
-                retryLobbyRef.current = null;
-                setLobbyId(null);
-                setUpdatePrompt(true);
-                setScreen("menu");
-                return;
-            }
-            console.warn("match connect failed", e);
-            const detail = [
-                e?.details,
-                `lobby: ${lobby?.id || "(none)"}`,
-                `hosting: ${lobby?.host === accountProfile?.id ? "yes" : "no"}`,
-                `error: ${e?.message || String(e)}`,
-            ]
-                .filter(Boolean)
-                .join("\n");
-            setNetMessage(
-                lobby?.host === accountProfile?.id
-                    ? "This match could not be started on your computer."
-                    : e?.code === "host-version"
-                      ? `The player hosting this match is on v${e.required}. Everyone needs the same version.`
-                      : "Couldn't reach the player hosting this match. A strict router or firewall on either side can block the connection.",
-            );
-            setNetStatus("failed");
-            setNetError(detail);
-        }
-    };
-
-    // Tries the same lobby again, hiding the overlay so "connecting" shows meanwhile.
-    const retryJoinMatch = () => {
-        const lobby = retryLobbyRef.current;
-        if (!lobby) return dismissNetError();
-        setNetError(null);
-        setNetStatus(null);
-        void joinMatch(lobby);
-    };
-
-    // Closes the error overlay and returns to the menu with all online match state cleared.
-    const dismissNetError = () => {
-        if (netClient) {
-            void netClient.close();
-            setNetClient(null);
-        }
-        retryLobbyRef.current = null;
-        setNetStatus(null);
-        setNetError(null);
-        setLobbyId(null);
-        setOverlay(null);
-        setWorld(null);
-        setScreen("menu");
-    };
+    const {joinMatch, retryJoinMatch, dismissNetError} = useMatchJoin({
+        data,
+        accountProfile,
+        settings,
+        setAccountStats,
+        netClient,
+        setNetClient,
+        netStatus,
+        setNetStatus,
+        setNetError,
+        setNetMessage,
+        retryLobbyRef,
+        setLobbyId,
+        setWorld,
+        setBelligerents,
+        setProfile,
+        setGlobe,
+        setSession,
+        setScreen,
+        setOverlay,
+        setRequiredVersion,
+        setUpdatePrompt,
+    });
 
     useEffect(() => {
         if (screen !== "playing" || netClient) return; // online matches are not saved

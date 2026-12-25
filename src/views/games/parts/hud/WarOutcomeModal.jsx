@@ -82,7 +82,7 @@ export default function WarOutcomeModal({world, api, pop: popOverride, onDismiss
         else dismiss();
     };
     const ref = useModal(onClose);
-    // Pause/resume side-effect lives in the parent (GameView) so hooks here stay
+    // Pause/resume side-effect lives in useWarPopups so hooks here stay
     // unconditional even when `pop` is briefly undefined between renders.
     if (!pop) return null;
 
