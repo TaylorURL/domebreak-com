@@ -1,0 +1,53 @@
+// Industry buildings. UnitConstants.js spreads them into UNITS.
+
+export const INDUSTRY_UNITS = {
+    // Industry adds income (output, pts/s) and GDP (gdpAdd, $T). It is the only thing buildable in deficit,
+    // so a nation can earn its way back out.
+    factory: {
+        label: "Factory",
+        kind: "industry",
+        cost: 250,
+        buildTime: 14,
+        output: 3,
+        gdpAdd: 0.2,
+        hp: 60,
+        upkeep: 0.5,
+        hint: "Heavy manufacturing with steady income and GDP growth.",
+    },
+    port: {
+        label: "Seaport",
+        kind: "industry",
+        coastal: true,
+        cost: 340,
+        buildTime: 18,
+        output: 4.5,
+        gdpAdd: 0.35,
+        hp: 70,
+        upkeep: 0.5,
+        hint: "Coastal trade hub. Build on land beside the sea.",
+    },
+    refinery: {
+        label: "Oil Refinery",
+        kind: "industry",
+        requires: "factory",
+        cost: 460,
+        buildTime: 22,
+        output: 6.5,
+        gdpAdd: 0.5,
+        hp: 65,
+        upkeep: 1,
+        hint: "Petrochemical exports with strong income. Needs a Factory.",
+    },
+    techpark: {
+        label: "Tech Park",
+        kind: "industry",
+        requires: "factory",
+        cost: 600,
+        buildTime: 26,
+        output: 9,
+        gdpAdd: 0.7,
+        hp: 55,
+        upkeep: 1,
+        hint: "High-tech sector with top-tier income. Needs a Factory.",
+    },
+};
