@@ -1,7 +1,5 @@
 // The phases of one tick. step() in WorldTick.js calls them in order.
 import {
-    initialWarhead,
-    CITY_REGEN,
     DEFAULT_BUILD_TIME,
     DEFAULT_HIT_PROB,
     DEFAULT_RELOAD,
@@ -13,125 +11,40 @@ import {
     LASER_DWELL_SEC,
     MIRV_SPLIT_AT,
     MISSILE_SPEED,
-    POPULATION,
-    STRIKE,
     UNITS,
     WARHEADS,
-    isAttacker,
 } from "../../constants/games/GameConstants.js";
 import {haversine, withinKm} from "../../utils/geo/GeodesicUtility.js";
 import {nationOf, nextId, rand} from "./WorldState.js";
-import {clamp, clamp01} from "../../utils/math/MathUtility.js";
+import {clamp01} from "../../utils/math/MathUtility.js";
 import {offsetKmPolar, unwrapLng} from "../../utils/geo/GeoUtility.js";
 import {
     airborne,
     alliedSlots,
-    atWar,
     defenseRange,
     defenseMinRange,
     falloutIntensity,
     falloutProximity,
-    hasSurrendered,
     netIncomeFromAgg,
     sensorsCover,
     sensorsOf,
     slotEconomyAggregates,
-    vitalityOf,
 } from "./WorldQueries.js";
 import {
     advanceHoming,
-    directFire,
     findTarget,
-    launch,
     leadInterceptPoint,
     mirvSplit,
-    navalFire,
-    nearestEnemyTarget,
-    nearestGroundContact,
-    nearestNavalContact,
     resolveHit,
     targetIndexOf,
     trackPoint,
 } from "../combat/Combat.js";
-import {flyAircraft, launchStrikeSortie, runAirbase, steamShip} from "../aircraft/Aircraft.js";
-import {stepFormations} from "../fleets/Formation.js";
 import {ensureProd} from "../production/Production.js";
 import {reconcileLeadership, updateCommand} from "../leadership/Leadership.js";
 import {spawnQueuedUnit} from "./WorldTickSpawn.js";
 
-// Current GDP over starting GDP speeds up or slows down population growth. Done in one pass,
-// since calling gdpOf() per nation was too slow. Nations with no GDP grow at 1x.
-function prosperityBySlot(w) {
-    const {gdpGrowthFloor, gdpGrowthCap} = POPULATION;
-    const econ = new Map(),
-        industry = new Map();
-    for (const c of w.cities) {
-        if (!c.alive) continue;
-        econ.set(c.slot, (econ.get(c.slot) || 0) + (c.econ || 0) * vitalityOf(c));
-    }
-    for (const u of w.units ?? []) {
-        const g = u.hp > 0 ? UNITS[u.type].gdpAdd || 0 : 0;
-        if (g) industry.set(u.slot, (industry.get(u.slot) || 0) + g);
-    }
-    const out = new Map();
-    for (const n of w.nations ?? []) {
-        if (!(n.gdp > 0)) continue;
-        const gdp = n.gdp * (econ.get(n.slot) || 0) + (industry.get(n.slot) || 0);
-        out.set(n.slot, clamp(gdp / n.gdp, gdpGrowthFloor, gdpGrowthCap));
-    }
-    return out;
-}
-
-// Healthy cities in rich nations grow fastest; damaged ones barely recover.
-// Population stops at pop0 * growthCapMult.
-export function growCities(w, dt) {
-    if (dt <= 0) return;
-    const {growthPerSec, growthCapMult} = POPULATION;
-    if (growthPerSec <= 0 || growthCapMult <= 1) return;
-    const prosperity = prosperityBySlot(w);
-    for (const c of w.cities) {
-        if (!c.alive) continue;
-        const cap = (c.pop0 ?? c.pop) * growthCapMult;
-        if (c.pop >= cap) continue;
-        const rate = growthPerSec * vitalityOf(c) * (prosperity.get(c.slot) ?? 1);
-        c.pop = Math.min(cap, c.pop * (1 + rate * dt));
-    }
-}
-
-// A damaged city with people rebuilds unless its owner is dead or recently surrendered.
-// A destroyed city never comes back.
-export function healCities(w, dt) {
-    if (dt <= 0) return;
-    const rate = CITY_REGEN.hpFracPerSec;
-    if (rate <= 0) return;
-    const standing = new Set();
-    for (const n of w.nations ?? []) {
-        if (n.alive && !hasSurrendered(w, n)) standing.add(n.slot);
-    }
-    for (const c of w.cities) {
-        if (!c.alive || !(c.pop > 0) || c.hp >= c.maxHp || !standing.has(c.slot)) continue;
-        c.hp = Math.min(c.maxHp, c.hp + c.maxHp * rate * dt);
-    }
-}
-
-// People gained per second from growth and rebuilding, using the same math as growCities and
-// healCities so the HUD matches. Never negative; combat losses aren't counted here.
-export function populationTrendOf(w, slot) {
-    const {growthPerSec, growthCapMult} = POPULATION;
-    const healRate = CITY_REGEN.hpFracPerSec;
-    const canGrow = growthPerSec > 0 && growthCapMult > 1;
-    const prosperity = canGrow ? (prosperityBySlot(w).get(slot) ?? 1) : 0;
-    const n = (w.nations ?? []).find((x) => x.slot === slot);
-    const standing = !!n && n.alive && !hasSurrendered(w, n);
-    let rate = 0;
-    for (const c of w.cities) {
-        if (c.slot !== slot || !c.alive) continue;
-        const v = vitalityOf(c);
-        if (canGrow && c.pop < (c.pop0 ?? c.pop) * growthCapMult) rate += v * (c.pop * growthPerSec * v * prosperity);
-        if (standing && healRate > 0 && c.pop > 0 && c.hp < c.maxHp) rate += c.pop * healRate;
-    }
-    return rate;
-}
+export {growCities, healCities, populationTrendOf} from "./WorldTickCities.js";
+export {stepMovement} from "./WorldTickMovement.js";
 
 // Phase 1: income, then each nation's production line moves forward.
 export function stepEconomy(w, dt) {
@@ -167,165 +80,6 @@ export function stepEconomy(w, dt) {
             }
         }
     }
-}
-
-// Hostile picks the nearest visible enemy in `scanKm`; Defensive only targets its last
-// attacker. Runs every STRIKE.reacquireSec and sets `u.targetId`.
-function autoAcquireTarget(w, u, idx, now, scanKm, scanOpts) {
-    if (u.targetId != null || now - (u._acqT ?? -1e9) < STRIKE.reacquireSec) return;
-    u._acqT = now;
-    if ((u.stance || "defensive") === "hostile") {
-        const t = nearestEnemyTarget(w, u, scanKm, scanOpts);
-        if (t) u.targetId = t.id;
-    } else if (u._threatBy != null && now - (u._threatT ?? -1e9) <= STRIKE.threatMemorySec) {
-        const a = idx.units.get(u._threatBy);
-        if (a && a.hp > 0 && atWar(w, u.slot, a.slot)) u.targetId = a.id;
-        else u._threatBy = null;
-    }
-}
-
-// The airstrip keeps sending bombers at its target each time it reloads, until the target
-// dies, leaves the war, or the order is cancelled.
-function airbaseSortie(w, base, def, idx, dt, now) {
-    base.sortieCd = Math.max(0, (base.sortieCd || 0) - dt);
-    // Bombers strike ground and cities — a Hostile strip doesn't scramble a heavy
-    // package to chase enemy jets (its own CAP handles those).
-    autoAcquireTarget(w, base, idx, now, def.sortieKm, {includeAircraft: false});
-    if (base.targetId == null) return;
-    const t = findTarget(w, base.targetId, idx);
-    if (!t || !t.alive || !atWar(w, base.slot, t.slot)) {
-        base.targetId = null;
-        return;
-    }
-    if (base.sortieCd <= 0 && haversine(base.lng, base.lat, t.lng, t.lat) <= def.sortieKm) {
-        launchStrikeSortie(w, base, base.targetId);
-    }
-}
-
-// Phase 2: units move, and fire at their target once it's in range and they've reloaded.
-export function stepMovement(w, dt) {
-    const now = w.time;
-    // Lookups built once per tick so each unit doesn't search the whole world.
-    // Planes launched mid-tick are missing, which is safe because hp is checked at use.
-    const idx = targetIndexOf(w);
-    const basedAircraft = new Map();
-    for (const u of w.units) {
-        if (!u.baseId) continue;
-        let arr = basedAircraft.get(u.baseId);
-        if (!arr) basedAircraft.set(u.baseId, (arr = []));
-        arr.push(u);
-    }
-    for (const u of w.units) {
-        if (u.hp <= 0) continue;
-        u.cooldown = Math.max(0, u.cooldown - dt);
-        const def = UNITS[u.type];
-        // Satellites keep their latitude and circle east, so they pass over everything on it.
-        // Longitude wraps at ±180.
-        if (def.orbital && def.orbitSpeedDegPerSec) {
-            let lng = u.lng + def.orbitSpeedDegPerSec * dt;
-            if (lng > 180) lng -= 360;
-            else if (lng < -180) lng += 360;
-            u.lng = lng;
-        }
-        if (def.wing) runAirbase(w, u, dt, basedAircraft.get(u.id));
-        if (def.sortieKm) airbaseSortie(w, u, def, idx, dt, now);
-        // A patrolling plane with a target leaves on a strike; a Defensive one only to hit back.
-        // Runs before flyAircraft so the strike starts this tick.
-        if (def.airSpeed && u.baseId && isAttacker(def) && !u.mission) {
-            autoAcquireTarget(w, u, idx, now, Math.max(def.radarKm || 0, STRIKE.a2aRangeKm));
-            if (u.targetId != null)
-                u.mission = {role: "strike", targetId: u.targetId, homeId: u.baseId, phase: "outbound", passes: 0};
-        }
-        // Ground units stop and fight enemy ground units in range, so armies don't walk
-        // through each other. Their attack order is kept in _orderTarget and restored after.
-        let contactHold = false;
-        if (def.targets === "land" && isAttacker(def)) {
-            const contact = nearestGroundContact(w, u, def.range);
-            if (contact) {
-                if (u._contactId == null) u._orderTarget = u.targetId ?? null;
-                u._contactId = contact.id;
-                u.targetId = contact.id;
-                contactHold = true;
-            } else if (u._contactId != null) {
-                u.targetId = u._orderTarget ?? null;
-                u._contactId = null;
-                u._orderTarget = null;
-            }
-        }
-        // Ships fire their guns at the nearest enemy ship in surfaceKm without stopping.
-        // The guns are separate from missiles, so u.targetId isn't touched.
-        if (def.surfaceKm && def.surfaceDamage) {
-            u.navalCd = Math.max(0, (u.navalCd || 0) - dt);
-            const foe = nearestNavalContact(w, u, def.surfaceKm);
-            if (foe && u.navalCd <= 0) {
-                navalFire(w, u, foe);
-                u.navalCd = def.surfaceReload || def.reload || 1;
-            }
-        }
-        if ((def.navalSpeed || def.landSpeed) && u.dest && !contactHold) steamShip(u, def, dt);
-        else if (def.airSpeed && u.baseId) {
-            // Flight runs in slices of 80 ms or less, so planes turn smoothly at high game
-            // speed. The home base is looked up once, not per slice.
-            const home = idx.units.get(u.baseId);
-            const base = home && home.hp > 0 ? home : null;
-            let rem = dt;
-            while (rem > 1e-6 && u.hp > 0) {
-                const h = Math.min(0.08, rem);
-                flyAircraft(w, u, def, h, base);
-                rem -= h;
-            }
-        }
-        // Shoot-and-scoot: a road-mobile warhead platform (the TEL) holds fire while
-        // it has a march destination — it must halt to launch.
-        if (
-            isAttacker(def) &&
-            !def.wing &&
-            u.targetId &&
-            u.cooldown <= 0 &&
-            airborne(u) &&
-            !(def.warheads && def.landSpeed && u.dest)
-        ) {
-            const t = findTarget(w, u.targetId, idx);
-            if (!t || !t.alive || !atWar(w, u.slot, t.slot)) {
-                u.targetId = null;
-                continue;
-            }
-            const n = nationOf(w, u.slot);
-            // Planes fire from close in, a bit farther against other planes. Everything else
-            // fires at full range. The munition tag picks the sprite and homing.
-            const tgtAir = t.kind === "unit" && !!UNITS[t.ref.type]?.airSpeed;
-            const reach = def.airSpeed
-                ? tgtAir
-                    ? STRIKE.a2aRangeKm
-                    : Math.max(def.range, STRIKE.loiterKm)
-                : def.range;
-            if (haversine(u.lng, u.lat, t.lng, t.lat) <= reach) {
-                ensureProd(n);
-                if (def.targets === "land") {
-                    // Ground fire hits at once and can't be shot down. Troops firing on a city they
-                    // could take don't damage it; Occupation.js speeds up the capture instead.
-                    if (!(def.capture && t.kind === "city")) directFire(w, u, t);
-                    u.cooldown = def.reload;
-                } else {
-                    // Missile units use up warheads and can't fire when out. Planes and
-                    // ships use their own ammo.
-                    const _wh = def.warheads ? u.warhead || initialWarhead(u.type) : "standard";
-                    if (!def.warheads || (n.ammo[_wh] || 0) > 0) {
-                        if (def.warheads) n.ammo[_wh] -= 1;
-                        const muni = def.airSpeed ? (tgtAir ? "a2a" : "bomb") : null;
-                        launch(w, u, t, _wh, muni ? {muni, homing: muni === "a2a"} : undefined);
-                        u.cooldown = def.reload;
-                        // A strike aircraft counts its passes so it breaks off and
-                        // recovers after STRIKE.maxPasses (see flyStrike).
-                        if (u.mission?.role === "strike") u.mission.passes = (u.mission.passes || 0) + 1;
-                    }
-                }
-            }
-        }
-    }
-    // Station-keeping runs last: the guides above have already advanced this tick,
-    // so following hulls steam to a station off the guide's fresh position.
-    stepFormations(w, dt, idx);
 }
 
 // Phase 3: missiles fly, split into MIRVs, get shot at by air defense, and hit.
