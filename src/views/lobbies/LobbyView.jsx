@@ -14,7 +14,8 @@ import {
 import {SLOT_COLOR} from "../../constants/games/GameConstants.js";
 import {fromGid3, toGid3} from "../../constants/countries/ISO3Constants.js";
 import {DEFAULT_RULES, normalizeRules} from "../../models/games/GameRules.js";
-import GameRulesForm from "../../components/rules/GameRulesForm.jsx";
+import LobbyReadiness from "./parts/LobbyReadiness.jsx";
+import LobbyRules from "./parts/LobbyRules.jsx";
 import {menuScreen, menuBg, menuInner, menuTitle, menuButton} from "../../constants/styles/VariantConstants.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 
@@ -420,92 +421,24 @@ export default function LobbyView({lobbyId, me, connecting, onLaunch, onLeft, da
                     })}
                 </div>
 
-                {/* Ready tally + your-ready state + live activity feed. */}
-                <div className="pointer-events-none mb-3 flex flex-col gap-2">
-                    <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-medium text-faint">Ready</span>
-                        <span className={cn("font-mono tabular-nums text-[12px]", allReady ? "text-text" : "text-dim")}>
-                            {readyCount} / {members.length}
-                        </span>
-                    </div>
-                    <div className="flex gap-1" aria-hidden="true">
-                        {members.map((m) => {
-                            const r = me?.id === m.userId ? ready : !!m.ready;
-                            return (
-                                <div
-                                    key={m.userId ?? m.slot}
-                                    className={cn(
-                                        "h-[6px] flex-1 transition-colors duration-[var(--dur)] motion-reduce:transition-none",
-                                        r ? "bg-accent" : "bg-line",
-                                    )}
-                                />
-                            );
-                        })}
-                    </div>
-                    <span
-                        className={cn(
-                            "self-start inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-1 border transition-colors duration-[var(--dur-fast)]",
-                            ready ? "text-text border-accent bg-accent-soft" : "text-faint border-line",
-                        )}
-                    >
-                        {ready && <Icon name="check" size={10} strokeWidth={2.4} />}
-                        {ready ? "You are ready" : "You are not ready"}
-                    </span>
-                    <span
-                        className={cn("text-[12px] leading-snug", starting || allReady ? "text-text" : "text-dim")}
-                        role="status"
-                        aria-live="polite"
-                    >
-                        {statusLine}
-                    </span>
-                    {feed.length > 0 && (
-                        <div
-                            className="db-scroll max-h-[84px] overflow-y-auto flex flex-col gap-[2px] font-mono text-[11px] text-faint pr-1"
-                            aria-live="polite"
-                            aria-label="Lobby activity"
-                        >
-                            {feed.map((f) => (
-                                <span key={f.id} className="animate-[dbRowIn_200ms_var(--ease-out)_both]">
-                                    &rsaquo; {f.t}
-                                </span>
-                            ))}
-                        </div>
-                    )}
-                </div>
+                <LobbyReadiness
+                    members={members}
+                    me={me}
+                    ready={ready}
+                    readyCount={readyCount}
+                    allReady={allReady}
+                    starting={starting}
+                    statusLine={statusLine}
+                    feed={feed}
+                />
 
                 <div className="pointer-events-auto flex flex-col gap-[9px]">
-                    <button
-                        type="button"
-                        className={cn(
-                            "w-full flex items-center justify-between gap-2 px-3 py-2 border border-line bg-bg-2 text-left transition-colors duration-[var(--dur-fast)] hover:border-line-2",
-                            rulesOpen && "border-accent bg-accent-soft",
-                        )}
-                        onClick={() => setRulesOpen((o) => !o)}
-                        aria-expanded={rulesOpen}
-                        aria-controls="db-lobby-rules"
-                    >
-                        <span className="flex flex-col">
-                            <span className="text-[11px] font-medium text-faint">Game Rules</span>
-                            <span className="text-[12px] text-dim">
-                                {rules.activeCount} nations · {rules.startPoints} pts ·{" "}
-                                {Math.round(rules.dominationPopFrac * 100)}% dom · {rules.playerGraceSec}s grace
-                            </span>
-                        </span>
-                        <Icon
-                            name="chevron-down"
-                            size={14}
-                            className={cn("text-dim transition-transform", rulesOpen && "rotate-180")}
-                        />
-                    </button>
-                    {rulesOpen && (
-                        <div
-                            id="db-lobby-rules"
-                            className="db-card-scroll max-h-[46vh] overflow-y-auto border border-line bg-bg-2 p-3"
-                        >
-                            <GameRulesForm mode="mp" rules={rules} onChange={onRulesChange} />
-                            <p className="mt-2 text-[11px] text-faint">Shared with the whole war room.</p>
-                        </div>
-                    )}
+                    <LobbyRules
+                        rules={rules}
+                        rulesOpen={rulesOpen}
+                        setRulesOpen={setRulesOpen}
+                        onRulesChange={onRulesChange}
+                    />
                     <button
                         className={cn(menuButton({variant: "primary"}), "w-full text-center disabled:opacity-50")}
                         disabled={!myIso}
