@@ -1,0 +1,18 @@
+# verify_jwt decides whether Supabase turns away a request without a valid token before the function runs.
+[functions.db-account]
+verify_jwt = true
+
+[functions.db-beta]
+verify_jwt = false
+
+[functions.db-lobby]
+verify_jwt = true
+
+[functions.db-party]
+verify_jwt = true
+
+[functions.db-social]
+verify_jwt = true
+
+[functions.db-waitlist]
+verify_jwt = false
