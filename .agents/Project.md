@@ -61,8 +61,8 @@ Single-player needs no setup. For accounts and multiplayer, copy `.env.example` 
 
 ## Release
 
-- A merge to `main` deploys only `web/`: Vercel builds `web/` as the project root.
+- Vercel builds `web/` as the project root on a merge to `main`.
 - Installers ship by hand with `scripts/build-dist.sh`, `scripts/ship-dist.sh` and
   `scripts/deploy-site.sh`. The PC skill `domebreak-release` runs them.
-- Edge functions deploy by hand: `supabase functions deploy db-lobby db-party`. Deploy them before the
-  game build that calls them.
+- A merge to `main` deploys each edge function that changed. `supabase/config.toml` holds each one's
+  `verify_jwt`. Merge them before shipping the game build that calls them.
