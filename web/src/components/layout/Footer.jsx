@@ -20,7 +20,6 @@ function Col({title, children}) {
     );
 }
 
-// A footer link that either scrolls/routes internally or opens an external URL.
 function FootLink({children, onClick, href}) {
     const cls =
         "flex items-center gap-2 text-left text-[13px] text-dim transition-colors duration-150 hover:text-text cursor-pointer";
@@ -38,8 +37,7 @@ function FootLink({children, onClick, href}) {
     );
 }
 
-// Render one of the shared nav groups as a footer column so the footer and the
-// nav never disagree on what exists or how it's labelled.
+// Built from the nav's own groups, so the footer and the nav always list the same links.
 function MenuCol({group}) {
     return (
         <Col title={group.label}>
@@ -64,8 +62,6 @@ export default function Footer({onShowShortcuts}) {
         <footer className="relative overflow-hidden border-t border-line bg-bg">
             <div aria-hidden className="pointer-events-none absolute inset-0 db-grid" />
 
-            {/* react-bits ScrollVelocity — a slow, scroll-reactive ghost marquee of
-                the wordmark. Decorative only, hence aria-hidden on the wrapper. */}
             <div aria-hidden className="relative select-none border-b border-hair py-7">
                 <ScrollVelocity
                     texts={["DomeBreak · Global Missile Command ·"]}

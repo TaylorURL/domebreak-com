@@ -34,7 +34,7 @@ export default function CountryLabels({map, labels}) {
     const z = map.getZoom();
     if (z >= HIDE_ZOOM) return null;
     const fade = z > HIDE_ZOOM - 0.9 ? Math.max(0, (HIDE_ZOOM - z) / 0.9) : 1;
-    const minW = Math.max(0, 1.9 - (z - 1.1) * 0.62); // smaller nations reveal as you zoom in
+    const minW = Math.max(0, 1.9 - (z - 1.1) * 0.62); // smaller nations appear as the map zooms in
     const cont = map.getContainer();
     const W = cont.clientWidth,
         H = cont.clientHeight;

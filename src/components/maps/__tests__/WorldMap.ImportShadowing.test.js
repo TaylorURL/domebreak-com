@@ -3,8 +3,8 @@ import {join} from "node:path";
 import {fileURLToPath} from "node:url";
 import {describe, expect, it} from "vitest";
 
-// No UI file may import something under a built-in's name. `import Map from ...` once hid the real Map,
-// so `new Map()` threw and the map never loaded, and no linter or build step caught it.
+// No UI file may import something under a built-in's name. `import Map from ...` hides the real Map,
+// so `new Map()` throws and the map never loads, and no linter or build step catches it.
 const RESERVED = [
     "Map",
     "Set",

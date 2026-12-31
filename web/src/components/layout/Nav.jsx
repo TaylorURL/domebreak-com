@@ -45,8 +45,6 @@ export default function Nav({onSignIn}) {
                     <span className="hidden text-[12px] font-medium text-faint lg:inline">Global Missile Command</span>
                 </button>
 
-                {/* Desktop menu cluster — the grouped dropdowns. The bar's one
-                    call to action is the Play Free button on the right. */}
                 <div className="hidden items-center md:flex">
                     {NAV_MENUS.map((group) => (
                         <NavDropdown key={group.label} label={group.label} items={group.items} />

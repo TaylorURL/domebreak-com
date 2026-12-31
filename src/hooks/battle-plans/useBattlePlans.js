@@ -5,8 +5,8 @@ import {BATTLE_PLAN} from "../../constants/games/GameConstants.js";
 import {readBattlePlans, writeBattlePlans} from "../../models/worlds/World.js";
 import {byId} from "../../utils/collections/CollectionUtility.js";
 
-// Plan id counter, kept outside the state updaters so strict mode's double calls stay pure.
-// seedSeq moves it past saved ids.
+// Plan id counter. Ids may skip numbers, since strict mode runs a state updater twice, but never
+// repeat; seedSeq moves it past saved ids.
 let SEQ = 0;
 
 // Bump SEQ past the highest numeric suffix among restored plan ids (e.g. "plan-7" → 7),

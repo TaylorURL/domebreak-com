@@ -65,9 +65,9 @@ export function watchQueue(cb) {
 }
 
 // The lobby row and its members in slot order. `rules` is null until someone sets it,
-// and the match treats null as the defaults.
+// and the match treats null as the defaults. Returns null when the lobby is gone and undefined when a read failed.
 export async function fetchLobby(lobbyId) {
-    const [lobby, {data: members}] = await Promise.all([
+    const [lobby, {data: members, error}] = await Promise.all([
         readRow("lobbies", {eq: ["id", lobbyId]}),
         supabase
             .from("lobby_members")
@@ -75,6 +75,7 @@ export async function fetchLobby(lobbyId) {
             .eq("lobby_id", lobbyId)
             .order("slot"),
     ]);
+    if (lobby === undefined || error) return undefined;
     if (!lobby) return null;
     return {
         ...lobby,

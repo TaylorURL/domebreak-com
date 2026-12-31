@@ -39,7 +39,7 @@ import {
     targetIndexOf,
     trackPoint,
 } from "../combat/Combat.js";
-import {ensureProd} from "../production/Production.js";
+import {ensureProd} from "../production/ProductionLine.js";
 import {reconcileLeadership, updateCommand} from "../leadership/Leadership.js";
 import {spawnQueuedUnit} from "./WorldTickSpawn.js";
 
@@ -51,7 +51,7 @@ export function stepEconomy(w, dt) {
     // Refresh each nation's leadership command factor before the economy reads it
     // (the income formula scales by n.commandMult).
     updateCommand(w);
-    // One pass for every nation's income, since netIncomeOf per nation was too slow.
+    // One pass for every nation's income: netIncomeOf scans every city and unit again for each nation.
     const agg = slotEconomyAggregates(w);
     for (const n of w.nations)
         if (n.alive) n.points = Math.max(0, n.points + netIncomeFromAgg(n, agg.get(n.slot)) * dt);
@@ -95,7 +95,7 @@ export function stepCombat(w, dt) {
         if (!arr) defBySlot.set(d.slot, (arr = []));
         arr.push(d);
     }
-    // Cached per tick, because defenseRange() is slow and was the bottleneck in big salvos.
+    // Cached per tick: defenseRange() is slow, and calling it for each missile stalls big salvos.
     const idx = targetIndexOf(w);
     const reachOf = new Map(); // defender id -> outer engagement radius
 
@@ -297,7 +297,7 @@ export function stepSensors(w, dt) {
 
 // Phase 6: interceptors steer ahead of their target and roll to hit once close enough.
 export function stepInterceptors(w, dt) {
-    // Built once per tick, since searching per interceptor was slow in big salvos.
+    // Built once per tick, since searching per interceptor is slow in big salvos.
     const projById = new Map();
     for (const p of w.projectiles) projById.set(p.id, p);
     const emitIntercept = (tgt, it) =>
@@ -359,8 +359,8 @@ export function stepInterceptors(w, dt) {
             // the round's real direction of travel instead of a stale aim point.
             it.pLng = it.lng;
             it.pLat = it.lat;
-            // Without this, an interceptor near the ±180 line flew the long way around the world
-            // and jumped tens of degrees in one tick.
+            // Without this, an interceptor near the ±180 line flies the long way around the world
+            // and jumps tens of degrees in one tick.
             const aimLng = unwrapLng(aim[0], it.lng);
             const aimDist = haversine(it.lng, it.lat, aimLng, aim[1]) || 1;
             const f = Math.min(1, stepKm / aimDist);
@@ -391,7 +391,7 @@ export function stepEventPrune(w) {
 // Phase 8: online games run until one nation is left or holds enough of the world's people.
 // Solo games also end the moment the player is knocked out.
 export function stepVictory(w) {
-    // One pass over cities, since checking per nation took about 570,000 steps a tick.
+    // One pass over cities, since checking per nation takes about 570,000 steps a tick.
     const slotsAlive = new Set();
     const popBySlot = new Map();
     let totPop = 0;

@@ -24,12 +24,9 @@ import {UNITS} from "../../../../models/worlds/World.js";
 // The desktop shell, where the status strip doubles as the window's title bar.
 const DESKTOP = typeof window !== "undefined" && !!window.dbShell;
 
-// A targeting prompt in the lane over the map: what the next click will do, and
-// the control that calls it off.
 const PROMPT =
     "flex items-center gap-[10px] bg-panel border border-line-2 text-text py-2 px-[14px] text-[13px] backdrop-blur-[10px] pointer-events-auto motion-safe:animate-[dbPop_200ms_var(--ease-out)]";
 
-// What the drawer is called when the dock opens it, for the region label.
 const DRAWER_LABEL = {
     production: "Build",
     battle: "Plan",
@@ -39,8 +36,6 @@ const DRAWER_LABEL = {
     log: "Log",
 };
 
-// Every panel around the map: status strip, dock and drawer, alerts and prompts, objectives, command
-// deck, event log and layer row.
 export default function GameHUD({
     w,
     api,
@@ -88,7 +83,7 @@ export default function GameHUD({
 
     return (
         <>
-            {/* 1 Status strip. On desktop it is also the window's drag handle, so the plain
+            {/* On desktop the status strip is also the window's drag handle, so the plain
                 band stands in when it is hidden or moved. */}
             {DESKTOP && (hud.strip.hidden || hud.strip.dy >= 34) && <TitleBarDrag />}
             <AdjustablePanel
@@ -115,8 +110,8 @@ export default function GameHUD({
                 />
             </AdjustablePanel>
 
-            {/* 3 Dock and its one drawer. Fixed furniture: the dock is the only
-                way into five of the six command screens, so neither moves. */}
+            {/* The dock is the only way into five of the six command screens, so neither it
+                nor its drawer can be moved or hidden alone. */}
             {!hudHidden && (
                 <Dock
                     panel={panel}
@@ -172,8 +167,8 @@ export default function GameHUD({
                 </Drawer>
             )}
 
-            {/* 2 Alerts, targeting prompt and last rejection. The lane moves right when a drawer
-                opens and stops before the objective tracker, so nothing overlaps. */}
+            {/* The lane moves right when a drawer opens and stops before the objective
+                tracker, so nothing overlaps. */}
             <div
                 className={cn(
                     "absolute top-[66px] right-[372px] z-7 flex flex-col items-center gap-2 pointer-events-none",
@@ -242,7 +237,6 @@ export default function GameHUD({
                 )}
             </div>
 
-            {/* 4 The right column: the objective tracker over the player's pins. */}
             <div className="absolute top-[66px] right-4 z-5 flex flex-col items-end gap-2">
                 {!hudHidden && (
                     <AdjustablePanel
@@ -265,8 +259,6 @@ export default function GameHUD({
                 />
             </div>
 
-            {/* 5 Command deck: the stockpile, the hotbar, and what the line is
-                turning out. It owns the bottom band right of the drawer. */}
             {!hudHidden && (
                 <AdjustablePanel
                     panel={hud.deck}
@@ -283,7 +275,6 @@ export default function GameHUD({
                 </AdjustablePanel>
             )}
 
-            {/* 9 The corner log: the last three events. The Log drawer holds the rest. */}
             <AdjustablePanel
                 panel={hud.log}
                 onChange={(p) => setHud("log", p)}
@@ -297,7 +288,7 @@ export default function GameHUD({
                 <EventLog world={w} mySlot={mySlot} />
             </AdjustablePanel>
 
-            {/* 7 Layer row and HUD hub. The hub is outside the movable panels so it stays when
+            {/* The layout menu is outside the movable panels so it stays when
                 they are hidden; both move above the deck on narrow windows. */}
             <div className="absolute right-4 bottom-4 z-6 flex items-end gap-2 max-[1919px]:bottom-[128px]">
                 <AdjustablePanel

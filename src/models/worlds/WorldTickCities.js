@@ -4,7 +4,7 @@ import {clamp} from "../../utils/math/MathUtility.js";
 import {hasSurrendered, vitalityOf} from "./WorldQueries.js";
 
 // Current GDP over starting GDP speeds up or slows down population growth. Done in one pass,
-// since calling gdpOf() per nation was too slow. Nations with no GDP grow at 1x.
+// since calling gdpOf() per nation is too slow. Nations with no GDP grow at 1x.
 function prosperityBySlot(w) {
     const {gdpGrowthFloor, gdpGrowthCap} = POPULATION;
     const econ = new Map(),

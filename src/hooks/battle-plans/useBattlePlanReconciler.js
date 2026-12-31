@@ -42,7 +42,7 @@ export function useBattlePlanReconciler({world, api, mySlot, plans, onFired}) {
             }
         };
 
-        // --- Standing plans: union of desired orders, then diff-apply. ---
+        // Standing plans: gather every wanted order, then send only the ones that changed.
         const desired = new Map(); // unitId -> targetId
         const managedNow = new Map(); // planId -> Set(unitId)
         for (const p of plans) {
@@ -72,7 +72,7 @@ export function useBattlePlanReconciler({world, api, mySlot, plans, onFired}) {
         }
         managed.current = managedNow;
 
-        // --- One-shot plans: apply once per fireNonce bump. ---
+        // One-shot plans fire once each time fireNonce goes up.
         for (const p of plans) {
             if (p.mode !== "oneshot") continue;
             const last = nonces.current.get(p.id) || 0;

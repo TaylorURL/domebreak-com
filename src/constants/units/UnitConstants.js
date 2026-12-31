@@ -1,4 +1,3 @@
-// Unit registry: UNITS, UNIT_ICON, and the label/armament helpers.
 import {AIRCRAFT_UNITS} from "./AircraftUnitConstants.js";
 import {INDUSTRY_UNITS} from "./IndustryUnitConstants.js";
 import {SURFACE_FLEET_UNITS, TECH_FLEET_UNITS} from "./NavalUnitConstants.js";
@@ -391,8 +390,6 @@ export const UNIT_ICON = {
     mshorad: "mshorad",
     helo: "helo",
     transporthelo: "transport-helo",
-    // Tech-gated modern / space / naval units. Basenames are the exact filenames the
-    // art pipeline emits under public/icons/.
     hypersonicbty: "hypersonicbty",
     cram: "cram",
     patriot: "patriot",
@@ -406,18 +403,3 @@ export const UNIT_ICON = {
     "sub-ssbn": "sub-ssbn",
     amphib: "amphib",
 };
-
-// Generic, nation-agnostic display name per unit type.
-export function unitLabel(type) {
-    return UNITS[type].label;
-}
-
-export function armamentOf(type) {
-    return type === "silo" ? "ICBM" : type === "launcher" ? "SICBM" : null;
-}
-
-// The one gate for strike orders, shared by the plan solver, commandAttack and the fire phase.
-// Offense units pass, and others can opt in with `canAttack`; an unknown def returns false.
-export function isAttacker(def) {
-    return !!def && (def.kind === "offense" || def.canAttack === true);
-}

@@ -26,7 +26,7 @@ import BootCurtain from "./parts/overlays/BootCurtain.jsx";
 import GameMap from "./parts/maps/GameMap.jsx";
 import HoverPopups from "./parts/maps/HoverPopups.jsx";
 import {unitLockReason, UNITS} from "../../models/worlds/World.js";
-import {toGid3} from "../../constants/countries/ISO3Constants.js";
+import {toGid3} from "../../utils/geo/CountryCodeUtility.js";
 import {resolveKeys} from "../../utils/keybindings/KeybindingUtility.js";
 import {sfx} from "../../services/audio/AudioService.js";
 import SelectionPanel from "./parts/maps/SelectionPanel.jsx";
@@ -115,9 +115,7 @@ export default function GameView({
     });
 
     const {relation, teamColor, unitColor, nationName, labelOf, armOf} = useNationIdentity({w, mySlot, myNation});
-    // Selection-panel stat sheet — see useUnitStats.
     const unitStats = useUnitStats({w, mySlot, armOf});
-    // Screen-space unit heading for map-marker rotation — see useUnitHeading.
     const unitHeading = useUnitHeading(mapRef);
     const flash = (m, kind = "err") => {
         sfx(kind === "err" ? "error" : "confirm");
@@ -137,11 +135,8 @@ export default function GameView({
         setSelUnit(null);
     };
     usePlacementRadar({w, placing, moving, layers, setLayers});
-    // Placement/terrain validity checks — see usePlacementChecks.
     const {onLand, isSea, nearWater, placeError} = usePlacementChecks({mapRef, w, mySlot, myGid});
 
-    // Right-click context-menu construction (cities + units) and the pin-add
-    // helper they share — see useContextMenus.
     const {menu, setMenu, openCityMenu, openUnitMenu} = useContextMenus({
         w,
         mySlot,
@@ -162,15 +157,11 @@ export default function GameView({
         setPins,
     });
 
-    // Battle audio + toast/explosion pipeline for fresh world.events — see
-    // useEventEffects.
     useEventEffects({w, mySlot, mapRef, setErr, setExplosions, onGameEnd});
 
     const warPopups = useWarPopups({w, net, api, mySlot});
     const {hasWarPopup, warAlert, allyOfferPop} = warPopups;
 
-    // Escape cascade, command-screen hotkeys, controls-reference toggle, game
-    // speed hotkeys and keyboard zoom — see useKeyboardControls.
     useKeyboardControls({
         menu,
         setMenu,
@@ -204,7 +195,6 @@ export default function GameView({
         mapRef,
     });
 
-    // Camera pan (WASD) — see usePanControls.
     usePanControls({globe, overlayOpen, K, mapRef});
 
     const mapData = useMapData({

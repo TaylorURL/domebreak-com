@@ -2,11 +2,8 @@ import {headline} from "../../../../utils/news/NewsHeadlineUtility.js";
 import {gameTime} from "../../../../utils/formatting/GameClockUtility.js";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 
-// How many lines the corner log shows. The Log drawer holds the rest.
 const SHOWN = 3;
 
-// The corner log: the last three things that happened, newest first, each with
-// the clock it happened at and a mark that reads red when it was a war event.
 export default function EventLog({world, mySlot}) {
     const rows = [];
     for (let i = world.events.length - 1; i >= 0 && rows.length < SHOWN; i--) {

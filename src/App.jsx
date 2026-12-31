@@ -10,7 +10,7 @@ import SaveLoadPanel from "./components/menus/SaveLoadPanel.jsx";
 import LoginView from "./views/accounts/LoginView.jsx";
 import SplashView from "./views/menus/SplashView.jsx";
 import AttractSim from "./components/menus/AttractSim.jsx";
-import {loadGameData} from "./models/games/NewGame.js";
+import {loadGameData} from "./services/games/GameDataService.js";
 import {DEFAULT_RULES, normalizeRules} from "./models/games/GameRules.js";
 import {loadSettings, saveSettings} from "./services/settings/SettingsService.js";
 import {resolveKeys} from "./utils/keybindings/KeybindingUtility.js";
@@ -155,7 +155,8 @@ export default function App() {
     const changeAvatar = useAccountSync({authStatus, setAuthStatus, setAccountProfile, setAccountStats, screen});
     const changeSettings = (s) => {
         setSettings(s);
-        saveSettings(s);
+        // Starting a game saves its rules without updating `settings`, so the stored rules are kept here.
+        saveSettings({...s, rules: loadSettings().rules});
         setGlobe(s.globe);
         applyAudioSettings(s);
     };

@@ -1,5 +1,5 @@
 // Keeps the sign-in state, profile and stats in step with the server.
-import {useEffect} from "react";
+import {useEffect, useRef} from "react";
 /* eslint-disable react-hooks/exhaustive-deps */
 import {
     fetchAvatar,
@@ -17,6 +17,9 @@ const DEV_NOAUTH =
     import.meta.env.DEV && typeof localStorage !== "undefined" && localStorage.getItem("db-dev-noauth") === "1";
 
 export function useAccountSync({authStatus, setAuthStatus, setAccountProfile, setAccountStats, screen}) {
+    // Goes up when a sign-in ends, so a slow reply for one account is never shown on the next.
+    const signInRef = useRef(0);
+
     // getUser() checks a saved login with the server on reload; onAuth handles signing in or out while
     // the app is open.
     useEffect(() => {
@@ -46,14 +49,21 @@ export function useAccountSync({authStatus, setAuthStatus, setAccountProfile, se
     // player lands back on the menu (so post-game numbers are current).
     useEffect(() => {
         if (authStatus !== "signedIn" || DEV_NOAUTH) return;
+        const signIn = signInRef.current;
         touch(); // fire-and-forget last_login stamp
         // allSettled, so a failed avatar fetch never stops the username from showing.
         Promise.allSettled([fetchProfile(), fetchAvatar()]).then(([pr, av]) => {
+            if (signIn !== signInRef.current) return;
             const prof = pr.status === "fulfilled" ? pr.value : null;
             const avatar = av.status === "fulfilled" ? av.value : null;
             setAccountProfile(prof ? {...prof, avatar} : prof);
         });
-        fetchStats().then(setAccountStats);
+        fetchStats().then((stats) => {
+            if (stats && signIn === signInRef.current) setAccountStats(stats);
+        });
+        return () => {
+            signInRef.current += 1;
+        };
     }, [authStatus]);
 
     // Set/clear the profile picture, then reflect it locally (optimistic — the
@@ -65,7 +75,10 @@ export function useAccountSync({authStatus, setAuthStatus, setAccountProfile, se
 
     useEffect(() => {
         if (authStatus !== "signedIn" || screen !== "menu") return;
-        fetchStats().then(setAccountStats);
+        const signIn = signInRef.current;
+        fetchStats().then((stats) => {
+            if (stats && signIn === signInRef.current) setAccountStats(stats);
+        });
     }, [authStatus, screen]);
 
     return changeAvatar;

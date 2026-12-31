@@ -20,20 +20,6 @@ export const SLOT_COLOR = {
 };
 export const MAX_SLOTS = 16;
 
-// Slots past 15 get evenly spread hues at the same soft tone. Orange to yellow is swapped for blue,
-// because at this tone those hues come out khaki and gold.
-const COLOR_S = 32,
-    COLOR_L = 64;
-const GOLD_BAND = [20, 70];
-
-export function colorForSlot(slot) {
-    const hand = SLOT_COLOR[slot];
-    if (hand) return hand;
-    let hue = (slot * 137.508) % 360;
-    if (hue >= GOLD_BAND[0] && hue < GOLD_BAND[1]) hue += 180;
-    return `hsl(${hue.toFixed(1)}, ${COLOR_S}%, ${COLOR_L}%)`;
-}
-
 // Simulation speed multipliers, slowest → fastest. Shared by the HUD, settings, and hotkeys.
 export const GAME_SPEEDS = [0.5, 1, 2, 4, 10];
 
@@ -115,7 +101,7 @@ export const FORMATION = {
     columnKm: 22,
     columnStepKm: 16,
 };
-// Stat fallbacks for unit types that omit a field (and legacy-save projectiles).
+// Stat fallbacks for unit types and projectiles that omit a field.
 export const DEFAULT_BUILD_TIME = 10,
     DEFAULT_RELOAD = 3,
     DEFAULT_HIT_PROB = 0.8;
@@ -208,12 +194,12 @@ export const DIPLOMACY = {
 // fights, but can be taken.
 export const NEUTRAL = {
     maxActive: 12, // hard cap on active (participating) nations in a match
-    minActive: 2, // floor — you plus at least one rival
+    minActive: 2, // floor: the player and at least one rival
     defaultActive: 8, // singleplayer default active count
     scatterMinKm: 3000, // seeding target: greedy farthest-point keeps active capitals apart
     // Infantry or tanks holding a neutral city take its state after annexSec, without war, if one of their
     // own cities is within annexBorderKm. It uses the same distances as CAPTURE.
-    annexBorderKm: 800, // a neutral city is annexable only if you hold a city within this range of it
+    annexBorderKm: 800, // a neutral city can be annexed only by a nation with a city within this range of it
     annexSec: 30, // hold time (game-seconds) to annex a bordering neutral state
 };
 
@@ -297,7 +283,6 @@ export const BATTLE_PLAN = {
     ],
 };
 
-// Unit registry (UNITS, UNIT_ICON, unitLabel, armamentOf).
 export * from "../units/UnitConstants.js";
 
 // Radar ring colors for sensor types that get their own; other units use their nation's color.
@@ -308,8 +293,6 @@ export const RADAR_RING_COLORS = {
     reconsat: "#b98cff",
 };
 
-// Warhead registry (WARHEADS, WARHEAD_ICON, WARHEAD_ORDER, AMMO_START, BLAST,
-// MIRV_SPLIT_AT, FALLOUT, allowedAmmo, initialWarhead, launchersForAmmo).
 export * from "../warheads/WarheadConstants.js";
 
 // Sounds pan and fade by where they are on screen, and anything off screen is silent (spatialize() in

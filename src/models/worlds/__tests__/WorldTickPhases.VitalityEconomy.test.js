@@ -59,7 +59,7 @@ describe("vitalityOf", () => {
     });
 });
 
-describe("baseline invariant (full health == pre-vitality behaviour)", () => {
+describe("baseline at full health", () => {
     const w = world({gdp: 16, cities: [city({id: "a", pop: 3e6, econ: 0.6}), city({id: "b", pop: 2e6, econ: 0.4})]});
     it("test_population_is_raw_sum_at_full_health", () => {
         expect(populationOf(w, 0)).toBe(5e6);

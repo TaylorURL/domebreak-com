@@ -117,7 +117,7 @@ export function stabilityBreakdown(w, slot) {
 }
 
 // The population and income numbers come from one pass over the world, because
-// working them out per nation was too slow.
+// working them out per nation is too slow.
 export function updateStability(w, dt) {
     if (dt <= 0) return;
     const k = Math.min(1, STABILITY.easePerSec * dt);

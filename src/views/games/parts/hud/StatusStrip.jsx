@@ -25,7 +25,6 @@ import HUDTooltip, {HudFloat} from "./HUDTooltip.jsx";
 import {popoverCard, segment, segmentItem} from "../../../../constants/styles/VariantConstants.js";
 import {gameDate} from "../../../../utils/formatting/GameClockUtility.js";
 
-// The speed segment's label: the multiplier as the rules define it.
 const speedLabel = (s) => `${s}×`;
 
 // The desktop platform, from electron/Preload.cjs, or null in a browser, where no window
@@ -50,7 +49,6 @@ function useFullScreen() {
     return on;
 }
 
-// A leadership picture in one word, for the vitals bar's read-out.
 function leadWord(lead) {
     if (!lead) return "";
     if (lead.mode === "shelter") return "Evacuating";
@@ -60,7 +58,6 @@ function leadWord(lead) {
     return "Secure";
 }
 
-// One stat cell: the glyph, the figure, and the label carrying its delta.
 function Stat({icon, value, label, delta, score, className, children, ...rest}) {
     return (
         <div
@@ -90,8 +87,6 @@ function Stat({icon, value, label, delta, score, className, children, ...rest}) 
     );
 }
 
-// One vitals bar: a label, a mono figure, and a 4px track filled in the accent.
-// `warn` turns the figure and the fill red, which is the strip's only alarm.
 function Gauge({label, read, frac, warn, className, children, ...rest}) {
     return (
         <div
@@ -148,7 +143,6 @@ function Breakdown({anchor, title, read, children}) {
     );
 }
 
-// One row inside a breakdown: a name on the left, a mono figure on the right.
 function Line({label, detail, value, tone}) {
     return (
         <div className="flex items-start justify-between gap-3">
@@ -169,7 +163,6 @@ export default function StatusStrip({world, api, myNation, mySlot, keys, online,
     const K = resolveKeys(keys);
     const fullScreen = useFullScreen();
     const [info, setInfo] = useState(null); // "gdp" | "lead" | "stab" | null
-    // The cells each breakdown drops from.
     const gdpRef = useRef(null);
     const leadRef = useRef(null);
     const stabRef = useRef(null);

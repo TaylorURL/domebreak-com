@@ -25,8 +25,8 @@ export function useMatchJoin({
     setRequiredVersion,
     setUpdatePrompt,
 }) {
-    // Starts the match when this player hosts it, and otherwise connects to the host. A failure stays on screen in NetErrorOverlay with its
-    // details, instead of quietly returning to the menu.
+    // Starts the match when this player hosts it, and otherwise connects to the host. A failure stays on
+    // screen in NetErrorOverlay with its details, instead of quietly returning to the menu.
     const joinMatch = async (lobby) => {
         if (netClient || netStatus === "connecting") return;
         retryLobbyRef.current = lobby;
@@ -38,7 +38,7 @@ export function useMatchJoin({
                 meId: accountProfile?.id,
                 data,
                 onRejoin: (trying) => setNetStatus(trying ? "rejoining" : null),
-                onOver: () => fetchStats().then(setAccountStats),
+                onOver: () => fetchStats().then((stats) => stats && setAccountStats(stats)),
                 onClose: (why, details) => {
                     if (why === "lost") {
                         setNetStatus("lost");

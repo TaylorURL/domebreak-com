@@ -7,8 +7,6 @@ import {AUTH_RULES} from "../../constants/accounts/AuthRuleConstants.js";
 import {useAccount} from "../../hooks/accounts/useAccount.js";
 import GameIcon from "../icons/GameIcon.jsx";
 
-// Sign in / sign up with a DomeBreak game account. Email + password (username on
-// sign-up), same as the in-game login. Uses the shared account context.
 export default function AuthModal({open, onClose, initialMode = "signin"}) {
     const {signIn, signUp} = useAccount();
     const reduce = useReducedMotion();

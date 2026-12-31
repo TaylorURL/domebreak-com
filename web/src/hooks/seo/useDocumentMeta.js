@@ -1,5 +1,6 @@
 import {useEffect} from "react";
-import {ROUTES, abs, breadcrumbLd} from "../../constants/seo/SEOConstants.js";
+import {ROUTES} from "../../constants/seo/SEOConstants.js";
+import {abs, breadcrumbLd} from "../../utils/seo/SEOUtility.js";
 
 // Updates the tags index.html already has instead of adding new ones, since duplicate tags
 // would show search engines the home page's details.

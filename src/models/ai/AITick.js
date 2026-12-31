@@ -3,7 +3,7 @@
 import {DIPLOMACY} from "../../constants/games/GameConstants.js";
 import {haversine} from "../../utils/geo/GeodesicUtility.js";
 import {rand} from "../worlds/WorldState.js";
-import {ensureProd} from "../production/Production.js";
+import {ensureProd} from "../production/ProductionLine.js";
 import {randRange} from "../../utils/math/RandomUtility.js";
 import {ensurePersonality} from "./personalities/Personality.js";
 import {buildFrame, capPositions} from "./perception/Perception.js";

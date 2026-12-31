@@ -18,6 +18,9 @@ SCP=(scp -i "$WIN_KEY" -o ConnectTimeout=12)
 
 log() { printf '\n\033[1;36m==> %s\033[0m\n' "$*"; }
 
+. "$REPO/scripts/build-lock.sh"
+take_build_lock
+
 mkdir -p "$OUT"
 cd "$REPO"
 

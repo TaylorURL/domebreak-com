@@ -175,8 +175,6 @@ export const badge = cva(
     },
 );
 
-/* Menu chrome, shared across the centered menu screens (Lobby, Searching, ...). */
-
 /** Full-viewport centered overlay that hosts a menu card. */
 export const menuScreen = cva("absolute inset-0 z-10 grid place-items-center overflow-auto p-6");
 
@@ -196,9 +194,7 @@ export const menuInner = cva(
     "relative text-center motion-safe:animate-[dbRowIn_400ms_var(--ease-out)_both] pt-[34px] px-[46px] pb-[26px] border border-line bg-panel-2 [backdrop-filter:blur(10px)]",
 );
 
-/**
- * The title of a menu screen, or of a dialog with `sm`. Code finds headings by the `db-menu-title` class.
- */
+/** The title of a menu screen, or of a dialog with `sm`. */
 export const menuTitle = cva("db-menu-title m-0 font-semibold text-text tracking-[-0.01em]", {
     variants: {
         sm: {

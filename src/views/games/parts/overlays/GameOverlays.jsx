@@ -6,8 +6,7 @@ import CountryInfoPopup from "./CountryInfoPopup.jsx";
 import {button, overlay, card, sub} from "../../../../constants/styles/VariantConstants.js";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 
-// What opens over the map and HUD: chat, war notices, the elimination and outcome screens, the
-// scoreboard and a country's dossier. Later ones cover earlier ones.
+// Order matters: later overlays cover earlier ones.
 export default function GameOverlays({
     w,
     api,

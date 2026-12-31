@@ -2,7 +2,7 @@
 // coverage, and defense-range queries. No mutation of world state.
 import {haversine, withinKm} from "../../utils/geo/GeodesicUtility.js";
 import {countryGidAt, countryLandCells} from "../../utils/geo/CountryOwnerUtility.js";
-import {toGid3} from "../../constants/countries/ISO3Constants.js";
+import {toGid3} from "../../utils/geo/CountryCodeUtility.js";
 import {nationOf} from "./WorldState.js";
 import {
     AIRBORNE_ALT,
@@ -146,7 +146,7 @@ export function netIncomeOf(w, slot) {
     return incomeOf(w, slot) - upkeepOf(w, slot);
 }
 
-// One pass over cities and units for every nation's numbers. Doing it per nation took
+// One pass over cities and units for every nation's numbers. Doing it per nation takes
 // over a million steps per tick.
 export function slotEconomyAggregates(w) {
     const agg = new Map();
@@ -277,7 +277,6 @@ export function isNeutralCity(w, c) {
     return !!n && n.active === false;
 }
 
-// slot's living cities.
 function ownAliveCities(w, slot) {
     const out = [];
     for (const c of w.cities) if (c.alive && c.slot === slot) out.push(c);

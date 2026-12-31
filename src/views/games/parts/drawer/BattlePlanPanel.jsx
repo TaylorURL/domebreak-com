@@ -12,7 +12,8 @@ import {
     UNITS,
     unitLabel,
 } from "../../../../models/worlds/World.js";
-import {BATTLE_PLAN, colorForSlot} from "../../../../constants/games/GameConstants.js";
+import {BATTLE_PLAN} from "../../../../constants/games/GameConstants.js";
+import {colorForSlot} from "../../../../utils/styles/SlotColorUtility.js";
 import CheckRow from "./CheckRow.jsx";
 import {DrawerScreen} from "./PanelFrame.jsx";
 import PlanStatus from "./PlanStatus.jsx";

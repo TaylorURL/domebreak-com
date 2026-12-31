@@ -6,7 +6,7 @@ import Meter from "../../../../components/stats/Meter.jsx";
 import UnitIcon from "../../../../components/icons/UnitIcon.jsx";
 import HoverReadout from "./HoverReadout.jsx";
 import {fmtGdp, fmtKm, fmtPop, standingOf} from "../../../../utils/formatting/FormatUtility.js";
-import {toGid3} from "../../../../constants/countries/ISO3Constants.js";
+import {toGid3} from "../../../../utils/geo/CountryCodeUtility.js";
 import {
     defenseRange,
     FALLOUT,

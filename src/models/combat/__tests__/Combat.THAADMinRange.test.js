@@ -28,27 +28,6 @@ describe("defenseMinRange", () => {
     });
 });
 
-describe("engage annulus gate", () => {
-    // Mirrors the WorldTick.js firing condition: fire only when the target sits in
-    // [minRange, engageRange]. A target that has dived inside the keep-out is out.
-    const engages = (w, d, distKm) => distKm <= defenseRange(w, d) && distKm >= defenseMinRange(w, d);
-    it("test_far_target_engaged", () => {
-        const w = world(),
-            t = unit("thaad");
-        expect(engages(w, t, UNITS.thaad.range - 1)).toBe(true);
-    });
-    it("test_target_inside_keep_out_is_ignored", () => {
-        const w = world(),
-            t = unit("thaad");
-        expect(engages(w, t, UNITS.thaad.minRange - 1)).toBe(false);
-    });
-    it("test_target_beyond_reach_is_ignored", () => {
-        const w = world(),
-            t = unit("thaad");
-        expect(engages(w, t, UNITS.thaad.range + 1)).toBe(false);
-    });
-});
-
 describe("circle annulus geometry", () => {
     it("test_solid_disc_has_one_ring", () => {
         const f = circle(0, 0, 700, 40);

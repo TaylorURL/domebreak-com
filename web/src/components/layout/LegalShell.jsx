@@ -38,7 +38,6 @@ export default function LegalShell({eyebrow, title, intro, updated, sections, on
 
                 <section className="relative pb-24 sm:pb-28">
                     <div className="mx-auto max-w-[820px] px-5 sm:px-8">
-                        {/* A line above each section breaks up the long page. */}
                         <div className="flex flex-col gap-12">
                             {sections.map((s) => (
                                 <article key={s.heading} className="relative border-t border-line pt-8">

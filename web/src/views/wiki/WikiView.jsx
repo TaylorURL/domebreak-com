@@ -4,7 +4,7 @@ import Footer from "../../components/layout/Footer.jsx";
 import GameIcon from "../../components/icons/GameIcon.jsx";
 import Reveal from "../../components/landing/Reveal.jsx";
 import {Eyebrow} from "../../components/brand/Eyebrow.jsx";
-import {CATEGORIES_WITH_UNITS, UNIT_MAX} from "../../constants/wiki/WikiConstants.js";
+import {CATEGORIES_WITH_UNITS, UNIT_MAX} from "../../utils/wiki/WikiUtility.js";
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {chip, panel} from "../../constants/styles/VariantConstants.js";
 
@@ -15,8 +15,6 @@ function share(value, max) {
     return Math.max(0, Math.min(100, (value / max) * 100));
 }
 
-// One of the four headline numbers, over a segmented meter that reads it against
-// the roster. Mono number, micro-label, ticks a glance can count.
 function StatTile({label, value, unit, pct}) {
     return (
         <div className="flex flex-col gap-1 border border-line bg-sunk px-3 py-2">
@@ -34,7 +32,6 @@ function StatTile({label, value, unit, pct}) {
     );
 }
 
-// A single row in the mini stats table. `k` is the field name; `v` is the value.
 function StatRow({k, v}) {
     return (
         <div className="flex items-baseline justify-between gap-4 border-t border-hair py-2 first:border-t-0">
@@ -77,7 +74,6 @@ function UnitCard({unit, categoryLabel}) {
 
             {unit.summary && <p className="mt-4 text-[13.5px] leading-relaxed text-dim">{unit.summary}</p>}
 
-            {/* Cost / upkeep / build time / HP — the four numbers every player checks. */}
             <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 <StatTile label="Cost" value={unit.cost} unit="pts" pct={share(unit.cost, UNIT_MAX.cost)} />
                 <StatTile label="Upkeep" value={unit.upkeep} unit="pts/s" pct={share(unit.upkeep, UNIT_MAX.upkeep)} />
@@ -90,7 +86,6 @@ function UnitCard({unit, categoryLabel}) {
                 <StatTile label="HP" value={unit.hp} pct={share(unit.hp, UNIT_MAX.hp)} />
             </div>
 
-            {/* Detailed stats — weapon reach, intercept chance, sensor coverage, etc. */}
             {unit.stats?.length > 0 && (
                 <div className={cn(panel({frame: "well"}), "mt-5 p-4")}>
                     {unit.stats.map(([k, v]) => (
@@ -99,8 +94,6 @@ function UnitCard({unit, categoryLabel}) {
                 </div>
             )}
 
-            {/* Gates: only rendered when the unit has a hangar-style parent or a
-                base prerequisite. */}
             {(unit.requiresUnit || unit.deployedFrom) && (
                 <div className="mt-5 flex flex-col gap-2 border-t border-hair pt-4">
                     {unit.deployedFrom && (

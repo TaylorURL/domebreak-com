@@ -46,16 +46,39 @@ Deno.serve(async (req) => {
     if (body.action === "report_match") {
         const m = body.match ?? {};
         if (!["win", "loss", "quit"].includes(m.result)) return json({error: "bad result"}, 400);
-        const {error} = await service.from("matches").insert({
+        const startedAt = typeof m.startedAt === "string" ? m.startedAt : null;
+        const saved = async () => {
+            if (!startedAt) return [];
+            const {data} = await service
+                .from("matches")
+                .select("match_id")
+                .eq("user_id", user.id)
+                .eq("started_at", startedAt)
+                .order("match_id");
+            return data ?? [];
+        };
+        // The client sends a report again when the reply is lost, and the match must count once.
+        const before = await saved();
+        const row = {
             user_id: user.id, // from the verified JWT, never the payload
-            started_at: typeof m.startedAt === "string" ? m.startedAt : null,
+            match_id: crypto.randomUUID(),
+            started_at: startedAt,
             result: m.result,
             nation_iso: typeof m.nationIso === "string" ? m.nationIso.slice(0, 3).toUpperCase() : null,
             opponents: Number.isFinite(m.opponents) ? m.opponents : null,
             duration_s: Number.isFinite(m.durationS) ? Math.max(0, m.durationS) : null,
             stats: m.stats && typeof m.stats === "object" && !Array.isArray(m.stats) ? m.stats : {},
-        });
-        if (error) return json({error: error.message}, 500);
+        };
+        if (!before.length) {
+            const {error} = await service.from("matches").insert(row);
+            if (error) return json({error: error.message}, 500);
+        }
+        // Overlapping sends can each insert a row. Read again after the insert, each call keeps the same one.
+        const extra = (before.length ? before : await saved()).slice(1).flatMap((r) => r.match_id ?? []);
+        if (extra.length) {
+            const {error} = await service.from("matches").delete().eq("user_id", user.id).in("match_id", extra);
+            if (error) return json({error: error.message}, 500);
+        }
         return json({ok: true});
     }
 

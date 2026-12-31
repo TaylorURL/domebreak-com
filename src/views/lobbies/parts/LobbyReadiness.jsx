@@ -1,7 +1,6 @@
 import Icon from "../../../components/icons/Icon.jsx";
 import {cn} from "../../../utils/styles/ClassNameUtility.js";
 
-// Ready tally + your-ready state + live activity feed.
 export default function LobbyReadiness({members, me, ready, readyCount, allReady, starting, statusLine, feed}) {
     return (
         <div className="pointer-events-none mb-3 flex flex-col gap-2">

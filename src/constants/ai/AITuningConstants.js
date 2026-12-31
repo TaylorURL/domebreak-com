@@ -15,7 +15,7 @@ export const THREAT = {
     maxCells: 140, // grid resolution cap (cols x rows) per nation
     bufferDeg: 3, // grid margin past the nation's city bounding box
     distScaleKm: 5000, // pressure falloff scale with attacker distance
-    peacetimeRivalW: 0.25, // rivals we are NOT at war with still project this much pressure
+    peacetimeRivalW: 0.25, // rivals not at war with the nation still project this much pressure
     coverageIntercept: 1.4, // gap denominator weight per covering interceptor's kill probability
     leaderValue: 6e6, // protect-value a leadership token adds to a cell
     industryValue: 4e6, // protect-value an industry structure adds to a cell
@@ -25,7 +25,7 @@ export const THREAT = {
 
 // Posture thresholds (models/ai/assessments/PostureAssessment.js).
 export const POSTURE = {
-    turtleRatio: 0.6, // my bloc power / strongest opposing bloc below this -> turtle
+    turtleRatio: 0.6, // own bloc power / strongest opposing bloc below this -> turtle
     blitzRatio: 1.5, // clear superiority at war -> blitz (with aggression)
     decapLeadPct: 40, // foe leadership below this invites a decapitation posture
     decapStrikeMin: 3, // strategic launch platforms needed before decap is credible
@@ -146,7 +146,7 @@ export const WAR_STATE = {
     trendAlpha: 0.25, // EMA weight for the per-think strength trend
     stallAfterSec: 150, // no movement past this age reads as a stall
     losingDamageRatio: 1.6, // taken/dealt above this (with a negative trend) reads as losing
-    winningDamageRatio: 0.7, // below this the war is going our way
+    winningDamageRatio: 0.7, // taken/dealt below this reads as winning
     routedLeadPct: 25, // leadership at/below this is a rout
     routedFracMargin: 0.08, // surviving-city fraction within this of auto-surrender is a rout
     cityLossPerMinLosing: 0.6, // cities/game-minute loss rate that reads as losing
@@ -161,7 +161,7 @@ export const PEACE = {
     // after an offer goes out, whatever lifecycle state prompted the offer.
     losingRetrySec: 45,
     stallRetrySec: 120,
-    acceptDamageRatio: 1.5, // accept when we've taken this much more than we dealt (past minWarSec)
+    acceptDamageRatio: 1.5, // accept once damage taken / damage dealt passes this (past minWarSec)
     refuseDamageRatio: 0.8, // refuse while clearly ahead in the opening/prosecute phase
     impatienceAgeMult: 2, // low-patience nations accept once age > minWarSec x this
     maxDeclinesPerWar: 2, // stop offering to a foe who has refused this many times this war
@@ -171,12 +171,12 @@ export const PEACE = {
 
 // Alliances (models/ai/diplomacy/Alliance.js).
 export const ALLIANCE = {
-    counterweightRatio: 0.9, // my bloc / strongest opposing bloc below this seeks a pact whatever the posture
+    counterweightRatio: 0.9, // own bloc / strongest opposing bloc below this seeks a pact whatever the posture
     proposeLoyaltyMin: 0.4, // very low-loyalty AIs almost never propose
     acceptLoyaltyLean: 0.6, // loyal nations lean yes on a proposer who has honored a past pact
     breakLoyaltyMax: 0.2, // only the least loyal break a pact on a strength flip alone
-    breakStrengthFlip: 1.8, // my power / ally power above this tempts the disloyal to walk
-    freeloaderWars: 2, // x10 diplomacy passes an ally may sit out our wars before the pact ends
+    breakStrengthFlip: 1.8, // own power / ally power above this tempts the disloyal to walk
+    freeloaderWars: 2, // x10 diplomacy passes an ally may sit out the nation's wars before the pact ends
 };
 
 // Betrayal windows (models/ai/diplomacy/Betrayal.js).
@@ -191,12 +191,12 @@ export const DECLARE = {
     readinessMin: 0.5, // fraction of key wants satisfied before opening a war
     grudgeDamageT: 150, // ledger damage taken from a rival that starts nudging revenge
     grudgeW: 0.5, // revenge weight per unit of grudge, scaled by vindictiveness
-    declinedW: 0.35, // extra weight per peace offer they refused us
+    declinedW: 0.35, // extra weight per peace offer the foe refused
     warRangeGdpBoostT: 1.5, // ($T) GDP above which warRangeKm scales up
     warRangeMaxKm: 14000, // ceiling for great-power reach (~global)
     blocGdpWeight: 1.0,
     blocForceWeight: 0.8,
-    blocAdvantageMin: 1.1, // only declare when my bloc / their bloc >= this
+    blocAdvantageMin: 1.1, // only declare when own bloc / the foe's bloc >= this
     weaknessTopN: 5,
     targetDistScaleKm: 6000,
     targetTopN: 4,

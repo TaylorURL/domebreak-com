@@ -2,7 +2,7 @@ const {app, BrowserWindow, shell, ipcMain} = require("electron");
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
-const {registerUpdater} = require("./updater.cjs");
+const {registerUpdater} = require("./services/updates/UpdaterService.cjs");
 
 // Set before ready so a dev run's menu bar and About panel say "DomeBreak", not "Electron";
 // the packaged bundle gets the name from productName.
@@ -172,6 +172,14 @@ async function createWindow() {
     });
     win.loadURL(`${appOrigin}/`);
 }
+
+// A second copy would share GameData and overwrite this one's saves, so it hands over and quits.
+if (!app.requestSingleInstanceLock()) app.exit();
+app.on("second-instance", () => {
+    const [win] = BrowserWindow.getAllWindows();
+    if (win?.isMinimized()) win.restore();
+    win?.focus();
+});
 
 app.whenReady().then(() => {
     // A dev run is the generic Electron binary, so set the game's Dock icon; the packaged .app

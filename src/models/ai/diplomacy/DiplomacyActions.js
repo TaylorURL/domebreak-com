@@ -11,7 +11,7 @@ import {ensureDiplo, rel} from "./DiplomacyLedger.js";
 import {foesToSue} from "./Peace.js";
 import {allianceCandidates, allyToBreak} from "./Alliance.js";
 import {betrayalTarget} from "./Betrayal.js";
-import {DECLARE, PEACE, POSTURE, WANTS} from "../../../constants/ai/AITuningConstants.js";
+import {DECLARE, PEACE, POSTURE} from "../../../constants/ai/AITuningConstants.js";
 import {sharesEnemy, warCount} from "../../diplomacy/Relations.js";
 
 // How ready the military is for war: launchers, defenses and ammo, so a nation doesn't declare first and

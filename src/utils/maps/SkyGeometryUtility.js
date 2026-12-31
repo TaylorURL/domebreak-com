@@ -5,7 +5,7 @@ import {clamp, clamp01} from "../math/MathUtility.js";
 // Where SkyLayer draws each missile, interceptor and beam on screen, lifted into an arc.
 
 // A missile's path never changes after launch, so it is worked out once and cached (doing it every frame
-// caused the lag in big attacks).
+// lags in big attacks).
 
 // How high (px) each launcher's arc rises on screen. Orbital strikes come from orbit, so theirs is highest.
 const ALT = {silo: 92, launcher: 48, hypersonicbty: 26, orbitalstrike: 140, "sub-ssbn": 88, "sub-ssn": 60};

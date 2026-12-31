@@ -1,7 +1,6 @@
 // Checks geoCircle, especially a ring that reaches over a pole and must be closed across it.
 import {describe, expect, it} from "vitest";
-import {geoCircle} from "../GeodesicUtility.js";
-import {haversine} from "../GeodesicUtility.js";
+import {geoCircle, haversine} from "../GeodesicUtility.js";
 
 // Even-odd ray cast in planar lng/lat space — the same space the polygon lives in.
 function pointInRing(ring, [x, y]) {

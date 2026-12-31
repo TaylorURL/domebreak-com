@@ -6,23 +6,6 @@ import {clamp} from "../../utils/math/MathUtility.js";
 import {cmpStr} from "../../utils/collections/CollectionUtility.js";
 import {normalizeRules} from "./GameRules.js";
 
-let _data = null;
-
-// `cityRegion` uses the same provinces the map colors by, so the map always matches who owns
-// the land. If it fails to load, cities are grouped by state name instead.
-export async function loadGameData() {
-    if (_data) return _data;
-    const [cities, countries, cityRegion] = await Promise.all([
-        fetch("/data/cities.json").then((r) => r.json()),
-        fetch("/data/countries.json").then((r) => r.json()),
-        fetch("/assets/city-region.json")
-            .then((r) => r.json())
-            .catch(() => null),
-    ]);
-    _data = {cities, countries, cityRegion};
-    return _data;
-}
-
 // One-click choices, in display order, for the player's country and for picking AI enemies.
 // Other countries are found by search.
 export const GREAT_POWERS = [

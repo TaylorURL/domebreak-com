@@ -7,11 +7,11 @@ import {fileURLToPath} from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const W = 1440,
     H = 720,
-    STEP = 360 / W; // 0.25 degrees per cell — matches seaGrid
+    STEP = 360 / W; // 0.25 degrees per cell, the same as SeaGridService.mjs
 
 const geo = JSON.parse(readFileSync(join(root, "public/assets/regions-seed.geojson"), "utf8"));
 
-// Even-odd fill per country handles outer borders and holes, as gen-sea-grid does for islands.
+// Even-odd fill per country handles outer borders and holes, as SeaGridService.mjs does for islands.
 const ringsByGid = new Map();
 for (const f of geo.features) {
     const gid = f.properties.gid0;
@@ -79,7 +79,7 @@ const b64 = Buffer.from(bytes).toString("base64");
 
 writeFileSync(
     join(root, "src/constants/geo/CountryGridConstants.js"),
-    `// Made by scripts/gen-country-grid.mjs; don't edit by hand. Cell i (row i/W from -90, col i%W from -180)
+    `// Made by scripts/CountryGridService.mjs; don't edit by hand. Cell i (row i/W from -90, col i%W from -180)
 // holds an index into GIDS (0 = no country), in 3-byte runs: value, count-lo, count-hi. Read by CountryOwnerUtility.js.
 export const COUNTRY_W = ${W};
 export const COUNTRY_H = ${H};

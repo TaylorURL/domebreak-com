@@ -110,7 +110,6 @@ export default function SelectionPanel({
         setDetails(detailsOpen);
     };
 
-    // Every order this unit answers to, in one list, laid out three to a row.
     const orders = [];
     if (mine && def.kind === "offense")
         orders.push(

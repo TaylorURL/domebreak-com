@@ -162,7 +162,7 @@ export function evacTick(w) {
         // An AI shelters its leaders in war and brings them home in peace, avoiding both
         // stability penalties. The player does this by hand.
         if (n.isAi) {
-            // Reads its own relations instead of calling atWar() on every nation, which was slow.
+            // Reads its own relations instead of calling atWar() on every nation, which is slow.
             let atWarNow = false;
             for (const s in n.relations) {
                 if (n.relations[s] === "war" && nationOf(w, +s)?.alive) {

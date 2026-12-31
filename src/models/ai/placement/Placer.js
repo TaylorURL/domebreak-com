@@ -29,10 +29,10 @@ function pressureAt(threats, lng, lat) {
     return best;
 }
 
-// The front to face: the enemy capital in the top-priority war (same order as the fires layer), or
-// the peacetime front.
 const FRONT_RANK = {decap: 0, capture: 1, cityStrike: 2, attritional: 3};
 
+// The front to face: the enemy capital in the top-priority war (same order as the fires layer), or
+// the peacetime front.
 function placementFront(frame, warPlans) {
     let best = null,
         bestRank = Infinity;

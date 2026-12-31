@@ -1,13 +1,7 @@
 // The one file the UI and network code import from. It builds the world and re-exports
 // everything else, so callers never import the game modules directly.
-import {
-    AMMO_START,
-    CAPITAL_HP,
-    CITY_HP,
-    START_POINTS,
-    TECHS,
-    colorForSlot,
-} from "../../constants/games/GameConstants.js";
+import {AMMO_START, CAPITAL_HP, CITY_HP, START_POINTS, TECHS} from "../../constants/games/GameConstants.js";
+import {colorForSlot} from "../../utils/styles/SlotColorUtility.js";
 import {distributeLeadership} from "../leadership/Leadership.js";
 import {DEFAULT_RULES, normalizeRules} from "../games/GameRules.js";
 
@@ -62,7 +56,7 @@ export function createWorld(setup) {
     return {
         time: 0,
         speed: 1,
-        paused: true, // fresh worlds load paused — the commander presses play
+        paused: true, // a fresh world stays paused until play is pressed
         mySlot: setup.mySlot,
         seed: setup.seed || 1,
         rules,
@@ -105,17 +99,14 @@ export {
     MIRV_SPLIT_AT,
     WARHEAD_ORDER,
     AMMO_START,
-    allowedAmmo,
-    initialWarhead,
-    launchersForAmmo,
-    unitLabel,
-    armamentOf,
-    isAttacker,
     TECHS,
     HANGAR_SPEC,
     PATROL_FIGHTER,
     PATROL_SIZES,
 } from "../../constants/games/GameConstants.js";
+export {allowedAmmo, initialWarhead, launchersForAmmo} from "../warheads/Warhead.js";
+export {unitLabel, armamentOf} from "../../utils/units/UnitLabelUtility.js";
+export {isAttacker} from "../units/Unit.js";
 
 export {haversine} from "../../utils/geo/GeodesicUtility.js";
 
@@ -171,8 +162,6 @@ export {
     makePeace,
     formAlliance,
     breakAlliance,
-    ensureProd,
-    prodCount,
     queueUnit,
     unitLockReason,
     embark,
@@ -190,10 +179,10 @@ export {
     commandAttack,
     hangarCount,
     queueAircraft,
-    queueAmmo,
-    cancelProd,
     setWarhead,
 } from "../production/Production.js";
+
+export {cancelProd, ensureProd, prodCount, queueAmmo} from "../production/ProductionLine.js";
 
 export {hangarCapOf} from "../aircraft/Aircraft.js";
 

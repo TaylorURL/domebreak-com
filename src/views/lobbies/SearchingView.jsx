@@ -3,6 +3,7 @@ import {
     cancelMatch,
     fetchMyQueue,
     heartbeatQueue,
+    leaveLobby,
     quickMatch,
     watchQueue,
 } from "../../services/lobbies/LobbyService.js";
@@ -11,6 +12,17 @@ import {cn} from "../../utils/styles/ClassNameUtility.js";
 
 const SEARCH_TIMEOUT_S = 120;
 const HEARTBEAT_QUEUE_MS = 5000; // liveness ping cadence while searching (db-lobby stale window is 20s)
+const CANCEL_WAIT_MS = 3000;
+
+// Waits for the call, but never longer than CANCEL_WAIT_MS, so a lost reply can't hold the player here.
+const waitBriefly = (call) => Promise.race([call, new Promise((r) => setTimeout(r, CANCEL_WAIT_MS))]);
+
+// The cancel leaves a player who was matched first in their seat, so that seat is given back. `isHere` turns false
+// once the player has moved on, when leaving could cost them a newer seat.
+async function giveBackSeat(isHere) {
+    const row = await fetchMyQueue();
+    if (isHere() && (row === undefined || row?.status === "matched")) await leaveLobby();
+}
 
 // Joins quick match itself, so App only switches screens. It watches the player's queue
 // row, with a poll as backup, until it says 'matched'.
@@ -20,10 +32,12 @@ export default function SearchingView({onMatched, onCancel, reduceMotion, preQue
     const [err, setErr] = useState(null);
     const [busy, setBusy] = useState(false);
     const matchedRef = useRef(false);
+    const cancelledRef = useRef(false);
     const startedAtRef = useRef(null);
+    const joinRef = useRef(null);
 
     const handleQueueRow = (row) => {
-        if (matchedRef.current) return;
+        if (matchedRef.current || cancelledRef.current) return;
         if (row?.status === "matched" && row?.lobby_id) {
             matchedRef.current = true;
             onMatched?.(row.lobby_id);
@@ -42,11 +56,11 @@ export default function SearchingView({onMatched, onCancel, reduceMotion, preQue
     };
 
     useEffect(() => {
-        enroll();
+        joinRef.current = enroll();
         const unsub = watchQueue(() => fetchMyQueue().then(handleQueueRow));
         // Tells db-lobby the player is still waiting, so their row isn't removed as stale.
         const beat = setInterval(() => {
-            if (!matchedRef.current) heartbeatQueue();
+            if (!matchedRef.current && !cancelledRef.current) heartbeatQueue();
         }, HEARTBEAT_QUEUE_MS);
         return () => {
             clearInterval(beat);
@@ -74,7 +88,14 @@ export default function SearchingView({onMatched, onCancel, reduceMotion, preQue
     const doCancel = async () => {
         if (busy) return;
         setBusy(true);
+        // A match found from here on is not entered.
+        cancelledRef.current = true;
+        // Order matters: a join still on its way would queue the player again after the cancel.
+        await waitBriefly(joinRef.current);
         await cancelMatch();
+        let here = true;
+        await waitBriefly(giveBackSeat(() => here));
+        here = false;
         setBusy(false);
         onCancel?.();
     };
@@ -83,7 +104,7 @@ export default function SearchingView({onMatched, onCancel, reduceMotion, preQue
         setBusy(true);
         await cancelMatch();
         setBusy(false);
-        enroll();
+        joinRef.current = enroll();
     };
 
     const mm = String(Math.floor(elapsedS / 60)).padStart(1, "0");

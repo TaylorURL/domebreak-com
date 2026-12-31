@@ -1,5 +1,5 @@
-/*! The game map (MapLibre with PMTiles, globe or flat), in black and white. Layers from bottom to top:
- * black base, terrain (only when zoomed in), ocean by depth, then country fills and borders. */
+// The game map (MapLibre with PMTiles, globe or flat), in black and white. Layers from bottom to top:
+// black base, terrain (only when zoomed in), ocean by depth, then country fills and borders.
 import {useCallback, useEffect, useMemo, useRef} from "react";
 import maplibregl from "maplibre-gl";
 import {Protocol} from "pmtiles";
@@ -117,12 +117,12 @@ const OCEAN_DEPTH_COLOR = [
     "#181818",
 ];
 
-// Level-of-detail: far out keep the current flat command-map look; zooming in
-// fades the real relief in and thins the political wash so terrain shows through.
+// Far out the map is flat; zooming in fades the relief in and thins the country fills so the
+// terrain shows through.
 const RELIEF_OPACITY = ["interpolate", ["linear"], ["zoom"], 3.2, 0, 3.9, 0.2, 5.5, 0.92];
 const REGIONS_FILL_OPACITY = ["interpolate", ["linear"], ["zoom"], 3, 0.85, 4, 0.82, 5.5, 0.42];
 // Far out, land is a light grey that clearly reads against the near-black ocean;
-// as you zoom in and the real (desaturated) relief fades up, land settles darker.
+// as the map zooms in and the relief fades up, land settles darker.
 const COUNTRY_FILL_COLOR = [
     "interpolate",
     ["linear"],
@@ -148,7 +148,7 @@ function buildStyle(globe) {
         sources: {
             relief: {
                 type: "image",
-                // WebP is 55% the size of the old JPEG, which was the largest file on the landing page.
+                // WebP, because this is the largest file on the landing page.
                 url: assetUrl("relief.webp"),
                 coordinates: [
                     [-180, MERC_LAT],

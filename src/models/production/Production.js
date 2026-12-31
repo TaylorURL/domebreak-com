@@ -1,8 +1,6 @@
 // Every order returns {ok: true, ...} or {error: "reason"}. Points are charged when an order
 // is accepted and paid back if delivery later fails.
 import {
-    allowedAmmo,
-    AMMO_START,
     AMPHIB_LIFT_KM,
     DIPLOMACY,
     MOVE_COST_FRAC,
@@ -11,8 +9,10 @@ import {
     TECHS,
     UNITS,
     WARHEADS,
-    isAttacker,
 } from "../../constants/games/GameConstants.js";
+import {allowedAmmo} from "../warheads/Warhead.js";
+import {enqueue, ensureProd, prodCount} from "./ProductionLine.js";
+import {isAttacker} from "../units/Unit.js";
 import {nationOf, nextId} from "../worlds/WorldState.js";
 import {
     atWar,
@@ -112,34 +112,6 @@ export function makePeace(w, a, b) {
     return {ok: true};
 }
 
-// Units and warheads share one queue that builds one item at a time, in order.
-// Points are paid when an item is queued.
-export function ensureProd(n) {
-    if (!n.ammo) n.ammo = {...AMMO_START};
-    if (!n.prod) {
-        n.prod = {queue: [], current: null};
-        // A nation carrying the ammo-only fields folds them into the unified line.
-        if (n.ammoCur)
-            n.prod.current = {
-                item: {
-                    kind: "ammo",
-                    type: n.ammoCur.type,
-                    paid: WARHEADS[n.ammoCur.type].prodCost,
-                },
-                progress: n.ammoCur.progress || 0,
-            };
-        if (n.ammoQ?.length) n.prod.queue = n.ammoQ.map((t) => ({kind: "ammo", type: t, paid: WARHEADS[t].prodCost}));
-        n.ammoCur = null;
-        n.ammoQ = [];
-    }
-}
-
-export function prodCount(n, kind, type) {
-    if (!n.prod) return 0;
-    const inCur = n.prod.current && n.prod.current.item.kind === kind && n.prod.current.item.type === type ? 1 : 0;
-    return inCur + n.prod.queue.filter((it) => it.kind === kind && it.type === type).length;
-}
-
 // A caller that already checked the land can pass `territoryOk` to skip the territory scan.
 export function queueUnit(w, slot, type, lng, lat, territoryOk) {
     const def = UNITS[type],
@@ -187,7 +159,7 @@ export function queueUnit(w, slot, type, lng, lat, territoryOk) {
     const cost = def.cost;
     if (n.points < cost) return {error: "Not enough points."};
     n.points -= cost;
-    n.prod.queue.push({kind: "unit", type, lng, lat, paid: cost});
+    enqueue(n, {kind: "unit", type, lng, lat, paid: cost});
     return {ok: true};
 }
 
@@ -448,36 +420,7 @@ export function queueAircraft(w, slot, baseId, type) {
     const cost = UNITS[type].cost;
     if (n.points < cost) return {error: "Not enough points."};
     n.points -= cost;
-    n.prod.queue.push({kind: "unit", type, forBase: baseId, paid: cost});
-    return {ok: true};
-}
-
-export function queueAmmo(w, slot, type) {
-    const n = nationOf(w, slot),
-        wh = WARHEADS[type];
-    if (!n || !wh) return {error: "Invalid order."};
-    ensureProd(n);
-    if (n.points < wh.prodCost) return {error: "Not enough points."};
-    n.points -= wh.prodCost;
-    n.prod.queue.push({kind: "ammo", type, paid: wh.prodCost});
-    return {ok: true};
-}
-
-// index -1 cancels the item currently on the line (progress is lost); any other
-// index cancels a queued item. Either way the points paid come back.
-export function cancelProd(w, slot, index) {
-    const n = nationOf(w, slot);
-    if (!n) return {error: "Invalid order."};
-    ensureProd(n);
-    if (index === -1) {
-        if (!n.prod.current) return {error: "Nothing is building."};
-        n.points += n.prod.current.item.paid || 0;
-        n.prod.current = null;
-        return {ok: true};
-    }
-    if (index < 0 || index >= n.prod.queue.length) return {error: "Invalid order."};
-    const it = n.prod.queue.splice(index, 1)[0];
-    n.points += it.paid || 0;
+    enqueue(n, {kind: "unit", type, forBase: baseId, paid: cost});
     return {ok: true};
 }
 

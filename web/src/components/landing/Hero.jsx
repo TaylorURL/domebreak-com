@@ -9,7 +9,6 @@ import {button, ctaRow} from "../../constants/styles/VariantConstants.js";
 import {scrollToId} from "../../utils/navigation/NavigationUtility.js";
 import {FRAME_BOX_STYLE, FRAME_STYLE} from "../../utils/landing/HeroFrameUtility.js";
 
-// The stat strip under the rule: an accent marker and a reading on each line.
 const SPECS = [
     {label: "222 nations"},
     {label: "Defense & offense"},
@@ -32,10 +31,8 @@ export default function Hero({onSignIn}) {
 
     return (
         <section ref={ref} className="relative min-h-[100svh] w-full overflow-hidden">
-            {/* Pre-made looping US-defense scene on the game's flat command map. */}
             <HeroMap />
 
-            {/* Instrument overlays. */}
             <div aria-hidden className="pointer-events-none absolute inset-0 z-0 db-grid" />
             <div aria-hidden className="pointer-events-none absolute inset-0 z-0 db-vignette" />
             {/* Darkens the map under the text column (36rem plus gutter) so the text stays

@@ -7,7 +7,6 @@ import PlacementGhost from "./PlacementGhost.jsx";
 import {sensorsCover} from "../../../../models/worlds/World.js";
 import {WORLD_ZOOM} from "../../../../constants/games/GameConstants.js";
 
-// The world map with its layers, markers and placement ghost, then the sky and country names over it.
 export default function GameMap({
     w,
     mySlot,

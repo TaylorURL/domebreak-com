@@ -2,8 +2,6 @@ import Icon from "../../../../components/icons/Icon.jsx";
 import HUDTooltip from "./HUDTooltip.jsx";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 
-// Every overlay the map can wear, in the order the row reads. The label is the
-// tooltip; the glyph is the whole control.
 const LAYERS = [
     {id: "countries", label: "Country Fill", icon: "map"},
     {id: "diplomacy", label: "Standings", icon: "diplomacy-scale"},
@@ -18,8 +16,6 @@ const BTN =
     "grid place-items-center w-10 h-[34px] text-dim transition-[color,background-color] duration-[var(--dur-fast)] ease-out-db hover:text-text focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--accent)]";
 const ON = "bg-accent-soft text-accent shadow-[inset_0_-2px_0_var(--accent)]";
 
-// The layer row, bottom right: what the map draws over the world, and whether it
-// is drawn on a globe or flat.
 export default function LayerToggles({layers, onToggle, globe, onGlobe}) {
     return (
         <div

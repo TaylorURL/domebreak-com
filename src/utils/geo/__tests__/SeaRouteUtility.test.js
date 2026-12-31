@@ -1,4 +1,4 @@
-// Checks two speedups in SeaRouteUtility.js: unreachable trips return null fast, and
+// Guards SeaRouteUtility.js: unreachable trips return null fast, and
 // reused buffers don't change any route.
 import {describe, expect, it} from "vitest";
 import {landRoute, seaRoute} from "../SeaRouteUtility.js";

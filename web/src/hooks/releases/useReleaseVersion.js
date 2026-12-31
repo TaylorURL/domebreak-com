@@ -4,7 +4,7 @@ import {useEffect, useState} from "react";
 // useUpdateCheck.js reads the same URL.
 const VERSION_URL = "/version.json";
 
-// A time limit here too, so the page doesn't wait long for text it can do without.
+// The page can do without the version, so it doesn't wait long for it.
 const TIMEOUT_MS = 5000;
 
 // Phones often drop requests, so retry a few times with growing gaps, then stop.

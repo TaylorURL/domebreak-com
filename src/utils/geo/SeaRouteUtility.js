@@ -174,7 +174,7 @@ let _landComp = null,
 const landComponents = () => (_landComp ??= buildComponents(landCell));
 const seaComponents = () => (_seaComp ??= buildComponents(seaCell));
 
-// Reused arrays, since making new ones per search cost about 30 MB each time. A stamp per
+// Reused arrays, since making new ones per search costs about 30 MB each time. A stamp per
 // search marks visited cells, so nothing needs clearing. Float32 here would loop forever.
 const _g = new Float64Array(_cellCount);
 const _f = new Float64Array(_cellCount);

@@ -34,7 +34,7 @@ import {
     prodTime,
     PROD_CATEGORIES,
 } from "../../../../utils/production/ProductionLabelUtility.js";
-import {hotbarKeyOf} from "../../../../constants/hotbar/HotbarConstants.js";
+import {hotbarKeyOf} from "../../../../utils/keybindings/HotbarKeyUtility.js";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 import {miniButton} from "../../../../constants/styles/VariantConstants.js";
 
@@ -215,7 +215,7 @@ export default function ProductionPanel({world, api, mySlot, placing, setPlacing
                     {cur && (
                         <button
                             className="flex items-center gap-[10px] w-full text-left"
-                            onClick={() => api.cancelProd(-1)}
+                            onClick={() => api.cancelProd(-1, cur.item.id)}
                             title="Building. Click to cancel for a refund"
                         >
                             <UnitIcon name={prodIcon(cur.item)} size={16} className="text-text" />
@@ -234,9 +234,9 @@ export default function ProductionPanel({world, api, mySlot, placing, setPlacing
                     )}
                     {queue.map((it, i) => (
                         <button
-                            key={i}
+                            key={it.id ?? `place-${i}`}
                             className="group flex items-center gap-[10px] w-full mt-2 text-left"
-                            onClick={() => api.cancelProd(i)}
+                            onClick={() => api.cancelProd(i, it.id)}
                             title={`${label(it)}, ${prodTime(it)}s. Click to cancel`}
                         >
                             <span className="w-4 font-mono text-[10px] text-faint">{i + 2}</span>

@@ -1,5 +1,5 @@
 // Plays AI-only matches at fixed seeds and reports wars, alliances, survivors and step cost, to check AI tuning.
-// node scripts/ai-soak.mjs [--seeds 1,2,3] [--gameSec 3600] [--active 8] [--json] [--set "GROUP.key=value;..."]
+// node scripts/AISoakService.mjs [--seeds 1,2,3] [--gameSec 3600] [--active 8] [--json] [--set "GROUP.key=value;..."]
 import {readFileSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 import {dirname, join} from "node:path";

@@ -53,17 +53,10 @@ function w2() {
 }
 const unit = (o) => ({id: "u", slot: 0, type: "tank", hp: 100, lng: 0, lat: 0, cooldown: 0, ...o});
 
-describe("command whitelist — completeness (the Shelter-Leadership regression guard)", () => {
+describe("command whitelist — completeness", () => {
     it("test_every_client_command_has_a_handler_on_the_host", () => {
         const missing = CLIENT_COMMANDS.filter((c) => typeof COMMANDS[c] !== "function");
         expect(missing).toEqual([]);
-    });
-
-    it("test_shelter_and_release_leadership_are_whitelisted", () => {
-        // The exact bug: these existed on the client but not the host, so online
-        // Shelter/Release were rejected as "unknown command".
-        expect(typeof COMMANDS.shelterLeadership).toBe("function");
-        expect(typeof COMMANDS.releaseLeadership).toBe("function");
     });
 });
 
@@ -89,8 +82,7 @@ describe("command routing — acts only for the sender", () => {
     });
 
     it("test_diplomacy_commands_route_into_the_engine_for_the_sender", () => {
-        // Online peace and alliance commands were once missing from the host's list, so they failed as
-        // "unknown command". An alliance offer must reach the engine under the sender's slot.
+        // An alliance offer must reach the engine under the sender's slot.
         const w = w2();
         w.nations[1].isAi = false; // proposing to a human → deterministic pending offer
         COMMANDS.proposeAlliance(w, 0, [1]);

@@ -59,7 +59,6 @@ export const OBJECTIVES = [
     },
 ];
 
-// Live count of a nation's standing (hp > 0) structures of a given unit type.
 function builtCount(w, slot, type) {
     let n = 0;
     for (const u of w.units) if (u.slot === slot && u.type === type && u.hp > 0) n++;
@@ -80,7 +79,6 @@ function evalTask(task, w, slot, coverage) {
             detail: `${Math.round(have * 100)}% / ${Math.round(task.need * 100)}%`,
         };
     }
-    // kind: "build" — count standing structures of the task's unit type.
     const have = builtCount(w, slot, task.type);
     const label = UNITS[task.type]?.label || task.type;
     return {
@@ -93,7 +91,7 @@ function evalTask(task, w, slot, coverage) {
     };
 }
 
-// Still slow enough that callers should cache it, say once per game-second,
+// Slow enough that callers should cache it, say once per game-second,
 // rather than run it every frame.
 export function evaluateObjectives(w, slot) {
     if (!w || slot == null) return [];

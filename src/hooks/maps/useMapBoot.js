@@ -63,7 +63,6 @@ export function useMapBoot({w, mySlot, mapRef, setMapReady, setBooting}) {
         } catch {
             reveal();
         }
-        // (the mount-scoped failsafe above also lifts the veil after bootMs)
     };
 
     return handleMap;

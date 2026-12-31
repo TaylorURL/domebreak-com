@@ -1,7 +1,5 @@
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 
-// Two-column label/value sheet: Inter labels over mono figures, the readout
-// every instrument in the HUD shares.
 export default function StatRows({rows, className}) {
     return (
         <div className={cn("grid grid-cols-2 gap-x-[14px] gap-y-[7px]", className)}>

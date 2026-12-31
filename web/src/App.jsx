@@ -27,7 +27,8 @@ import {
     isContactRoute,
 } from "./hooks/routing/useHashRoute.js";
 import useDocumentMeta from "./hooks/seo/useDocumentMeta.js";
-import {SHORTCUTS, scrollToId} from "./utils/navigation/NavigationUtility.js";
+import {SHORTCUTS} from "./constants/navigation/ShortcutConstants.js";
+import {scrollToId} from "./utils/navigation/NavigationUtility.js";
 
 // Each page loads as its own file, so a visit to the home page doesn't download the
 // pages most visitors never open.
@@ -53,7 +54,6 @@ function Landing({onSignIn, onShowShortcuts}) {
                     <Manifesto />
                 </div>
 
-                {/* Featured "play free" band — create account + download. */}
                 <PlayBand onSignIn={onSignIn} />
 
                 <ShowcaseSection

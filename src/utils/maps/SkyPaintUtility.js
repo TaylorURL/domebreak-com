@@ -12,7 +12,7 @@ const BEAM_CORE = "#ffffff";
 const BEAM_GLOW = "#9ecbff";
 
 // #rgb / #rrggbb -> "rgba(r,g,b,a)". Trail colors in the warhead registry are
-// all 6-digit hex; the 3-digit branch is just belt-and-suspenders.
+// all 6-digit hex; the 3-digit branch is a fallback.
 function rgba(hex, a) {
     let h = hex.replace("#", "");
     if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];

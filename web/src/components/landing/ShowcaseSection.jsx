@@ -45,8 +45,6 @@ export default function ShowcaseSection({
                 {/* Watched from this outer box, because a fully clipped element never counts as
                     on screen and would never appear. */}
                 <div ref={panelRef} className={cn("order-1", imageFirst ? "lg:order-1" : "lg:order-2")}>
-                    {/* Two elements: the wrapper carries the wipe, the frame
-                        inside it carries the hairline and the caption strip. */}
                     <div
                         style={{
                             clipPath: reduce ? "none" : panelIn ? "inset(0 0 0% 0)" : "inset(0 0 100% 0)",
@@ -68,7 +66,6 @@ export default function ShowcaseSection({
                                     loading="lazy"
                                     decoding="async"
                                     style={reduce ? undefined : {y: imgY, scale: 1.08}}
-                                    // Shown in grey to match the colorless page.
                                     className="aspect-[16/10] w-full object-cover"
                                 />
                             </div>

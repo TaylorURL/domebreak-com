@@ -44,7 +44,7 @@ describe("infantry city capture", () => {
     });
 
     it("test_assault_does_not_raze_the_city", () => {
-        // The whole point: attacking the city accelerates the flip, it must not
+        // Attacking the city accelerates the flip, it must not
         // destroy the objective. captureTick never touches city HP or aliveness.
         const w = theatre({targetId: "c1"});
         captureTick(w, 1);

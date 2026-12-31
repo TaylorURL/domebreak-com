@@ -19,8 +19,6 @@ export default function PlayCTA({className, size = "lg", onClick}) {
     );
 }
 
-// Compact "Play Free" control for the nav bar — same destination, the same
-// primary surface at the size the header cluster is built on.
 export function PlayNavLink({className}) {
     return (
         <button

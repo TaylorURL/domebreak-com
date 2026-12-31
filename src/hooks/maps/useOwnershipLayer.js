@@ -3,7 +3,7 @@
 import {useEffect, useRef, useState} from "react";
 import {loadJsonAsset} from "../../services/assets/JSONAssetService.js";
 import {useCancellableEffect} from "../lifecycle/useCancellableEffect.js";
-import {toGid3} from "../../constants/countries/ISO3Constants.js";
+import {toGid3} from "../../utils/geo/CountryCodeUtility.js";
 import {buildPoliticalTint, conquestOverlay, NEUTRAL_TINT, standingInk} from "../../utils/maps/PoliticalTintUtility.js";
 
 const EMPTY = "rgba(0,0,0,0)";
