@@ -37,7 +37,7 @@ Deno.serve(async (req) => {
         const between = () =>
             db
                 .from("friendships")
-                .select("*")
+                .select("id, status, requester, addressee")
                 .or(
                     `and(requester.eq.${user.id},addressee.eq.${target.id}),and(requester.eq.${target.id},addressee.eq.${user.id})`,
                 )
