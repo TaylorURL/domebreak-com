@@ -62,7 +62,7 @@ function flipState(w, city, toSlot) {
 export function captureTick(w, dt) {
     if (dt <= 0) return;
     // Gathered once so each city checks only these few units, not every unit in the world,
-    // which was slow every tick.
+    // which is slow every tick.
     const captors = w.units.filter(isCaptor);
     const neutral = neutralSlotSet(w);
     for (const c of w.cities) {

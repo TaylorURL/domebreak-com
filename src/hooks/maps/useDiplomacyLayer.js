@@ -1,7 +1,7 @@
 // Colors each country by the player's standing with it, keyed by GID_0. It rebuilds only when a checksum
 // of relations and who is alive changes.
 import {useEffect, useRef, useState} from "react";
-import {toGid3} from "../../constants/countries/ISO3Constants.js";
+import {toGid3} from "../../utils/geo/CountryCodeUtility.js";
 import {SOLID, standingInk} from "../../utils/maps/PoliticalTintUtility.js";
 
 const EMPTY = "rgba(0,0,0,0)";

@@ -19,6 +19,8 @@ import {
 import {currentUserId} from "../../services/supabase/DatabaseService.js";
 import {useCancellableEffect} from "../lifecycle/useCancellableEffect.js";
 
+const LOOKUP_RETRY_MS = 5000;
+
 export function useParty(enabled) {
     const [state, setState] = useState({party: null, members: []});
     const [meId, setMeId] = useState(null);
@@ -45,6 +47,10 @@ export function useParty(enabled) {
             return;
         }
         const res = await getParty(pid);
+        // The player may have left or changed party while this was loading.
+        if (pidRef.current !== pid) return;
+        // A lost reply is not a refusal, so the party stays until the server answers.
+        if (res?.error && !res.refused) return;
         if (res?.party) setState({party: res.party, members: res.members || []});
         else {
             pidRef.current = null;
@@ -74,10 +80,19 @@ export function useParty(enabled) {
                 setState({party: null, members: []});
                 return;
             }
-            fetchMyPartyId().then((pid) => {
-                if (!t.cancelled) bind(pid);
-            });
-            return stopWatch;
+            let retry = null;
+            const lookUp = async () => {
+                const pid = await fetchMyPartyId();
+                // A party created or joined during the lookup is newer than its answer.
+                if (t.cancelled || pidRef.current) return;
+                if (pid === undefined) retry = setTimeout(lookUp, LOOKUP_RETRY_MS);
+                else bind(pid);
+            };
+            lookUp();
+            return () => {
+                clearTimeout(retry);
+                stopWatch();
+            };
         },
         [enabled, bind],
     );
@@ -89,7 +104,10 @@ export function useParty(enabled) {
         return res;
     };
     const actions = {
-        create: async (opts) => rebindTo(await createParty(opts), await fetchMyPartyId()),
+        create: async (opts) => {
+            const res = await createParty(opts);
+            return rebindTo(res, res?.party?.id ?? (await fetchMyPartyId()));
+        },
         join: async (partyId) => rebindTo(await joinParty(partyId), partyId),
         leave: async () => {
             const res = await leaveParty();

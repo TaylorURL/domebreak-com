@@ -34,8 +34,6 @@ export default function AINationPicker({data, selected, excludeIso, onChange}) {
             )
             .slice(0, 30);
     }, [data, q, excludeIso, picked]);
-    // A row on the dark card: the hover wash lifts off the surface rather than
-    // sinking into it, and a hairline appears where the pointer rests.
     const pickRow =
         "flex items-center gap-2.5 px-2.5 py-2 rounded-none border border-transparent bg-transparent transition-colors duration-[var(--dur-fast)] hover:border-line hover:bg-[rgba(255,255,255,0.04)] text-left text-text";
     return (
@@ -116,7 +114,6 @@ export default function AINationPicker({data, selected, excludeIso, onChange}) {
                             <span className="flex-1 text-sm whitespace-nowrap overflow-hidden text-ellipsis">
                                 {c.name}
                             </span>
-                            {/* The city count in words, as NewGameView's list sets it. */}
                             <span className="flex-none text-xs text-faint whitespace-nowrap">
                                 <span className="font-mono text-dim">{c.count}</span>{" "}
                                 {plural(c.count, "city", "cities")}

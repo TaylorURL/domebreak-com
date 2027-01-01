@@ -2,7 +2,7 @@
 // names for hover. Country colors come from useOwnershipLayer.
 import {useEffect, useMemo} from "react";
 import {COUNTRY_FILL_OPACITY} from "../../constants/maps/MapPaintConstants.js";
-import {toGid3} from "../../constants/countries/ISO3Constants.js";
+import {toGid3} from "../../utils/geo/CountryCodeUtility.js";
 import {norm01} from "../../utils/math/MathUtility.js";
 import {safeMap} from "../../utils/maps/SafeMapUtility.js";
 

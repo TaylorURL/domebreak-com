@@ -5,13 +5,10 @@ import {button, card, chip, input, label, menuTitle, row} from "../../constants/
 import {cn} from "../../utils/styles/ClassNameUtility.js";
 import {plural} from "../../utils/formatting/FormatUtility.js";
 
-// The "You" seat on the nation you will command: the accent's fill step, the
-// one blue that carries white ink.
+// The accent's fill step is the one blue that white text reads on.
 const YOU_TAG =
     "flex-none min-w-[34px] text-center text-[10.5px] font-semibold px-2 py-[3px] rounded-none border border-accent-fill bg-accent-fill text-accent-ink";
 
-// How many cities a nation holds, said in words: the figure in mono and the
-// noun it counts in faint beside it, so a bare number never stands alone.
 function CityCount({n}) {
     return (
         <span className="flex-none text-xs text-faint whitespace-nowrap">

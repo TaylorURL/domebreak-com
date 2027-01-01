@@ -67,14 +67,13 @@ function useVisitorPlatform() {
             const mac = /mac/i.test(name);
             if (!mac && !/win/i.test(name)) return;
 
-            // null where the engine will not say, so the two families fall back
-            // in opposite directions without either one guessing from silence.
+            // null means the browser didn't say, and each OS then uses its own default.
             let arm = null;
             try {
                 const high = await data?.getHighEntropyValues?.(["architecture"]);
                 if (high?.architecture) arm = /arm/i.test(high.architecture);
             } catch {
-                // Asked and refused reads the same as never having asked.
+                // A refusal counts as unknown.
             }
 
             if (!live) return;

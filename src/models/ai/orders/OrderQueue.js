@@ -1,6 +1,7 @@
 // The only AI stage that changes the world. It carries out the other stages' choices through the same
 // commands the human player uses.
-import {allowedAmmo, HANGAR_SPEC, UNITS, WARHEADS, initialWarhead} from "../../../constants/games/GameConstants.js";
+import {HANGAR_SPEC, UNITS, WARHEADS} from "../../../constants/games/GameConstants.js";
+import {allowedAmmo, initialWarhead} from "../../warheads/Warhead.js";
 import {haversine} from "../../../utils/geo/GeodesicUtility.js";
 import {rand} from "../../worlds/WorldState.js";
 import {atWar, nearestAnnexTarget, netIncomeOf} from "../../worlds/WorldQueries.js";
@@ -11,13 +12,13 @@ import {
     declareWar,
     hangarCount,
     queueAircraft,
-    queueAmmo,
     queueUnit,
     scrapUnit,
     setAwacsPatrol,
     setMarch,
     setPatrolSize,
 } from "../../production/Production.js";
+import {queueAmmo} from "../../production/ProductionLine.js";
 import {offerPeace, proposeAlliance} from "../../diplomacy/WarResolution.js";
 import {pickScrapCandidate} from "../economy/Scrap.js";
 import {ensureDiplo, recordPeaceDeclined, rel} from "../diplomacy/DiplomacyLedger.js";

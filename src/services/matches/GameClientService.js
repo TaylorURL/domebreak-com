@@ -100,7 +100,8 @@ export async function connectMatch({lobby: joined, meId, data, onOver, onClose, 
 
     let matchId = lobby.match_id;
     let startedAt = null;
-    let held = {}; // city and nation lists as the host last sent them
+    let held = {}; // city and nation lists as the host last sent them, for a takeover
+    let shown = {}; // the same lists inside client.world, which local prediction changes
     let lastSnapshot = null; // text of the newest snapshot, untouched by local prediction
     let lastHeardAt = Date.now();
     let recovering = false;
@@ -124,13 +125,15 @@ export async function connectMatch({lobby: joined, meId, data, onOver, onClose, 
             startedAt = msg.startedAt;
             client.slot = msg.slot;
             client.players = msg.players || [];
-            held = heldRows(msg.world);
+            shown = heldRows(msg.world);
+            held = structuredClone(shown);
             lastSnapshot = null;
             applyWorld(msg.world, msg.acks);
         } else if (msg.t === "snap") {
             if (!client.world) return;
             lastSnapshot = text;
-            applyWorld(unpack(msg, held), msg.acks);
+            unpack({rows: structuredClone(msg.rows)}, held);
+            applyWorld(unpack(msg, shown), msg.acks);
         } else if (msg.t === "chat") {
             client.chat.push({
                 id: ++chatSeq,

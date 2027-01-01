@@ -1,5 +1,7 @@
 // The movement phase: units pick targets, move and fire.
-import {initialWarhead, STRIKE, UNITS, isAttacker} from "../../constants/games/GameConstants.js";
+import {STRIKE, UNITS} from "../../constants/games/GameConstants.js";
+import {initialWarhead} from "../warheads/Warhead.js";
+import {isAttacker} from "../units/Unit.js";
 import {haversine} from "../../utils/geo/GeodesicUtility.js";
 import {nationOf} from "./WorldState.js";
 import {airborne, atWar} from "./WorldQueries.js";
@@ -15,7 +17,7 @@ import {
 } from "../combat/Combat.js";
 import {flyAircraft, launchStrikeSortie, runAirbase, steamShip} from "../aircraft/Aircraft.js";
 import {stepFormations} from "../fleets/Formation.js";
-import {ensureProd} from "../production/Production.js";
+import {ensureProd} from "../production/ProductionLine.js";
 
 // Hostile picks the nearest visible enemy in `scanKm`; Defensive only targets its last
 // attacker. Runs every STRIKE.reacquireSec and sets `u.targetId`.

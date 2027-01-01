@@ -8,8 +8,6 @@ import {button, ctaRow} from "../../constants/styles/VariantConstants.js";
 
 const ctaBg = "/shots/population-heat.webp";
 
-// Closing call to action — a full-bleed console behind a heavy scrim, with the
-// free play and download CTA front and center.
 export default function CTABand({onSignIn}) {
     const ref = useRef(null);
     const reduce = useReducedMotion();
@@ -27,8 +25,6 @@ export default function CTABand({onSignIn}) {
                 loading="lazy"
                 decoding="async"
                 style={reduce ? undefined : {y: bgY}}
-                // The capture is of the console itself, and the band around it
-                // carries no colour, so it is shown in the same two greys.
                 className="absolute inset-0 z-0 h-[116%] w-full -translate-y-[8%] object-cover opacity-[0.2]"
             />
             <div

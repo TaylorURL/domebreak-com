@@ -1,7 +1,6 @@
 import Reveal from "./Reveal.jsx";
 import {Eyebrow} from "../brand/Eyebrow.jsx";
 
-// Editorial thesis statement — the big claim, revealed line by line.
 const LINES = [
     ["The map is", " alive."],
     ["Every capital,", " every silo,"],

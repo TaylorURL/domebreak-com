@@ -1,6 +1,6 @@
 // What a click on the map does: carry out the armed order, pick a target, select, or open a menu.
 import {isActive, UNITS} from "../../models/worlds/World.js";
-import {toGid3} from "../../constants/countries/ISO3Constants.js";
+import {toGid3} from "../../utils/geo/CountryCodeUtility.js";
 import {CITY_LAYERS} from "../../constants/maps/MapLayerConstants.js";
 
 export function useMapClicks({

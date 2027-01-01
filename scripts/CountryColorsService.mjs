@@ -262,7 +262,6 @@ function flagColor(svg) {
     return hslToRgb(h, vs, vl);
 }
 
-// HSL -> RGB. Used for the vivid normalization and the no-flag fallback.
 function hslToRgb(h, s, l) {
     const c = (1 - Math.abs(2 * l - 1)) * s,
         x = c * (1 - Math.abs(((h / 60) % 2) - 1)),

@@ -32,10 +32,10 @@ describe("inControlledTerritory — home country", () => {
     });
 });
 
-describe("inControlledTerritory — the cross-border leak stays closed", () => {
+describe("inControlledTerritory — a neighbor's land", () => {
     it("test_neighbour_may_not_build_across_an_intact_frontier", () => {
         const w = borderWorld();
-        // The Voronoi rule WOULD have let Mexico in (its city is nearest)...
+        // Mexico's city is the nearest one, so inTerritory gives it the point...
         expect(inTerritory(w, 1, US_POINT.lng, US_POINT.lat)).toBe(true);
         // ...but inControlledTerritory refuses: US_POINT is in the USA and Mexico
         // holds no city inside the USA, so it hasn't conquered that ground.

@@ -54,26 +54,36 @@ async function inboxTopic(lobbyId: string, userId: string) {
     return "inbox-" + [...new Uint8Array(mac)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-// Removes the caller from any open or starting lobby, passing on the host's part if it was theirs.
-async function leaveAll(db: ReturnType<typeof createClient>, userId: string) {
+// Removes the caller from any open or starting lobby, passing on the host's part if it was theirs. With
+// keepMatched, stays in the lobby the queue has just matched the caller to.
+async function leaveAll(db: ReturnType<typeof createClient>, userId: string, keepMatched = false) {
     const {data: mine} = await db
         .from("lobby_members")
-        .select("lobby_id, lobbies!inner(id, host, status)")
+        .select("lobby_id, lobbies!inner(status)")
         .eq("user_id", userId)
         .in("lobbies.status", ["open", "starting"]);
+    let kept: string | null = null;
+    if (keepMatched) {
+        // Read after the seats: a seat always follows its queue row, so a newly matched lobby is never missed.
+        const {data} = await db
+            .from("matchmaking_queue")
+            .select("status, lobby_id")
+            .eq("user_id", userId)
+            .maybeSingle();
+        if (data?.status === "matched") kept = data.lobby_id;
+    }
     for (const m of mine ?? []) {
+        if (m.lobby_id === kept) continue;
         await db.from("lobby_members").delete().eq("lobby_id", m.lobby_id).eq("user_id", userId);
-        const lob = Array.isArray(m.lobbies) ? m.lobbies[0] : m.lobbies;
         const {data: rest} = await db
             .from("lobby_members")
             .select("user_id, joined_at")
             .eq("lobby_id", m.lobby_id)
             .order("joined_at");
-        if (!rest?.length) {
-            await db.from("lobbies").update({status: "closed"}).eq("id", m.lobby_id);
-        } else if (lob?.host && lob.host === userId) {
-            await db.from("lobbies").update({host: rest[0].user_id}).eq("id", m.lobby_id);
-        }
+        // The status and host are matched again here, since the match may have started or been passed on meanwhile.
+        const change = rest?.length ? {host: rest[0].user_id} : {status: "closed"};
+        const update = db.from("lobbies").update(change).eq("id", m.lobby_id).in("status", ["open", "starting"]);
+        await (rest?.length ? update.eq("host", userId) : update);
         await touch(db, m.lobby_id);
     }
 }
@@ -128,16 +138,13 @@ Deno.serve(async (req) => {
         await sweep(db);
         // A build that sends no version cannot link to other players.
         if (typeof body.v !== "string") return json({error: "update required"}, 426);
-        // Leaves any old lobby first, then joins the queue. Joining twice is fine and keeps
-        // the caller's place in line.
-        await leaveAll(db, user.id);
         const iso =
             typeof body.iso === "string" && /^[A-Za-z]{2,3}$/.test(body.iso.trim())
                 ? body.iso.trim().toUpperCase().slice(0, 3)
                 : null;
         const {data: existing} = await db
             .from("matchmaking_queue")
-            .select("user_id, status")
+            .select("status, lobby_id")
             .eq("user_id", user.id)
             .maybeSingle();
         // Already waiting: keep FIFO place (don't touch enqueued_at) but refresh
@@ -148,13 +155,26 @@ Deno.serve(async (req) => {
                 .update({last_seen: new Date().toISOString()})
                 .eq("user_id", user.id)
                 .eq("status", "waiting");
+            await leaveAll(db, user.id, true);
             return json({ok: true});
         }
         const now = new Date().toISOString();
-        const {error} = await db
-            .from("matchmaking_queue")
-            .upsert({user_id: user.id, iso, status: "waiting", enqueued_at: now, last_seen: now, lobby_id: null});
-        if (error) return json({error: error.message}, 500);
+        const row = {iso, status: "waiting", enqueued_at: now, last_seen: now, lobby_id: null};
+        const queue = db.from("matchmaking_queue");
+        let error;
+        if (existing) {
+            // Matches the row as it was read, so an overlapping call cannot requeue a player it just seated.
+            const update = queue.update(row).eq("user_id", user.id).eq("status", existing.status);
+            ({error} = await (existing.lobby_id
+                ? update.eq("lobby_id", existing.lobby_id)
+                : update.is("lobby_id", null)));
+        } else {
+            ({error} = await queue.insert({user_id: user.id, ...row}));
+        }
+        // 23505 is a duplicate row: an overlapping call has already queued the caller.
+        if (error && error.code !== "23505") return json({error: error.message}, 500);
+        // Leaves any old lobby after joining the queue: formLobby drops a seat it gave before that.
+        await leaveAll(db, user.id, true);
         return json({ok: true});
     }
 
@@ -228,7 +248,17 @@ Deno.serve(async (req) => {
                 .eq("status", "starting")
                 .eq("host", user.id)
                 .select("id");
-            return data?.length ? json({ok: true}) : json({error: "another player is hosting"}, 409);
+            if (data?.length) return json({ok: true});
+            // The host asks again after a lost reply, so a claim that already went through is answered the same way.
+            const {data: held} = await db
+                .from("lobbies")
+                .select("id")
+                .eq("id", lobbyId)
+                .eq("status", "active")
+                .eq("host", user.id)
+                .eq("match_id", body.match_id)
+                .maybeSingle();
+            return held ? json({ok: true}) : json({error: "another player is hosting"}, 409);
         }
 
         if (body.action === "host_beat") {
@@ -257,7 +287,15 @@ Deno.serve(async (req) => {
                 .select("match_id");
             if (!data?.length) return json({error: "not hosting this match"}, 409);
             const {error} = await saveResults(db, lobbyId, data[0].match_id, body.rows);
-            return error ? json({error: error.message}, 500) : json({ok: true});
+            if (!error) return json({ok: true});
+            // Opened again so the host's retry can save them.
+            await db
+                .from("lobbies")
+                .update({status: "active"})
+                .eq("id", lobbyId)
+                .eq("status", "closed")
+                .eq("host", user.id);
+            return json({error: error.message}, 500);
         }
 
         return json({error: "unknown action"}, 400);

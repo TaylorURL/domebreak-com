@@ -36,7 +36,6 @@ export const ctaRow = cva("flex flex-col gap-3 *:w-full sm:flex-row sm:flex-wrap
     defaultVariants: {align: "start"},
 });
 
-// The label over a field: Inter, sentence case, quiet.
 export const label = cva("block text-[12px] font-medium text-dim");
 
 export const chip = cva("inline-flex items-center gap-2 border px-2.5 py-1 font-mono text-[11px] tabular-nums", {

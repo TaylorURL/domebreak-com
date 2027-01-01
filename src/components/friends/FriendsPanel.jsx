@@ -53,6 +53,7 @@ export default function FriendsPanel({onClose, presence, partyCtl}) {
 
     const load = () =>
         fetchFriends().then((f) => {
+            if (!f) return; // the read failed, so the last list stays
             setFriends(f);
             setLoading(false);
         });

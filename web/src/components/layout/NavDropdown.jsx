@@ -76,7 +76,6 @@ export default function NavDropdown({label, items}) {
                 aria-controls={id}
                 className={cn(
                     "relative inline-flex items-center gap-2 px-3 py-2 text-[12.5px] font-medium transition-colors duration-[var(--dur-fast)] ease-out-db cursor-pointer",
-                    // An open menu gets white text and a blue underline, like an active tab.
                     open
                         ? "text-text after:absolute after:inset-x-2 after:bottom-0 after:h-[2px] after:bg-accent after:content-['']"
                         : "text-dim hover:text-text",

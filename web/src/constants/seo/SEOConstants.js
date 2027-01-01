@@ -2,8 +2,6 @@
 // here must be absolute, so they start from SITE_URL.
 export const SITE_URL = "https://domebreak.com";
 
-export const abs = (path) => new URL(path, SITE_URL).href;
-
 // Titles are 30-60 characters and descriptions 120-160, so search results don't cut them
 // off. Each must be unique.
 export const ROUTES = {
@@ -68,22 +66,3 @@ export const ROUTES = {
         noindex: true,
     },
 };
-
-// BreadcrumbList turns the URL line of a result into a readable path, so it is
-// emitted wherever a route sits below the home page.
-export function breadcrumbLd(trail) {
-    if (!trail.length) return null;
-    return {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        itemListElement: [
-            {"@type": "ListItem", position: 1, name: "Home", item: abs("/")},
-            ...trail.map((step, i) => ({
-                "@type": "ListItem",
-                position: i + 2,
-                name: step.name,
-                item: abs(step.path),
-            })),
-        ],
-    };
-}

@@ -1,4 +1,4 @@
-// Made by scripts/gen-sea-grid.mjs; don't edit by hand. Bit i is cell (row i/W from -90, col i%W from -180),
+// Made by scripts/SeaGridService.mjs; don't edit by hand. Bit i is cell (row i/W from -90, col i%W from -180),
 // 1 where ships can sail.
 export const SEA_W = 1440;
 export const SEA_H = 720;

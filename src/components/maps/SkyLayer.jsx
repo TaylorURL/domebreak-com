@@ -63,8 +63,8 @@ function place(el, head, deg, extra) {
 function update(map, data, canvas, els, tracks) {
     if (!map || !data || !canvas) return;
     const {projectiles, interceptors, aircraft, mySlot, relation} = data;
-    // Read the container size BEFORE any style writes: reading clientWidth after
-    // writing sprite styles forced a synchronous reflow inside every frame.
+    // The container size is read before any style writes: reading clientWidth after
+    // them forces a synchronous reflow in every frame.
     const c = map.getContainer();
     const w = c.clientWidth,
         hgt = c.clientHeight,

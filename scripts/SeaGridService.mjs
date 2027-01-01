@@ -241,7 +241,7 @@ for (let i = 0; i < W * H; i++) if (water[i]) packed[i >> 3] |= 1 << (i & 7);
 const b64 = Buffer.from(packed).toString("base64");
 writeFileSync(
     join(root, "src/constants/geo/SeaGridConstants.js"),
-    `// Made by scripts/gen-sea-grid.mjs; don't edit by hand. Bit i is cell (row i/W from -90, col i%W from -180),
+    `// Made by scripts/SeaGridService.mjs; don't edit by hand. Bit i is cell (row i/W from -90, col i%W from -180),
 // 1 where ships can sail.
 export const SEA_W = ${W};
 export const SEA_H = ${H};

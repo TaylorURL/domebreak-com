@@ -1,7 +1,8 @@
 // A want is one purchase the budget can price: {kind, type, target, urgency, reserve, minNet?}. target
 // counts built plus queued units; reserve is the points kept on hand after paying.
-import {UNITS, WARHEADS} from "../../../constants/games/GameConstants.js";
-import {prodCount, unitLockReason} from "../../production/Production.js";
+import {UNITS} from "../../../constants/games/GameConstants.js";
+import {unitLockReason} from "../../production/Production.js";
+import {prodCount} from "../../production/ProductionLine.js";
 import {hasAnnexTargets} from "../../worlds/WorldQueries.js";
 import {WANTS} from "../../../constants/ai/AITuningConstants.js";
 import {clamp} from "../../../utils/math/MathUtility.js";
@@ -87,8 +88,6 @@ export function radarWants(list, radarAxis) {
     if (radars > 0 && have(frame, "oth") === 0) push(list, "unit", "oth", 1, 3 * radarAxis, WANTS.othReserve);
 }
 
-// Builds whichever defense type there is least of, so defenses stay mixed. At war with no defenders,
-// this blocks all other spending.
 const DEFENSE_TYPES = ["battery", "patriot", "aegis", "thaad"];
 
 // Everything that can shoot down incoming fire, warships included.
@@ -98,6 +97,8 @@ export function defenderCount(frame) {
     return k;
 }
 
+// Builds whichever defense type there is least of, so defenses stay mixed. At war with no defenders,
+// this blocks all other spending.
 export function defenseWants(list, defAxis, targetMult = 1) {
     const frame = list.frame,
         w = frame._w;

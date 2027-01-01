@@ -177,8 +177,8 @@ export function useEngine(world, online = false) {
                 force();
                 return r;
             },
-            cancelProd: (i) => {
-                const r = cancelProd(ref.current, ref.current.mySlot, i);
+            cancelProd: (i, id) => {
+                const r = cancelProd(ref.current, ref.current.mySlot, i, id);
                 force();
                 return r;
             },

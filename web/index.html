@@ -443,12 +443,12 @@
     </head>
     <body>
         <div id="root">
-            <!-- scripts/prerender.mjs puts the home page here at build time; React replaces it. -->
+            <!-- The build puts the home page here, and React replaces it. -->
             <!--prerender-->
         </div>
         <script>
             // On any page but home, removes the prerendered home page before it shows. #/ and
-            // #/home count as home, matching isHomeRoute in useHashRoute.js.
+            // #/home count as home.
             (function () {
                 var hash = location.hash;
                 if (hash.slice(0, 2) !== "#/" || /^#\/(home\/?)?$/.test(hash)) return;

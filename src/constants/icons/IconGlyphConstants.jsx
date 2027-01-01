@@ -130,7 +130,6 @@ export const ICON_GLYPHS = {
             <path d="M9 4v14M15 6v14" />
         </>
     ),
-    // A five-point star.
     star: (
         <>
             <path d="M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 17l-5.6 3 1.3-6.2L3 9.5l6.3-.7z" />
@@ -176,7 +175,6 @@ export const ICON_GLYPHS = {
         </>
     ),
 
-    // Production categories
     // All systems: a 2x2 module grid.
     systems: (
         <>
@@ -251,7 +249,6 @@ export const ICON_GLYPHS = {
         </>
     ),
 
-    // Map layers and command tabs
     // Diplomacy: a balance holding two pans level.
     "diplomacy-scale": (
         <>
@@ -279,7 +276,6 @@ export const ICON_GLYPHS = {
         </>
     ),
 
-    // Controls and chrome
     close: (
         <>
             <path d="M6 6l12 12M18 6L6 18" />

@@ -3,8 +3,6 @@ import {leadershipStatus} from "../../../../models/worlds/World.js";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 import {shareOfPct} from "../../../../utils/formatting/FormatUtility.js";
 
-// The bunker's leadership airlift: where the nation's command currently sits,
-// and the two orders that move it.
 export default function Leadership({w, mySlot, api, flash}) {
     const lead = leadershipStatus(w, mySlot);
     if (!lead) return null;

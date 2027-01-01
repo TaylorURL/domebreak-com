@@ -8,7 +8,7 @@ const REGIONS_URL = `pmtiles://${typeof window !== "undefined" ? window.location
 // The colors have their own alpha, so this curve only fades the tint as the camera zooms in.
 const COUNTRY_TINT_OPACITY = ["interpolate", ["linear"], ["zoom"], 2, 1, 3.4, 0.82, 5, 0];
 // Controlled-territory tint: strong enough to read the controller at the whole-earth
-// view, easing off as you zoom in and the real relief takes over.
+// view, easing off as the camera zooms in and the relief takes over.
 const REGION_OWNER_OPACITY = ["interpolate", ["linear"], ["zoom"], 2, 0.62, 4, 0.46, 5.5, 0.28];
 const REGION_OWNER_LINE_WIDTH = ["interpolate", ["linear"], ["zoom"], 2, 0.6, 6, 1.4];
 // Diplomacy filter tint: strong when zoomed out, fading as the camera zooms in.
@@ -16,10 +16,9 @@ const REGION_DIPLO_OPACITY = ["interpolate", ["linear"], ["zoom"], 2, 0.78, 4, 0
 // Literal colors, since MapLibre can't read CSS variables. The map avoids the UI's blue
 // accent because blue means an ally there.
 const WHITE = "#ffffff";
-// The dim grey, same source: a bordering neutral city rings in it, so a city you
-// could march on reads apart from one of your own without taking a colour.
+// Rings a bordering neutral city, so one that can be annexed reads apart from the
+// player's own without taking a color.
 const DIM = "#a3a3a3";
-// Hostile and danger.
 const RED = "#e0574f";
 // The ground everything is drawn over.
 const INK = "#000000";
@@ -159,7 +158,6 @@ export default function MapLayers({
             )}
             {layers.radar && (
                 <Source id="radar-src" type="geojson" data={radarFC}>
-                    {/* Subtle covered-area tint under the ring. */}
                     <Layer id="radar-fill" type="fill" paint={{"fill-color": ["get", "color"], "fill-opacity": 0.05}} />
                     <Layer
                         id="radar-cov"
@@ -173,7 +171,6 @@ export default function MapLayers({
                     />
                 </Source>
             )}
-            {/* Expanding "ping" pulses over the coverage rings — animated sensor return. */}
             {layers.radar && <RadarPulse emitters={radarEmitters} globe={globe} />}
             {layers.defense && (
                 <Source id="defall-src" type="geojson" data={defenseFC}>
@@ -209,8 +206,7 @@ export default function MapLayers({
                         "line-opacity": 0.6,
                     }}
                 />
-                {/* Subtle covered-area tint for a selected or being-placed radar
-                    (large areas, so kept fainter than the defense-ring fill). */}
+                {/* Radar covers large areas, so its fill stays fainter than a selected defense ring's. */}
                 <Layer
                     id="radar-sel-fill"
                     type="fill"

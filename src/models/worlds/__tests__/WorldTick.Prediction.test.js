@@ -1,5 +1,5 @@
-// Checks that a predict tick moves things but leaves production alone, which once made
-// the online build queue stutter. A full tick still runs everything.
+// Checks that a predict tick moves things but leaves production alone, since running it
+// locally makes the online build queue stutter. A full tick still runs everything.
 import {describe, expect, it} from "vitest";
 import {createWorld} from "../World.js";
 import {step} from "../WorldTick.js";

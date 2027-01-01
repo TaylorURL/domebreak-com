@@ -11,8 +11,9 @@ import {
     setReady,
     watchLobby,
 } from "../../services/lobbies/LobbyService.js";
+import {useLatestSend} from "../../hooks/lobbies/useLatestSend.js";
 import {SLOT_COLOR} from "../../constants/games/GameConstants.js";
-import {fromGid3, toGid3} from "../../constants/countries/ISO3Constants.js";
+import {fromGid3, toGid3} from "../../utils/geo/CountryCodeUtility.js";
 import {DEFAULT_RULES, normalizeRules} from "../../models/games/GameRules.js";
 import LobbyReadiness from "./parts/LobbyReadiness.jsx";
 import LobbyRules from "./parts/LobbyRules.jsx";
@@ -23,8 +24,11 @@ import {cn} from "../../utils/styles/ClassNameUtility.js";
 // runs out, and runs on the computer of the player named as the lobby's host.
 const LOBBY_BEAT_MS = 3000; // each beat lets db-lobby check whether to launch
 
+// How many reads in a row may fail before a lobby that never loaded counts as gone.
+const MAX_FAILED_READS = 3;
+
 const RAIL_PAD = 360; // left projection padding so the globe clears the rail
-const MINE_COLOR = "#ffffff"; // white for YOUR own claimed nation — unmistakable against the grey map
+const MINE_COLOR = "#ffffff";
 
 // Average lng/lat of a nation's cities — a good-enough centroid to fly the globe
 // to when the player claims that country.
@@ -47,7 +51,7 @@ export default function LobbyView({lobbyId, me, connecting, onLaunch, onLeft, da
     const [leaving, setLeaving] = useState(false);
     // The pick shows at once, before the lobby row confirms it. Cleared once the row agrees.
     const [optimisticIso, setOptimisticIso] = useState(null);
-    // Ready shows at once, since waiting on the round trip made clicks look broken. null
+    // Ready shows at once: a click that waits for the round trip looks ignored. null
     // follows the lobby row.
     const [readyOpt, setReadyOpt] = useState(null);
     const mapRef = useRef(null);
@@ -58,7 +62,17 @@ export default function LobbyView({lobbyId, me, connecting, onLaunch, onLeft, da
     const leftRef = useRef(false);
 
     useEffect(() => {
-        const refresh = () => fetchLobby(lobbyId).then((l) => setLobby(l ?? null));
+        let failed = 0;
+        const refresh = async () => {
+            const row = await fetchLobby(lobbyId);
+            if (row !== undefined) {
+                failed = 0;
+                setLobby(row);
+            } else if (++failed >= MAX_FAILED_READS) {
+                // The last known lobby stays, but the loading screen has no way out of its own.
+                setLobby((known) => known ?? null);
+            }
+        };
         refresh();
         const beat = setInterval(lobbyBeat, LOBBY_BEAT_MS);
         const unwatch = watchLobby(lobbyId, refresh);
@@ -99,7 +113,6 @@ export default function LobbyView({lobbyId, me, connecting, onLaunch, onLeft, da
     useEffect(() => {
         if (optimisticIso && myMember?.iso === optimisticIso) setOptimisticIso(null);
     }, [myMember?.iso, optimisticIso]);
-    // Drop the optimistic ready state once the lobby row agrees.
     useEffect(() => {
         if (readyOpt != null && myMember && !!myMember.ready === readyOpt) setReadyOpt(null);
     }, [myMember?.ready, myMember, readyOpt]);
@@ -122,8 +135,6 @@ export default function LobbyView({lobbyId, me, connecting, onLaunch, onLeft, da
               ? `Standing by, waiting on ${members.length - readyCount} more.`
               : "Ready up when you're set.";
 
-    // Live activity feed: diff the roster each realtime update into human-readable
-    // status lines (joins, nation picks, ready toggles, launch), newest last.
     const prevMembersRef = useRef(null);
     const feedIdRef = useRef(0);
     const [feed, setFeed] = useState([]);
@@ -150,7 +161,6 @@ export default function LobbyView({lobbyId, me, connecting, onLaunch, onLeft, da
         if (msgs.length) setFeed((f) => [...f, ...msgs.map((t) => ({id: ++feedIdRef.current, t}))].slice(-6));
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [members]);
-    // A launch line the moment the lobby flips to starting/active.
     useEffect(() => {
         if (starting)
             setFeed((f) => [...f, {id: ++feedIdRef.current, t: "Deploying, establishing theater command…"}].slice(-6));
@@ -168,7 +178,6 @@ export default function LobbyView({lobbyId, me, connecting, onLaunch, onLeft, da
             for (const mem of members) {
                 const gid = toGid3(mem.iso);
                 if (!gid) continue; // dedupe by GID_0 (match labels must be unique)
-                // Your own pick is white; opponents keep their slot colour.
                 picks[gid] = me?.id === mem.userId ? MINE_COLOR : SLOT_COLOR[mem.slot] || "#8ecae6";
             }
             // Paint the optimistic pick immediately, before the lobby echo lands.
@@ -179,14 +188,12 @@ export default function LobbyView({lobbyId, me, connecting, onLaunch, onLeft, da
             const pairs = Object.entries(picks).flat();
             const expr = pairs.length ? ["match", ["get", "GID_0"], ...pairs, "rgba(0,0,0,0)"] : "rgba(0,0,0,0)";
             m.setPaintProperty("lobby-pick", "fill-color", expr);
-            // Bright outline around every claimed nation for an unmistakable selection.
             if (m.getLayer("lobby-pick-line")) m.setPaintProperty("lobby-pick-line", "line-color", expr);
         } catch {
             /* style not ready / tearing down */
         }
     }, [members, mapReady, optimisticIso, myMember, me?.id]);
 
-    // Fly the globe to the nation the local player just claimed.
     useEffect(() => {
         const m = mapRef.current;
         if (!m || !myIso) return;
@@ -216,7 +223,6 @@ export default function LobbyView({lobbyId, me, connecting, onLaunch, onLeft, da
                     },
                     "country-line",
                 );
-                // A bright outline on top of the fill makes a claimed nation pop.
                 m.addLayer(
                     {
                         id: "lobby-pick-line",
@@ -234,6 +240,7 @@ export default function LobbyView({lobbyId, me, connecting, onLaunch, onLeft, da
         setMapReady((x) => x + 1);
     };
 
+    const sendIso = useLatestSend(setLobbyIso, () => setOptimisticIso(null));
     const onMapClick = (e) => {
         const m = mapRef.current;
         if (!m) return;
@@ -258,9 +265,7 @@ export default function LobbyView({lobbyId, me, connecting, onLaunch, onLeft, da
         if (iso === myIso) return;
         // Instant local feedback; the write and its realtime echo catch up after.
         setOptimisticIso(iso);
-        Promise.resolve(setLobbyIso(iso)).catch(() => {
-            /* realtime refetch will resync */
-        });
+        sendIso(iso);
     };
 
     const doLeave = async () => {
@@ -271,15 +276,11 @@ export default function LobbyView({lobbyId, me, connecting, onLaunch, onLeft, da
         onLeft?.();
     };
 
+    const sendReady = useLatestSend(setReady, () => setReadyOpt(null));
     const toggleReady = () => {
         if (!myIso || !myMember) return;
-        const next = readyOpt ?? !myMember.ready;
-        setReadyOpt(next);
-        Promise.resolve(setReady(next))
-            .then((r) => {
-                if (r?.error) setReadyOpt(null);
-            })
-            .catch(() => setReadyOpt(null));
+        setReadyOpt(!ready);
+        sendReady(!ready);
     };
 
     // Any member can change the match rules, and everyone sees the change.
@@ -294,13 +295,10 @@ export default function LobbyView({lobbyId, me, connecting, onLaunch, onLeft, da
         const keys = Object.keys(rulesOpt);
         if (keys.every((k) => Math.abs((lobbyRules[k] ?? 0) - rulesOpt[k]) < 1e-6)) setRulesOpt(null);
     }, [lobbyRules, rulesOpt]);
+    const sendRules = useLatestSend(setLobbyRules, () => setRulesOpt(null));
     const onRulesChange = (next) => {
         setRulesOpt(next);
-        Promise.resolve(setLobbyRules(next))
-            .then((r) => {
-                if (r?.error) setRulesOpt(null);
-            })
-            .catch(() => setRulesOpt(null));
+        sendRules(next);
     };
 
     if (lobby === undefined) {

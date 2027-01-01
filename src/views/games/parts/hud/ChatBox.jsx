@@ -1,7 +1,7 @@
 import {useEffect, useRef, useState} from "react";
 import Icon from "../../../../components/icons/Icon.jsx";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
-import {colorForSlot} from "../../../../constants/games/GameConstants.js";
+import {colorForSlot} from "../../../../utils/styles/SlotColorUtility.js";
 import {isTyping} from "../../../../utils/keybindings/KeybindingUtility.js";
 import {useWindowEvent} from "../../../../hooks/lifecycle/useWindowEvent.js";
 import {CHAT_MAX_LEN} from "../../../../constants/matches/MatchConstants.js";
@@ -52,7 +52,7 @@ export default function ChatBox({net, mySlot, overlayOpen}) {
         requestAnimationFrame(() => inputRef.current?.focus());
     });
 
-    // Enter is handled on the input, since the form's own submit was unreliable with no
+    // Enter is handled on the input, since the form's own submit is unreliable with no
     // submit button. onSubmit stays as a fallback.
     const send = () => {
         const text = draft.trim();

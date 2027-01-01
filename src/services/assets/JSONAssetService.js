@@ -2,8 +2,8 @@
 
 const memo = new Map();
 
-// `cache: true` shares one download between callers. A failed load stays failed until
-// reload, and a later caller's `opts.signal` can't cancel a cached load.
+// `cache: true` shares one download between callers. A failed load is dropped, so the next call
+// tries again. A later caller's `opts.signal` can't cancel a cached load.
 export async function loadJsonAsset(path, opts = {}) {
     const {signal, cache = false} = opts;
     if (cache && memo.has(path)) return memo.get(path);
@@ -16,6 +16,11 @@ export async function loadJsonAsset(path, opts = {}) {
             return null;
         }
     })();
-    if (cache) memo.set(path, p);
+    if (cache) {
+        memo.set(path, p);
+        p.then((data) => {
+            if (data === null) memo.delete(path);
+        });
+    }
     return p;
 }

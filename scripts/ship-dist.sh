@@ -27,12 +27,28 @@ WSSH=(ssh -i "$WIN_KEY" -o ConnectTimeout=15)
 WSCP=(scp -i "$WIN_KEY" -o ConnectTimeout=15)
 EB="$REPO/node_modules/.bin/electron-builder"
 
-STATUS="$(mktemp -d -t gd-ship-status)"
-LOGS="$(mktemp -d -t gd-ship-logs)"
-trap 'rm -rf "$STATUS" "$LOGS"' EXIT
-
 log()  { printf '\n\033[1;36m==> %s\033[0m\n' "$*"; }
 warn() { printf '\033[1;33m[warn] %s\033[0m\n' "$*"; }
+
+. "$REPO/scripts/build-lock.sh"
+STATUS="" LOGS="" WIN_PID=""
+
+# The lock lasts until this script ends, so it ends only after the Windows build and the uploads have stopped.
+finish() {
+  trap '' INT TERM HUP
+  if [ -n "$WIN_PID" ] && kill -TERM "$WIN_PID" 2>/dev/null; then
+    warn "Waiting for the Windows step that is running to end."
+  fi
+  wait || true
+  rm -rf ${STATUS:+"$STATUS"} ${LOGS:+"$LOGS"}
+}
+trap finish EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM HUP
+take_build_lock
+
+STATUS="$(mktemp -d -t gd-ship-status)"
+LOGS="$(mktemp -d -t gd-ship-logs)"
 
 # Writes OK or FAIL <reason> to $STATUS/<name> and never stops the caller, so one bad arch cannot publish a
 # partial release. Run it in the background.
@@ -74,6 +90,9 @@ seal_ok() {
 # natively there, and upload each installer as it lands.
 win_phase() {
   set -euo pipefail
+  # A stop is handled between steps: cutting the connection would leave the step running on the Windows computer.
+  trap 'exit 1' TERM
+  trap wait EXIT
   log "Windows: syncing source to $WIN_HOST"
   local tar; tar="$(mktemp -t gddist).tgz"
   tar czf "$tar" -C "$REPO" src electron scripts build public \
@@ -137,6 +156,7 @@ mac_phase
 
 log "Waiting for all builds + uploads to finish"
 wait "$WIN_PID" || true
+WIN_PID=""
 wait   # any remaining background publishes
 
 # Gate: every artifact must have verified OK before the draft is published, so a

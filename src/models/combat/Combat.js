@@ -26,8 +26,8 @@ export function idMapInvalidate(arr) {
     _idIdx.delete(arr);
 }
 
-// Id lookups for cities and units, so findTarget in the tick skips a slow scan that was a top cost in
-// big wars. One-off callers like the UI just use the scan.
+// Id lookups for cities and units. Without them, findTarget scans every city and unit for each missile and
+// slows the tick in big wars. One-off callers like the UI just use the scan.
 export function targetIndexOf(w) {
     return {cities: idMapOf(w.cities), units: idMapOf(w.units)};
 }

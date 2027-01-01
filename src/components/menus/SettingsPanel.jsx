@@ -45,8 +45,9 @@ export default function SettingsPanel({settings, onChange, onClose}) {
             set("keys", next);
             setCapturing(null);
         },
+        // `settings` is listed so a volume moved while a key is being set isn't saved back to its old value.
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [capturing],
+        [capturing, settings, onChange],
     );
     useWindowEvent("keydown", captureKey, {capture: true, enabled: !!capturing});
 

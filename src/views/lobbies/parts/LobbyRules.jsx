@@ -2,7 +2,6 @@ import Icon from "../../../components/icons/Icon.jsx";
 import GameRulesForm from "../../../components/rules/GameRulesForm.jsx";
 import {cn} from "../../../utils/styles/ClassNameUtility.js";
 
-// The match rules in one line, and the form that opens under it.
 export default function LobbyRules({rules, rulesOpen, setRulesOpen, onRulesChange}) {
     return (
         <>

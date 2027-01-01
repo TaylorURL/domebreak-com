@@ -16,12 +16,12 @@ export const kickFromParty = (user_id) => invoke({action: "kick", user_id});
 export const launchPartyPrivate = () => invoke({action: "launch_private", v: __APP_VERSION__});
 export const queuePartyPublic = () => invoke({action: "queue_public", v: __APP_VERSION__});
 
-// The user's current party id, or null.
+// The user's current party id, null when they have none, or undefined when the read failed.
 export async function fetchMyPartyId() {
     const uid = await currentUserId();
     if (!uid) return null;
     const data = await readRow("party_members", {select: "party_id", eq: ["user_id", uid]});
-    return data?.party_id ?? null;
+    return data === undefined ? undefined : (data?.party_id ?? null);
 }
 
 // Live-watch a party row + its members; cb() fires on any change (caller

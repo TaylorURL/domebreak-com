@@ -1,0 +1,42 @@
+{
+  "runs": [
+    {
+      "ran": "2026-12-31",
+      "read": 396,
+      "skipped": 0,
+      "spotted": 0,
+      "left": 85
+    }
+  ],
+  "decisions": {
+    "src/views/lobbies/SearchingView.jsx Retry": "left as it is for a party member",
+    "src/components/friends/FriendsPanel.jsx": "the Invited label is left as it is",
+    "scripts/CountryColorsService.mjs": "left as it is, it looks for quoted country codes and a fix is not a convention change",
+    "src/services/games/GameDataService.js": "loading the data files moved out of the model, buildSetup stayed",
+    "src/models/production/ProductionLine.js": "split out of Production.js, which passed 500 lines; order ids count up per nation, not from the world counter, so a predicted order gets the id the host gives it; orders in older saves have none and are cancelled by place",
+    "src/services/supabase/DatabaseService.js": "readRow answers undefined for a failed read and its fallback for a missing row, and every caller tells them apart",
+    "src/views/lobbies/LobbyView.jsx": "a lobby that never loads counts as gone after 3 failed reads, since the loading screen has no button",
+    "src/views/lobbies/SearchingView.jsx": "a cancel waits at most 3 seconds for a join on its way and gives back only a seat already given",
+    "src/hooks/lobbies/useLatestSend.js": "lobby changes go out at once, never held behind a slow earlier call; the newest is sent again only when an older one is saved after it",
+    "review 9": "accepted, a failed load leaves the cache",
+    "review 6, 7, 8": "accepted, reworded as facts; a like comment in src/models/worlds/WorldQueries.js too",
+    "review 5": "accepted, the functions moved to models/units, models/warheads and Utility files; the two country code converters in ISO3Constants.js moved for the same reason",
+    "review 4": "accepted, a report is tagged through the existing match_id column, read again after the insert, and one row is kept; no table change",
+    "review 3": "accepted, the earlier reason was wrong and is corrected above",
+    "review 2": "accepted in part, scripts/build-lock.sh takes a system file lock that names its holder and is dropped when the holder and what it started are dead; the lock stays on the computer that starts the build, and shared-state.md states that limit",
+    "review 1": "accepted, ship-dist.sh lets the Windows step that is running end, starts no other, waits for the uploads and only then ends",
+    "web/api and supabase/functions": "kept, installed games and vercel.json call these addresses",
+    "scripts": "files take PascalCase names in place, shell scripts keep theirs because the PC release skill runs them by name",
+    "src/models/ai/perception/Perception.js": "the unused third argument of nationPower stays, removing it is not a convention change",
+    "src/models/ai/placement/__tests__/Placer.Territory.test.js": "the test of inTerritory's nearest-city answer is gone, the border tests above it cover the rule the AI uses",
+    "src/services/matches/__tests__/MatchCommandService.test.js": "the test for the two leadership commands is gone, the completeness test covers both",
+    "scripts/build-dist.sh and scripts/ship-dist.sh": "share one lock, since both replace the code on the same Windows computer",
+    "electron/main.cjs": "a second copy of the game now closes and brings the open one forward, since both save to one folder",
+    "supabase/functions/db-lobby set_rules": "left as it is, any member may change the rules and the last change is the one shown",
+    "supabase/functions/db-party queue_public": "a party already seated in one lobby gets that lobby back, and a party with a member seated elsewhere is refused, since a second press after a match seated players twice",
+    "supabase/functions/db-account set_avatar": "left as it is, only this action writes the sign-in metadata",
+    "reading": "the first pass opened most files through extracts only; every file is read whole before the run is logged",
+    "domebreak-com run": "no agents or Ralph loop, the rounds are run directly against step 3's end conditions as the run's brief says"
+  },
+  "misses": []
+}

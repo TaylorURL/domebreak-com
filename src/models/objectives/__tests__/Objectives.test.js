@@ -3,7 +3,7 @@ import {describe, expect, it} from "vitest";
 import {evaluateObjectives, radarLandCoverage} from "../../worlds/World.js";
 import {OBJECTIVES} from "../Objectives.js";
 import {OBJECTIVES_TUNING, UNITS} from "../../../constants/games/GameConstants.js";
-import {toGid3} from "../../../constants/countries/ISO3Constants.js";
+import {toGid3} from "../../../utils/geo/CountryCodeUtility.js";
 import {countryLandCells} from "../../../utils/geo/CountryOwnerUtility.js";
 
 // The USA is too wide for one radar to cover, which makes it good for testing

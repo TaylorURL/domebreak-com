@@ -1,7 +1,7 @@
 // The updater's pure decisions: the stable download URL, the macOS bundle path, and which install
 // locations block an in-place swap. The download and install steps rely on these.
 import {describe, expect, it} from "vitest";
-import {installerUrl, macBundlePath, macInstallBlockReason} from "../updater.cjs";
+import {installerUrl, macBundlePath, macInstallBlockReason} from "../UpdaterService.cjs";
 
 describe("installerUrl", () => {
     it("test_maps_every_shipped_platform_arch_to_its_stable_artifact", () => {

@@ -12,7 +12,7 @@ export function useNationIdentity({w, mySlot, myNation}) {
         },
         [myNation],
     );
-    // Tactical allegiance color for anything drawn on the map: you = white,
+    // Tactical allegiance color for anything drawn on the map: the player = white,
     // hostile (at war) = red, allied = blue, everyone else = neutral grey.
     const teamColor = useCallback(
         (slot) =>

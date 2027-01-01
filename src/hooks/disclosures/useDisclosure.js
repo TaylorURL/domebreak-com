@@ -1,7 +1,6 @@
 import {useCallback, useState} from "react";
 
-// Own an open/closed flag with stable show/hide/toggle callbacks so every
-// popover, menu, and modal stops reinventing the same three inline setters.
+// An open/closed flag with show, hide and toggle callbacks that keep their identity between renders.
 export function useDisclosure(initial = false) {
     const [open, setOpen] = useState(initial);
     const show = useCallback(() => setOpen(true), []);

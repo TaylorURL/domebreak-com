@@ -97,7 +97,11 @@ async function formLobby(db: SupabaseClient, players: Waiter[]) {
     // Puts the claimed players back in the queue, for the next heartbeat to group again.
     const undo = async () => {
         if (ids.length) {
-            await db.from("matchmaking_queue").update({status: "waiting", lobby_id: null}).in("user_id", ids);
+            await db
+                .from("matchmaking_queue")
+                .update({status: "waiting", lobby_id: null})
+                .in("user_id", ids)
+                .eq("lobby_id", lobby.id);
         }
         await db.from("lobbies").delete().eq("id", lobby.id);
     };
@@ -120,8 +124,20 @@ async function formLobby(db: SupabaseClient, players: Waiter[]) {
         console.error("could not seat lobby", lobby.id, seatErr.message);
         return undo();
     }
+    // A player who pressed Play again since the claim is back in the queue, so the seat here goes.
+    const {data: still} = await db
+        .from("matchmaking_queue")
+        .select("user_id")
+        .in("user_id", ids)
+        .eq("status", "matched")
+        .eq("lobby_id", lobby.id);
+    const seated = still ? ids.filter((id) => still.some((s) => s.user_id === id)) : ids;
+    const gone = ids.filter((id) => !seated.includes(id));
+    if (gone.length) await db.from("lobby_members").delete().eq("lobby_id", lobby.id).in("user_id", gone);
     // The first in line may have been claimed elsewhere, and the host must be seated here.
-    if (!ids.includes(lobby.host)) await db.from("lobbies").update({host: ids[0]}).eq("id", lobby.id);
+    if (seated.length && !seated.includes(lobby.host)) {
+        await db.from("lobbies").update({host: seated[0]}).eq("id", lobby.id).eq("host", lobby.host);
+    }
 }
 
 // Launches a lobby once everyone is ready or its time is up, and passes a launched one on when its host has not

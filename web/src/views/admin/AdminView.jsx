@@ -12,7 +12,6 @@ import {fmtDate} from "../../utils/formatting/DateUtility.js";
 
 const PLATFORM_LABEL = Object.fromEntries(BETA_PLATFORMS.map((p) => [p.id, p.label]));
 
-// Centered status card for the gated states (checking / signed-out / not admin).
 function GateCard({icon, eyebrow, title, body, action}) {
     return (
         <section className="relative overflow-hidden pt-28 pb-24 sm:pt-32 sm:pb-28">
@@ -48,8 +47,7 @@ function GateCard({icon, eyebrow, title, body, action}) {
 // admin rights again on the server.
 export default function AdminView({onSignIn, onShowShortcuts}) {
     const {loading, signedIn, isAdmin, listBeta} = useAccount();
-    // The panel is only ever mounted for a visit that will fetch, so it opens on
-    // its own spinner rather than on an idle state no reader is shown.
+    // Starts as loading because the list is always fetched on open.
     const [state, setState] = useState("loading"); // loading | done | error
     const [rows, setRows] = useState([]);
     const [error, setError] = useState("");
@@ -58,8 +56,6 @@ export default function AdminView({onSignIn, onShowShortcuts}) {
         window.scrollTo({top: 0, behavior: "auto"});
     }, []);
 
-    // One listBeta() result applied to the panel. Both callers below settle
-    // through here so the list and its failure read the same either way.
     const apply = useCallback((res) => {
         if (res.ok) {
             setRows(res.applications);

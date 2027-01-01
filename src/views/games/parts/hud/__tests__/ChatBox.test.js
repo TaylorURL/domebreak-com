@@ -1,5 +1,3 @@
-// Checks ChatBox.jsx renders the chat log, labels the player's own lines "You", and shows
-// the empty state when nobody has spoken.
 import {describe, expect, it} from "vitest";
 import React from "react";
 import {renderToStaticMarkup} from "react-dom/server";

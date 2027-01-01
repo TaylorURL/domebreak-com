@@ -49,8 +49,7 @@ export default function CountryInfoPopup({world, api, mySlot, online, targetSlot
           : "border-line text-dim";
     const commander = !isMe && human ? usernameOf.get(n.slot) || "Commander" : null;
 
-    // Where you stand with this power, in the word and colours every screen
-    // gives it (see Standing). A power out of the war says so instead.
+    // A power out of the war shows that instead of its relation to the player.
     const standing = isMe ? "self" : neutral ? "neutral" : eliminated ? "eliminated" : rel;
 
     const call = (fn, ok) => {

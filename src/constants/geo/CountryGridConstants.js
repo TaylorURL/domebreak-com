@@ -1,4 +1,4 @@
-// Made by scripts/gen-country-grid.mjs; don't edit by hand. Cell i (row i/W from -90, col i%W from -180)
+// Made by scripts/CountryGridService.mjs; don't edit by hand. Cell i (row i/W from -90, col i%W from -180)
 // holds an index into GIDS (0 = no country), in 3-byte runs: value, count-lo, count-hi. Read by CountryOwnerUtility.js.
 export const COUNTRY_W = 1440;
 export const COUNTRY_H = 720;

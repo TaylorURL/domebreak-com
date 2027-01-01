@@ -30,16 +30,15 @@ export default function PlayerListOverlay({world, mySlot, players, onOpenCountry
             b.alive - a.alive || citiesOf(b.slot) - citiesOf(a.slot) || gdpOf(world, b.slot) - gdpOf(world, a.slot),
     );
 
-    // An eliminated power is out of the war whatever it was to you, so it says
-    // that rather than its last standing.
+    // An eliminated power is out of the war, so it shows that instead of its last standing.
     const relOf = (n) => {
         if (n.slot === mySlot) return "self";
         if (!n.alive) return "eliminated";
         const r = me?.relations[n.slot];
         return r === "war" ? "war" : r === "ally" ? "ally" : "peace";
     };
-    // The seat tag says who commands a power; the name beside it is only for a
-    // human other than you, since the tag already reads "You" on your own row.
+    // The name beside the seat tag is only for other people, since the tag already reads
+    // "You" on the player's own row.
     const seatOf = (n) => {
         if (n.slot === mySlot) return {label: "You", cls: "bg-accent-fill border-accent-fill text-accent-ink"};
         if (isHuman(n.slot)) return {label: "Player", cls: "text-text border-line-2"};

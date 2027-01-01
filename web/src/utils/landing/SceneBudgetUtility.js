@@ -29,8 +29,7 @@ export function canAffordScene() {
     const cores = navigator.hardwareConcurrency;
     if (typeof cores === "number" && cores < MIN_CORES) return false;
 
-    // saveData is the visitor saying so themselves, which outranks everything
-    // else here.
+    // saveData is the visitor's own setting, so it counts even on a fast connection.
     const connection = navigator.connection;
     if (connection?.saveData) return false;
     if (connection?.effectiveType && connection.effectiveType !== FAST_CONNECTION) return false;

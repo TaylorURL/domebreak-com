@@ -19,8 +19,6 @@ import PopTrend from "../../../../components/stats/PopTrend.jsx";
 import {input} from "../../../../constants/styles/VariantConstants.js";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 
-// A territory's readiness band from its city vitality (hp share). Drives the
-// status pill and its lamp; a dead holding reads "Lost".
 function statusOf(c) {
     if (!c.alive) return {key: "lost", label: "Lost"};
     const v = vitalityOf(c);
@@ -29,7 +27,6 @@ function statusOf(c) {
     return {key: "critical", label: "Critical"};
 }
 
-// One figure in the strip under the header.
 function Stat({label, value}) {
     return (
         <div className="flex flex-col gap-[3px] min-w-0 px-3 py-[9px] border-r border-b border-line [&:nth-child(2n)]:border-r-0">
@@ -51,7 +48,6 @@ export default function NationPanel({world, mySlot, myNation, onFocus, onClose})
     const view = useMemo(() => {
         const mine = world.cities.filter((c) => c.slot === mySlot);
         const living = mine.filter((c) => c.alive);
-        // Living holdings first, biggest population at top; lost ones sink below.
         const rows = [...mine].sort((a, b) => {
             if (a.alive !== b.alive) return a.alive ? -1 : 1;
             return (b.pop || 0) * vitalityOf(b) - (a.pop || 0) * vitalityOf(a);
@@ -86,8 +82,6 @@ export default function NationPanel({world, mySlot, myNation, onFocus, onClose})
           )
         : view.rows;
 
-    // Status lamp per readiness band, so a roster row states its condition twice:
-    // once as a lit dot a glance catches, once as the word behind it.
     const pillTone = {
         secure: "text-dim",
         strained: "text-dim",

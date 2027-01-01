@@ -28,6 +28,7 @@ import {
 } from "../../constants/landing/HeroSceneConstants.js";
 import {framePad} from "../../utils/landing/HeroCameraUtility.js";
 import {paintMap} from "../../utils/landing/HeroMapPaintUtility.js";
+import {loadSceneData} from "../../services/landing/SceneDataService.js";
 import {EVENTS, threatsAt} from "../../utils/landing/HeroWaveUtility.js";
 
 // One loop of the scene, in scene-seconds. Every scripted launch, intercept and
@@ -77,63 +78,7 @@ function Scene({onReady, still}) {
     const [colors, setColors] = useState(null); // per-nation flag tints (GID_0 -> rgb)
     const colorsRef = useRef(null); // latest colors for the styledata handler
 
-    // Loads city dots and country colors. A load that gets cancelled is retried.
-    useEffect(() => {
-        let alive = true;
-        let controller = null;
-        // An AbortController lets a cancel be told apart from a failed load. A retry asks only
-        // for files still in `pending`.
-        const pending = new Map([
-            ["/data/cities.json", setCities],
-            ["/assets/colors.json", setColors],
-        ]);
-
-        const load = () => {
-            if (!alive || controller || !pending.size) return;
-            const own = new AbortController();
-            controller = own;
-            let open = pending.size;
-            const settle = () => {
-                open -= 1;
-                if (open === 0 && controller === own) controller = null;
-            };
-            for (const [url, apply] of [...pending]) {
-                fetch(url, {signal: own.signal})
-                    .then((r) => r.json())
-                    .then((d) => {
-                        pending.delete(url);
-                        if (alive) apply(d);
-                    })
-                    .catch(() => {
-                        // Cancelled, or the file is unreachable — the scene draws
-                        // without it rather than holding the hero back.
-                    })
-                    .finally(settle);
-            }
-        };
-
-        const stop = () => {
-            if (!controller) return;
-            controller.abort();
-            controller = null;
-        };
-
-        // Safari drops requests when the page is hidden, so cancel first and retry on return.
-        const onVisibility = () => {
-            if (document.visibilityState === "hidden") stop();
-            else load();
-        };
-
-        load();
-        window.addEventListener("pagehide", stop);
-        document.addEventListener("visibilitychange", onVisibility);
-        return () => {
-            alive = false;
-            stop();
-            window.removeEventListener("pagehide", stop);
-            document.removeEventListener("visibilitychange", onVisibility);
-        };
-    }, []);
+    useEffect(() => loadSceneData({onCities: setCities, onColors: setColors}), []);
     const startRef = useRef(null);
     const lastStRef = useRef(0);
     const seenRef = useRef(new Set());
@@ -210,8 +155,6 @@ function Scene({onReady, still}) {
         if (m && colors) paintMap(m, colors);
     }, [mapObj, colors]);
 
-    // Every nation's cities as faint backdrop dots — the same peppering the live
-    // game map carries. Capitals read a touch larger.
     const backdropFC = useMemo(() => {
         if (!cities) return {type: "FeatureCollection", features: []};
         const features = [];
@@ -228,8 +171,6 @@ function Scene({onReady, still}) {
         return {type: "FeatureCollection", features};
     }, [cities]);
 
-    // The homeland's cities, drawn like the player's own in-game: defender-colored
-    // dots with a white ring, capitals larger — the cities the batteries defend.
     const usCitiesFC = useMemo(
         () => ({
             type: "FeatureCollection",
@@ -263,7 +204,6 @@ function Scene({onReady, still}) {
     const tick = (m, st) => {
         const {projectiles, interceptors} = threatsAt(st);
 
-        // Interceptors on CAP: position, altitude, banked heading + rolling contrail.
         const aircraft = PATROLS.map((pt, i) => {
             const at = (f) => {
                 const a = pt.phase + (f / pt.period) * Math.PI * 2;
@@ -297,7 +237,6 @@ function Scene({onReady, still}) {
                 schedule(timersRef.current, liveRef, () => setBooms((l) => l.filter((x) => x.id !== e.id)), 820);
         }
 
-        // Camera drift + zoom breath.
         const T = performance.now() / 1000;
         const zoom = CAM.zoom + ZOOM_AMP * Math.sin(T * ((2 * Math.PI) / ZOOM_PERIOD_S));
         const lng = CAM.lng + LNG_AMP * Math.sin(T * ((2 * Math.PI) / LNG_PERIOD_S));
@@ -356,7 +295,6 @@ function Scene({onReady, still}) {
             <WorldMap globe={false} minZoom={2} onMap={initMap}>
                 <MapReady onMap={initMap} />
 
-                {/* Every nation's cities as faint dots — the live game's backdrop. */}
                 <Source id="hero-backdrop" type="geojson" data={backdropFC}>
                     <Layer
                         id="backdrop-cities"
@@ -369,8 +307,7 @@ function Scene({onReady, still}) {
                     />
                 </Source>
 
-                {/* Radar coverage — the game's dashed picket (drawn under defense
-                    rings so the tighter engagement bubbles read on top). */}
+                {/* Drawn under the defense rings so the smaller rings stay visible. */}
                 <Source id="hero-radar" type="geojson" data={radarFC}>
                     <Layer id="radar-fill" type="fill" paint={{"fill-color": SENSOR, "fill-opacity": 0.04}} />
                     <Layer
@@ -385,7 +322,6 @@ function Scene({onReady, still}) {
                     />
                 </Source>
 
-                {/* Defense engagement rings — the game's solid battery footprints. */}
                 <Source id="hero-defense" type="geojson" data={defenseFC}>
                     <Layer id="defense-fill" type="fill" paint={{"fill-color": SENSOR, "fill-opacity": 0.05}} />
                     <Layer
@@ -395,7 +331,6 @@ function Scene({onReady, still}) {
                     />
                 </Source>
 
-                {/* The homeland's cities, lit like the player's own in-game. */}
                 <Source id="hero-us-cities" type="geojson" data={usCitiesFC}>
                     <Layer
                         id="us-cities"
@@ -422,8 +357,6 @@ function Scene({onReady, still}) {
                     </Marker>
                 ))}
 
-                {/* Interceptors on CAP — real aircraft sprite banked to heading and
-                    lifted off the ground by its altitude, as a based jet reads in-game. */}
                 {proj.aircraft.map((a) => (
                     <Marker
                         key={a.id}

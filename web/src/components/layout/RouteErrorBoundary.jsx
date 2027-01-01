@@ -14,8 +14,7 @@ export default class RouteErrorBoundary extends Component {
         return {failed: true};
     }
 
-    // A reader who moves to another page gets that page rather than the failure
-    // they were already shown.
+    // Another page gets its own try, so one failure doesn't stay up across the site.
     componentDidUpdate(prevProps) {
         if (this.state.failed && prevProps.resetKey !== this.props.resetKey) this.setState({failed: false});
     }

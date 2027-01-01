@@ -1,5 +1,5 @@
-// Only this function can touch beta_applications, which RLS locks to everyone else. Both
-// actions send a valid JWT, so --no-verify-jwt isn't needed.
+// Only this function can touch beta_applications, which RLS locks to everyone else. Anyone may apply;
+// the list checks its caller is an admin.
 import {createClient} from "npm:@supabase/supabase-js@2";
 
 const URL = Deno.env.get("SUPABASE_URL")!;

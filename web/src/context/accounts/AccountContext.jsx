@@ -26,26 +26,36 @@ export function AccountProvider({children}) {
     // With no saved session there's nothing to wait for, so the nav shows signed out at once.
     const [loading, setLoading] = useState(hasStoredSession);
 
-    // Cache the dynamic import so every caller shares one module instance.
     const modRef = useRef(null);
     const livingRef = useRef(null);
     const aliveRef = useRef(true);
     const offRef = useRef(null);
+    // Counts profile loads and sign-outs, so a slow load can't put back an older player.
+    const turnRef = useRef(0);
 
     // Loads the module and, the first time, listens for auth changes. All account actions go
     // through here, so the listener is ready before any sign-in.
     const ensureLive = useCallback(() => {
         livingRef.current ||= (async () => {
-            const a = (modRef.current ||= await import("../../services/accounts/AccountService.js"));
+            let a;
+            try {
+                a = modRef.current ||= await import("../../services/accounts/AccountService.js");
+            } catch (err) {
+                // A failed load isn't kept, so the next account action tries again.
+                livingRef.current = null;
+                if (aliveRef.current) setLoading(false);
+                throw err;
+            }
             if (!aliveRef.current) return a;
             const hydrate = async (s) => {
+                const turn = ++turnRef.current;
                 if (!s) {
                     setProfile(null);
                     setStats(null);
                     return;
                 }
                 const [p, st] = await Promise.all([a.fetchProfile(), a.fetchStats()]);
-                if (!aliveRef.current) return;
+                if (!aliveRef.current || turn !== turnRef.current) return;
                 setProfile(p);
                 setStats(st);
             };
@@ -115,6 +125,7 @@ export function AccountProvider({children}) {
         signUp: async (...a) => (await ensureLive()).signUp(...a),
         signOut: async () => {
             await (await ensureLive()).signOut();
+            turnRef.current += 1;
             setSession(null);
             setProfile(null);
             setStats(null);

@@ -1,4 +1,4 @@
-import {unitLabel} from "../../constants/games/GameConstants.js";
+import {unitLabel} from "../units/UnitLabelUtility.js";
 import {nationName} from "../../models/worlds/World.js";
 import {gameTime} from "../formatting/GameClockUtility.js";
 

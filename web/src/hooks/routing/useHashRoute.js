@@ -31,8 +31,6 @@ export function isHomeRoute(hash = currentHash()) {
     return !hash.startsWith("#/") || /^#\/(home\/?)?$/.test(hash);
 }
 
-// True while any wiki route is active — the App uses this to swap the shell for
-// the Wiki page. Accepts either the raw hash or nothing (reads window).
 export function isWikiRoute(hash = currentHash()) {
     return hash.startsWith("#/wiki");
 }

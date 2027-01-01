@@ -42,8 +42,6 @@ function wedge(coords, lng, lat, from, to) {
     return {type: "Feature", properties: {}, geometry: {type: "Polygon", coordinates: [arc]}};
 }
 
-// The leading edge itself: a spoke from the emitter to the point on the ring the
-// sweep has reached.
 function spoke(coords, lng, lat, at) {
     const n = coords.length - 1;
     if (n < 8) return null;
@@ -57,8 +55,7 @@ export default function RadarPulse({emitters, globe}) {
     const [tick, setTick] = useState(0);
     const raf = useRef(0);
     const {current: mapRef} = useMap();
-    // Read once at mount: the OS preference and the in-game toggle both hold the
-    // sweep still, and a viewer who changes either is already re-entering a match.
+    // Read once at mount, so a change to either setting applies from the next match.
     const still = useMemo(() => prefersReducedMotion() || loadSettings().reduceMotion, []);
     const active = emitters.length > 0 && !still;
 

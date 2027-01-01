@@ -115,7 +115,8 @@ export function useGameControls({
     });
     // Refresh the menu stats once the report actually lands — the menu can
     // render before the insert resolves, and stale numbers read as a bug.
-    const reportAndRefresh = (match) => reportMatch(match).then(() => fetchStats().then(setAccountStats));
+    const reportAndRefresh = (match) =>
+        reportMatch(match).then(() => fetchStats().then((stats) => stats && setAccountStats(stats)));
     const onGameEnd = ({result}) => {
         if (netClient) return; // online results are recorded by the match host
         if (!world || reportedRef.current) return;

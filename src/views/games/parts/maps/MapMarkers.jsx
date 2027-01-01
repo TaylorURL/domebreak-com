@@ -220,8 +220,6 @@ export default function MapMarkers({
                     {SELECTED_CITY}
                 </Marker>
             )}
-            {/* A badge over each city being captured, in the attacker's color with its
-                progress. */}
             {w.cities
                 .filter((c) => c.alive && c.capture && c.capture.progress > 0.02)
                 .map((c) => (

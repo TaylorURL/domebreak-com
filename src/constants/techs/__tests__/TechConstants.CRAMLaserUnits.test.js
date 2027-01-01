@@ -55,7 +55,7 @@ describe("Laser Defense Grid", () => {
         expect(laser.cost).toBe(maxCost);
     });
     it("test_cheapest_defense_to_run", () => {
-        // The whole point: costs the most upfront yet drains the least over time.
+        // Its high build cost is only worth paying if it costs the least to run.
         const minUpkeep = Math.min(...defenses.map((u) => u.upkeep));
         const minFireCost = Math.min(...defenses.map((u) => u.fireCost));
         expect(laser.upkeep).toBe(minUpkeep);

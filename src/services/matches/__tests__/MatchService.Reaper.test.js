@@ -8,7 +8,7 @@ const readJSON = (path) => JSON.parse(readFileSync(new URL(`../../../../public/$
 const data = {cities: readJSON("data/cities.json"), countries: readJSON("data/countries.json"), cityRegion: null};
 
 const roster = [
-    {userId: "u-human", username: "Trent", iso: "US", isBot: false, ready: true},
+    {userId: "u-human", username: "Player", iso: "US", isBot: false, ready: true},
     {userId: null, username: "Vanguard", iso: "RU", isBot: true, ready: true},
     {userId: null, username: "Reaper", iso: "CN", isBot: true, ready: true},
 ];

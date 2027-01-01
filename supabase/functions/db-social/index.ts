@@ -27,15 +27,22 @@ Deno.serve(async (req) => {
     if (body.action === "request") {
         const uname = typeof body.username === "string" ? body.username.trim() : "";
         if (!uname) return json({error: "username required"}, 400);
-        const {data: target} = await db.from("profiles").select("id, username").ilike("username", uname).maybeSingle();
-        if (!target) return json({error: "no commander by that name"}, 404);
+        // Escaped, because ilike reads % and _ as wildcards. It reads * as one too, with no escape, so the
+        // name found is compared as well.
+        const exact = uname.replace(/[\\%_]/g, "\\$&");
+        const {data: target} = await db.from("profiles").select("id, username").ilike("username", exact).maybeSingle();
+        if (target?.username?.toLowerCase() !== uname.toLowerCase())
+            return json({error: "no commander by that name"}, 404);
         if (target.id === user.id) return json({error: "that's you"}, 400);
-        const {data: existing} = await db
-            .from("friendships")
-            .select("*")
-            .or(
-                `and(requester.eq.${user.id},addressee.eq.${target.id}),and(requester.eq.${target.id},addressee.eq.${user.id})`,
-            );
+        const between = () =>
+            db
+                .from("friendships")
+                .select("id, status, requester, addressee")
+                .or(
+                    `and(requester.eq.${user.id},addressee.eq.${target.id}),and(requester.eq.${target.id},addressee.eq.${user.id})`,
+                )
+                .order("id");
+        const {data: existing} = await between();
         const fwd = existing?.find((f) => f.requester === user.id);
         const rev = existing?.find((f) => f.requester === target.id);
         if (fwd || rev?.status === "accepted") return json({ok: true, already: true});
@@ -46,8 +53,21 @@ Deno.serve(async (req) => {
             return json({ok: true, accepted: true});
         }
         const {error} = await db.from("friendships").insert({requester: user.id, addressee: target.id});
-        if (error) return json({error: error.message}, 500);
-        return json({ok: true});
+        // 23505 is a duplicate row: an overlapping call has already sent this request.
+        if (error) return error.code === "23505" ? json({ok: true, already: true}) : json({error: error.message}, 500);
+        // Overlapping requests can leave several rows. Each call keeps the same one, accepted if both people asked.
+        const [kept, ...extra] = (await between()).data ?? [];
+        if (!extra.length) return json({ok: true});
+        const mutual = [kept, ...extra].some((f) => f.requester === target.id);
+        if (mutual) await db.from("friendships").update({status: "accepted"}).eq("id", kept.id);
+        await db
+            .from("friendships")
+            .delete()
+            .in(
+                "id",
+                extra.map((f) => f.id),
+            );
+        return json(mutual ? {ok: true, accepted: true} : {ok: true});
     }
 
     if (body.action === "accept") {

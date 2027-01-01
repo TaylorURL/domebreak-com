@@ -1,8 +1,8 @@
 // Checks that AI placement follows real borders (inOwnCountry). inTerritory goes by the nearest city,
 // which near a border can hand one country's land to its neighbor.
 import {describe, expect, it} from "vitest";
-import {countryGidAt, inOwnCountry, inTerritory} from "../../../worlds/World.js";
-import {toGid3} from "../../../../constants/countries/ISO3Constants.js";
+import {countryGidAt, inOwnCountry} from "../../../worlds/World.js";
+import {toGid3} from "../../../../utils/geo/CountryCodeUtility.js";
 
 // A US point ~80 km north of the border and a Mexican city just south of it.
 const US_POINT = {lng: -106.75, lat: 32.1}; // resolves to USA
@@ -50,26 +50,11 @@ describe("inOwnCountry — the AI placement gate", () => {
     });
     it("test_neighbour_may_not_build_across_the_border", () => {
         const w = borderWorld();
-        // The core bug: US_POINT is inside the USA, so Mexico must be refused —
-        // even though its city is the nearest one to that point.
+        // US_POINT is inside the USA, so Mexico is refused even though its city is the nearest one.
         expect(inOwnCountry(w, 1, US_POINT.lng, US_POINT.lat)).toBe(false);
     });
     it("test_ocean_point_is_not_own_country", () => {
         const w = borderWorld();
         expect(inOwnCountry(w, 0, -140, 20)).toBe(false);
-    });
-});
-
-describe("regression: the Voronoi rule leaks across the border", () => {
-    it("test_old_inTerritory_would_have_let_the_neighbour_in", () => {
-        const w = borderWorld();
-        // Shows why inTerritory is wrong for placement: Mexico's city is nearest, so it lets Mexico
-        // build on US soil...
-        expect(inTerritory(w, 1, US_POINT.lng, US_POINT.lat)).toBe(true);
-        // ...and simultaneously bars the United States from its own ground.
-        expect(inTerritory(w, 0, US_POINT.lng, US_POINT.lat)).toBe(false);
-        // The political-border gate fixes both directions.
-        expect(inOwnCountry(w, 1, US_POINT.lng, US_POINT.lat)).toBe(false);
-        expect(inOwnCountry(w, 0, US_POINT.lng, US_POINT.lat)).toBe(true);
     });
 });

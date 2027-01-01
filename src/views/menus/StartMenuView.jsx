@@ -22,8 +22,6 @@ export default function StartMenuView({
     latestVersion,
     onUpdate,
 }) {
-    // Single Player and Multiplayer open sub-panels. Which one is open stays here; App never
-    // needs to know.
     const [section, setSection] = useState(null); // null | "single" | "multi"
     const since = fmtMonthYear(profile?.created_at);
     const total = stats?.total_matches ?? 0;

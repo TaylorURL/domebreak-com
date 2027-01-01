@@ -22,7 +22,8 @@ Single-player needs no setup. For accounts and multiplayer, copy `.env.example` 
 
 ## Where things live
 
-- `src/`: the game client. `electron/`: the desktop shell; `electron/updater.cjs` is the updater.
+- `src/`: the game client. `electron/`: the desktop shell, with its updater in
+  `electron/services/updates/UpdaterService.cjs`.
 - `src/services/matches/`: online play. `MatchHostService.js` and `MatchWorkerService.js` run a match on
   the host player's computer, `PeerLinkService.js` links players, `GameClientService.js` plays it.
 - `supabase/functions/`: the edge functions for accounts, lobbies, parties and friends.
@@ -50,9 +51,9 @@ Single-player needs no setup. For accounts and multiplayer, copy `.env.example` 
 - Matches start paused on a countdown, then run locked at 1x.
 - Chat goes through the host with capped length and a per-slot burst limit, and no history is kept.
 - Matchmaking has no process: each waiting player's heartbeat to `db-lobby` runs a step of it.
-- The country grid comes from `scripts/gen-country-grid.mjs`. The sim and the AI read the same grid,
+- The country grid comes from `scripts/CountryGridService.mjs`. The sim and the AI read the same grid,
   so the AI keeps to the same borders as the player.
-- Check AI tuning with `scripts/ai-soak.mjs`: it plays AI-only matches at fixed seeds and reports
+- Check AI tuning with `scripts/AISoakService.mjs`: it plays AI-only matches at fixed seeds and reports
   wars, alliances, survivors and step cost.
 - The macOS build is ad-hoc signed, so the updater mounts the dmg, checks the bundle's seal and
   version, and swaps it in with `ditto`. Windows runs the NSIS installer silently.

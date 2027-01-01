@@ -4,11 +4,6 @@ import {button, card, iconButton, overlay, menuTitle} from "../../../../constant
 import Icon from "../../../../components/icons/Icon.jsx";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 
-// Lists every control, including hidden ones like Shift-click. It reads the player's own
-// key bindings, so changed keys show up here.
-
-// A single keycap. `mouse` renders a wider pill for pointer actions (L-Click,
-// Scroll) so they read apart from keyboard keys.
 function Key({children, mouse}) {
     return (
         <span
@@ -22,7 +17,6 @@ function Key({children, mouse}) {
     );
 }
 
-// Render a row's key list: keycaps joined by "+" (chord) or a thin separator.
 function Keys({combo, chord}) {
     return (
         <span className="db-ctrl-keys flex items-center gap-[3px] shrink-0">

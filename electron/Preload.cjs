@@ -20,8 +20,8 @@ contextBridge.exposeInMainWorld("dbShell", {
     },
 });
 
-// Bridge to electron/updater.cjs. start() resolves once the install is handed off and rejects with
-// the reason; onProgress returns its unsubscribe.
+// Bridge to UpdaterService.cjs. start() resolves once the install is handed off and rejects with the
+// reason; onProgress returns its unsubscribe.
 contextBridge.exposeInMainWorld("dbUpdater", {
     start: (targetVersion) => ipcRenderer.invoke("update:start", targetVersion),
     onProgress: (cb) => {

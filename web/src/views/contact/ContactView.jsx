@@ -1,8 +1,7 @@
 import LegalShell from "../../components/layout/LegalShell.jsx";
 import {UPDATED, CONTACT} from "../../constants/legal/LegalConstants.js";
 
-// One person runs DomeBreak, so there's no contact form, just an email address and what
-// to include.
+// There's no contact form, just an email address and what to include.
 export default function ContactView(props) {
     return (
         <LegalShell

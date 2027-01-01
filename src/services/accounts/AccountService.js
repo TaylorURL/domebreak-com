@@ -18,10 +18,14 @@ export async function signOut() {
 }
 
 // Asks the auth server, because getSession() trusts local storage without checking
-// the token, and that decides whether the app opens signed in.
+// the token, and that decides whether the app opens signed in. When the server can't be reached, the stored
+// login stands, since a lost reply is not a refusal.
 export async function getUser() {
     const {data, error} = await supabase.auth.getUser();
-    return error ? null : (data.user ?? null);
+    if (!error) return data.user ?? null;
+    if (error.name !== "AuthRetryableFetchError") return null;
+    const {data: stored} = await supabase.auth.getSession();
+    return stored?.session?.user ?? null;
 }
 
 // Subscribe to session changes; returns an unsubscribe function.
@@ -41,7 +45,7 @@ export async function fetchProfile() {
 }
 
 // Lifetime aggregates from the player_stats view; zeroed shape when no matches
-// yet. Scoped to the current user for the same reason as fetchProfile.
+// yet, and undefined when the read failed. Scoped to the current user for the same reason as fetchProfile.
 export async function fetchStats() {
     const zero = {total_matches: 0, wins: 0, losses: 0, quits: 0, total_playtime_s: 0, last_match_at: null};
     const uid = await currentUserId();

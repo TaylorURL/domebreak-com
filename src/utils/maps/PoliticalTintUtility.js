@@ -1,6 +1,6 @@
 // Shared by the game map and the menu background so they color nations the same.
 // Countries are greys by relation; only allies (pale blue) and enemies (red) get color.
-import {toGid3} from "../../constants/countries/ISO3Constants.js";
+import {toGid3} from "../geo/CountryCodeUtility.js";
 import {indexBy} from "../collections/CollectionUtility.js";
 
 // Each relation has its own alpha, so one zoom curve can set the whole layer's opacity.

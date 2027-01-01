@@ -1,5 +1,3 @@
-// Shared navigation targets + scroll helpers, used by the nav, hotkeys and the
-// shortcuts overlay so they never drift out of sync.
 export function scrollToId(id) {
     // Hash-routed targets don't scroll.
     if (id === "wiki") {
@@ -29,8 +27,6 @@ export function scrollToId(id) {
     }
 }
 
-// Push the hash router to the Wiki. Kept separate so both the nav and the "u"
-// hotkey use one call site.
 function openWiki() {
     if (!window.location.hash.startsWith("#/wiki")) {
         window.location.hash = "#/wiki";
@@ -44,12 +40,3 @@ function openDownload() {
     }
     window.scrollTo({top: 0, behavior: "auto"});
 }
-
-// key → { label, target, hint (display key) }
-export const SHORTCUTS = [
-    {key: "g", label: "Top", target: "top", hint: "G"},
-    {key: "b", label: "Briefing", target: "features", hint: "B"},
-    {key: "p", label: "Play Free", target: "play", hint: "P"},
-    {key: "u", label: "Unit Wiki", target: "wiki", hint: "U"},
-    {key: "d", label: "Download", target: "download", hint: "D"},
-];

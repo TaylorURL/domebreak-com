@@ -4,7 +4,6 @@ import {allowedAmmo, FALLOUT, initialWarhead, WARHEADS} from "../../../../models
 import {WARHEAD_ICON} from "../../../../constants/games/GameConstants.js";
 import {cn} from "../../../../utils/styles/ClassNameUtility.js";
 
-// Warhead picker for the player's own launch platforms, with each warhead's role and stock.
 export default function PayloadPicker({unit, def, myNation, api}) {
     const loaded = unit.warhead || initialWarhead(unit.type);
     const lw = WARHEADS[loaded];

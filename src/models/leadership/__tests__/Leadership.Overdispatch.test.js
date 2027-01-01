@@ -113,7 +113,7 @@ describe("leadership airlift over-dispatch", () => {
 
     it("test_no_loading_ferry_dispatches_exactly_one_for_a_small_city", () => {
         // Baseline: a lone capital with perPlane leaders and two strips must draw
-        // exactly one ferry in a tick (same-tick multi-strip claim already works).
+        // exactly one ferry in a tick, however many strips are free.
         const w = shelterWorld(P);
         evacTick(w);
         expect(ferries(w).length).toBe(1);

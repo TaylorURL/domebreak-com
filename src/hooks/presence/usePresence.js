@@ -38,6 +38,8 @@ export function usePresence(enabled, activity, party) {
                     if (status !== "SUBSCRIBED") return;
                     ch.track({at: Date.now(), ...payloadRef.current});
                     heartbeat();
+                    // The channel reports SUBSCRIBED again after every reconnect.
+                    clearInterval(hb);
                     hb = setInterval(heartbeat, HEARTBEAT_MS);
                 });
         });

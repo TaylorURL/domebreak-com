@@ -146,7 +146,7 @@ export function useContextMenus({
                 label: UNITS[u.type].navalSpeed ? "All Stop" : "Halt",
                 onClick: () => api.stopSail(u.id),
             });
-        // Naval formation: keep station on another of your ships, or break off.
+        // Naval formation: keep station on another ship of the same nation, or break off.
         if (mine && UNITS[u.type].navalSpeed)
             items.push(
                 u.followId
