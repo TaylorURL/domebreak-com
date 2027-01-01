@@ -1,8 +1,8 @@
 // Checks that AI placement follows real borders (inOwnCountry). inTerritory goes by the nearest city,
 // which near a border can hand one country's land to its neighbor.
 import {describe, expect, it} from "vitest";
-import {countryGidAt, inOwnCountry} from "../../../worlds/World.js";
-import {toGid3} from "../../../../utils/geo/CountryCodeUtility.js";
+import {countryGidAt, inOwnCountry} from "../World.js";
+import {toGid3} from "../../../utils/geo/CountryCodeUtility.js";
 
 // A US point ~80 km north of the border and a Mexican city just south of it.
 const US_POINT = {lng: -106.75, lat: 32.1}; // resolves to USA

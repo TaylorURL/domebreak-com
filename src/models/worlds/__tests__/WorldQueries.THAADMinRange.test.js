@@ -1,6 +1,6 @@
 // Checks that THAAD can't fire inside its minimum range, and the hollow ring the map draws for it.
 import {describe, expect, it} from "vitest";
-import {defenseMinRange, defenseRange} from "../../worlds/World.js";
+import {defenseMinRange, defenseRange} from "../World.js";
 import {circle} from "../../../utils/geo/GeodesicUtility.js";
 import {UNITS} from "../../../constants/games/GameConstants.js";
 

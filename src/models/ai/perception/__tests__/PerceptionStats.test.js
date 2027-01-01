@@ -2,7 +2,7 @@
 // returns zeros for an empty slot.
 import {describe, expect, it} from "vitest";
 import {createWorld, gdpOf, incomeOf, netIncomeOf, UNITS, upkeepOf} from "../../../worlds/World.js";
-import {slotStats, statOf, survivingFrac} from "../PerceptionStats.js";
+import {slotStats, statOf} from "../PerceptionStats.js";
 
 function fresh() {
     const w = createWorld({
@@ -41,13 +41,6 @@ describe("slotStats — agreement with the canonical queries", () => {
             expect(s.upkeep).toBeCloseTo(upkeepOf(w, slot), 9);
             expect(s.net).toBeCloseTo(netIncomeOf(w, slot), 9);
         }
-    });
-
-    it("test_surviving_frac_uses_owner0_baseline", () => {
-        const w = fresh();
-        w.cities.find((c) => c.id === "a2").alive = false;
-        expect(survivingFrac(w, 0)).toBe(0.5);
-        expect(survivingFrac(w, 1)).toBe(1);
     });
 
     it("test_cache_is_per_step_and_refreshes_on_time_advance", () => {

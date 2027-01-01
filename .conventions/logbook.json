@@ -2,13 +2,16 @@
   "runs": [
     {
       "ran": "2026-12-31",
-      "read": 396,
-      "skipped": 0,
-      "spotted": 0,
-      "left": 85
+      "read": 90,
+      "skipped": 331,
+      "spotted": 5,
+      "left": 0
     }
   ],
   "decisions": {
+    "src/models/games/AttractGame.js": "keeps Math.random, it only sets up the demo war behind the menu",
+    "src/models/ai/perception/__tests__/PerceptionStats.test.js": "its survivingFrac test is gone, PerceptionProfiles.test.js checks the same answers and more",
+    "tests beside what they cover": "eight test files moved or renamed to the module that defines what they check (WorldTickCities, WorldTickMovement and WorldQueries), and nothing in them changed but import paths",
     "src/views/lobbies/SearchingView.jsx Retry": "left as it is for a party member",
     "src/components/friends/FriendsPanel.jsx": "the Invited label is left as it is",
     "scripts/CountryColorsService.mjs": "left as it is, it looks for quoted country codes and a fix is not a convention change",
@@ -28,7 +31,6 @@
     "web/api and supabase/functions": "kept, installed games and vercel.json call these addresses",
     "scripts": "files take PascalCase names in place, shell scripts keep theirs because the PC release skill runs them by name",
     "src/models/ai/perception/Perception.js": "the unused third argument of nationPower stays, removing it is not a convention change",
-    "src/models/ai/placement/__tests__/Placer.Territory.test.js": "the test of inTerritory's nearest-city answer is gone, the border tests above it cover the rule the AI uses",
     "src/services/matches/__tests__/MatchCommandService.test.js": "the test for the two leadership commands is gone, the completeness test covers both",
     "scripts/build-dist.sh and scripts/ship-dist.sh": "share one lock, since both replace the code on the same Windows computer",
     "electron/main.cjs": "a second copy of the game now closes and brings the open one forward, since both save to one folder",
