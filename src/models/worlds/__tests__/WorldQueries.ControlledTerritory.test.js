@@ -1,7 +1,7 @@
 // Checks that a nation can build only at home or on land it captured, not in a neighbor's country just
 // because its own city is nearest. Uses real borders.
 import {describe, expect, it} from "vitest";
-import {countryGidAt, inControlledTerritory, inTerritory} from "../../../worlds/World.js";
+import {countryGidAt, inControlledTerritory, inTerritory} from "../World.js";
 
 const US_POINT = {lng: -106.75, lat: 32.1}; // inside the USA
 const MX_CITY = {lng: -106.6, lat: 31.4}; // inside MEX, ~80 km south

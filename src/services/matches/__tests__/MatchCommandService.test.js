@@ -17,6 +17,7 @@ const CLIENT_COMMANDS = [
     "queueAircraft",
     "setPatrolSize",
     "setAwacsPatrol",
+    "setStance",
     "declareWar",
     "scrap",
     "produceAmmo",

@@ -33,7 +33,8 @@ Single-player needs no setup. For accounts and multiplayer, copy `.env.example` 
 ## Rules that break things if changed
 
 - The world is plain JSON and all randomness comes from the world's seeded stream, so a seed always
-  plays out the same way. Never call `Math.random` in `src/models/`: draw from that stream.
+  plays out the same way. Never call `Math.random` in `src/models/`: draw from that stream. The one
+  exception is `AttractGame.js`, which sets up the demo war behind the menu.
 - Matches are peer to peer: one player's game runs the match and the others connect straight to it over
   WebRTC. There is no game server and no traffic relay, only public STUN servers, so two players behind
   strict (symmetric) NATs cannot connect.
